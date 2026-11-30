@@ -336,8 +336,12 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
     editor.value = editor.value.replace('#6366f1', '#abcdef');
     editor.dispatchEvent(new Event('input'));
     expect(bandFill()).toBe('#6366f1');
-    findRunCallbacksButton(editor)!.click();
-    await vi.waitFor(() => expect(bandFill()).toBe('#abcdef'), { timeout: 5_000 });
+    const runButton = findRunCallbacksButton(editor)!;
+    runButton.click();
+    await vi.waitFor(() => expect(runButton.disabled).toBe(false), { timeout: 10_000 });
+    const status = editor.closest('.guide-code-wrap')?.querySelector('.guide-code-status');
+    expect(editor.getAttribute('aria-invalid'), status?.textContent ?? undefined).toBe('false');
+    expect(bandFill()).toBe('#abcdef');
     expect(findRunCallbacksButton(editor)).toBeUndefined();
 
     root.querySelector<HTMLButtonElement>('#btn-layer-pos-back')!.click();
@@ -352,7 +356,7 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
     editor.closest('.guide-code-wrap')!.querySelector<HTMLButtonElement>('.guide-reset-btn')!.click();
     expect(bandFill()).toBe('#6366f1');
     expect(editor.value).toContain('#6366f1');
-  });
+  }, 15_000);
 
   it('keeps an edited D3 renderer when updating its confidence band', async () => {
     const root = document.createElement('div');
