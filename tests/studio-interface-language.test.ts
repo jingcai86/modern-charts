@@ -36,7 +36,7 @@ it('collects prose, rich strings, and accessible attributes outside sample conte
   expect(collectStudioCopy(root)).toEqual([
     richSource, 'Documentation', 'Example diagram', 'Filter charts', 'Open guide',
     'Show menu', 'This is explanatory copy.', 'the guide'
-  ].sort());
+  ].sort((a, b) => a.localeCompare(b, 'en-US')));
 });
 
 it('switches language in place while keeping example content and inline elements intact', () => {

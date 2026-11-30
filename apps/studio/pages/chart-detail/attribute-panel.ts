@@ -585,9 +585,12 @@ export function createAttributePanel(opts: {
       let cardHasMatches = false;
       rows.forEach((row) => {
         const visible = conditionalRows.get(row)?.(config) ?? true;
-        const name = row.querySelector<HTMLElement>('.attr-config-path');
-        const searchText = `${row.dataset.searchText} ${name?.textContent ?? ''} ${name?.title ?? ''}`.toLowerCase();
-        const matches = scopeMatches && visible && (!query || searchText.includes(query));
+        let matches = scopeMatches && visible;
+        if (matches && query) {
+          const name = row.querySelector<HTMLElement>('.attr-config-path');
+          const searchText = `${row.dataset.searchText} ${name?.textContent ?? ''} ${name?.title ?? ''}`.toLowerCase();
+          matches = searchText.includes(query);
+        }
         row.hidden = !matches;
         if (matches) cardHasMatches = true;
       });

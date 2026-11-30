@@ -88,7 +88,7 @@ export function collectStudioCopy(root: Element): string[] {
     }
   };
   visit(root);
-  return [...messages].sort();
+  return [...messages].sort((a, b) => a.localeCompare(b, 'en-US'));
 }
 
 type AppliedCopy = { original: string; translated: string };
@@ -108,8 +108,10 @@ export function createStudioCopyTranslator(root: Element): (catalog: StudioCopyC
   function restoreOrTranslate(current: string, previous?: AppliedCopy): AppliedCopy {
     const original = previous?.translated === current ? previous.original : current;
     const phrase = translate(original);
-    const translated = phrase === undefined ? original
-      : (original.match(/^\s*/)?.[0] ?? '') + phrase + (original.match(/\s*$/)?.[0] ?? '');
+    if (phrase === undefined) return { original, translated: original };
+    const start = original.length - original.trimStart().length;
+    const end = original.trimEnd().length;
+    const translated = original.slice(0, start) + phrase + original.slice(end);
     return { original, translated };
   }
 
