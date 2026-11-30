@@ -13,6 +13,18 @@
   min-inline-size: 0;
 }
 
+:root[dir="rtl"] .site-header {
+  direction: ltr;
+}
+
+:root[dir="rtl"] .site-header :is(.brand-subtitle, .control-group label, .nav-dropdown-panel) {
+  direction: rtl;
+}
+
+:root[dir="rtl"] :is(pre, textarea, .guide-section[translate="no"]) {
+  direction: ltr;
+}
+
 .brand-link {
   text-decoration: none;
   color: inherit;

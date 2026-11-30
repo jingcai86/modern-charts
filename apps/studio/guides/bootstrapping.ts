@@ -138,6 +138,7 @@ function createBootstrapPlayground(
   mounted: MCBaseChart<any>[]
 ): HTMLElement {
   const section = document.createElement('section');
+  section.setAttribute('translate', 'no');
   section.className = 'panel-card guide-section';
   section.innerHTML = `
     <h2 class="panel-title">Try Feature Bootstrapping</h2>

@@ -85,6 +85,7 @@ export function renderTruncationGuide(
 
   // Example 1: Long Category Names — Strategy, Width, Chars, Ellipsis & Tooltip Playground
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -404,6 +405,7 @@ export function renderTruncationGuide(
 
   // Example 2: Legend Truncation & Pie Arc Links
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">

@@ -95,6 +95,7 @@ export function renderCsvExportGuide(
   // Example 1: Customizable CSV Export (columns, headers, formatValue, filename)
   // ============================================================================
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.id = 'ce-custom-csv';
   ex1.innerHTML = `
@@ -270,6 +271,7 @@ export function renderCsvExportGuide(
   // Example 2: Built-In Serialization & Custom Export Handler Across All 10 Charts
   // ============================================================================
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.id = 'ce-chart-types';
   ex2.innerHTML = `

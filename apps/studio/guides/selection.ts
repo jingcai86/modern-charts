@@ -85,6 +85,7 @@ export function renderSelectionGuide(
   // Example 1: Single-Select vs. Multi-Select & Clear Selection
   // ============================================================================
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.id = 'sel-modes-demo';
   ex1.innerHTML = `
@@ -217,6 +218,7 @@ export function renderSelectionGuide(
   // Example 2: Selection Across All 10 Chart Types (including Heatmap Cells)
   // ============================================================================
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.id = 'sel-all-charts';
   ex2.innerHTML = `

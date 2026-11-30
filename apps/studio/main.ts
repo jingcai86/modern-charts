@@ -16,6 +16,7 @@ import {
 import { disposeOverviewPage, renderOverviewPage, writeStoredHomeTab } from './pages/overview';
 import { renderChartDetailPage } from './pages/chart-detail';
 import { syncAllStoredConfigsPalette, syncAllStoredConfigsTheme } from './state/config-store';
+import { createStudioInterfaceLocalizer } from './state/interface-language';
 import {
   initializeStudioLanguage,
   setStudioLanguage,
@@ -342,15 +343,15 @@ globalPaletteSelect?.addEventListener('change', () => {
 subscribePaletteChanges(syncActiveViewPalette);
 
 const globalLanguageSelect = document.querySelector<HTMLSelectElement>('#global-language-select');
-const studioLanguage = initializeStudioLanguage();
-if (globalLanguageSelect) {
-  globalLanguageSelect.value = studioLanguage;
-  globalLanguageSelect.addEventListener('change', () => {
-    globalLanguageSelect.value = setStudioLanguage(globalLanguageSelect.value);
-  });
-  subscribeStudioLanguageChanges((language) => {
-    globalLanguageSelect.value = language;
-  });
-}
+const localizeStudioInterface = createStudioInterfaceLocalizer(document, VERSION);
+const syncStudioLanguage = (language: ReturnType<typeof initializeStudioLanguage>) => {
+  if (globalLanguageSelect) globalLanguageSelect.value = language;
+  void localizeStudioInterface(language);
+};
+syncStudioLanguage(initializeStudioLanguage());
+globalLanguageSelect?.addEventListener('change', () => {
+  syncStudioLanguage(setStudioLanguage(globalLanguageSelect.value));
+});
+subscribeStudioLanguageChanges(syncStudioLanguage);
 
 handleRoute();

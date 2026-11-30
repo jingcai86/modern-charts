@@ -90,6 +90,7 @@ export function renderDynamicUpdatesGuide(
 
   // Example 1: Live 1-Second Sliding-Window Streaming Line Chart
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -880,6 +881,7 @@ export function renderDynamicUpdatesGuide(
   let activeTabId: DynamicChartTabId = readStoredDynamicChartTab(validTabIds);
 
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">
@@ -1083,6 +1085,7 @@ export function renderDynamicUpdatesGuide(
 
   // Example 3: Batched Runtime Config Updates
   const ex3 = document.createElement('section');
+  ex3.setAttribute('translate', 'no');
   ex3.className = 'panel-card guide-section';
   ex3.innerHTML = `
     <div class="panel-header">

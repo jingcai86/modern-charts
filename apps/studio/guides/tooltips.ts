@@ -167,6 +167,7 @@ export function renderTooltipsGuide(
 
   // Example 1: Live CSS Styling via ::part() (Zero JavaScript!)
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="guide-example-head">
@@ -269,6 +270,7 @@ mc-bar-chart::part(tooltip-badge) {
 
   // Example 2: Custom tooltip.renderer receiving ALL chart & slice data
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="guide-example-head">
@@ -374,6 +376,7 @@ mc-bar-chart::part(tooltip-badge) {
 
   // Example 3: Live Declarative <mc-tooltip> Child Element + <template>
   const ex3 = document.createElement('section');
+  ex3.setAttribute('translate', 'no');
   ex3.className = 'panel-card guide-section';
   ex3.innerHTML = `
     <div class="guide-example-head">
@@ -452,6 +455,7 @@ mc-bar-chart::part(tooltip-badge) {
 
   // Example 4: Configurable Tooltip Positioning ('item' vs 'follow' + Keyboard Tab/Arrow)
   const ex4 = document.createElement('section');
+  ex4.setAttribute('translate', 'no');
   ex4.className = 'panel-card guide-section';
   ex4.innerHTML = `
     <div class="guide-example-header">
@@ -578,6 +582,7 @@ mc-bar-chart::part(tooltip-badge) {
 
   // Example 5: Custom Tooltip Slot (slot="tooltip") & features.tooltip: false Opt-Out
   const ex5 = document.createElement('section');
+  ex5.setAttribute('translate', 'no');
   ex5.className = 'panel-card guide-section';
   ex5.innerHTML = `
     <div class="guide-example-header">

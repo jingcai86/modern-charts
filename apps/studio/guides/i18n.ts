@@ -19,6 +19,7 @@ interface ExampleOptions {
 
 function mountExample(container: HTMLElement, options: ExampleOptions): MCBaseChart<any> {
   const section = document.createElement('section');
+  section.setAttribute('translate', 'no');
   section.className = 'panel-card guide-section';
   section.id = `i18n-${options.id}`;
   section.innerHTML = `

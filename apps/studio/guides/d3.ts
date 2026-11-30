@@ -28,6 +28,7 @@ export function renderD3Guide(
 
   // Example 1: D3 Area Confidence Band + Linear Trendline
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -206,6 +207,7 @@ export function renderD3Guide(
 
   // Example 2: D3 Statistical IQR Box + Centroid Crosshair on <mc-scatter-chart>
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">

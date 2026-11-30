@@ -46,6 +46,7 @@ export function renderThemesGuide(
 
   // Example 1: Built-in and generated palettes
   const introCard = document.createElement('section');
+  introCard.setAttribute('translate', 'no');
   introCard.className = 'panel-card guide-section';
   introCard.innerHTML = `
     <h2 class="panel-title">Example 1: Built-In and Generated Palettes</h2>
@@ -226,6 +227,7 @@ export function renderThemesGuide(
 
   // Example 2: Single-Color Light-to-Dark Palette Generator (generateColorPalette)
   const genCard = document.createElement('section');
+  genCard.setAttribute('translate', 'no');
   genCard.className = 'panel-card guide-section';
   genCard.innerHTML = `
     <div class="panel-header">
@@ -442,6 +444,7 @@ chart.config = {
 
   // Example 3: Directional Gradient Generator (generateGradientPalette & config.gradient)
   const gradCard = document.createElement('section');
+  gradCard.setAttribute('translate', 'no');
   gradCard.className = 'panel-card guide-section';
   gradCard.innerHTML = `
     <div class="panel-header">
@@ -951,6 +954,7 @@ ${sourceColors ? '' : `// <mc-bar-chart palette="${palette}" layout="${gradLayou
   };
 
   const ex3 = document.createElement('section');
+  ex3.setAttribute('translate', 'no');
   ex3.className = 'panel-card guide-section';
   ex3.innerHTML = `
     <div class="panel-header">

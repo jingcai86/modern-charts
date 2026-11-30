@@ -131,9 +131,10 @@ export function createCodeEditorPanel(opts: {
           editorHelperDesc.hidden = true;
         }
       } catch (err: any) {
-        editorHelperDesc.textContent = `Waiting for valid chart.config: ${
-          err?.message ?? 'Syntax error'
-        }`;
+        const detail = document.createElement('span');
+        detail.setAttribute('translate', 'no');
+        detail.textContent = err?.message ?? 'Syntax error';
+        editorHelperDesc.replaceChildren('Waiting for valid chart.config: ', detail);
         editorHelperDesc.hidden = false;
         return;
       }

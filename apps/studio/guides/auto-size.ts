@@ -105,7 +105,7 @@ export function renderAutoSizeGuide(
           <summary>Copy the example</summary>
         </details>
       </div>
-      <figure class="auto-size-figure auto-size-card">
+      <figure class="auto-size-figure auto-size-card" translate="no">
         <a href="${beforeImage}" target="_blank" rel="noopener">
           <img src="${beforeImage}" width="616" height="410" alt="Before resizing: the grouped bar chart and legend at 600 by 320 pixels with a 520 by 184 plot and all three legend entries on one row." />
         </a>
@@ -115,7 +115,7 @@ export function renderAutoSizeGuide(
       </figure>
     </div>
     <div class="auto-size-compare-grid">
-      <figure class="auto-size-figure auto-size-card">
+      <figure class="auto-size-figure auto-size-card" translate="no">
         <a href="${onImage}" target="_blank" rel="noopener">
           <img src="${onImage}" width="616" height="410" alt="After resizing to 360 by 320 pixels with AutoSize on: the plot narrows to 280 by 184, bars narrow to 36 pixels, and the third legend entry wraps to a second row." />
         </a>
@@ -123,7 +123,7 @@ export function renderAutoSizeGuide(
           <strong>After resizing · <code>autoSize: true</code>.</strong> Redraws inside a 360 × 320 <code>viewBox</code> with 36 px bars and 2 legend rows.
         </figcaption>
       </figure>
-      <figure class="auto-size-figure auto-size-card">
+      <figure class="auto-size-figure auto-size-card" translate="no">
         <a href="${offImage}" target="_blank" rel="noopener">
           <img src="${offImage}" width="616" height="410" alt="After resizing to 360 by 320 pixels with AutoSize off: the browser scales the original 600 by 320 viewBox and one-row legend to 60 percent with 64 pixels of empty space above and below." />
         </a>
@@ -141,7 +141,7 @@ export function renderAutoSizeGuide(
     <h2 class="panel-title">Calculate the resized chart and legend</h2>
     <div class="auto-size-split-grid">
       <div class="auto-size-copy-stack">
-        <figure class="auto-size-figure auto-size-card">
+        <figure class="auto-size-figure auto-size-card" translate="no">
           <a href="${anatomyPlotImage}" target="_blank" rel="noopener">
             <img src="${anatomyPlotImage}" width="640" height="545" alt="The 360 by 320 SVG with its 280 by 184 plot at origin 50, 24, two groups of three bars, and two centered legend rows in the 112-unit bottom margin." />
           </a>
@@ -153,7 +153,7 @@ export function renderAutoSizeGuide(
         <div class="guide-table-wrap">
           <table class="guide-table">
             <thead><tr><th scope="col">Quarter and series</th><th scope="col">Value</th><th scope="col">Plot (x, y)</th><th scope="col">Width × height</th></tr></thead>
-            <tbody>
+            <tbody translate="no">
               <tr><th scope="row">Q1 North America</th><td>50</td><td>(14, 92)</td><td>36 × 92</td></tr>
               <tr><th scope="row">Q1 Europe</th><td>25</td><td>(52, 138)</td><td>36 × 46</td></tr>
               <tr><th scope="row">Q1 Asia Pacific</th><td>75</td><td>(90, 46)</td><td>36 × 138</td></tr>
@@ -190,7 +190,7 @@ export function renderAutoSizeGuide(
       </div>
     </div>
     <div class="auto-size-split-grid">
-      <figure class="auto-size-figure auto-size-card">
+      <figure class="auto-size-figure auto-size-card" translate="no">
         <a href="${anatomyLegendImage}" target="_blank" rel="noopener">
           <img src="${anatomyLegendImage}" width="640" height="416" alt="Callout diagrams showing 112 pixels per category band yielding 36-pixel bars, the 110-pixel Pretext text-width cap for each two-line legend label, and 256 pixels available per legend row." />
         </a>
@@ -235,7 +235,7 @@ export function renderAutoSizeGuide(
       work with either setting.
     </p>
     <div class="auto-size-compare-grid">
-      <figure class="auto-size-figure auto-size-card">
+      <figure class="auto-size-figure auto-size-card" translate="no">
         <a href="${flowTriggerImage}" target="_blank" rel="noopener">
           <img src="${flowTriggerImage}" width="640" height="470" alt="Decision flow from initial render or container resize through the autoSize and ResizeObserver check to either scaling the previous viewBox or running the layout pipeline." />
         </a>
@@ -243,7 +243,7 @@ export function renderAutoSizeGuide(
           <strong>Trigger check.</strong> Resizes only recalculate when <code>autoSize</code> is enabled and a resolved dimension changes.
         </figcaption>
       </figure>
-      <figure class="auto-size-figure auto-size-card">
+      <figure class="auto-size-figure auto-size-card" translate="no">
         <a href="${flowStepsImage}" target="_blank" rel="noopener">
           <img src="${flowStepsImage}" width="640" height="470" alt="Eight-step calculation pipeline: outer size, margins, viewBox and plot, chart scales, item geometry, drawing axes and bars, Pretext legend measurement, and packing legend rows." />
         </a>
@@ -278,6 +278,7 @@ export function renderAutoSizeGuide(
   `;
 
   const demo = document.createElement('section');
+  demo.setAttribute('translate', 'no');
   demo.className = 'panel-card guide-section';
   demo.innerHTML = `
     <h2 class="panel-title">Resize the container</h2>

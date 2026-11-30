@@ -38,6 +38,7 @@ export function renderAccessibilityGuide(
 
   // Example 1: Live Keyboard Focus, Screen-Reader Announcement & Data-Table Fallback Preview
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -204,6 +205,7 @@ export function renderAccessibilityGuide(
 
   // Example 2: Static Charts (isInteractive vs isFocusable) — Live Interactive Demo
   const staticSection = document.createElement('section');
+  staticSection.setAttribute('translate', 'no');
   staticSection.className = 'panel-card guide-section';
   staticSection.id = 'static-charts';
   staticSection.innerHTML = `

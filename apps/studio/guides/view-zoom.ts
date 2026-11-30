@@ -157,6 +157,7 @@ export function renderViewZoomGuide(
   // Example 1: Custom controls and viewport lock
   // ============================================================================
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.id = 'vz-custom-controls';
   ex1.innerHTML = `
@@ -275,6 +276,7 @@ export function renderViewZoomGuide(
   // Example 2: Universal Zoom & Pan Across All 10 Chart Types
   // ============================================================================
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.id = 'vz-chart-types';
   ex2.innerHTML = `

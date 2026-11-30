@@ -44,6 +44,7 @@ export function renderCustomLayersGuide(
 
   // Live Example 1: Peak Callout & Average Band Custom Layer on <mc-line-chart>
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -256,6 +257,7 @@ export function renderCustomLayersGuide(
 
   // Live Example 2: Threshold-Aware Custom Layer
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">

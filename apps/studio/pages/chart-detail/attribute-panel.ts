@@ -8,6 +8,7 @@ import {
   buildMarkersForVirtualState,
   type ChartVirtualState
 } from '../../state/config-store';
+import { studioInterfaceText } from '../../state/interface-language';
 import { escapeHtml } from '../../utils/html';
 import { getByPath, setByPath } from '../../utils/object-path';
 import {
@@ -339,7 +340,12 @@ export function createAttributePanel(opts: {
           <span class="attr-html-badge">${escapeHtml(cleanAttrBadge)}</span>
         </div>
       `;
-      metaDiv.querySelector<HTMLElement>('.attr-config-path')!.title = spec.description;
+      const name = metaDiv.querySelector<HTMLElement>('.attr-config-path')!;
+      name.title = spec.description;
+      if (!spec.label) name.dataset.studioLiteral = '';
+      if (cleanAttrBadge !== 'config only') {
+        metaDiv.querySelector<HTMLElement>('.attr-html-badge')!.dataset.studioLiteral = '';
+      }
 
       const controlCell = document.createElement('div');
       controlCell.className = 'attr-control-cell';
@@ -511,7 +517,7 @@ export function createAttributePanel(opts: {
                   : 'Enter a valid IANA time zone, such as Europe/Berlin.';
               }
             }
-            textInput.setCustomValidity(validationMessage);
+            textInput.setCustomValidity(studioInterfaceText(validationMessage));
             if (validationMessage) {
               textInput.setAttribute('aria-invalid', 'true');
               return;
@@ -579,7 +585,9 @@ export function createAttributePanel(opts: {
       let cardHasMatches = false;
       rows.forEach((row) => {
         const visible = conditionalRows.get(row)?.(config) ?? true;
-        const matches = scopeMatches && visible && (!query || (row.dataset.searchText ?? '').includes(query));
+        const name = row.querySelector<HTMLElement>('.attr-config-path');
+        const searchText = `${row.dataset.searchText} ${name?.textContent ?? ''} ${name?.title ?? ''}`.toLowerCase();
+        const matches = scopeMatches && visible && (!query || searchText.includes(query));
         row.hidden = !matches;
         if (matches) cardHasMatches = true;
       });

@@ -89,6 +89,7 @@ export function renderChartStateGuide(
 
   // Example 1: Default Loading, Automatic Empty & mc-state-change
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.style.minWidth = '0';
   ex1.innerHTML = `
@@ -211,6 +212,7 @@ export function renderChartStateGuide(
 
   // Example 2: Custom Slots (slot="loading" and slot="empty") — Live Declarative HTML Editor
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.style.minWidth = '0';
   ex2.innerHTML = `
@@ -331,6 +333,7 @@ export function renderChartStateGuide(
 
   // Example 3: Live CSS ::part() & --mc-state-* Custom Properties
   const ex3 = document.createElement('section');
+  ex3.setAttribute('translate', 'no');
   ex3.className = 'panel-card guide-section';
   ex3.style.minWidth = '0';
   ex3.innerHTML = `

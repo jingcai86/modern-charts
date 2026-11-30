@@ -46,6 +46,7 @@ export function renderCustomLabelsGuide(
 
   // Example 1: Interactive 3-Mode Label Switcher on <mc-bar-chart>
   const ex1 = document.createElement('section');
+  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -275,6 +276,7 @@ export function renderCustomLabelsGuide(
 
   // Example 2: Shared overflow controls for axis and bar labels
   const ex2 = document.createElement('section');
+  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">
