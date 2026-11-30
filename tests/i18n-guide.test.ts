@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configureI18n, getI18nConfig } from '../src/index';
 import { GUIDES_CATALOG, renderGuidePage } from '../apps/studio/guides';
 import { createGuideNavigationGroups } from '../apps/studio/guides/navigation';
@@ -87,6 +87,19 @@ describe('Internationalization Studio guide', () => {
     expect(dates.resolveI18n().timeZone).toBe('America/Los_Angeles');
     button('dates', 'Asia/Tokyo').click();
     expect(output()).toContain('January 5, 2026');
+  });
+
+  it('refreshes the readout when a chart inherits the Studio language', async () => {
+    const { section, edit } = mount();
+    const readout = section('numbers').querySelector('.inspector-readout')!;
+    const editor = edit('numbers', (config) => { delete config.i18n.locale; });
+    const source = editor.value;
+    expect(readout.textContent).toContain('1,234.56');
+
+    configureI18n({ locale: 'de-DE' });
+
+    await vi.waitFor(() => expect(readout.textContent).toContain('1.234,56'));
+    expect(editor.value).toBe(source);
   });
 
   it('previews RTL HTML labels, translated states, and custom message edits, then resets', () => {

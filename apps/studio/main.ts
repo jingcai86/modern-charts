@@ -17,6 +17,11 @@ import { disposeOverviewPage, renderOverviewPage, writeStoredHomeTab } from './p
 import { renderChartDetailPage } from './pages/chart-detail';
 import { syncAllStoredConfigsPalette, syncAllStoredConfigsTheme } from './state/config-store';
 import {
+  initializeStudioLanguage,
+  setStudioLanguage,
+  subscribeStudioLanguageChanges
+} from './state/language';
+import {
   getGlobalPalette,
   getGlobalThemeMode,
   setGlobalPalette,
@@ -335,5 +340,17 @@ globalPaletteSelect?.addEventListener('change', () => {
   syncActiveViewPalette(setGlobalPalette(globalPaletteSelect.value));
 });
 subscribePaletteChanges(syncActiveViewPalette);
+
+const globalLanguageSelect = document.querySelector<HTMLSelectElement>('#global-language-select');
+const studioLanguage = initializeStudioLanguage();
+if (globalLanguageSelect) {
+  globalLanguageSelect.value = studioLanguage;
+  globalLanguageSelect.addEventListener('change', () => {
+    globalLanguageSelect.value = setStudioLanguage(globalLanguageSelect.value);
+  });
+  subscribeStudioLanguageChanges((language) => {
+    globalLanguageSelect.value = language;
+  });
+}
 
 handleRoute();

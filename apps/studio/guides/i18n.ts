@@ -51,17 +51,29 @@ function mountExample(container: HTMLElement, options: ExampleOptions): MCBaseCh
   const defaultConfig = () => ({ palette: getGlobalPalette(), ...structuredClone(options.config) });
   let currentConfig: Record<string, any> = defaultConfig();
 
-  const apply = (nextConfig: Record<string, any>) => {
-    // Validate before updating the chart so incomplete locale/timezone edits keep the last preview.
-    createChartI18n(nextConfig.i18n);
-    chart.config = { loading: false, layers: chart.defaultLayers, markers: [], labelMode: 'svg', ...nextConfig };
-    currentConfig = nextConfig;
-    readout.textContent = options.inspect(chart);
+  const updateReadout = () => {
+    const text = options.inspect(chart);
+    if (readout.textContent !== text) readout.textContent = text;
     if (options.localizedReadout) {
       const i18n = chart.resolveI18n();
       readout.lang = i18n.locale;
       readout.dir = i18n.direction;
     }
+  };
+  const chartContainer = chart.shadowRoot?.querySelector('[part="container"]');
+  if (chartContainer) {
+    // Global language changes refresh the chart in place. Keep its separate inspector in sync.
+    new MutationObserver(updateReadout).observe(chartContainer, {
+      attributeFilter: ['lang', 'dir']
+    });
+  }
+
+  const apply = (nextConfig: Record<string, any>) => {
+    // Validate before updating the chart so incomplete locale/timezone edits keep the last preview.
+    createChartI18n(nextConfig.i18n);
+    chart.config = { loading: false, layers: chart.defaultLayers, markers: [], labelMode: 'svg', ...nextConfig };
+    currentConfig = nextConfig;
+    updateReadout();
     options.presets.forEach((preset, index) => {
       const active = Object.entries(preset.config).every(([key, expected]) =>
         key === 'i18n'
@@ -116,6 +128,10 @@ export function renderI18nGuide(
     <p class="guide-prose">
       Use <code>config.i18n</code> to format chart numbers, percentages, and dates; translate built-in messages;
       and set text direction. These examples update only their own charts, so experimenting here keeps your application defaults intact.
+    </p>
+    <p class="guide-prose">
+      Use <strong>Language</strong> in the Studio header to preview chart messages and formatting across pages.
+      Arabic enables right-to-left chart text. Each chart can override individual settings with <code>config.i18n</code>.
     </p>
     <div class="guide-table-wrap">
       <table class="guide-table">
@@ -262,7 +278,7 @@ i18n.formatDate(new Date('2026-01-05T00:00:00Z'));
 `, 'Global defaults and shared Intl helpers'));
   const note = document.createElement('p');
   note.className = 'guide-prose';
-  note.textContent = 'Messages use {{name}} placeholders. ChartMessages lists every supported key. Translate user-provided titles, categories, series names, and units in your application. Locale selection formats values; it does not automatically translate chart content or the Studio interface, choose a currency, or enable RTL.';
+  note.textContent = 'Messages use {{name}} placeholders. ChartMessages lists every supported key. Translate titles, categories, series names, and units in your application. Set the direction for right-to-left text and pass a currency code when formatting money.';
   reference.appendChild(note);
   container.appendChild(reference);
   return [numbers, dates, rtl];

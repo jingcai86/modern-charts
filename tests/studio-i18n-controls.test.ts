@@ -56,9 +56,10 @@ describe('Studio chart internationalization controls', () => {
     const locale = control('i18n.locale');
     const timeZone = control('i18n.timeZone');
     const direction = control('i18n.direction');
-    expect(locale.value).toBe('en-US');
+    expect(locale.value).toBe('');
+    expect((locale as HTMLInputElement).placeholder).toBe('Studio language');
     expect(timeZone.value).toBe('');
-    expect(direction.value).toBe('ltr');
+    expect(direction.value).toBe('');
     expect(getByPath(config, 'i18n')).toBeUndefined();
     expect(onConfigChanged).not.toHaveBeenCalled();
 
@@ -105,8 +106,11 @@ describe('Studio chart internationalization controls', () => {
     expect(getByPath(config, 'i18n')).not.toHaveProperty('locale');
     expect(getByPath(config, 'i18n.direction')).toBe('rtl');
     panel.syncAllControls();
-    expect(locale.value).toBe('en-US');
+    expect(locale.value).toBe('');
     expect(timeZone.value).toBe('');
     expect(direction.value).toBe('rtl');
+    direction.value = '';
+    direction.dispatchEvent(new Event('change'));
+    expect(getByPath(config, 'i18n')).not.toHaveProperty('direction');
   });
 });

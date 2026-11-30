@@ -237,7 +237,8 @@ export function createAttributePanel(opts: {
       }
     } else if (
       spec.configPath === 'i18n.locale' ||
-      spec.configPath === 'i18n.timeZone'
+      spec.configPath === 'i18n.timeZone' ||
+      spec.configPath === 'i18n.direction'
     ) {
       const value = String(rawVal).trim();
       if (value) {
@@ -489,6 +490,7 @@ export function createAttributePanel(opts: {
         const textInput = document.createElement('input');
         textInput.type = 'text';
         textInput.value = String(currentVal ?? '');
+        if (spec.configPath === 'i18n.locale') textInput.placeholder = 'Studio language';
 
         textInput.addEventListener('input', () => {
           const isLocale = spec.configPath === 'i18n.locale';
