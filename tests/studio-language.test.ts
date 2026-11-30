@@ -20,9 +20,12 @@ function chooseLanguage(locale: string): void {
   languageSelect.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-function route(hash: string): void {
-  history.replaceState(null, '', hash);
-  window.dispatchEvent(new Event('hashchange'));
+async function route(hash: string): Promise<void> {
+  if (window.location.hash === hash) return;
+  await new Promise<void>((resolve) => {
+    window.addEventListener('hashchange', () => resolve(), { once: true });
+    window.location.hash = hash;
+  });
 }
 
 async function waitForChart(selector: string) {
@@ -57,7 +60,7 @@ beforeAll(async () => {
   languageSelect = document.querySelector<HTMLSelectElement>('#global-language-select')!;
   initialMarkupLanguage = languageSelect.value;
   localStorage.clear();
-  history.replaceState(null, '', '#/');
+  await route('#/');
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.stubGlobal('IntersectionObserver', class StudioPreviewObserver {
     constructor(callback: IntersectionObserverCallback) {
@@ -70,9 +73,9 @@ beforeAll(async () => {
   await import('../apps/studio/main');
 }, 45_000);
 
-afterEach(() => {
+afterEach(async () => {
   chooseLanguage('en-US');
-  if (window.location.hash !== '#/') route('#/');
+  await route('#/');
 });
 
 afterAll(() => {
@@ -161,9 +164,11 @@ it('updates mounted chart language and direction across overview, detail, and gu
   expect(overview.shadowRoot?.querySelector('.mc-chart-svg')?.getAttribute('lang')).toBe('ar-EG');
   expect(localStorage.getItem(STUDIO_LANGUAGE_STORAGE_KEY)).toBe('ar-EG');
 
-  route('#/chart/bar');
+  await route('#/chart/bar');
   const detail = await waitForChart('#detail-chart-stage mc-bar-chart');
   expect(detail.resolveI18n()).toMatchObject({ locale: 'ar-EG', direction: 'rtl' });
+  expect(detail.shadowRoot?.querySelector('.mc-chart-container')?.getAttribute('dir')).toBe('rtl');
+  expect(detail.shadowRoot?.querySelector('.mc-chart-svg')?.getAttribute('lang')).toBe('ar-EG');
   expect(document.querySelector('.global-controls #global-language-select')).toBe(languageSelect);
   const editor = document.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
   editor.value += '\n// unfinished edit';
@@ -178,7 +183,7 @@ it('updates mounted chart language and direction across overview, detail, and gu
     createChartI18n().messages.tableValue, createChartI18n().messages.tableSummary
   ]);
 
-  route('#/guide/themes');
+  await route('#/guide/themes');
   const guide = await waitForChart('#guide-theme-bar mc-bar-chart');
   expect(guide.resolveI18n()).toMatchObject({ locale: 'fr-FR', direction: 'ltr' });
   expect(languageSelect.value).toBe('fr-FR');
@@ -186,7 +191,7 @@ it('updates mounted chart language and direction across overview, detail, and gu
 }, 15_000);
 
 it('synchronizes language across tabs without replacing a chart or its custom i18n', async () => {
-  route('#/chart/bar');
+  await route('#/chart/bar');
   const detail = await waitForChart('#detail-chart-stage mc-bar-chart');
   const editor = document.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
   const overrides = {
@@ -223,7 +228,7 @@ it('synchronizes language across tabs without replacing a chart or its custom i1
 }, 15_000);
 
 it('preserves explicit overrides and editor state on the internationalization guide', async () => {
-  route('#/guide/i18n');
+  await route('#/guide/i18n');
   const rtlExample = await waitForChart('#i18n-rtl mc-pie-chart');
   const editor = document.querySelector<HTMLTextAreaElement>('#i18n-rtl textarea')!;
   const before = editor.value;
