@@ -64,6 +64,7 @@ jobs:
         run: node --test .github/scripts/*.test.mjs
 
       - name: Run unit & integration tests with coverage
+        if: matrix.node-version == 22
         run: npm run test:coverage
 
       - name: Post Coverage, Web Guidance & AI Context PR Comment
@@ -81,6 +82,21 @@ jobs:
 
       - name: Build library
         run: npm run build
+
+      - name: Verify built package imports on Node.js 20
+        if: matrix.node-version == 20
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          for (const [subpath, target] of Object.entries(pkg.exports)) {
+            if (target?.import) {
+              const specifier = subpath === '.' ? pkg.name : pkg.name + subpath.slice(1);
+              await import(specifier);
+            }
+          }
+          NODE
 
       - name: Verify bundle size limits (PR)
         id: size-limit
