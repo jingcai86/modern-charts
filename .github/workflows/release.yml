@@ -1,4 +1,4 @@
-name: Publish to npm & Pages (follows package.json)
+name: Publish to npm, GitHub Packages & Pages (follows package.json)
 
 on:
   push:
@@ -19,7 +19,7 @@ on:
           - alpha
           - beta
       dry_run:
-        description: 'Dry run (pack & verify without publishing to npm)'
+        description: 'Dry run (pack and verify both packages without publishing)'
         required: false
         default: false
         type: boolean
@@ -69,8 +69,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      packages: write
       id-token: write
+    outputs:
+      dist_tag: ${{ steps.meta.outputs.dist_tag }}
+      tarball: ${{ steps.pack.outputs.tarball }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -150,6 +152,15 @@ jobs:
           TARBALL=$(npm pack)
           echo "tarball=${TARBALL}" >> "$GITHUB_OUTPUT"
 
+      - name: Upload tarball for GitHub Packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-package
+          path: ${{ steps.pack.outputs.tarball }}
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
       - name: Publish to npm registry (OIDC Trusted Publishing)
         if: ${{ inputs.dry_run != true }}
         run: |
@@ -171,6 +182,47 @@ jobs:
           generate_release_notes: false
           draft: false
           prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+
+  publish-github-packages:
+    name: Publish to GitHub Packages
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Download the release tarball
+        uses: actions/download-artifact@v8
+        with:
+          name: release-package
+          path: github-package
+
+      - name: Set up Node.js for GitHub Packages
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          package-manager-cache: false
+
+      - name: Scope the package and link it to this repository
+        working-directory: github-package
+        env:
+          RELEASE_TARBALL: ${{ needs.publish.outputs.tarball }}
+        run: |
+          tar -xzf "$RELEASE_TARBALL"
+          cd package
+          npm pkg set \
+            "name=@${GITHUB_REPOSITORY_OWNER,,}/modern-charts" \
+            "repository.url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" \
+            "publishConfig.registry=https://npm.pkg.github.com"
+          npm pkg delete publishConfig.access
+
+      - name: Publish scoped package
+        working-directory: github-package/package
+        env:
+          NODE_AUTH_TOKEN: ${{ inputs.dry_run != true && secrets.GITHUB_TOKEN || '' }}
+          DIST_TAG: ${{ needs.publish.outputs.dist_tag }}
+          DRY_RUN: ${{ inputs.dry_run == true }}
+        run: npm publish --ignore-scripts --no-provenance --tag "$DIST_TAG" --dry-run="$DRY_RUN"
 
   deploy-pages:
     name: Deploy Demo to GitHub Pages
