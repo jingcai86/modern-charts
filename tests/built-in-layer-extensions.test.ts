@@ -708,7 +708,7 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(barMark(chart, 'Q3').getAttribute('tabindex')).toBe('0');
   });
 
-  it('registers the Layers guide under id "layers" with 6 concept tabs, exclusive expandable sections, and all 10 charts in the built-in keys table', () => {
+  it('registers the Layers guide under id "layers" with left-rail vertical tabs (Reference + Use Cases), no nested accordions, and keys + context API in one Reference tab', () => {
     expect(GUIDES_CATALOG.some((g) => g.id === 'layers')).toBe(true);
     expect(GUIDES_CATALOG.some((g) => (g.id as string) === 'custom-layers')).toBe(false);
 
@@ -718,36 +718,33 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     const mounted = renderCustomLayersGuide(container, 'light');
     expect(mounted.length).toBeGreaterThanOrEqual(6);
 
+    const tablist = container.querySelector<HTMLElement>('[role="tablist"]')!;
+    expect(tablist.getAttribute('aria-orientation')).toBe('vertical');
+
+    const groupLabels = Array.from(
+      tablist.querySelectorAll<HTMLElement>('.layers-vtab-group-label')
+    ).map((el) => el.textContent);
+    expect(groupLabels).toEqual(['Reference', 'Use Cases']);
+
     const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panels = Array.from(container.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
     expect(tabs.map((t) => t.dataset.layersTab)).toEqual([
-      'overview',
+      'reference',
       'extend',
       'replace',
       'overlays',
-      'html-stream',
-      'reference'
+      'html-stream'
     ]);
-    expect(panels.length).toBe(6);
+    expect(panels.length).toBe(5);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(panels[0].hidden).toBe(false);
     expect(panels[1].getAttribute('hidden')).toBe('until-found');
 
-    // Exclusive accordion sections inside each tab (no headings inside <summary>)
-    const overviewAccordions = Array.from(
-      panels[0].querySelectorAll<HTMLDetailsElement>('details.layers-accordion-item')
-    );
-    expect(overviewAccordions.length).toBe(3);
-    expect(overviewAccordions.every((d) => d.getAttribute('name') === 'layers-accordion-overview')).toBe(true);
-    expect(overviewAccordions[0].open).toBe(true);
-    expect(overviewAccordions[1].open).toBe(false);
-    expect(container.querySelectorAll('summary h1, summary h2, summary h3, summary h4').length).toBe(0);
+    // No nested accordions inside tabs
+    expect(container.querySelectorAll('details').length).toBe(0);
 
-    // Built-in Layer Keys table captures all 10 chart tags and key layer names
-    const keysTable = container.querySelector<HTMLTableElement>(
-      'table.layers-table'
-    )!;
-    const keysText = keysTable.textContent ?? '';
+    // Reference tab combines Built-in Layer Keys (all 10 charts) and Context API tables
+    const refText = panels[0].textContent ?? '';
     for (const tag of [
       'mc-bar-chart',
       'mc-line-chart',
@@ -760,22 +757,29 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
       'mc-treemap-chart',
       'mc-sunburst-chart'
     ]) {
-      expect(keysText).toContain(tag);
+      expect(refText).toContain(tag);
     }
     for (const key of ['outerLabels', 'arcLinkLabels', 'pointLabels', 'valueArc', 'trendline', 'tiles']) {
-      expect(keysText).toContain(key);
+      expect(refText).toContain(key);
     }
+    expect(refText).toContain('Context API Reference');
+    expect(refText).toContain('ctx.layerName');
+    expect(refText).toContain('ctx.items');
 
-    // Switching tabs updates aria-selected and reveals the selected panel
+    // Switching tabs with click & ArrowDown updates aria-selected and reveals the selected panel
     tabs[1].click();
     expect(tabs[0].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(panels[1].hidden).toBe(false);
     expect(panels[0].getAttribute('hidden')).toBe('until-found');
 
+    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+    expect(panels[2].hidden).toBe(false);
+
     // Find-in-page beforematch switches to matching panel
-    panels[5].dispatchEvent(new Event('beforematch', { bubbles: true }));
-    expect(tabs[5].getAttribute('aria-selected')).toBe('true');
-    expect(panels[5].hidden).toBe(false);
+    panels[4].dispatchEvent(new Event('beforematch', { bubbles: true }));
+    expect(tabs[4].getAttribute('aria-selected')).toBe('true');
+    expect(panels[4].hidden).toBe(false);
   });
 });

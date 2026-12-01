@@ -6,97 +6,56 @@ import type {
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
 import {
-  createLayerExtensionApiDetailsContent,
-  createLayerExtensionCopyableContent,
-  createLayerExtensionLiveContent
+  createLayerExtensionApiDetailsCard,
+  createLayerExtensionLiveCard
 } from './custom-layers-extension';
 import {
-  createBuiltInLayerKeysTableContent,
-  createCustomOverlayModesContent,
-  createDeclarativeHtmlReferenceContent,
-  createExtensionContextReferenceContent,
-  createPipelineConceptContent,
-  createRenderContextReferenceContent,
-  createReplacementTradeoffsContent,
-  createRuntimeLayerControlContent
+  createBuiltInLayerKeysCard,
+  createContextApiReferenceCard,
+  createCustomOverlayModesCard,
+  createDeclarativeHtmlReferenceCard,
+  createPipelineConceptCard,
+  createReplacementTradeoffsCard,
+  createRuntimeLayerControlCard
 } from './custom-layers-reference';
 import { appendLayerReplacementExample } from './custom-layers-replacement';
 import { appendHtmlLayerExample } from './custom-layers-stream';
 import { createLiveConfigEditor } from './shared';
 
 type LayersGuideTabId =
-  | 'overview'
+  | 'reference'
   | 'extend'
   | 'replace'
   | 'overlays'
-  | 'html-stream'
-  | 'reference';
-
-interface AccordionItemSpec {
-  title: string;
-  subtitle?: string;
-  open?: boolean;
-  content: HTMLElement;
-}
+  | 'html-stream';
 
 interface LayersTabSpec {
   id: LayersGuideTabId;
+  group: 'reference' | 'use-cases';
   label: string;
-  intro: string;
-  items: AccordionItemSpec[];
+  cards: HTMLElement[];
 }
 
 const LAYERS_TAB_STORAGE_KEY = 'modern-charts-studio-layers-guide-tab';
 const VALID_LAYERS_TAB_IDS: readonly LayersGuideTabId[] = [
-  'overview',
+  'reference',
   'extend',
   'replace',
   'overlays',
-  'html-stream',
-  'reference'
+  'html-stream'
 ];
-
-let exclusiveDetailsFallbackInstalled = false;
-
-function ensureExclusiveDetailsFallback(): void {
-  if (
-    exclusiveDetailsFallbackInstalled ||
-    typeof HTMLDetailsElement === 'undefined' ||
-    Object.hasOwn(HTMLDetailsElement.prototype, 'name')
-  ) {
-    return;
-  }
-  exclusiveDetailsFallbackInstalled = true;
-  document.addEventListener(
-    'toggle',
-    (event) => {
-      const target = event.target;
-      if (
-        !(target instanceof HTMLDetailsElement) ||
-        !target.open ||
-        !target.hasAttribute('name')
-      ) {
-        return;
-      }
-      const groupName = target.getAttribute('name');
-      if (!groupName) return;
-      const selector = `details[name="${CSS.escape(groupName)}"]`;
-      for (const other of document.querySelectorAll<HTMLDetailsElement>(selector)) {
-        if (other !== target) other.open = false;
-      }
-    },
-    { capture: true }
-  );
-}
 
 function readStoredLayersTab(): LayersGuideTabId {
   try {
-    const saved = localStorage.getItem(LAYERS_TAB_STORAGE_KEY) as LayersGuideTabId | null;
-    if (saved && VALID_LAYERS_TAB_IDS.includes(saved)) return saved;
+    const saved = localStorage.getItem(LAYERS_TAB_STORAGE_KEY);
+    if (saved === 'overview') return 'reference';
+    if (saved && VALID_LAYERS_TAB_IDS.includes(saved as LayersGuideTabId)) {
+      return saved as LayersGuideTabId;
+    }
   } catch {
     // Use default tab when storage is unavailable
   }
-  return 'overview';
+  return 'reference';
 }
 
 function writeStoredLayersTab(tabId: LayersGuideTabId): void {
@@ -123,62 +82,20 @@ function resizeChartsIn(container: ParentNode): void {
   }
 }
 
-function createAccordionGroup(
-  tabId: LayersGuideTabId,
-  items: readonly AccordionItemSpec[]
-): HTMLElement {
-  const group = document.createElement('div');
-  group.className = 'layers-accordion';
-  const groupName = `layers-accordion-${tabId}`;
-
-  items.forEach((item, index) => {
-    const details = document.createElement('details');
-    details.className = 'layers-accordion-item';
-    details.setAttribute('name', groupName);
-    if (item.open ?? index === 0) {
-      details.open = true;
-    }
-
-    const summary = document.createElement('summary');
-    summary.className = 'layers-accordion-summary';
-
-    const titleSpan = document.createElement('span');
-    titleSpan.className = 'layers-accordion-title';
-    titleSpan.textContent = item.title;
-    summary.append(titleSpan);
-
-    if (item.subtitle) {
-      const subSpan = document.createElement('span');
-      subSpan.className = 'layers-accordion-subtitle';
-      subSpan.textContent = item.subtitle;
-      summary.append(subSpan);
-    }
-
-    details.append(summary, item.content);
-    details.addEventListener('toggle', () => {
-      if (details.open) {
-        resizeChartsIn(details);
-      }
-    });
-    group.append(details);
-  });
-
-  return group;
-}
-
-function createOrderOverlayContent(
+function createOrderOverlayCard(
   themeMode: ThemeModePreference
-): { content: HTMLElement; chart: MCBaseChart<any> } {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
+): { card: HTMLElement; chart: MCBaseChart<any> } {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
     <div class="panel-header">
       <div>
-        <p class="guide-prose" style="margin:0;">
+        <h2 class="panel-title">Control Layer Z-Order: Reference Band &amp; Peak Callout</h2>
+        <p class="guide-prose" style="margin:4px 0 0;">
           Put a named custom layer before or after a built-in key in <code>chart.config.layers</code> to control what draws on top.
           Use the position buttons to move the reference band and peak callout above or behind the line.
         </p>
-        <p class="guide-prose" style="margin:6px 0 0;">
+        <p class="guide-prose" style="margin:4px 0 0;">
           The callback reads <code>ctx.data</code> to find the series mean and peak, positions both with <code>ctx.xScale</code> / <code>ctx.yScale</code>, and renders the callout with <code>ctx.renderLabel()</code>.
         </p>
       </div>
@@ -290,7 +207,7 @@ function createOrderOverlayContent(
   };
 
   const chart1 = document.createElement('mc-line-chart') as MCBaseChart<any>;
-  wrap.querySelector('#guide-custom-layer-chart-1')!.appendChild(chart1);
+  section.querySelector('#guide-custom-layer-chart-1')!.appendChild(chart1);
 
   let customPosition: 'front' | 'back' | 'hidden' = 'front';
   const buildLayers1 = (pos: 'front' | 'back' | 'hidden') => {
@@ -330,11 +247,11 @@ function createOrderOverlayContent(
       applyChart1Config(nextCfg);
     }
   });
-  wrap.querySelector('#guide-custom-layer-code-1')!.appendChild(editor1.element);
+  section.querySelector('#guide-custom-layer-code-1')!.appendChild(editor1.element);
 
-  const btnFront = wrap.querySelector<HTMLButtonElement>('#btn-layer-pos-front')!;
-  const btnBack = wrap.querySelector<HTMLButtonElement>('#btn-layer-pos-back')!;
-  const btnToggle = wrap.querySelector<HTMLButtonElement>('#btn-layer-toggle')!;
+  const btnFront = section.querySelector<HTMLButtonElement>('#btn-layer-pos-front')!;
+  const btnBack = section.querySelector<HTMLButtonElement>('#btn-layer-pos-back')!;
+  const btnToggle = section.querySelector<HTMLButtonElement>('#btn-layer-toggle')!;
 
   const syncButtons = () => {
     btnFront.className = customPosition === 'front' ? 'btn-primary' : '';
@@ -356,15 +273,16 @@ function createOrderOverlayContent(
     updateOrder1(customPosition === 'hidden' ? 'front' : 'hidden');
   });
 
-  return { content: wrap, chart: chart1 };
+  return { card: section, chart: chart1 };
 }
 
-function createThresholdOverlayContent(
+function createThresholdOverlayCard(
   themeMode: ThemeModePreference
-): { content: HTMLElement; chart: MCBaseChart<any> } {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
+): { card: HTMLElement; chart: MCBaseChart<any> } {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">Threshold-Aware Overlay: SLA Breach Badges</h2>
     <p class="guide-prose">
       When a chart configures <code>markers</code> with a threshold <code>condition</code>, any custom layer placed after <code>'bars'</code> can read <code>ctx.thresholds.matchedItems</code> to draw floating alerts directly above every matched bar.
     </p>
@@ -408,7 +326,7 @@ function createThresholdOverlayContent(
   };
 
   const chart2 = document.createElement('mc-bar-chart') as MCBaseChart<any>;
-  wrap.querySelector('#guide-custom-layer-chart-2')!.appendChild(chart2);
+  section.querySelector('#guide-custom-layer-chart-2')!.appendChild(chart2);
 
   const initialCfg2 = {
     data: barData,
@@ -452,178 +370,99 @@ function createThresholdOverlayContent(
       applyChart2Config(nextCfg);
     }
   });
-  wrap.querySelector('#guide-custom-layer-code-2')!.appendChild(editor2.element);
+  section.querySelector('#guide-custom-layer-code-2')!.appendChild(editor2.element);
 
-  return { content: wrap, chart: chart2 };
+  return { card: section, chart: chart2 };
 }
 
 export function renderCustomLayersGuide(
   container: HTMLElement,
   themeMode: ThemeModePreference
 ): MCBaseChart<any>[] {
-  ensureExclusiveDetailsFallback();
   const mounted: MCBaseChart<any>[] = [];
 
-  // Build live example content for each concept tab
-  const extendLive = createLayerExtensionLiveContent(themeMode);
+  const extendLive = createLayerExtensionLiveCard(themeMode);
   mounted.push(extendLive.chart);
 
   const replaceHost = document.createElement('div');
-  replaceHost.className = 'layers-accordion-body';
   mounted.push(...appendLayerReplacementExample(replaceHost, themeMode));
+  const replaceCard = replaceHost.firstElementChild as HTMLElement;
 
-  const orderOverlay = createOrderOverlayContent(themeMode);
+  const orderOverlay = createOrderOverlayCard(themeMode);
   mounted.push(orderOverlay.chart);
 
-  const thresholdOverlay = createThresholdOverlayContent(themeMode);
+  const thresholdOverlay = createThresholdOverlayCard(themeMode);
   mounted.push(thresholdOverlay.chart);
 
   const htmlStreamHost = document.createElement('div');
-  htmlStreamHost.className = 'layers-accordion-body';
   mounted.push(appendHtmlLayerExample(htmlStreamHost, themeMode));
+  const htmlStreamCard = htmlStreamHost.firstElementChild as HTMLElement;
 
   const tabSpecs: LayersTabSpec[] = [
     {
-      id: 'overview',
-      label: 'Overview & Keys',
-      intro:
-        'Start here to see how the back-to-front layer pipeline works and browse every built-in layer key across all 10 charts. Expand one section at a time below.',
-      items: [
-        {
-          title: 'How the Layer Pipeline Works',
-          subtitle: 'Extend vs. replace vs. overlay vs. HTML',
-          open: true,
-          content: createPipelineConceptContent()
-        },
-        {
-          title: 'Built-in Layer Keys by Chart',
-          subtitle: 'All 10 charts in default paint order + ctx.items types',
-          content: createBuiltInLayerKeysTableContent()
-        },
-        {
-          title: 'Inspecting & Mutating Active Layers at Runtime',
-          subtitle: 'defaultLayers, getActiveLayers(), appendLayer(), removeLayer()',
-          content: createRuntimeLayerControlContent()
-        }
+      id: 'reference',
+      group: 'reference',
+      label: 'Overview & API',
+      cards: [
+        createPipelineConceptCard(),
+        createBuiltInLayerKeysCard(),
+        createContextApiReferenceCard(),
+        createRuntimeLayerControlCard()
       ]
     },
     {
       id: 'extend',
-      label: 'Extend Layers',
-      intro:
-        'Use <code>config.layerExtensions</code> or <code>chart.extendLayer()</code> to augment a named built-in layer with typed computed items and marks while keeping keyed transitions, tooltips, keyboard focus, and selection.',
-      items: [
-        {
-          title: 'Live Example: Outline Bars at or Above 75',
-          subtitle: 'Interactive preview + live config editor',
-          open: true,
-          content: extendLive.content
-        },
-        {
-          title: 'Complete Copyable Example (HTML + ESM)',
-          subtitle: 'Standalone <mc-bar-chart> module snippet',
-          content: createLayerExtensionCopyableContent()
-        },
-        {
-          title: 'Extension APIs, Chaining & Lifecycle Details',
-          subtitle: 'Array chaining, extendLayer(), <mc-chart-layer>.extension, mark vs. group',
-          content: createLayerExtensionApiDetailsContent()
-        }
+      group: 'use-cases',
+      label: 'Extend Built-in Layers',
+      cards: [
+        extendLive.card,
+        createLayerExtensionApiDetailsCard()
       ]
     },
     {
       id: 'replace',
-      label: 'Replace Layers',
-      intro:
-        'Swap a built-in layer key for your own JavaScript renderer or <code>&lt;mc-custom-layer&gt;</code> when you want to draw that entire layer from scratch.',
-      items: [
-        {
-          title: 'Live Example: Replace the Grid (JavaScript vs. Declarative HTML)',
-          subtitle: 'Side-by-side comparison using shared plot scales',
-          open: true,
-          content: replaceHost
-        },
-        {
-          title: 'Replacement Rules & Trade-offs',
-          subtitle: 'When replacing fits vs. when layerExtensions is safer',
-          content: createReplacementTradeoffsContent()
-        }
+      group: 'use-cases',
+      label: 'Replace Built-in Layers',
+      cards: [
+        replaceCard,
+        createReplacementTradeoffsCard()
       ]
     },
     {
       id: 'overlays',
+      group: 'use-cases',
       label: 'Custom Overlays',
-      intro:
-        'Insert standalone custom layers before or after built-in keys for chart-level annotations like reference bands, peak callouts, and threshold alerts.',
-      items: [
-        {
-          title: 'Control Layer Z-Order: Reference Band & Peak Callout',
-          subtitle: 'Move a custom layer above, behind, or out of the stack',
-          open: true,
-          content: orderOverlay.content
-        },
-        {
-          title: 'Threshold-Aware Overlay: SLA Breach Badges',
-          subtitle: 'Read ctx.thresholds.matchedItems above built-in bars',
-          content: thresholdOverlay.content
-        },
-        {
-          title: 'Custom Layer Return Modes & Relative Ordering',
-          subtitle: 'layerGroup mutation, SVGElement return, order="before:|after:"',
-          content: createCustomOverlayModesContent()
-        }
+      cards: [
+        orderOverlay.card,
+        thresholdOverlay.card,
+        createCustomOverlayModesCard()
       ]
     },
     {
       id: 'html-stream',
+      group: 'use-cases',
       label: 'HTML & Streaming',
-      intro:
-        'Compose layers declaratively with <code>&lt;mc-chart-layer&gt;</code> and <code>&lt;mc-custom-layer&gt;</code>, or stream layer fragments progressively as they arrive.',
-      items: [
-        {
-          title: 'Live Example: Stream Layers from HTML',
-          subtitle: 'Append complete layer fragments into a mounted chart',
-          open: true,
-          content: htmlStreamHost
-        },
-        {
-          title: 'Declarative Coordinate Attributes & chart.streamLayers()',
-          subtitle: 'data-x, data-y, percentages, <mc-label>, programmatic streaming',
-          content: createDeclarativeHtmlReferenceContent()
-        }
-      ]
-    },
-    {
-      id: 'reference',
-      label: 'Context API',
-      intro:
-        'Complete reference of properties and helper methods passed to custom layer renderers and built-in layer extension callbacks.',
-      items: [
-        {
-          title: 'ChartRenderContext Reference',
-          subtitle: 'Scales, dimensions, theme, i18n, D3, labels, events, tooltips',
-          open: true,
-          content: createRenderContextReferenceContent()
-        },
-        {
-          title: 'BuiltInLayerExtensionContext & RenderedLayerItem Reference',
-          subtitle: 'ctx.layerName, ctx.items, item, mark, group, index',
-          content: createExtensionContextReferenceContent()
-        }
+      cards: [
+        htmlStreamCard,
+        createDeclarativeHtmlReferenceCard()
       ]
     }
   ];
 
-  const shell = document.createElement('section');
-  shell.className = 'layers-guide-shell';
-  shell.setAttribute('aria-label', 'Layers documentation');
+  const layout = document.createElement('div');
+  layout.className = 'layers-guide-layout';
+
+  const sidebar = document.createElement('aside');
+  sidebar.className = 'layers-sidebar';
+  sidebar.setAttribute('aria-label', 'Layers topics');
 
   const tablist = document.createElement('div');
-  tablist.className = 'overview-tablist';
+  tablist.className = 'layers-vtablist';
   tablist.id = 'guide-layers-tablist';
   tablist.setAttribute('role', 'tablist');
-  tablist.setAttribute('focusgroup', 'tablist nomemory');
-  tablist.setAttribute('aria-label', 'Layers guide topics');
+  tablist.setAttribute('aria-orientation', 'vertical');
+  tablist.setAttribute('focusgroup', 'tablist block nomemory');
+  tablist.setAttribute('aria-label', 'Layers guide sections');
 
   const tabpanels = document.createElement('div');
   tabpanels.className = 'overview-tabpanels';
@@ -638,13 +477,26 @@ export function renderCustomLayersGuide(
   }
   const tabEntries = new Map<LayersGuideTabId, MountedLayersTab>();
 
+  let lastGroup: LayersTabSpec['group'] | null = null;
   for (const spec of tabSpecs) {
+    if (spec.group !== lastGroup) {
+      const groupLabel = document.createElement('span');
+      groupLabel.className =
+        lastGroup === null
+          ? 'layers-vtab-group-label'
+          : 'layers-vtab-group-label layers-vtab-group-label--spaced';
+      groupLabel.setAttribute('role', 'presentation');
+      groupLabel.textContent = spec.group === 'reference' ? 'Reference' : 'Use Cases';
+      tablist.append(groupLabel);
+      lastGroup = spec.group;
+    }
+
     const isSelected = spec.id === activeTabId;
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = `layers-tab-${spec.id}`;
-    btn.className = 'overview-tab';
+    btn.className = 'layers-vtab';
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(isSelected));
     btn.tabIndex = isSelected ? 0 : -1;
@@ -664,13 +516,7 @@ export function renderCustomLayersGuide(
 
     const body = document.createElement('div');
     body.className = 'layers-tab-body';
-
-    const intro = document.createElement('p');
-    intro.className = 'layers-tab-intro';
-    intro.innerHTML = spec.intro;
-
-    const accordion = createAccordionGroup(spec.id, spec.items);
-    body.append(intro, accordion);
+    body.append(...spec.cards);
     panel.append(body);
     tabpanels.append(panel);
 
@@ -702,9 +548,9 @@ export function renderCustomLayersGuide(
     entry.btn.addEventListener('click', () => selectTab(entry.spec.id));
     entry.btn.addEventListener('keydown', (e) => {
       let targetIdx: number | null = null;
-      if (e.key === 'ArrowRight') {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         targetIdx = (idx + 1) % orderedEntries.length;
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
         targetIdx = (idx - 1 + orderedEntries.length) % orderedEntries.length;
       } else if (e.key === 'Home') {
         targetIdx = 0;
@@ -723,8 +569,9 @@ export function renderCustomLayersGuide(
     });
   });
 
-  shell.append(tablist, tabpanels);
-  container.append(shell);
+  sidebar.append(tablist);
+  layout.append(sidebar, tabpanels);
+  container.append(layout);
 
   return mounted;
 }

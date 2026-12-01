@@ -91,10 +91,11 @@ function renderKeyChips(
   return `<div class="layers-key-list">${[...defaults, ...extras].join('')}</div>`;
 }
 
-export function createPipelineConceptContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
+export function createPipelineConceptCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">How the Layer Pipeline Works</h2>
     <p class="guide-prose">
       Every chart renders a sequence of named SVG <code>&lt;g class="mc-layer"&gt;</code> groups from back to front—later layers paint over earlier ones.
       All built-in layers, extensions, and custom layers share the same computed dimensions, scales (<code>ctx.xScale</code> / <code>ctx.yScale</code>), theme, localization (<code>ctx.i18n</code>), and Pretext label engine.
@@ -118,12 +119,12 @@ export function createPipelineConceptContent(): HTMLElement {
       </div>
     </div>
   `;
-  return wrap;
+  return section;
 }
 
-export function createBuiltInLayerKeysTableContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
+export function createBuiltInLayerKeysCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
   const rowsHtml = BUILT_IN_LAYER_KEYS.map(
     (row) => `
       <tr>
@@ -133,7 +134,8 @@ export function createBuiltInLayerKeysTableContent(): HTMLElement {
       </tr>`
   ).join('');
 
-  wrap.innerHTML = `
+  section.innerHTML = `
+    <h2 class="panel-title">Built-in Layer Keys by Chart</h2>
     <p class="guide-prose">
       Use any built-in layer key below in <code>chart.config.layers</code>, <code>chart.config.layerExtensions</code>, <code>chart.extendLayer(key, fn)</code>, or <code>&lt;mc-chart-layer name="…"&gt;</code>.
       Keys are listed in each chart’s default back-to-front paint order.
@@ -157,128 +159,37 @@ export function createBuiltInLayerKeysTableContent(): HTMLElement {
       <li><strong>Radar polygons key:</strong> Radar’s polygon layer key is <code>layers</code> (not <code>polygons</code>), matching Nivo’s naming convention.</li>
     </ul>
   `;
-  return wrap;
+  return section;
 }
 
-export function createRuntimeLayerControlContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
+export function createContextApiReferenceCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">Context API Reference</h2>
     <p class="guide-prose">
-      Every chart element exposes helper methods to inspect or update its layer pipeline at runtime without guessing internal state:
+      Every custom layer renderer receives a <code>ChartRenderContext</code>. Built-in layer extensions receive a <code>BuiltInLayerExtensionContext</code>, which adds <code>ctx.layerName</code> and typed <code>ctx.items</code>.
     </p>
-    <ul class="layers-note-list">
-      <li><code>chart.defaultLayers</code> — returns the chart’s built-in default layer keys in paint order.</li>
-      <li><code>chart.getActiveLayers()</code> — returns the resolved sequence of layer names currently painted (including custom layers and auto-inserted <code>markers</code>).</li>
-      <li><code>chart.appendLayer(layer)</code> / <code>chart.removeLayer(name)</code> — add or remove a layer dynamically and re-render.</li>
-      <li><strong>Explicit <code>layers</code> vs. auto-inserted <code>markers</code>:</strong> When you leave <code>config.layers</code> unset, adding <code>config.markers</code> automatically inserts <code>'markers'</code> before <code>'labels'</code> / <code>'legends'</code>. Once you pass an explicit <code>config.layers</code> array, include <code>'markers'</code> wherever you want markers to sit in the stack.</li>
-    </ul>
-  `;
-  wrap.append(
-    createCodeBlock(
-      `// Inspect default vs. active layer keys at runtime
-console.log(chart.defaultLayers);    // ['grid', 'axes', 'bars', 'markers', 'labels', 'legends']
-console.log(chart.getActiveLayers());
-
-// Append a custom annotation layer on top, or remove a built-in layer
-chart.appendLayer({ name: 'badge', render: (ctx) => { /* ... */ } });
-chart.removeLayer('grid');`,
-      'Runtime Layer Inspection & Mutation'
-    )
-  );
-  return wrap;
-}
-
-export function createReplacementTradeoffsContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
-    <p class="guide-prose">
-      Replacing a built-in key in <code>chart.config.layers</code> skips that built-in renderer completely and gives you a blank <code>ctx.layerGroup</code> in that exact z-order slot.
-    </p>
-    <ul class="layers-note-list">
-      <li><strong>Best for structural layers:</strong> Replacing <code>grid</code>, <code>axes</code>, <code>center</code>, or <code>trendline</code> is clean and low-risk because those layers have minimal per-item interaction state.</li>
-      <li><strong>Replacing interactive data layers:</strong> If you replace <code>bars</code>, <code>arcs</code>, or <code>nodes</code>, the chart no longer runs keyed <code>joinChartItems</code> transitions, ARIA decoration, hover tooltips, or selection for those marks unless your renderer wires them via <code>ctx.decorateAriaItem()</code>, <code>ctx.registerEventTarget()</code>, and <code>ctx.showTooltip()</code>.</li>
-      <li><strong>Rule of thumb:</strong> If you only want to add outlines, badges, patterns, or conditional styling to existing marks, switch to the <strong>Extend Layers</strong> tab and use <code>layerExtensions</code> instead.</li>
-    </ul>
-  `;
-  return wrap;
-}
-
-export function createCustomOverlayModesContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
-    <p class="guide-prose">
-      A custom layer callback can produce SVG in three ways, and declarative <code>&lt;mc-custom-layer&gt;</code> elements can position themselves relative to any built-in layer key without replacing the full <code>layers</code> array:
-    </p>
-    <ul class="layers-note-list">
-      <li><strong>Mutate <code>ctx.layerGroup</code> directly:</strong> Append SVG nodes or call <code>ctx.renderLabel(ctx.layerGroup, descriptor)</code> and return <code>void</code>.</li>
-      <li><strong>Return an <code>SVGElement</code>:</strong> Build a detached <code>&lt;g&gt;</code> (for example with D3 or <code>document.createElementNS</code>) and return it; the chart appends it to <code>ctx.layerGroup</code>.</li>
-      <li><strong>Return an SVG markup string:</strong> Return trusted SVG markup (avoid interpolating untrusted user text) to populate <code>ctx.layerGroup.innerHTML</code>.</li>
-      <li><strong>Declarative relative ordering:</strong> Add <code>order="before:bars"</code> or <code>order="after:bars"</code> on <code>&lt;mc-custom-layer&gt;</code> to splice it before or after a named layer while keeping the chart’s default stack intact.</li>
-    </ul>
-  `;
-  wrap.append(
-    createCodeBlock(
-      `<mc-bar-chart id="ordered-overlay" auto-size style="height: 360px">
-  <!-- Splices right behind the built-in bars layer without repeating defaultLayers -->
-  <mc-custom-layer name="target-band" order="before:bars">
-    <template>
-      <line data-y="75" data-x1="0%" data-x2="100%" stroke="#6366f1" stroke-dasharray="6 4"></line>
-    </template>
-  </mc-custom-layer>
-</mc-bar-chart>`,
-      'Relative Declarative Overlay Ordering (order="before:|after:")'
-    )
-  );
-  return wrap;
-}
-
-export function createDeclarativeHtmlReferenceContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
-    <p class="guide-prose">
-      Inside <code>&lt;mc-custom-layer&gt;&lt;template&gt;…&lt;/template&gt;&lt;/mc-custom-layer&gt;</code>, data attributes resolve automatically against the chart’s computed plot scales and dimensions:
-    </p>
-    <div tabindex="0" role="region" aria-labelledby="layers-html-attrs-caption" class="guide-table-wrap layers-table-wrap">
-      <table class="guide-table layers-table" style="--label-2: 'Resolves To'; --label-3: 'Notes';">
-        <caption id="layers-html-attrs-caption">Declarative &lt;mc-custom-layer&gt; coordinate attributes</caption>
+    <div tabindex="0" role="region" aria-labelledby="layers-ext-ctx-caption" class="guide-table-wrap layers-table-wrap">
+      <table class="guide-table layers-table" style="--label-2: 'Type'; --label-3: 'Description';">
+        <caption id="layers-ext-ctx-caption">BuiltInLayerExtensionContext &amp; RenderedLayerItem fields</caption>
         <thead>
           <tr>
-            <th scope="col">Attribute</th>
-            <th scope="col">Resolves To</th>
-            <th scope="col">Notes</th>
+            <th scope="col">Field</th>
+            <th scope="col">Type</th>
+            <th scope="col">Description</th>
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row"><code>data-x</code> / <code>data-y</code></th><td><code>x</code>/<code>y</code> (and <code>cx</code>/<code>cy</code> on <code>&lt;circle&gt;</code>, <code>y1</code>/<code>y2</code> on <code>&lt;line&gt;</code>)</td><td>Maps domain values through <code>xScale</code>/<code>yScale</code> (centering band scales) or percentages like <code>50%</code> / <code>98%</code>.</td></tr>
-          <tr><th scope="row"><code>data-x1</code> / <code>data-x2</code></th><td><code>x1</code> / <code>x2</code></td><td>Span full plot width with <code>data-x1="0%" data-x2="100%"</code> or domain values.</td></tr>
-          <tr><th scope="row"><code>data-y1</code> / <code>data-y2</code></th><td><code>y1</code> / <code>y2</code></td><td>Span plot height with percentages or Y-scale domain values.</td></tr>
-          <tr><th scope="row"><code>&lt;mc-label&gt;</code></th><td>Pretext-measured SVG or HTML label</td><td>Supports <code>text</code>, <code>data-x</code>, <code>data-y</code>, <code>anchor</code>, <code>color</code>, <code>bg-color</code>, <code>padding</code>, and <code>border-radius</code>.</td></tr>
-          <tr><th scope="row"><code>order="before:key|after:key"</code></th><td>Relative layer insertion</td><td>Inserts the custom HTML layer before or after any named layer without overriding <code>defaultLayers</code>.</td></tr>
+          <tr><th scope="row"><code>ctx.layerName</code></th><td><code>string</code></td><td>The built-in layer key currently being extended (for example <code>'bars'</code>, <code>'arcs'</code>, or <code>'markers'</code>).</td></tr>
+          <tr><th scope="row"><code>ctx.items</code></th><td><code>readonly RenderedLayerItem&lt;TItem&gt;[]</code></td><td>Active computed items paired 1:1 with their rendered SVG marks. Exiting transition ghosts are excluded automatically.</td></tr>
+          <tr><th scope="row"><code>entry.item</code></th><td><code>TItem</code></td><td>Strongly typed computed model item (for example <code>ComputedBarItemModel</code> on <code>MCBarChart</code>’s <code>bars</code> layer).</td></tr>
+          <tr><th scope="row"><code>entry.mark</code></th><td><code>SVGElement</code></td><td>Primary rendered SVG mark element (also the ARIA, tooltip, event, and selection host). Mutate visual attributes here.</td></tr>
+          <tr><th scope="row"><code>entry.group</code></th><td><code>SVGGElement</code></td><td>Wrapper <code>&lt;g&gt;</code> owning keyed transition transforms for joined layers (or containing <code>&lt;g&gt;</code> otherwise). Sibling SVG nodes appended here animate with the item.</td></tr>
+          <tr><th scope="row"><code>entry.index</code></th><td><code>number</code></td><td>Zero-based position within <code>ctx.items</code> for this render pass.</td></tr>
         </tbody>
       </table>
     </div>
-  `;
-  wrap.append(
-    createCodeBlock(
-      `// Programmatic progressive reveal from JavaScript (fires mc-layer-rendered per layer)
-await chart.streamLayers(['grid', 'axes', 'bars', 'markers', 'labels'], 300);`,
-      'Programmatic Layer Streaming'
-    )
-  );
-  return wrap;
-}
-
-export function createRenderContextReferenceContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
-    <p class="guide-prose">
-      Every custom layer renderer and built-in layer extension receives a <code>ChartRenderContext</code> with live scales, theme tokens, dimensions, and built-in engines:
-    </p>
     <div tabindex="0" role="region" aria-labelledby="layers-ctx-table-caption" class="guide-table-wrap layers-table-wrap">
       <table class="guide-table layers-table" style="--label-2: 'Type'; --label-3: 'Description';">
         <caption id="layers-ctx-table-caption">ChartRenderContext properties and helper methods</caption>
@@ -306,36 +217,118 @@ export function createRenderContextReferenceContent(): HTMLElement {
       </table>
     </div>
   `;
-  return wrap;
+  return section;
 }
 
-export function createExtensionContextReferenceContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
+export function createRuntimeLayerControlCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">Inspecting &amp; Mutating Active Layers at Runtime</h2>
+    <ul class="layers-note-list">
+      <li><code>chart.defaultLayers</code> — returns the chart’s built-in default layer keys in paint order.</li>
+      <li><code>chart.getActiveLayers()</code> — returns the resolved sequence of layer names currently painted (including custom layers and auto-inserted <code>markers</code>).</li>
+      <li><code>chart.appendLayer(layer)</code> / <code>chart.removeLayer(name)</code> — add or remove a layer dynamically and re-render.</li>
+      <li><strong>Explicit <code>layers</code> vs. auto-inserted <code>markers</code>:</strong> When you leave <code>config.layers</code> unset, adding <code>config.markers</code> automatically inserts <code>'markers'</code> before <code>'labels'</code> / <code>'legends'</code>. Once you pass an explicit <code>config.layers</code> array, include <code>'markers'</code> wherever you want markers to sit in the stack.</li>
+    </ul>
+  `;
+  section.append(
+    createCodeBlock(
+      `// Inspect default vs. active layer keys at runtime
+console.log(chart.defaultLayers);    // ['grid', 'axes', 'bars', 'markers', 'labels', 'legends']
+console.log(chart.getActiveLayers());
+
+// Append a custom annotation layer on top, or remove a built-in layer
+chart.appendLayer({ name: 'badge', render: (ctx) => { /* ... */ } });
+chart.removeLayer('grid');`,
+      'Runtime Layer Inspection & Mutation'
+    )
+  );
+  return section;
+}
+
+export function createReplacementTradeoffsCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">Replacement Rules &amp; Trade-offs</h2>
     <p class="guide-prose">
-      Built-in layer extensions receive a <code>BuiltInLayerExtensionContext&lt;TData, TItem&gt;</code>, which extends <code>ChartRenderContext&lt;TData&gt;</code> with the extended layer’s key and active item/mark pairs:
+      Replacing a built-in key in <code>chart.config.layers</code> skips that built-in renderer completely and gives you a blank <code>ctx.layerGroup</code> in that exact z-order slot.
     </p>
-    <div tabindex="0" role="region" aria-labelledby="layers-ext-ctx-caption" class="guide-table-wrap layers-table-wrap">
-      <table class="guide-table layers-table" style="--label-2: 'Type'; --label-3: 'Description';">
-        <caption id="layers-ext-ctx-caption">BuiltInLayerExtensionContext and RenderedLayerItem fields</caption>
+    <ul class="layers-note-list">
+      <li><strong>Best for structural layers:</strong> Replacing <code>grid</code>, <code>axes</code>, <code>center</code>, or <code>trendline</code> is clean and low-risk because those layers have minimal per-item interaction state.</li>
+      <li><strong>Replacing interactive data layers:</strong> If you replace <code>bars</code>, <code>arcs</code>, or <code>nodes</code>, the chart no longer runs keyed <code>joinChartItems</code> transitions, ARIA decoration, hover tooltips, or selection for those marks unless your renderer wires them via <code>ctx.decorateAriaItem()</code>, <code>ctx.registerEventTarget()</code>, and <code>ctx.showTooltip()</code>.</li>
+      <li><strong>Rule of thumb:</strong> If you only want to add outlines, badges, patterns, or conditional styling to existing marks, use the <strong>Extend Built-in Layers</strong> use case instead.</li>
+    </ul>
+  `;
+  return section;
+}
+
+export function createCustomOverlayModesCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">Custom Layer Return Modes &amp; Relative Ordering</h2>
+    <p class="guide-prose">
+      A custom layer callback can produce SVG in three ways, and declarative <code>&lt;mc-custom-layer&gt;</code> elements can position themselves relative to any built-in layer key without replacing the full <code>layers</code> array:
+    </p>
+    <ul class="layers-note-list">
+      <li><strong>Mutate <code>ctx.layerGroup</code> directly:</strong> Append SVG nodes or call <code>ctx.renderLabel(ctx.layerGroup, descriptor)</code> and return <code>void</code>.</li>
+      <li><strong>Return an <code>SVGElement</code>:</strong> Build a detached <code>&lt;g&gt;</code> (for example with D3 or <code>document.createElementNS</code>) and return it; the chart appends it to <code>ctx.layerGroup</code>.</li>
+      <li><strong>Return an SVG markup string:</strong> Return trusted SVG markup (avoid interpolating untrusted user text) to populate <code>ctx.layerGroup.innerHTML</code>.</li>
+      <li><strong>Declarative relative ordering:</strong> Add <code>order="before:bars"</code> or <code>order="after:bars"</code> on <code>&lt;mc-custom-layer&gt;</code> to splice it before or after a named layer while keeping the chart’s default stack intact.</li>
+    </ul>
+  `;
+  section.append(
+    createCodeBlock(
+      `<mc-bar-chart id="ordered-overlay" auto-size style="height: 360px">
+  <!-- Splices right behind the built-in bars layer without repeating defaultLayers -->
+  <mc-custom-layer name="target-band" order="before:bars">
+    <template>
+      <line data-y="75" data-x1="0%" data-x2="100%" stroke="#6366f1" stroke-dasharray="6 4"></line>
+    </template>
+  </mc-custom-layer>
+</mc-bar-chart>`,
+      'Relative Declarative Overlay Ordering (order="before:|after:")'
+    )
+  );
+  return section;
+}
+
+export function createDeclarativeHtmlReferenceCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">Declarative Coordinate Attributes &amp; Programmatic Streaming</h2>
+    <p class="guide-prose">
+      Inside <code>&lt;mc-custom-layer&gt;&lt;template&gt;…&lt;/template&gt;&lt;/mc-custom-layer&gt;</code>, data attributes resolve automatically against the chart’s computed plot scales and dimensions:
+    </p>
+    <div tabindex="0" role="region" aria-labelledby="layers-html-attrs-caption" class="guide-table-wrap layers-table-wrap">
+      <table class="guide-table layers-table" style="--label-2: 'Resolves To'; --label-3: 'Notes';">
+        <caption id="layers-html-attrs-caption">Declarative &lt;mc-custom-layer&gt; coordinate attributes</caption>
         <thead>
           <tr>
-            <th scope="col">Field</th>
-            <th scope="col">Type</th>
-            <th scope="col">Description</th>
+            <th scope="col">Attribute</th>
+            <th scope="col">Resolves To</th>
+            <th scope="col">Notes</th>
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row"><code>ctx.layerName</code></th><td><code>string</code></td><td>The built-in layer key currently being extended (for example <code>'bars'</code>, <code>'arcs'</code>, or <code>'markers'</code>).</td></tr>
-          <tr><th scope="row"><code>ctx.items</code></th><td><code>readonly RenderedLayerItem&lt;TItem&gt;[]</code></td><td>Active computed items paired 1:1 with their rendered SVG marks. Exiting transition ghosts are excluded automatically.</td></tr>
-          <tr><th scope="row"><code>entry.item</code></th><td><code>TItem</code></td><td>Strongly typed computed model item (for example <code>ComputedBarItemModel</code> on <code>MCBarChart</code>’s <code>bars</code> layer).</td></tr>
-          <tr><th scope="row"><code>entry.mark</code></th><td><code>SVGElement</code></td><td>Primary rendered SVG mark element (also the ARIA, tooltip, event, and selection host). Mutate visual attributes here.</td></tr>
-          <tr><th scope="row"><code>entry.group</code></th><td><code>SVGGElement</code></td><td>Wrapper <code>&lt;g&gt;</code> owning keyed transition transforms for joined layers (or containing <code>&lt;g&gt;</code> otherwise). Sibling SVG nodes appended here animate with the item.</td></tr>
-          <tr><th scope="row"><code>entry.index</code></th><td><code>number</code></td><td>Zero-based position within <code>ctx.items</code> for this render pass.</td></tr>
+          <tr><th scope="row"><code>data-x</code> / <code>data-y</code></th><td><code>x</code>/<code>y</code> (and <code>cx</code>/<code>cy</code> on <code>&lt;circle&gt;</code>, <code>y1</code>/<code>y2</code> on <code>&lt;line&gt;</code>)</td><td>Maps domain values through <code>xScale</code>/<code>yScale</code> (centering band scales) or percentages like <code>50%</code> / <code>98%</code>.</td></tr>
+          <tr><th scope="row"><code>data-x1</code> / <code>data-x2</code></th><td><code>x1</code> / <code>x2</code></td><td>Span full plot width with <code>data-x1="0%" data-x2="100%"</code> or domain values.</td></tr>
+          <tr><th scope="row"><code>data-y1</code> / <code>data-y2</code></th><td><code>y1</code> / <code>y2</code></td><td>Span plot height with percentages or Y-scale domain values.</td></tr>
+          <tr><th scope="row"><code>&lt;mc-label&gt;</code></th><td>Pretext-measured SVG or HTML label</td><td>Supports <code>text</code>, <code>data-x</code>, <code>data-y</code>, <code>anchor</code>, <code>color</code>, <code>bg-color</code>, <code>padding</code>, and <code>border-radius</code>.</td></tr>
+          <tr><th scope="row"><code>order="before:key|after:key"</code></th><td>Relative layer insertion</td><td>Inserts the custom HTML layer before or after any named layer without overriding <code>defaultLayers</code>.</td></tr>
         </tbody>
       </table>
     </div>
   `;
-  return wrap;
+  section.append(
+    createCodeBlock(
+      `// Programmatic progressive reveal from JavaScript (fires mc-layer-rendered per layer)
+await chart.streamLayers(['grid', 'axes', 'bars', 'markers', 'labels'], 300);`,
+      'Programmatic Layer Streaming'
+    )
+  );
+  return section;
 }

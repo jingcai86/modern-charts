@@ -98,15 +98,16 @@ if (barsLayer) {
   barsLayer.extension = outlineTargetBars;
 }`;
 
-export function createLayerExtensionLiveContent(
+export function createLayerExtensionLiveCard(
   themeMode: ThemeModePreference
-): { content: HTMLElement; chart: MCBarChart } {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
+): { card: HTMLElement; chart: MCBarChart } {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
     <div class="panel-header">
       <div>
-        <p class="guide-prose" style="margin:0;">
+        <h2 class="panel-title">Extend a Built-in Layer: Outline Bars at or Above 75</h2>
+        <p class="guide-prose" style="margin:4px 0 0;">
           Pass <code>layerExtensions</code> in <code>chart.config</code> using the built-in layer key (<code>bars</code> on <code>&lt;mc-bar-chart&gt;</code>) to decorate bars without subclassing or replacing <code>chart.config.layers</code>.
         </p>
       </div>
@@ -119,7 +120,7 @@ export function createLayerExtensionLiveContent(
       <strong>When it runs:</strong> Immediately after the built-in <code>bars</code> layer paints on every render and data update, inside the same <code>ctx.layerGroup</code> and before later layers (<code>markers</code>, <code>labels</code>, <code>legends</code>) draw.
     </p>
     <p class="guide-prose">
-      <strong>Callback parameters:</strong> The callback receives a <code>BuiltInLayerExtensionContext</code> containing all <code>ChartRenderContext</code> fields plus <code>ctx.layerName</code> and typed <code>ctx.items</code> entries of <code>{ item, mark, group, index }</code>.
+      <strong>Callback parameters:</strong> Receives a <code>BuiltInLayerExtensionContext</code> with all <code>ChartRenderContext</code> fields plus <code>ctx.layerName</code> and typed <code>ctx.items</code> entries of <code>{ item, mark, group, index }</code>.
     </p>
     <p class="guide-prose">
       <strong>Choosing which bars to decorate:</strong> Inspect computed fields on <code>item</code> (such as <code>item.value &gt;= 75</code>, <code>item.indexValue</code>, <code>item.key</code>, or <code>item.datum</code>) and apply attributes to <code>mark</code> (or append per-bar SVG inside <code>group</code>). Built-in rendering order, keyed transitions, tooltips, keyboard focus, and selection stay intact.
@@ -169,8 +170,8 @@ export function createLayerExtensionLiveContent(
     }
   });
 
-  const toggleBtn = wrap.querySelector<HTMLButtonElement>('#btn-layer-ext-toggle')!;
-  const resetBtn = wrap.querySelector<HTMLButtonElement>('#btn-layer-ext-reset')!;
+  const toggleBtn = section.querySelector<HTMLButtonElement>('#btn-layer-ext-toggle')!;
+  const resetBtn = section.querySelector<HTMLButtonElement>('#btn-layer-ext-reset')!;
 
   toggleBtn.addEventListener('click', () => {
     isShifted = !isShifted;
@@ -195,31 +196,21 @@ export function createLayerExtensionLiveContent(
     editor.syncConfig(resetCfg, { resetBaseline: false });
   });
 
-  wrap.querySelector('.guide-chart-stage')!.append(chart);
-  wrap.querySelector('.guide-live-config-slot')!.append(editor.element);
-  return { content: wrap, chart };
-}
-
-export function createLayerExtensionCopyableContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
-    <p class="guide-prose">
-      Copy this standalone HTML and ES module snippet into any page bundled with <code>modern-charts</code>. Reassigning <code>chart.data</code> re-runs <code>layerExtensions.bars</code> automatically while preserving keyed transitions.
-    </p>
-  `;
-  wrap.append(
+  section.querySelector('.guide-chart-stage')!.append(chart);
+  section.querySelector('.guide-live-config-slot')!.append(editor.element);
+  section.append(
     createCodeBlock(standaloneExampleCode, 'Complete Copyable Example (HTML + ESM)')
   );
-  return wrap;
+  return { card: section, chart };
 }
 
-export function createLayerExtensionApiDetailsContent(): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'layers-accordion-body';
-  wrap.innerHTML = `
+export function createLayerExtensionApiDetailsCard(): HTMLElement {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <h2 class="panel-title">Extension APIs, Chaining &amp; Lifecycle Details</h2>
     <p class="guide-prose">
-      Built-in layer extensions work on every built-in layer key across all 10 charts (see <strong>Overview &amp; Keys</strong> for the complete key table). Use whichever registration style matches your architecture:
+      Built-in layer extensions work on every built-in layer key across all 10 charts (see <strong>Overview &amp; API</strong> for the complete key table). Use whichever registration style fits your app:
     </p>
     <ul class="layers-note-list">
       <li><strong><code>config.layerExtensions</code>:</strong> Pass a single callback or an array of callbacks per key (for example <code>bars: [extA, extB]</code>). Setting <code>chart.layerExtensions = { ... }</code> updates extensions directly and re-renders.</li>
@@ -227,27 +218,20 @@ export function createLayerExtensionApiDetailsContent(): HTMLElement {
       <li><strong><code>&lt;mc-chart-layer name="bars"&gt;.extension</code>:</strong> Attach an extension directly on a declarative chart layer element.</li>
       <li><strong><code>mark</code> vs. <code>group</code>:</strong> Mutate visual attributes (<code>stroke</code>, <code>stroke-width</code>, <code>opacity</code>, CSS classes) on <code>mark</code>. If you append an extra per-item SVG shape (like a peak dot or star), append it to <code>group</code> with <code>pointer-events="none"</code> so it animates together with the item during keyed transitions and clears cleanly on re-render.</li>
       <li><strong>Transition safety &amp; partial thresholds:</strong> Exiting transition ghosts are automatically excluded from <code>ctx.items</code>. When a bar partially crosses a threshold marker, <code>mark</code> is the logical <code>&lt;g&gt;</code> host wrapping clipped segments.</li>
-      <li><strong>When to use a custom overlay instead:</strong> Use a separate custom layer in <code>chart.config.layers</code> (see the <strong>Custom Overlays</strong> tab) for chart-level annotations like reference bands, cross-bar callouts, or floating alert badges that need their own z-order independent of individual marks.</li>
+      <li><strong>When to use a custom overlay instead:</strong> Use a separate custom layer in <code>chart.config.layers</code> (see <strong>Use Cases → Custom Overlays</strong>) for chart-level annotations like reference bands, cross-bar callouts, or floating alert badges that need their own z-order independent of individual marks.</li>
     </ul>
   `;
-  wrap.append(
+  section.append(
     createCodeBlock(extensionPatternsCode, 'Chaining, Imperative, and Declarative Extension Patterns')
   );
-  return wrap;
+  return section;
 }
 
 export function appendLayerExtensionExample(
   container: HTMLElement,
   themeMode: ThemeModePreference
 ): MCBarChart {
-  const section = document.createElement('section');
-  section.className = 'panel-card guide-section';
-  const heading = document.createElement('h2');
-  heading.className = 'panel-title';
-  heading.textContent = 'Example 2: Extend a Built-in Layer';
-  const { content, chart } = createLayerExtensionLiveContent(themeMode);
-  const copyable = createLayerExtensionCopyableContent();
-  section.append(heading, content, copyable);
-  container.append(section);
+  const { card, chart } = createLayerExtensionLiveCard(themeMode);
+  container.append(card);
   return chart;
 }
