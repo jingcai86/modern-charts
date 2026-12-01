@@ -1,0 +1,264 @@
+import { getGlobalPalette } from '../state/theme';
+import {
+  SAMPLE_BAR_DATA,
+  SAMPLE_GAUGE_DATA,
+  SAMPLE_HEATMAP_DATA,
+  SAMPLE_LINE_DATA,
+  SAMPLE_PIE_DATA,
+  SAMPLE_RADAR_DATA,
+  SAMPLE_SANKEY_DATA,
+  SAMPLE_SCATTER_DATA,
+  SAMPLE_SUNBURST_DATA
+} from '../sample-data';
+import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
+import type { createFeatureGuideBootstrap } from './bootstrapping';
+
+export function appendChartTypesZoomExample(
+  container: HTMLElement,
+  themeMode: ThemeModePreference,
+  mounted: MCBaseChart<any>[],
+  bootstrap: ReturnType<typeof createFeatureGuideBootstrap>
+): () => void {
+  const ex2 = document.createElement('section');
+  ex2.className = 'panel-card guide-section';
+  ex2.id = 'vz-chart-types';
+  ex2.innerHTML = `
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Example 2: Universal Zoom &amp; Pan Across All 10 Chart Types</h2>
+        <p class="guide-prose" style="margin:4px 0 0;">
+          Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.
+        </p>
+      </div>
+      <div class="guide-controls-row" role="group" aria-label="Chart type zoom presets" id="vz-type-buttons"></div>
+    </div>
+    <div class="guide-example-grid">
+      <div class="guide-chart-stage" id="vz-chart-2"></div>
+      <div id="vz-editor-2"></div>
+    </div>
+    <div class="inspector-box" style="margin-top:12px;">
+      <div class="inspector-title">Active Chart Zoom Status</div>
+      <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
+    </div>
+  `;
+  container.appendChild(ex2);
+
+  interface ChartDemoSpec {
+    id: string;
+    label: string;
+    tag: string;
+    config: Record<string, any>;
+  }
+
+  const chartSpecs: ChartDemoSpec[] = [
+    {
+      id: 'bar',
+      label: 'Bar',
+      tag: 'mc-bar-chart',
+      config: {
+        title: 'Quarterly Spend',
+        indexBy: 'quarter',
+        keys: ['Cloud', 'Edge'],
+        data: SAMPLE_BAR_DATA.slice(0, 3),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'line',
+      label: 'Line',
+      tag: 'mc-line-chart',
+      config: {
+        title: 'Throughput',
+        data: SAMPLE_LINE_DATA.slice(0, 2),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'pie',
+      label: 'Pie',
+      tag: 'mc-pie-chart',
+      config: {
+        title: 'Runtime Footprint',
+        innerRadius: 0.52,
+        data: SAMPLE_PIE_DATA.slice(0, 4),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'heatmap',
+      label: 'Heatmap',
+      tag: 'mc-heatmap-chart',
+      config: {
+        title: 'CPU Load (%)',
+        data: SAMPLE_HEATMAP_DATA.slice(0, 3),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'radar',
+      label: 'Radar',
+      tag: 'mc-radar-chart',
+      config: {
+        title: 'Benchmark Score',
+        indexBy: 'metric',
+        keys: ['ModernCharts', 'TraditionalChart'],
+        data: SAMPLE_RADAR_DATA.slice(0, 5),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'sunburst',
+      label: 'Sunburst',
+      tag: 'mc-sunburst-chart',
+      config: {
+        title: 'Module Hierarchy',
+        data: SAMPLE_SUNBURST_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'sankey',
+      label: 'Sankey',
+      tag: 'mc-sankey-chart',
+      config: {
+        title: 'Pipeline Flow',
+        data: SAMPLE_SANKEY_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'scatter',
+      label: 'Scatter',
+      tag: 'mc-scatter-chart',
+      config: {
+        title: 'FPS vs Size',
+        data: SAMPLE_SCATTER_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'treemap',
+      label: 'Treemap',
+      tag: 'mc-treemap-chart',
+      config: {
+        title: 'Package Footprint',
+        data: SAMPLE_SUNBURST_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'gauge',
+      label: 'Gauge',
+      tag: 'mc-gauge-chart',
+      config: {
+        title: 'Layout Efficiency',
+        data: { ...SAMPLE_GAUGE_DATA },
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    }
+  ];
+
+  const stage2 = ex2.querySelector<HTMLElement>('#vz-chart-2')!;
+  const typeBtnsWrap = ex2.querySelector<HTMLElement>('#vz-type-buttons')!;
+  const readoutEl2 = ex2.querySelector<HTMLElement>('#vz-readout-2')!;
+  let activeSpec2 = chartSpecs[2]; // default to Pie
+  let activeChart2: MCBaseChart<any> = document.createElement(
+    activeSpec2.tag
+  ) as MCBaseChart<any>;
+  stage2.appendChild(activeChart2);
+  mounted.push(activeChart2);
+
+  const syncEx2Readout = () => {
+    const viewCfg = activeChart2.resolveViewConfig();
+    const pannable = activeChart2.isFeatureEnabled('zoom') && viewCfg.enabled && viewCfg.pannable;
+    const vp = activeChart2.shadowRoot?.querySelector('.mc-chart-viewport');
+    const transform = vp?.getAttribute('transform') || 'translate(0, 0) scale(1)';
+    readoutEl2.textContent = `<${activeSpec2.tag}> | zoomable: ${activeChart2.zoomable} | pannable: ${pannable} | transform: ${transform}`;
+  };
+
+  const wireEx2ChartListeners = (chart: MCBaseChart<any>) => {
+    chart.addEventListener('mc-zoom-toggle', () => {
+      syncEx2Readout();
+      editor2.syncConfig({
+        ...chart.config,
+        view: {
+          ...(chart.config.view ?? {}),
+          zoomable: chart.zoomable
+        }
+      });
+    });
+    chart.addEventListener('mc-zoom', (event) => {
+      console.log('Viewport:', (event as CustomEvent<unknown>).detail);
+      syncEx2Readout();
+    });
+  };
+
+  const updateEx2Chart = (spec: ChartDemoSpec, cfg: Record<string, any>) => {
+    if (activeChart2.tagName.toLowerCase() !== spec.tag) {
+      const nextEl = document.createElement(spec.tag) as MCBaseChart<any>;
+      stage2.replaceChildren(nextEl);
+      const idx = mounted.indexOf(activeChart2);
+      if (idx !== -1) mounted[idx] = nextEl;
+      else mounted.push(nextEl);
+      activeChart2 = nextEl;
+      wireEx2ChartListeners(activeChart2);
+    }
+    activeChart2.setConfig({
+      autoSize: true,
+      themeMode,
+      palette: getGlobalPalette(),
+      animate: false,
+      ...cfg
+    });
+    syncEx2Readout();
+  };
+
+  const editor2 = bootstrap.createEditor({
+    title: 'Multi-Chart View Config (Live)',
+    initialConfig: structuredClone(activeSpec2.config),
+    chartId: () => activeSpec2.id,
+    usage: `chart.addEventListener('mc-zoom', (event) => {
+  console.log('Viewport:', event.detail);
+});`,
+    hint: 'Edit features.zoom for both examples or the active chart’s view settings. Viewport changes log to the browser console.',
+    onConfigChange: (nextCfg) => {
+      updateEx2Chart(activeSpec2, nextCfg);
+    },
+    onReset: () => {
+      const fresh = structuredClone(activeSpec2.config);
+      updateEx2Chart(activeSpec2, fresh);
+      editor2.syncConfig(fresh);
+    }
+  });
+  ex2.querySelector('#vz-editor-2')!.appendChild(editor2.element);
+
+  wireEx2ChartListeners(activeChart2);
+
+  chartSpecs.forEach((spec) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.vzChartType = spec.id;
+    btn.textContent = spec.label;
+    const isSelected = spec.id === activeSpec2.id;
+    btn.setAttribute('aria-pressed', String(isSelected));
+    btn.classList.toggle('btn-primary', isSelected);
+    btn.addEventListener('click', () => {
+      activeSpec2 = spec;
+      typeBtnsWrap
+        .querySelectorAll<HTMLButtonElement>('button[data-vz-chart-type]')
+        .forEach((b) => {
+          const active = b.dataset.vzChartType === spec.id;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('btn-primary', active);
+        });
+      const fresh = structuredClone(spec.config);
+      updateEx2Chart(spec, fresh);
+      editor2.syncConfig(fresh);
+    });
+    typeBtnsWrap.appendChild(btn);
+  });
+
+  updateEx2Chart(activeSpec2, structuredClone(activeSpec2.config));
+
+  return syncEx2Readout;
+}
