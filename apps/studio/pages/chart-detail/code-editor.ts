@@ -70,6 +70,7 @@ export function createCodeEditorPanel(opts: {
           `Live-editable Web Component HTML markup. Edit attributes on <code>&lt;${escapeHtml(entry.tagName)}&gt;</code> or any field (including <code>data</code>) inside <code>chart.config</code> — changes reflect on the live chart immediately.`
         )}
       </div>
+      <div class="markup-pickers"></div>
       <div class="markup-actions">
         <button type="button" id="btn-editor-randomize-data" class="btn-primary">🎲 Randomize Data</button>
         <button type="button" id="btn-reset-config">↺ Reset Default</button>
@@ -99,7 +100,7 @@ export function createCodeEditorPanel(opts: {
     (feature, checked) => onFeaturesChanged({ ...features, [feature]: checked })
   );
   featurePicker.element.classList.add('feature-picker');
-  editorCard.querySelector('.markup-actions')!.append(layerPicker.element, featurePicker.element);
+  editorCard.querySelector('.markup-pickers')!.append(layerPicker.element, featurePicker.element);
   editorCard.querySelector('#btn-editor-randomize-data')!.addEventListener('click', onRandomizeData);
   editorCard.querySelector('#btn-reset-config')!.addEventListener('click', onResetDefault);
   let lastSyncedTagAttrs: Record<string, string> = {};

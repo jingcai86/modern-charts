@@ -46,8 +46,10 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     const actions = bottomGrid!.children[0].querySelector('.markup-actions')!;
     const randomize = actions.querySelector<HTMLButtonElement>('#btn-editor-randomize-data')!;
     const reset = actions.querySelector<HTMLButtonElement>('#btn-reset-config')!;
-    expect(actions.querySelector('.layer-picker')).not.toBeNull();
-    expect(actions.querySelector('.feature-picker')).not.toBeNull();
+    const pickers = bottomGrid!.children[0].querySelector('.markup-pickers')!;
+    expect(pickers.querySelector('.layer-picker')).not.toBeNull();
+    expect(pickers.querySelector('.feature-picker')).not.toBeNull();
+    expect(pickers.nextElementSibling).toBe(actions);
     expect(reset).not.toBeNull();
     expect(topGrid!.querySelector('#btn-editor-randomize-data, #btn-reset-config')).toBeNull();
 

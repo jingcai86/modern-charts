@@ -227,6 +227,7 @@
 }
 
 .markup-actions,
+.markup-pickers,
 .chart-animation-actions {
   display: flex;
   align-items: center;
@@ -235,6 +236,10 @@
   min-inline-size: 0;
   justify-content: flex-end;
   margin-inline-start: auto;
+}
+
+.markup-actions {
+  flex-basis: 100%;
 }
 
 .chart-display-header {
