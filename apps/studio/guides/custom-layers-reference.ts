@@ -77,10 +77,10 @@ function renderKeyChips(
   keys: readonly string[],
   optional?: readonly { key: string; note: string }[]
 ): string {
-  const defaults = keys.map((k) => `<span class="layers-key-chip">${k}</span>`);
+  const defaults = keys.map((k) => `<span class="layers-key-chip" translate="no">${k}</span>`);
   const extras = (optional ?? []).map(
     ({ key, note }) =>
-      `<span class="layers-key-chip layers-key-chip--optional" title="${note}">${key}*</span>`
+      `<span class="layers-key-chip layers-key-chip--optional" title="${note}" translate="no">${key}*</span>`
   );
   return `<div class="layers-key-list">${[...defaults, ...extras].join('')}</div>`;
 }
@@ -122,9 +122,9 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
   const rowsHtml = BUILT_IN_LAYER_KEYS.map(
     (row) => `
       <tr>
-        <th scope="row">${row.chart}<br><span style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;${row.tag}&gt;</span></th>
+        <th scope="row">${row.chart}<br><span translate="no" style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;${row.tag}&gt;</span></th>
         <td>${renderKeyChips(row.defaultKeys, row.optionalKeys)}</td>
-        <td>${row.itemTypes}</td>
+        <td translate="no">${row.itemTypes}</td>
       </tr>`
   ).join('');
 
@@ -149,7 +149,7 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
     </div>
     <ul class="layers-note-list">
       <li><strong>Shared keys:</strong> Cartesian <code>grid</code> yields <code>CartesianGridLineItem</code>, Cartesian <code>axes</code> yields <code>CartesianAxisTickItem</code>, <code>markers</code> yields <code>ResolvedMarker</code>, and standard <code>legends</code> yields <code>LegendItem</code>.</li>
-      <li><strong>Starred keys (<code>*</code>):</strong> On Bar, <code>outerLabels*</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On Heatmap, <code>markers*</code> is auto-inserted when <code>config.markers</code> / <code>&lt;mc-marker&gt;</code> is configured (for column/row lines, cell pins, and cell thresholds). Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Treemap, Sunburst) do not have a <code>markers</code> layer.</li>
+      <li><strong>Starred keys (*):</strong> On Bar, <code>outerLabels*</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On Heatmap, <code>markers*</code> is auto-inserted when <code>config.markers</code> / <code>&lt;mc-marker&gt;</code> is configured (for column/row lines, cell pins, and cell thresholds). Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Treemap, Sunburst) do not have a <code>markers</code> layer.</li>
       <li><strong>Radar polygons key:</strong> Radar’s polygon layer key is <code>layers</code> (not <code>polygons</code>), matching Nivo’s naming convention.</li>
     </ul>
   `;
@@ -223,7 +223,7 @@ export function createRuntimeLayerControlCard(): HTMLElement {
       <li><code>chart.defaultLayers</code> — returns the chart’s built-in default layer keys in paint order.</li>
       <li><code>chart.getActiveLayers()</code> — returns the resolved sequence of layer names currently painted (including custom layers and auto-inserted <code>markers</code>).</li>
       <li><code>chart.appendLayer(layer)</code> / <code>chart.removeLayer(name)</code> — add or remove a layer dynamically and re-render.</li>
-      <li><strong>Explicit <code>layers</code> vs. auto-inserted <code>markers</code>:</strong> On Heatmap, leaving <code>config.layers</code> unset and adding <code>config.markers</code> automatically inserts <code>'markers'</code> before <code>'labels'</code> / <code>'legends'</code>. Once you pass an explicit <code>config.layers</code> array (on Bar, Line, Scatter, or Heatmap), include <code>'markers'</code> wherever you want markers to sit in the stack.</li>
+      <li><strong>Explicit layers vs. auto-inserted markers:</strong> On Heatmap, leaving <code>config.layers</code> unset and adding <code>config.markers</code> automatically inserts <code>'markers'</code> before <code>'labels'</code> / <code>'legends'</code>. Once you pass an explicit <code>config.layers</code> array (on Bar, Line, Scatter, or Heatmap), include <code>'markers'</code> wherever you want markers to sit in the stack.</li>
     </ul>
   `;
   section.append(
@@ -267,8 +267,8 @@ export function createCustomOverlayModesCard(): HTMLElement {
       A custom layer callback can produce SVG in three ways, and declarative <code>&lt;mc-custom-layer&gt;</code> elements can position themselves relative to any built-in layer key without replacing the full <code>layers</code> array:
     </p>
     <ul class="layers-note-list">
-      <li><strong>Mutate <code>ctx.layerGroup</code> directly:</strong> Append SVG nodes or call <code>ctx.renderLabel(ctx.layerGroup, descriptor)</code> and return <code>void</code>.</li>
-      <li><strong>Return an <code>SVGElement</code>:</strong> Build a detached <code>&lt;g&gt;</code> (for example with D3 or <code>document.createElementNS</code>) and return it; the chart appends it to <code>ctx.layerGroup</code>.</li>
+      <li><strong>Mutate layerGroup directly:</strong> Append SVG nodes or call <code>ctx.renderLabel(ctx.layerGroup, descriptor)</code> and return <code>void</code>.</li>
+      <li><strong>Return an SVGElement:</strong> Build a detached <code>&lt;g&gt;</code> (for example with D3 or <code>document.createElementNS</code>) and return it; the chart appends it to <code>ctx.layerGroup</code>.</li>
       <li><strong>Return an SVG markup string:</strong> Return trusted SVG markup (avoid interpolating untrusted user text) to populate <code>ctx.layerGroup.innerHTML</code>.</li>
       <li><strong>Declarative relative ordering:</strong> Add <code>order="before:bars"</code> or <code>order="after:bars"</code> on <code>&lt;mc-custom-layer&gt;</code> to splice it before or after a named layer while keeping the chart’s default stack intact.</li>
     </ul>

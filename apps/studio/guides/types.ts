@@ -234,7 +234,7 @@ export function wireGuideGroupPersistence(
 }
 
 const GUIDE_GROUP_ORDER = [
-  ['integrations', 'Integrations & Extensions', ['layers', 'ssr', 'd3']],
+  ['integrations', 'Integrations & Extensions', ['layers', 'd3', 'ssr']],
   ['colors-patterns-and-gradients', 'Colors, Patterns & Gradients', ['themes', 'patterns']],
   ['labels-and-layout', 'Labels & Layout', ['auto-size', 'custom-labels', 'truncation']],
   ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'chart-state', 'tooltips', 'events']],
