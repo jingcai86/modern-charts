@@ -29,6 +29,7 @@ export class MCHeatmapChart extends MCBaseChart<HeatmapRow[]> {
     ...MCBaseChart.baseObservedAttributes,
     'cell-shape',
     'color-scheme',
+    'color-ramp-adjust',
     'cell-padding',
     'x-inner-padding',
     'y-inner-padding',
@@ -95,6 +96,7 @@ export class MCHeatmapChart extends MCBaseChart<HeatmapRow[]> {
         this.getOption('colorScheme', 'color-scheme') ||
         ctx.scaleConfig.color?.scheme ||
         'viridis',
+      colorRampAdjust: this.getOption('colorRampAdjust', 'color-ramp-adjust'),
       cellShape:
         (this.getOption('cellShape', 'cell-shape', 'rect') as
           | 'rect'

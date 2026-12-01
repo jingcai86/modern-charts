@@ -228,11 +228,14 @@ function renderGradient(
       x1: '0%', y1: vertical ? '100%' : '0%',
       x2: vertical ? '0%' : '100%', y2: '0%'
     });
-    for (let index = 0; index <= 10; index++) {
-      const t = index / 10;
-      const value = min * (1 - t) + max * t;
+    const colors = model.callbackColors;
+    const count = colors ? (min === max ? 2 : Math.max(2, colors.length)) : 11;
+    for (let index = 0; index < count; index++) {
+      const t = index / (count - 1);
+      const color = min !== max ? colors?.[index] : undefined;
       gradient.appendChild(svgElement('stop', {
-        offset: `${index * 10}%`, 'stop-color': seqScale(value)
+        offset: `${t * 100}%`,
+        'stop-color': color ?? seqScale(min * (1 - t) + max * t)
       }));
     }
     defs.appendChild(gradient);

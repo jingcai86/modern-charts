@@ -56,19 +56,20 @@ subs: ChartSubComponents,
     const def = getDefaultScaleConfig();
     const xExplicit = { ...(cfg.scales?.x ?? {}), ...(cfg.xScale ?? {}) };
     const yExplicit = { ...(cfg.scales?.y ?? {}), ...(cfg.yScale ?? {}) };
+    const colorScheme = typeof cfg.colorScheme === 'string' ? cfg.colorScheme : undefined;
     if (
       isInternal ||
       Object.keys(xExplicit).length > 0 ||
       Object.keys(yExplicit).length > 0 ||
       cfg.scales?.color !== undefined ||
-      cfg.colorScheme !== undefined
+      colorScheme !== undefined
     ) {
       subs.scaleLayer.applyFromConfig({
         x: (isInternal ? { ...def.x, ...xExplicit } : xExplicit) as any,
         y: (isInternal ? { ...def.y, ...yExplicit } : yExplicit) as any,
         color: {
           ...(cfg.scales?.color ?? {}),
-          ...(cfg.colorScheme ? { scheme: cfg.colorScheme } : {})
+          ...(colorScheme ? { scheme: colorScheme } : {})
         }
       });
     }

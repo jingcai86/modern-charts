@@ -8,6 +8,8 @@ import {
   buildMarkersForVirtualState,
   type ChartVirtualState
 } from '../../state/config-store';
+import { rememberGuideCallbackSource } from '../../guides/callback-source-registry';
+import { formatConfigAsJsObject } from '../../utils/code-sync';
 import { escapeHtml } from '../../utils/html';
 import { getByPath, setByPath } from '../../utils/object-path';
 import { createAttributeControl } from './attribute-control';
@@ -21,6 +23,10 @@ export interface AttributePanelHandle {
   element: HTMLElement;
   syncAllControls: () => void;
 }
+
+const heatmapExampleColors = ['#312e81', '#2563eb', '#06b6d4', '#14b8a6', '#facc15'];
+const heatmapExampleRamp = () => heatmapExampleColors;
+rememberGuideCallbackSource(heatmapExampleRamp, `() => ${formatConfigAsJsObject(heatmapExampleColors)}`);
 
 function stripInlineAnnotations(text: string, annotation: RegExp): string {
   const parts = text.split(annotation);
@@ -154,8 +160,13 @@ export function createAttributePanel(opts: {
   const conditionalRows = new Map<HTMLElement, NonNullable<ChartAttributeSpec['visibleWhen']>>();
   const isHeatmapLegendControl = (spec: ChartAttributeSpec) =>
     entry.id === 'heatmap' && spec.configPath.startsWith('legend.');
+  const isHeatmapColorScheme = (spec: ChartAttributeSpec) =>
+    entry.id === 'heatmap' && spec.configPath === 'colorScheme';
 
   function getAttributeValue(spec: ChartAttributeSpec): any {
+    if (isHeatmapColorScheme(spec)) {
+      return !config.colorScheme || config.colorScheme === 'theme' ? 'theme' : 'custom';
+    }
     if (spec.configPath.startsWith('__')) {
       return (vState as any)[spec.configPath] ?? spec.defaultValue;
     }
@@ -212,7 +223,9 @@ export function createAttributePanel(opts: {
   }
 
   function setAttributeValue(spec: ChartAttributeSpec, rawVal: any): void {
-    if (spec.configPath.startsWith('__')) {
+    if (isHeatmapColorScheme(spec)) {
+      setByPath(config, 'colorScheme', rawVal === 'custom' ? heatmapExampleRamp : 'theme');
+    } else if (spec.configPath.startsWith('__')) {
       (vState as any)[spec.configPath] = rawVal;
       if (spec.configPath === '__labelIconPreset') {
         const iconSvg = SVG_ICON_PRESETS[String(rawVal)];

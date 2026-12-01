@@ -785,7 +785,8 @@ interface HeatmapRow {
 
 | `chart.config` Key | HTML Attribute | Type | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `colorScheme` | `color-scheme` | `'viridis' \| 'plasma' \| 'inferno' \| 'magma' \| 'cividis' \| 'turbo' \| 'warm' \| 'cool' \| 'blues' \| 'greens' \| 'oranges' \| 'purples' \| 'ylGnBu' \| 'rdYlBu' \| 'spectral'` | `'viridis'` | D3 sequential/diverging color interpolator |
+| `colorScheme` | `color-scheme` | `'theme'`, a named ramp, or `(count: number) => readonly string[]` | `'viridis'` | Use the active palette or supply a fixed ramp or a JavaScript callback. |
+| `colorRampAdjust` | `color-ramp-adjust` | `'start'` \| `'end'` \| `'both'` | `'both'` | Choose which ends to trim or pad if the callback returns a different number of colors. |
 | `cellShape` | `cell-shape` | `'rect' \| 'circle'` | `'rect'` | Cell marker geometry |
 | `cellPadding` | `cell-padding` | `number` (`0`–`0.5`) | `0.1` | Padding ratio between cells |
 | `borderRadius` | `border-radius` | `number` | `6` | Corner radius for `'rect'` cells |
@@ -799,9 +800,9 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | :--- | :--- | :--- |
 | `type` | `type` | `'continuous'` (default) or `'discrete'`. |
 | `enabled` | `enabled` | Show the color legend. Defaults to `true`. |
-| `steps` | `steps` | Number of discrete color blocks (`1`–`100`). Defaults to `10`. |
+| `steps` | `steps` | Requested custom color count and number of discrete blocks (`1`–`100`). Defaults to `10`. |
 | `min`, `max` | `min`, `max` | Override the shared color domain. Otherwise, the chart bounds or the data bounds apply. |
-| `colorScheme` | `color-scheme` | Override the ramp for both the cells and the legend. |
+| `colorScheme` | `color-scheme` | A named ramp or `'theme'` that takes precedence over the chart's color scheme for both cells and the legend. |
 | `position` | `position` | `'bottom'` (default), `'top'`, `'left'`, or `'right'`. |
 | `align` | `align` | `'start'`, `'middle'` (default), or `'end'` along the chosen side. Start and end are left and right on horizontal legends, and top and bottom on vertical legends, regardless of text direction. |
 | `width`, `height` | `width`, `height` | Requested SVG dimensions in pixels, bounded by available space. Omit for position-specific sizing. |
@@ -813,6 +814,8 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | `enableTooltip`, `tooltip` | `enable-tooltip`, nested `<mc-tooltip>` | Show a dedicated legend tooltip on hover and keyboard focus. Set `enableTooltip: false` or `tooltip: false` to hide it. |
 
 Each discrete range includes its lower bound and excludes its upper bound. The last range also includes the domain maximum. Values outside the domain take the nearest end color. Set `legend.enabled: false` or remove `'legends'` from `layers` to hide the legend while keeping the cell colors.
+
+For a custom ramp, set `colorScheme: () => ['#164e63', '#38bdf8', '#ecfeff']`. The callback receives the requested count from `legend.steps`. Heatmap trims surplus colors or repeats endpoint colors according to `colorRampAdjust`. It splits adjustments across both ends by default, with any odd remainder applied at the end. See the [custom Heatmap ramp example](./charts/heatmap.md#custom-colors) for config and fallback behavior.
 
 Each discrete legend tooltip receives the range on `datum.meta`, with numeric `min`, `max`, and boolean `maxInclusive`.
 
