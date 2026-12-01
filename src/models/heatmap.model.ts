@@ -5,7 +5,7 @@ import {
   type SequentialColorScale
 } from '../core/color-schemes';
 import { parseColorToRgb, resolveSequentialColorRamp } from '../core/theme';
-import { rgbToHex } from '../core/theme-palette';
+import { normalizeRampColors } from '../core/theme-palette';
 import type {
   ChartRenderContext,
   HeatmapColorRamp,
@@ -90,16 +90,12 @@ function resolveCallbackRamp(
   callback: HeatmapColorRamp,
   count: number,
   adjust: HeatmapColorRampAdjust | undefined
-): [number, number, number][] | undefined {
+): string[] | undefined {
   try {
     const input = callback(count);
     if (!Array.isArray(input) || input.length === 0) return;
-    const colors: [number, number, number][] = [];
-    for (const color of input) {
-      const rgb = parseColorToRgb(color);
-      if (!rgb) return;
-      colors.push(rgb);
-    }
+    const colors = normalizeRampColors(input);
+    if (colors.length !== input.length) return;
 
     const delta = count - colors.length;
     // A positive offset repeats the first color, a negative offset trims from the start.
@@ -236,14 +232,12 @@ export function computeHeatmapChartModel(
   const steps = finiteNumber(colorLegend?.steps) ?? 10;
   const count = discrete && minVal === maxVal ? 1 : Math.max(1, Math.min(100, Math.floor(steps)));
   const scheme = colorLegend?.colorScheme || input.colorScheme;
-  const callbackRamp = typeof scheme === 'function'
+  const callbackColors = typeof scheme === 'function'
     ? resolveCallbackRamp(scheme, count, input.colorRampAdjust)
     : undefined;
-  const callbackColors = callbackRamp?.map((rgb) => `rgb(${rgb.join(', ')})`);
-  const callbackStops = callbackRamp?.map((rgb) => rgbToHex(...rgb));
-  if (callbackStops?.length === 1) callbackStops.push(callbackStops[0]);
-  const ramp = callbackStops ??
-    resolveSequentialColorRamp(ctx, typeof scheme === 'function' ? 'theme' : scheme);
+  const ramp = callbackColors?.length === 1
+    ? [callbackColors[0], callbackColors[0]]
+    : callbackColors ?? resolveSequentialColorRamp(ctx, typeof scheme === 'function' ? 'theme' : scheme);
   const seqScale = createSequentialColorScale(ramp, [minVal, maxVal]).clamp(true);
   const bins = discrete
     ? createHeatmapColorBins(minVal, maxVal, count, seqScale, callbackColors)
