@@ -117,6 +117,8 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
       expect(infoPopovers, entry.id).toHaveLength(4);
       const reset = root.querySelector('.attributes-section-header #btn-reset-default-attrs');
       expect(reset?.textContent?.trim(), entry.id).toBe('Reset Default');
+      expect(reset?.nextElementSibling?.id, entry.id).toBe('attr-search-input');
+      expect(root.querySelector('#btn-expand-all-attrs, #btn-collapse-all-attrs'), entry.id).toBeNull();
 
       expect(infoPopovers[0].textContent).toContain(entry.summary);
       expect(infoPopovers[1].textContent).toContain('Interactive controls for chart-specific options');

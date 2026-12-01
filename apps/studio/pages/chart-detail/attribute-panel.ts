@@ -27,8 +27,7 @@ function stripInlineAnnotations(text: string, annotation: RegExp): string {
 }
 
 /**
- * Renders the collapsible Nivo-style attribute & config control panel on the right
- * side of the Chart Detail Playground, with search filtering and Expand/Minimize All.
+ * Renders the collapsible attribute and config panel with search and scope filters.
  */
 export function createAttributePanel(opts: {
   entry: ChartCatalogEntry;
@@ -90,11 +89,9 @@ export function createAttributePanel(opts: {
           'More about Attributes & Config',
           `Interactive controls for chart-specific options and shared layers on <code>&lt;${escapeHtml(entry.tagName)}&gt;</code>. Changes update the live chart and HTML markup immediately.`
         )}
-        <button type="button" id="btn-reset-default-attrs">Reset Default</button>
       </div>
-      <div class="attributes-filter-bar">
-        <button type="button" id="btn-expand-all-attrs">Expand All</button>
-        <button type="button" id="btn-collapse-all-attrs">Minimize All</button>
+      <div class="attributes-header-actions">
+        <button type="button" id="btn-reset-default-attrs">Reset Default</button>
         <input
           type="text"
           id="attr-search-input"
@@ -620,26 +617,6 @@ export function createAttributePanel(opts: {
     });
   });
   searchInput.addEventListener('input', filterAttributes);
-
-  // Apply bulk actions to the categories currently shown by the filters.
-  function setVisibleCategoriesOpen(open: boolean): void {
-    cards.filter((card) => !card.hidden).forEach((card) => {
-      card.open = open;
-      beforeSearchOpen?.set(card, open);
-    });
-  }
-
-  attributesSection
-    .querySelector('#btn-expand-all-attrs')
-    ?.addEventListener('click', () => {
-      setVisibleCategoriesOpen(true);
-    });
-
-  attributesSection
-    .querySelector('#btn-collapse-all-attrs')
-    ?.addEventListener('click', () => {
-      setVisibleCategoriesOpen(false);
-    });
 
   attributesSection
     .querySelector('#btn-reset-default-attrs')

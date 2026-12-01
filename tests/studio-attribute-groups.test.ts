@@ -154,11 +154,9 @@ describe('Studio attribute scopes and search', () => {
     expect(commonOnly.visibleRows()).toHaveLength(COMMON_ATTRIBUTES.length);
   });
 
-  it('restores disclosure choices after search and keeps expand/minimize behavior across scope changes', () => {
+  it('restores individual disclosure choices after searching and changing scope', () => {
     const view = mount();
     const cards = Array.from(view.root.querySelectorAll<HTMLDetailsElement>('.attr-category-accordion'));
-    view.root.querySelector<HTMLButtonElement>('#btn-collapse-all-attrs')!.click();
-    expect(cards.every((card) => !card.open)).toBe(true);
     view.row('groupMode').closest<HTMLDetailsElement>('details')!.open = true;
     view.row('i18n.locale').closest<HTMLDetailsElement>('details')!.open = true;
     const beforeSearch = cards.map((card) => card.open);
@@ -171,12 +169,7 @@ describe('Studio attribute scopes and search', () => {
     view.button('all').click();
     expect(cards.map((card) => card.open)).toEqual(beforeSearch);
 
-    view.root.querySelector<HTMLButtonElement>('#btn-expand-all-attrs')!.click();
-    expect(cards.every((card) => card.open)).toBe(true);
-    view.search('groupMode');
-    view.search('');
-    expect(cards.every((card) => card.open)).toBe(true);
-    view.root.querySelector<HTMLButtonElement>('#btn-collapse-all-attrs')!.click();
+    cards.forEach((card) => { card.open = false; });
     view.search('i18n.locale');
     expect(view.row('i18n.locale').closest<HTMLDetailsElement>('details')!.open).toBe(true);
     view.search('');
