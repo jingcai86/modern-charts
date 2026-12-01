@@ -68,7 +68,7 @@ function createWalkthroughCard(): HTMLElement {
 function createScreenReaderSandboxCard(
   themeMode: ThemeModePreference,
   mounted: MCBaseChart<any>[]
-): HTMLElement {
+): { card: HTMLElement; sync: () => void } {
   const card = document.createElement('section');
   card.className = 'panel-card guide-section';
   card.innerHTML = `
@@ -238,10 +238,18 @@ function createScreenReaderSandboxCard(
     editor.syncConfig(nextCfg);
   };
 
+  const tableContainer = bar.shadowRoot?.querySelector('.mc-aria-table-container');
+  if (tableContainer) {
+    new MutationObserver(syncDataTablePreview).observe(tableContainer, {
+      childList: true
+    });
+  }
+  card.querySelector('details')?.addEventListener('toggle', syncDataTablePreview);
+
   chkTable.addEventListener('change', updateFromControls);
   chkAnnounce.addEventListener('change', updateFromControls);
 
-  return card;
+  return { card, sync: syncDataTablePreview };
 }
 
 function createClientDemoPlaybookCard(): HTMLElement {
@@ -288,10 +296,14 @@ function createClientDemoPlaybookCard(): HTMLElement {
 export function createScreenReaderTabCards(
   themeMode: ThemeModePreference,
   mounted: MCBaseChart<any>[]
-): HTMLElement[] {
-  return [
-    createWalkthroughCard(),
-    createScreenReaderSandboxCard(themeMode, mounted),
-    createClientDemoPlaybookCard()
-  ];
+): { cards: HTMLElement[]; sync: () => void } {
+  const sandbox = createScreenReaderSandboxCard(themeMode, mounted);
+  return {
+    cards: [
+      createWalkthroughCard(),
+      sandbox.card,
+      createClientDemoPlaybookCard()
+    ],
+    sync: sandbox.sync
+  };
 }

@@ -34,6 +34,7 @@ function valuesEqual(actual: unknown, expected: unknown): boolean {
 function createExampleCard(options: ExampleOptions): {
   card: HTMLElement;
   chart: MCBaseChart<any>;
+  sync: () => void;
 } {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
@@ -135,7 +136,7 @@ function createExampleCard(options: ExampleOptions): {
     controls.appendChild(button);
   }
   apply(currentConfig);
-  return { card: section, chart };
+  return { card: section, chart, sync: updateReadout };
 }
 
 function createReferenceCard(
@@ -543,5 +544,9 @@ export function renderI18nGuide(
     tabs: tabSpecs,
     legacyIds: {}
   });
+  numbers.sync();
+  dates.sync();
+  direction.sync();
+  messages.sync();
   return [numbers.chart, dates.chart, direction.chart, messages.chart];
 }

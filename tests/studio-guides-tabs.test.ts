@@ -80,6 +80,16 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(gifImg?.getAttribute('src')).toContain('accessibility-screen-reader.gif');
     expect(reducedMotionSource?.getAttribute('srcset')).toContain('accessibility-screen-reader-poster.png');
 
+    // Data table fallback preview renders immediately after mount when aria.includeDataTable is true
+    const previewTable = panels[2].querySelector('#a11y-table-preview table.mc-aria-table');
+    expect(previewTable).toBeTruthy();
+    expect(previewTable?.textContent).toContain('Q1');
+    expect(panels[2].querySelector('#a11y-table-preview')?.textContent).not.toContain('disabled');
+
+    // Static & Focus Shadow DOM badge reflects rendered focusable items immediately
+    expect(panels[3].querySelector('#static-dom-badge')?.textContent).toMatch(/\[tabindex\]: [1-9]\d*/);
+    expect(panels[3].querySelector('#static-dom-badge')?.textContent).toContain('item ARIA roles: 8');
+
     // Keyboard ArrowDown from Screen Reader tab moves focus and selects Static & Focus Modes
     tabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     expect(tabs[3].getAttribute('aria-selected')).toBe('true');
@@ -109,10 +119,12 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     );
     expect(panels).toHaveLength(5);
 
-    // Switch to Messages tab and exercise Loading / Empty state presets
+    // Switch to Messages tab and verify initial ARIA readout synced after mount, then exercise presets
     tabs[4].click();
     expect(tabs[4].getAttribute('aria-selected')).toBe('true');
     expect(panels[4].hasAttribute('hidden')).toBe(false);
+    expect(panels[4].querySelector('.inspector-readout')?.textContent).toContain('Revenue in Q1');
+    expect(panels[3].querySelector('.inspector-readout')?.textContent).toContain('المبيعات');
 
     const presetButtons = Array.from(
       panels[4].querySelectorAll<HTMLButtonElement>('.guide-controls-row button')

@@ -241,7 +241,7 @@ function createKeyboardNavigationCard(
 function createStaticFocusCard(
   themeMode: ThemeModePreference,
   mounted: MCBaseChart<any>[]
-): HTMLElement {
+): { card: HTMLElement; sync: () => void } {
   const staticSection = document.createElement('section');
   staticSection.className = 'panel-card guide-section';
   staticSection.id = 'static-charts';
@@ -408,7 +408,7 @@ function createStaticFocusCard(
     updateStaticFromControls();
   });
 
-  return staticSection;
+  return { card: staticSection, sync: syncStaticDomBadge };
 }
 
 export function renderAccessibilityGuide(
@@ -416,6 +416,8 @@ export function renderAccessibilityGuide(
   themeMode: ThemeModePreference
 ): MCBaseChart<any>[] {
   const mounted: MCBaseChart<any>[] = [];
+  const screenReaderTab = createScreenReaderTabCards(themeMode, mounted);
+  const staticFocusTab = createStaticFocusCard(themeMode, mounted);
 
   const tabSpecs: readonly GuideTabSpec[] = [
     {
@@ -441,14 +443,14 @@ export function renderAccessibilityGuide(
       id: 'screen-reader',
       group: 'use-cases',
       label: 'Screen Reader',
-      cards: createScreenReaderTabCards(themeMode, mounted)
+      cards: screenReaderTab.cards
     },
     {
       id: 'static-focus',
       group: 'use-cases',
       label: 'Static & Focus Modes',
       cards: [
-        createStaticFocusCard(themeMode, mounted),
+        staticFocusTab.card,
         createOptionMatrixCard()
       ]
     }
@@ -459,5 +461,7 @@ export function renderAccessibilityGuide(
     tabs: tabSpecs,
     legacyIds: {}
   });
+  screenReaderTab.sync();
+  staticFocusTab.sync();
   return mounted;
 }
