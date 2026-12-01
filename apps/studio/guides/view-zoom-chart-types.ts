@@ -25,10 +25,12 @@ export function appendChartTypesZoomExample(
     title: 'Example 2: Universal Zoom & Pan Across All 10 Chart Types',
     description: 'Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.',
     controlsLabel: 'Chart type zoom presets',
-    inspectorMarkup: `
-      <div class="inspector-title">Active Chart Zoom Status</div>
-      <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
-    `
+    renderInspector(inspector) {
+      inspector.innerHTML = `
+        <div class="inspector-title">Active Chart Zoom Status</div>
+        <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
+      `;
+    }
   });
 
   const chartSpecs: ChartDemoSpec[] = [

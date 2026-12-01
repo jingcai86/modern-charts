@@ -1,5 +1,3 @@
-import { escapeHtml } from './shared';
-
 export interface ChartDemoSpec {
   id: string;
   label: string;
@@ -12,32 +10,51 @@ interface ChartTypeExampleOptions {
   title: string;
   description: string;
   controlsLabel: string;
-  inspectorMarkup: string;
+  renderInspector: (inspector: HTMLDivElement) => void;
 }
 
 export function appendChartTypeExample(
   container: HTMLElement,
-  { idPrefix, title, description, controlsLabel, inspectorMarkup }: ChartTypeExampleOptions
+  { idPrefix, title, description, controlsLabel, renderInspector }: ChartTypeExampleOptions
 ): HTMLElement {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   section.id = `${idPrefix}-chart-types`;
-  section.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title">${escapeHtml(title)}</h2>
-        <p class="guide-prose" style="margin:4px 0 0;">
-          ${escapeHtml(description)}
-        </p>
-      </div>
-      <div class="guide-controls-row" role="group" aria-label="${escapeHtml(controlsLabel)}" id="${idPrefix}-type-buttons"></div>
-    </div>
-    <div class="guide-example-grid">
-      <div class="guide-chart-stage" id="${idPrefix}-chart-2"></div>
-      <div id="${idPrefix}-editor-2"></div>
-    </div>
-    <div class="inspector-box" style="margin-top:12px;">${inspectorMarkup}</div>
-  `;
+
+  const header = document.createElement('div');
+  header.className = 'panel-header';
+  const intro = document.createElement('div');
+  const heading = document.createElement('h2');
+  heading.className = 'panel-title';
+  heading.textContent = title;
+  const prose = document.createElement('p');
+  prose.className = 'guide-prose';
+  prose.style.margin = '4px 0 0';
+  prose.textContent = description;
+  intro.append(heading, prose);
+
+  const controls = document.createElement('div');
+  controls.className = 'guide-controls-row';
+  controls.id = `${idPrefix}-type-buttons`;
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', controlsLabel);
+  header.append(intro, controls);
+
+  const grid = document.createElement('div');
+  grid.className = 'guide-example-grid';
+  const chartStage = document.createElement('div');
+  chartStage.className = 'guide-chart-stage';
+  chartStage.id = `${idPrefix}-chart-2`;
+  const editor = document.createElement('div');
+  editor.id = `${idPrefix}-editor-2`;
+  grid.append(chartStage, editor);
+
+  const inspector = document.createElement('div');
+  inspector.className = 'inspector-box';
+  inspector.style.marginTop = '12px';
+  renderInspector(inspector);
+
+  section.append(header, grid, inspector);
   container.appendChild(section);
   return section;
 }

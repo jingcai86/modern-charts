@@ -240,13 +240,15 @@ function appendChartTypesCsvExample(
     title: 'Example 2: Built-In CSV Serialization Across All 10 Chart Types',
     description: 'Select any chart type to preview its built-in tabular serialization and test a custom export handler.',
     controlsLabel: 'Chart type CSV presets',
-    inspectorMarkup: `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <div class="inspector-title" id="ce-handler-status-2">Built-in CSV rows &amp; headers</div>
-        <button type="button" id="ce-btn-handler-2" disabled>⚡ Run Custom Export Handler</button>
-      </div>
-      <div class="inspector-readout" id="ce-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no" style="white-space:pre;font-family:var(--font-mono, monospace);margin-top:6px;"></div>
-    `
+    renderInspector(inspector) {
+      inspector.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div class="inspector-title" id="ce-handler-status-2">Built-in CSV rows &amp; headers</div>
+          <button type="button" id="ce-btn-handler-2" disabled>⚡ Run Custom Export Handler</button>
+        </div>
+        <div class="inspector-readout" id="ce-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no" style="white-space:pre;font-family:var(--font-mono, monospace);margin-top:6px;"></div>
+      `;
+    }
   });
 
   const chartSpecs: ChartDemoSpec[] = [
