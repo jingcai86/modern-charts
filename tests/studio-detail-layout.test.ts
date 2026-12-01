@@ -35,7 +35,14 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     expect(bottomGrid!.children[1].querySelector('#detail-aria-readout')).not.toBeNull();
 
     const displayCard = topGrid!.firstElementChild!;
+    const header = displayCard.querySelector('.panel-header')!;
+    const animationActions = header.querySelector('.chart-animation-actions')!;
+    expect(Array.from(animationActions.querySelectorAll('button'), (button) => button.id)).toEqual([
+      'btn-detail-ai-stream',
+      'btn-detail-replay-anim'
+    ]);
     const actions = displayCard.querySelector('.chart-display-actions')!;
+    expect(header.nextElementSibling).toBe(actions);
     const randomize = actions.querySelector<HTMLButtonElement>('#btn-editor-randomize-data')!;
     const reset = actions.querySelector<HTMLButtonElement>('#btn-reset-config')!;
     expect(actions.querySelector('#btn-copy-ai-context')).not.toBeNull();

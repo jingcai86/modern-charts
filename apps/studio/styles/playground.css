@@ -249,12 +249,18 @@
   }
 }
 
-.chart-display-actions {
+.chart-display-actions,
+.chart-animation-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   min-inline-size: 0;
+}
+
+.chart-animation-actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
 }
 
 #btn-copy-ai-context {

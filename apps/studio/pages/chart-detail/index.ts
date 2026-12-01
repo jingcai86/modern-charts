@@ -61,26 +61,29 @@ export function renderChartDetailPage(
           escapeHtml(entry.summary)
         )}
       </div>
-      <div class="chart-display-actions">
+      <div class="chart-animation-actions">
         <button type="button" id="btn-detail-ai-stream" class="btn-primary">
           ▶ Stream AI Layers
         </button>
         <button type="button" id="btn-detail-replay-anim">
           ↻ Replay Animation
         </button>
-        <span class="guide-copy-wrap">
-          <button type="button" id="btn-copy-ai-context" title="Copy LLM-ready chart context specification">
-            🤖 Copy AI Context
-          </button>
-          <span class="guide-copy-status" id="copy-ai-context-status" role="status"></span>
-        </span>
-        <button type="button" id="btn-editor-randomize-data" class="btn-primary">
-          🎲 Randomize Data
-        </button>
-        <button type="button" id="btn-reset-config">
-          ↺ Reset Default
-        </button>
       </div>
+    </div>
+
+    <div class="chart-display-actions">
+      <span class="guide-copy-wrap">
+        <button type="button" id="btn-copy-ai-context" title="Copy LLM-ready chart context specification">
+          🤖 Copy AI Context
+        </button>
+        <span class="guide-copy-status" id="copy-ai-context-status" role="status"></span>
+      </span>
+      <button type="button" id="btn-editor-randomize-data" class="btn-primary">
+        🎲 Randomize Data
+      </button>
+      <button type="button" id="btn-reset-config">
+        ↺ Reset Default
+      </button>
     </div>
 
     <div class="layer-chips" id="detail-layer-chips"></div>
