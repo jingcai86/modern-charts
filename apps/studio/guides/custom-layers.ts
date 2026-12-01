@@ -5,6 +5,7 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
+import { appendLayerExtensionExample } from './custom-layers-extension';
 import { appendLayerReplacementExample } from './custom-layers-replacement';
 import { appendHtmlLayerExample } from './custom-layers-stream';
 import { createLiveConfigEditor } from './shared';
@@ -46,6 +47,7 @@ export function renderCustomLayersGuide(
   `;
   container.appendChild(introCard);
   mounted.push(...appendLayerReplacementExample(container, themeMode));
+  mounted.push(appendLayerExtensionExample(container, themeMode));
 
   // Live Example 1: Peak Callout & Average Band Custom Layer on <mc-line-chart>
   const ex1 = document.createElement('section');
