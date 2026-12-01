@@ -86,16 +86,6 @@ export function renderChartDetailPage(
           </svg>`
         })}
         ${renderChartActionButton({
-          id: 'btn-detail-replay-anim',
-          label: 'Replay Animation',
-          tooltip: 'Replay the chart’s entrance animation',
-          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="2"/>
-            <path d="M7 5v14m10-14v14M3 10h4m-4 4h4m10-4h4m-4 4h4"/>
-            <path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>
-          </svg>`
-        })}
-        ${renderChartActionButton({
           id: 'btn-copy-ai-context',
           label: 'Copy AI Context',
           tooltip: 'Copy this chart’s AI context to the clipboard',
@@ -418,12 +408,6 @@ export function renderChartDetailPage(
         await new Promise((r) => setTimeout(r, 240));
       }
       if (activeStream === stream) activeStream = undefined;
-    });
-
-  chartCard
-    .querySelector('#btn-detail-replay-anim')
-    ?.addEventListener('click', () => {
-      chartEl.replayAnimation();
     });
 
   const bottomGrid = document.createElement('section');
