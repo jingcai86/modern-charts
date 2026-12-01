@@ -5,7 +5,13 @@ import {
   type SequentialColorScale
 } from '../core/color-schemes';
 import { parseColorToRgb, resolveSequentialColorRamp } from '../core/theme';
-import type { ChartRenderContext, HeatmapRow } from '../core/types';
+import { normalizeRampColors } from '../core/theme-palette';
+import type {
+  ChartRenderContext,
+  HeatmapColorRamp,
+  HeatmapColorRampAdjust,
+  HeatmapRow
+} from '../core/types';
 
 function getContrastingCellTextColor(bgColor: string): string {
   const [r, g, b] = parseColorToRgb(bgColor) ?? [0, 0, 0];
@@ -52,6 +58,7 @@ export interface HeatmapChartModel {
   emptyColor: string;
   forceSquare: boolean;
   seqScale: SequentialColorScale;
+  callbackColors?: readonly string[];
   enableLabels: boolean;
 }
 
@@ -64,7 +71,8 @@ export interface HeatmapModelInput {
   forceSquare?: boolean;
   min?: number;
   max?: number;
-  colorScheme: string;
+  colorScheme: string | HeatmapColorRamp;
+  colorRampAdjust?: HeatmapColorRampAdjust;
   cellShape: 'rect' | 'circle';
   borderRadius: number;
   enableLabels: boolean;
@@ -78,14 +86,35 @@ function cellValue(value: unknown): number | undefined {
   return value == null || value === '' ? undefined : finiteNumber(Number(value));
 }
 
+function resolveCallbackRamp(
+  callback: HeatmapColorRamp,
+  count: number,
+  adjust: HeatmapColorRampAdjust | undefined
+): string[] | undefined {
+  try {
+    const input = callback(count);
+    if (!Array.isArray(input) || input.length === 0) return;
+    const colors = normalizeRampColors(input);
+    if (colors.length !== input.length) return;
+
+    const delta = count - colors.length;
+    // A positive offset repeats the first color, a negative offset trims from the start.
+    const offset = adjust === 'start' ? delta : adjust === 'end' ? 0 : Math.trunc(delta / 2);
+    return Array.from({ length: count }, (_, index) =>
+      colors[Math.max(0, Math.min(colors.length - 1, index - offset))]
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 function createHeatmapColorBins(
   min: number,
   max: number,
-  steps: number | undefined,
-  scale: SequentialColorScale
+  count: number,
+  scale: SequentialColorScale,
+  callbackColors: readonly string[] | undefined
 ): HeatmapColorBin[] {
-  const requestedSteps = finiteNumber(steps) ?? 10;
-  const count = min === max ? 1 : Math.max(1, Math.min(100, Math.floor(requestedSteps)));
   const span = max - min;
   const edges = [min];
   for (let index = 1; index < count; index++) {
@@ -101,7 +130,7 @@ function createHeatmapColorBins(
   return Array.from({ length: count }, (_, index) => ({
     min: edges[index],
     max: edges[index + 1],
-    color: ramp((index + 0.5) / count)
+    color: callbackColors?.[index] ?? ramp((index + 0.5) / count)
   }));
 }
 
@@ -200,9 +229,19 @@ export function computeHeatmapChartModel(
     else [minVal, maxVal] = [maxVal, minVal];
   }
 
-  const ramp = resolveSequentialColorRamp(ctx, colorLegend?.colorScheme || input.colorScheme);
+  const steps = finiteNumber(colorLegend?.steps) ?? 10;
+  const count = discrete && minVal === maxVal ? 1 : Math.max(1, Math.min(100, Math.floor(steps)));
+  const scheme = colorLegend?.colorScheme || input.colorScheme;
+  const callbackColors = typeof scheme === 'function'
+    ? resolveCallbackRamp(scheme, count, input.colorRampAdjust)
+    : undefined;
+  const ramp = callbackColors?.length === 1
+    ? [callbackColors[0], callbackColors[0]]
+    : callbackColors ?? resolveSequentialColorRamp(ctx);
   const seqScale = createSequentialColorScale(ramp, [minVal, maxVal]).clamp(true);
-  const bins = discrete ? createHeatmapColorBins(minVal, maxVal, legend.steps, seqScale) : [];
+  const bins = discrete
+    ? createHeatmapColorBins(minVal, maxVal, count, seqScale, callbackColors)
+    : [];
   const getColor = discrete ? (value: number) => getBinColor(bins, value) : seqScale;
 
   const bandW =
@@ -281,6 +320,7 @@ export function computeHeatmapChartModel(
     emptyColor,
     forceSquare,
     seqScale,
+    callbackColors,
     enableLabels: input.enableLabels
   };
 }

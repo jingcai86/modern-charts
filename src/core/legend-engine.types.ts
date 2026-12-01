@@ -47,7 +47,7 @@ export interface LegendConfig {
   min?: number;
   /** Maximum domain value for a color legend. */
   max?: number;
-  /** Sequential color scheme name for a color legend. */
+  /** Sequential color legend override. `'theme'` and legacy scheme names use the active theme. */
   colorScheme?: string;
   /** Number of equal-width bins. Defaults to `5` for piecewise and `10` for discrete. */
   steps?: number;

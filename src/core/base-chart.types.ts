@@ -1,4 +1,5 @@
 import type { GaugePointerType } from '../charts/mc-gauge-chart.types';
+import type { HeatmapColorRamp, HeatmapColorRampAdjust } from '../charts/mc-heatmap-chart.types';
 import type { LineCrosshairType, LineStrokeStyle } from '../charts/mc-line-chart.types';
 import type { PieRoseType } from '../charts/mc-pie-chart.types';
 import type { RadarBlendMode } from '../charts/mc-radar-chart.types';
@@ -82,7 +83,10 @@ export interface ChartConfig<TData = any> {
   xScale?: Partial<ScaleAxisConfig>;
   yScale?: Partial<ScaleAxisConfig>;
   scales?: Partial<ScaleConfig>;
-  colorScheme?: string;
+  /** The active theme (`'theme'`) or a Heatmap callback. Legacy strings use the active theme. */
+  colorScheme?: string | HeatmapColorRamp;
+  /** Where to trim surplus Heatmap callback colors or repeat endpoints. Defaults to `'both'`. */
+  colorRampAdjust?: HeatmapColorRampAdjust;
 
   // ECharts-style View / Roam / Zoom layer config
   view?: Partial<ViewConfig>;

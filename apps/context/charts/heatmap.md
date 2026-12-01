@@ -22,7 +22,8 @@ interface HeatmapRow {
 
 | `chart.config` Key | HTML Attribute | Type | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `colorScheme` | `color-scheme` | `'theme'` or a named scheme | `'viridis'` | Use the active theme or a fixed color ramp |
+| `colorScheme` | `color-scheme` | `'theme'` or `(count: number) => readonly string[]` | `'theme'` | Use the active palette or return custom colors from a JavaScript callback. |
+| `colorRampAdjust` | `color-ramp-adjust` | `'start' \| 'end' \| 'both'` | `'both'` | Choose which ends to trim or pad when the callback returns a different number of colors. |
 | `cellShape` | `cell-shape` | `'rect' \| 'circle'` | `'rect'` | Cell marker geometry |
 | `cellPadding` | `cell-padding` | `number` (`0`–`0.5`) | `0.1` | Padding ratio between cells |
 | `borderRadius` | `border-radius` | `number` | `6` | Corner radius for `'rect'` cells |
@@ -36,9 +37,9 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | :--- | :--- | :--- |
 | `type` | `type` | `'continuous'` (default) or `'discrete'`. |
 | `enabled` | `enabled` | Show the color legend. Defaults to `true`. |
-| `steps` | `steps` | Number of discrete color blocks (`1`–`100`). Defaults to `10`. |
+| `steps` | `steps` | Requested custom color count and number of discrete color blocks (`1`–`100`). Defaults to `10`. |
 | `min`, `max` | `min`, `max` | Override the shared color domain. Otherwise, the chart bounds or the data bounds apply. |
-| `colorScheme` | `color-scheme` | Override the ramp for both the cells and the legend. |
+| `colorScheme` | `color-scheme` | Set to `'theme'` to use the active palette for both the cells and the legend. Omit to inherit the chart's ramp. |
 | `position` | `position` | `'bottom'` (default), `'top'`, `'left'`, or `'right'`. |
 | `align` | `align` | `'start'`, `'middle'` (default), or `'end'` along the chosen side. Start and end are left and right on horizontal legends, and top and bottom on vertical legends, regardless of text direction. |
 | `width`, `height` | `width`, `height` | Requested SVG dimensions in pixels, bounded by available space. Omit for position-specific sizing. |
@@ -89,6 +90,37 @@ The corresponding declarative legend goes inside `<mc-heatmap-chart>`.
   tick-format='{"minimumFractionDigits":1,"maximumFractionDigits":1}'></mc-legend>
 ```
 
+## Custom Colors
+
+The heatmap defaults to **Active palette**. Two or more configured `colors` become ramp stops. A single configured color seeds a ramp, and omitting `colors` uses the first theme color.
+
+In Studio, choose **Custom colors** to define a ramp. In JavaScript, set `chart.config.colorScheme` to a function that receives the requested number of colors from `legend.steps`, which defaults to 10. A discrete legend with equal domain endpoints requests one color. Return hex, RGB, or HSL colors ordered from low to high. Heatmap cells and their continuous or discrete color legend share the resulting ramp.
+
+The chart adjusts the callback's array to the requested count. `'start'` trims colors at the beginning or repeats the first color. `'end'` trims colors at the end or repeats the last color. `'both'` splits the adjustment evenly and applies an odd remainder at the end. If the callback returns three colors for five steps, the default repeats the first and last colors once each. If it returns six colors for five steps, the default drops the last color.
+
+An explicit `legend.colorScheme: 'theme'` takes precedence over the chart callback. Omit the override to use the custom ramp for both cells and legend. An empty or invalid return value or a thrown error falls back to the active palette. In HTML, use `color-scheme="theme"`.
+
+```js
+import { registerHeatmapChart } from 'modern-charts/heatmap';
+
+await registerHeatmapChart();
+
+const chart = document.createElement('mc-heatmap-chart');
+chart.style.height = '320px';
+document.body.append(chart);
+
+chart.config = {
+  title: 'API Load by Hour',
+  data: [
+    { id: 'Mon', data: [{ x: '09:00', y: 24 }, { x: '12:00', y: 78 }] },
+    { id: 'Tue', data: [{ x: '09:00', y: 31 }, { x: '12:00', y: 92 }] }
+  ],
+  colorScheme: (count) => ['#18365c', '#207c80', '#f8d477'].slice(0, count),
+  colorRampAdjust: 'both',
+  legend: { type: 'discrete', steps: 5 }
+};
+```
+
 ## Minimal Working Example
 
 ```html
@@ -102,7 +134,7 @@ The corresponding declarative legend goes inside `<mc-heatmap-chart>`.
       { id: 'Tue', data: [{ x: '09:00', y: 31 }, { x: '12:00', y: 92 }, { x: '15:00', y: 54 }] },
       { id: 'Wed', data: [{ x: '09:00', y: 18 }, { x: '12:00', y: 61 }, { x: '15:00', y: 88 }] }
     ],
-    colorScheme: 'viridis',
+    colorScheme: 'theme',
     cellShape: 'rect',
     borderRadius: 6,
     enableLabels: true,
@@ -115,5 +147,4 @@ The corresponding declarative legend goes inside `<mc-heatmap-chart>`.
 ## Common Pitfalls
 
 - Each cell uses `{ x: '<column>', y: <number> }` (NOT `value`).
-- Studio defaults to `'theme'`. It derives a ramp from the primary theme color or uses explicit `colors` as stops (hex, RGB, or HSL). Named ramps include `'viridis'`, `'plasma'`, `'inferno'`, `'magma'`, `'cividis'`, `'turbo'`, `'warm'`, `'cool'`, `'blues'`, `'greens'`, `'oranges'`, `'purples'`, `'ylGnBu'`, `'rdYlBu'`, and `'spectral'`.
-- `colorScheme` is case-sensitive for `'ylGnBu'` and `'rdYlBu'`.
+- Saved scheme names now resolve to the active palette. A saved `legend.colorScheme` still overrides a chart callback. Remove that legend setting when migrating to a custom ramp.

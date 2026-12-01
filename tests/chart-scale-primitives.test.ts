@@ -94,9 +94,9 @@ describe('Lightweight Core Primitives & Native Pan/Zoom Controller', () => {
     expect(formatAxisNumber(1.256)).toBe('1.26');
     expect(formatAxisDate(new Date(2026, 0, 5))).toBe('Jan 05');
 
-    const seq = createSequentialColorScale('viridis', [0, 100]);
-    expect(seq(0)).toBe('rgb(68, 1, 84)');
-    expect(seq(100)).toBe('rgb(253, 231, 37)');
+    const seq = createSequentialColorScale(['#123456', '#abcdef'], [0, 100]);
+    expect(seq(0)).toBe('rgb(18, 52, 86)');
+    expect(seq(100)).toBe('rgb(171, 205, 239)');
     expect(seq.domain()).toEqual([0, 100]);
 
     const anim = new AnimationEngine();

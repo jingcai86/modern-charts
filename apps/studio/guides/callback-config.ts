@@ -9,6 +9,7 @@ import {
 interface GuideCallbackOptions {
   layerRegistry?: Record<string, any>;
   compileCallback?: GuideCallbackCompiler;
+  allowCallback?: (path: readonly string[]) => boolean;
   onCallbackError?: (error: unknown) => void;
 }
 
@@ -70,7 +71,7 @@ export function parseGuideConfig(
   previousConfig: Record<string, any>,
   options: GuideCallbackOptions = {}
 ): { config: Record<string, any>; hasPendingCallbacks: boolean } {
-  const { layerRegistry, compileCallback, onCallbackError } = options;
+  const { layerRegistry, compileCallback, allowCallback, onCallbackError } = options;
   const parsed = parseConfigObjectLiteral(source, readCallbacks);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed instanceof CallbackExpression) {
     throw new SyntaxError('Config must be a JavaScript object ({ ... }).');
@@ -85,6 +86,9 @@ export function parseGuideConfig(
 
   const restore = (value: any, prior: any, path: string[]): any => {
     if (value instanceof CallbackExpression) {
+      if (allowCallback && !allowCallback(path)) {
+        throw new SyntaxError(`Callback edits are unavailable for ${path.join('.')}.`);
+      }
       const previous = typeof prior === 'function' ? prior : undefined;
       if (previous && getGuideCallbackSource(previous) === value.source) return previous;
       if (!compileCallback) {

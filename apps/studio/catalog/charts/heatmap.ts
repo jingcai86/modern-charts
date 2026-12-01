@@ -4,6 +4,8 @@ import type { ChartAttributeSpec, ChartCatalogEntry } from '../types';
 
 const discreteLegend: NonNullable<ChartAttributeSpec['visibleWhen']> = ({ legend }) =>
   typeof legend === 'object' && legend?.type === 'discrete';
+const customColorRamp: NonNullable<ChartAttributeSpec['visibleWhen']> = ({ colorScheme }) =>
+  typeof colorScheme === 'function';
 
 function colorLegendSelect(
   key: string,
@@ -65,12 +67,13 @@ const colorLegendAttributes = ([
   {
     configPath: 'legend.steps',
     attrName: 'mc-legend[steps]',
+    label: 'Color count',
     control: 'range',
     min: 1,
     max: 100,
-    description: 'Number of equally sized value ranges for discrete coloring.',
+    description: 'Sets the number of discrete blocks or the number of colors requested from a custom callback.',
     defaultValue: 10,
-    visibleWhen: discreteLegend
+    visibleWhen: (config) => discreteLegend(config) || customColorRamp(config)
   },
   {
     configPath: 'legend.width',
@@ -206,19 +209,26 @@ export const HEATMAP_CHART_ENTRY: ChartCatalogEntry = {
       category: 'Chart-Specific',
       control: 'select',
       options: [
-        { label: 'theme (active palette)', value: 'theme' },
-        { label: 'viridis', value: 'viridis' },
-        { label: 'plasma', value: 'plasma' },
-        { label: 'inferno', value: 'inferno' },
-        { label: 'magma', value: 'magma' },
-        { label: 'turbo', value: 'turbo' },
-        { label: 'ylGnBu', value: 'ylGnBu' },
-        { label: 'rdYlBu', value: 'rdYlBu' },
-        { label: 'cool', value: 'cool' },
-        { label: 'warm', value: 'warm' }
+        { label: 'Active palette', value: 'theme' },
+        { label: 'Custom colors', value: 'custom' }
       ],
-      description: 'Sequential color ramp (follows active theme palette by default, or fixed D3 scheme).',
+      description: 'Use the active palette or edit a callback in the markup editor that returns an array of colors.',
       defaultValue: 'theme'
+    },
+    {
+      configPath: 'colorRampAdjust',
+      attrName: 'color-ramp-adjust',
+      category: 'Chart-Specific',
+      label: 'Adjust color ramp',
+      control: 'select',
+      options: [
+        { label: 'Start', value: 'start' },
+        { label: 'End', value: 'end' },
+        { label: 'Both', value: 'both' }
+      ],
+      description: 'Choose where colors are trimmed or repeated when the callback returns a different number of colors.',
+      defaultValue: 'both',
+      visibleWhen: customColorRamp
     },
     {
       configPath: 'cellShape',

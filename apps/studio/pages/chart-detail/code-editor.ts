@@ -1,5 +1,8 @@
 import type { ChartConfig, LayerInput } from '../../../../src/index';
+import { parseColorToRgb } from '../../../../src/core/theme-palette';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../../catalog';
+import type { GuideCallbackCompiler } from '../../guides/callback-config';
+import { getRememberedGuideCallback } from '../../guides/callback-source-registry';
 import { escapeHtml } from '../../utils/html';
 import { getGlobalThemeMode, STUDIO_PALETTES } from '../../state/theme';
 import { formatBootstrap, parseMarkupBootstrap, type BootstrapFeatures } from '../../utils/bootstrap-code';
@@ -31,6 +34,21 @@ const FEATURE_CHOICES = [
   { value: 'tooltip', label: 'Tooltips' }
 ] as const satisfies readonly { value: keyof BootstrapFeatures; label: string }[];
 
+function validateColorRamp(compile: GuideCallbackCompiler): GuideCallbackCompiler {
+  return (source, bindings, path, onError) => {
+    const run = compile(source, bindings, path, onError);
+    return (...args) => {
+      const colors = run(...args);
+      if (!Array.isArray(colors) || !colors.length || !colors.every((color) =>
+        typeof color === 'string' && parseColorToRgb(color)
+      )) {
+        throw new TypeError('Return an array of hex, RGB, or HSL colors.');
+      }
+      return colors;
+    };
+  };
+}
+
 /**
  * Renders the two-way Web Component HTML Markup and `chart.config` editor.
  */
@@ -53,6 +71,7 @@ export function createCodeEditorPanel(opts: {
     onLayersChanged,
     onFeaturesChanged
   } = opts;
+  const isHeatmap = entry.id === 'heatmap';
 
   const editorCard = document.createElement('section');
   editorCard.className = 'panel-card';
@@ -101,7 +120,17 @@ export function createCodeEditorPanel(opts: {
   editorCard.querySelector('.markup-pickers')!.append(
     layerPicker.element, layerPicker.tooltip, featurePicker.element, featurePicker.tooltip
   );
+  const runButton = document.createElement('button');
+  runButton.type = 'button';
+  runButton.className = 'guide-reset-btn';
+  runButton.textContent = 'Run callback edits';
+  runButton.setAttribute('aria-controls', htmlPreviewBox.id);
+  runButton.hidden = true;
+  if (isHeatmap) editorHelperDesc.before(runButton);
+
   let lastSyncedTagAttrs: Record<string, string> = {};
+  let editVersion = 0;
+  let callbackParser: typeof import('../../guides/callback-config') | undefined;
 
   function clearConfigError(): void {
     editorHelperDesc.textContent = '';
@@ -121,6 +150,8 @@ export function createCodeEditorPanel(opts: {
   }
 
   const syncFromConfig = (nextCfg: ChartConfig<any>, nextFeatures = features): void => {
+    editVersion++;
+    runButton.hidden = true;
     features = nextFeatures;
     // Include Studio's generated colors so the snippet works as a standalone example.
     const snippetConfig = nextCfg.palette === 'neutral' && !nextCfg.colors?.length
@@ -130,7 +161,10 @@ export function createCodeEditorPanel(opts: {
       entry,
       snippetConfig,
       getGlobalThemeMode(),
-      formatBootstrap(entry.id, features)
+      formatBootstrap(entry.id, features),
+      isHeatmap ? (callback) => callback === snippetConfig.colorScheme
+        ? getRememberedGuideCallback(callback)?.source
+        : undefined : undefined
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
@@ -141,20 +175,38 @@ export function createCodeEditorPanel(opts: {
 
   syncFromConfig(config);
 
-  htmlPreviewBox.addEventListener('input', () => {
+  function applyMarkup(compileCallback?: GuideCallbackCompiler): void {
+    const version = ++editVersion;
     const rawMarkup = htmlPreviewBox.value;
-    const configBlock = extractChartConfigBlock(rawMarkup);
-    if (configBlock === null && /\bchart\.config\s*=/.test(rawMarkup)) {
-      showEditorError('Expected a complete config object');
-      return;
-    }
-    const currentTagAttrs = extractTagAttributes(rawMarkup, entry.tagName);
-
+    runButton.hidden = true;
     let nextCfg: ChartConfig<any> = { ...config };
-
-    if (configBlock !== null) {
-      try {
-        nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock), config);
+    try {
+      const configBlock = callbackParser
+        ? callbackParser.findGuideConfigBlock(rawMarkup)?.literal ?? null
+        : extractChartConfigBlock(rawMarkup);
+      if (configBlock === null && /\bchart\.config\s*=/.test(rawMarkup)) {
+        throw new SyntaxError('Expected a complete config object');
+      }
+      if (configBlock !== null) {
+        if (callbackParser) {
+          const result = callbackParser.parseGuideConfig(configBlock, config, {
+            allowCallback: (path) => path.length === 1 && path[0] === 'colorScheme',
+            compileCallback,
+            onCallbackError: (error) => {
+              if (editorCard.isConnected) showEditorError(error instanceof Error ? error.message : 'Could not run callback edits');
+            }
+          });
+          if (result.hasPendingCallbacks) {
+            editorHelperDesc.hidden = true;
+            layerPicker.setDisabled(true);
+            featurePicker.setDisabled(true);
+            runButton.hidden = false;
+            return;
+          }
+          nextCfg = result.config;
+        } else {
+          nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock), config);
+        }
         // Treat the generated array as inherited unless the user edits its colors.
         if (
           config.palette === 'neutral' &&
@@ -165,12 +217,25 @@ export function createCodeEditorPanel(opts: {
         ) {
           delete nextCfg.colors;
         }
-      } catch (err: any) {
-        showEditorError(err?.message ?? 'Syntax error');
+      }
+    } catch (error) {
+      if (isHeatmap && !callbackParser && (rawMarkup.includes('=>') || /\bfunction\b/.test(rawMarkup))) {
+        void import('../../guides/callback-config').then((parser) => {
+          if (version !== editVersion || !editorCard.isConnected) return;
+          callbackParser = parser;
+          applyMarkup();
+        }).catch((loadError: unknown) => {
+          if (version === editVersion && editorCard.isConnected) {
+            showEditorError(loadError instanceof Error ? loadError.message : 'Could not read callback edits');
+          }
+        });
         return;
       }
+      showEditorError(error instanceof Error ? error.message : 'Syntax error');
+      return;
     }
 
+    const currentTagAttrs = extractTagAttributes(rawMarkup, entry.tagName);
     for (const [attrName, attrVal] of Object.entries(currentTagAttrs)) {
       if (attrName === 'id') continue;
       if (lastSyncedTagAttrs[attrName] !== attrVal) {
@@ -196,6 +261,24 @@ export function createCodeEditorPanel(opts: {
     }
     clearConfigError();
     onMarkupEdited(nextCfg, nextFeatures);
+  }
+
+  htmlPreviewBox.addEventListener('input', () => applyMarkup());
+  runButton.addEventListener('click', async () => {
+    const version = editVersion;
+    runButton.disabled = true;
+    htmlPreviewBox.focus();
+    try {
+      const { loadGuideCallbackCompiler } = await import('../../guides/callback-runtime');
+      const compile = await loadGuideCallbackCompiler();
+      if (version === editVersion && editorCard.isConnected) applyMarkup(validateColorRamp(compile));
+    } catch (error) {
+      if (version === editVersion && editorCard.isConnected) {
+        showEditorError(error instanceof Error ? error.message : 'Could not run callback edits');
+      }
+    } finally {
+      runButton.disabled = false;
+    }
   });
 
   wireSectionInfoTooltips(editorCard);

@@ -51,7 +51,7 @@ chart: ConfigHost,
       y: { ...config.y, ...(chartConfig.scales.y ?? {}) }
     };
   }
-  if (chartConfig.colorScheme) {
+  if (typeof chartConfig.colorScheme === 'string' && chartConfig.colorScheme) {
     config.color = {
       ...(config.color ?? {}),
       scheme: chartConfig.colorScheme

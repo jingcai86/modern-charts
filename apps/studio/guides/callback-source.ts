@@ -1,16 +1,9 @@
 import { parseExpressionAt } from 'acorn';
+import { getRememberedGuideCallback, rememberGuideCallbackSource } from './callback-source-registry';
+
+export { rememberGuideCallbackSource } from './callback-source-registry';
 
 type CallbackBindings = () => Record<string, unknown>;
-
-const callbacks = new WeakMap<Function, { source: string; bindings?: CallbackBindings }>();
-
-export function rememberGuideCallbackSource(
-  callback: Function,
-  source: string,
-  bindings?: CallbackBindings
-): void {
-  callbacks.set(callback, { source, bindings });
-}
 
 function readExpression(source: string) {
   try {
@@ -21,7 +14,7 @@ function readExpression(source: string) {
 }
 
 export function getGuideCallbackSource(callback: Function): string {
-  const known = callbacks.get(callback);
+  const known = getRememberedGuideCallback(callback);
   if (known) return known.source;
 
   const source = Function.prototype.toString.call(callback);
@@ -43,7 +36,7 @@ export function getGuideCallbackSource(callback: Function): string {
 }
 
 export function getGuideCallbackBindings(callback: Function): CallbackBindings | undefined {
-  return callbacks.get(callback)?.bindings;
+  return getRememberedGuideCallback(callback)?.bindings;
 }
 
 /** Keep an inline guide callback's readable source and optional preview bindings. */

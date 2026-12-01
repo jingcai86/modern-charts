@@ -108,6 +108,10 @@ interface SharedChartConfig<TData> {
     constant?: number;
   };
 
+  // Heatmap color ramp
+  colorScheme?: 'theme' | ((count: number) => readonly string[]); // default 'theme'
+  colorRampAdjust?: 'start' | 'end' | 'both'; // default 'both'
+
   // Pan & Zoom (<mc-view-layer>)
   view?: {
     enabled?: boolean;
@@ -181,7 +185,7 @@ interface SharedChartConfig<TData> {
     position?: 'top' | 'bottom' | 'left' | 'right'; // default 'bottom'
     min?: number;
     max?: number;
-    colorScheme?: string;
+    colorScheme?: 'theme'; // overrides the Heatmap callback and uses the active palette
     steps?: number;
     // Heatmap color-legend appearance and labels
     align?: 'start' | 'middle' | 'end'; // default 'middle'

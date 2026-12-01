@@ -158,6 +158,10 @@ interface SharedChartConfig<TData> {
     constant?: number;
   };
 
+  // Heatmap color ramp
+  colorScheme?: 'theme' | ((count: number) => readonly string[]); // default 'theme'
+  colorRampAdjust?: 'start' | 'end' | 'both'; // default 'both'
+
   // Pan & Zoom (<mc-view-layer>)
   view?: {
     enabled?: boolean;
@@ -231,7 +235,7 @@ interface SharedChartConfig<TData> {
     position?: 'top' | 'bottom' | 'left' | 'right'; // default 'bottom'
     min?: number;
     max?: number;
-    colorScheme?: string;
+    colorScheme?: 'theme'; // overrides the Heatmap callback and uses the active palette
     steps?: number;
     // Heatmap color-legend appearance and labels
     align?: 'start' | 'middle' | 'end'; // default 'middle'
@@ -785,7 +789,8 @@ interface HeatmapRow {
 
 | `chart.config` Key | HTML Attribute | Type | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `colorScheme` | `color-scheme` | `'viridis' \| 'plasma' \| 'inferno' \| 'magma' \| 'cividis' \| 'turbo' \| 'warm' \| 'cool' \| 'blues' \| 'greens' \| 'oranges' \| 'purples' \| 'ylGnBu' \| 'rdYlBu' \| 'spectral'` | `'viridis'` | D3 sequential/diverging color interpolator |
+| `colorScheme` | `color-scheme` | `'theme'` or `(count: number) => readonly string[]` | `'theme'` | Use the active palette or return custom colors from a JavaScript callback. |
+| `colorRampAdjust` | `color-ramp-adjust` | `'start'` \| `'end'` \| `'both'` | `'both'` | Choose which ends to trim or pad if the callback returns a different number of colors. |
 | `cellShape` | `cell-shape` | `'rect' \| 'circle'` | `'rect'` | Cell marker geometry |
 | `cellPadding` | `cell-padding` | `number` (`0`–`0.5`) | `0.1` | Padding ratio between cells |
 | `borderRadius` | `border-radius` | `number` | `6` | Corner radius for `'rect'` cells |
@@ -799,9 +804,9 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | :--- | :--- | :--- |
 | `type` | `type` | `'continuous'` (default) or `'discrete'`. |
 | `enabled` | `enabled` | Show the color legend. Defaults to `true`. |
-| `steps` | `steps` | Number of discrete color blocks (`1`–`100`). Defaults to `10`. |
+| `steps` | `steps` | Requested custom color count and number of discrete blocks (`1`–`100`). Defaults to `10`. |
 | `min`, `max` | `min`, `max` | Override the shared color domain. Otherwise, the chart bounds or the data bounds apply. |
-| `colorScheme` | `color-scheme` | Override the ramp for both the cells and the legend. |
+| `colorScheme` | `color-scheme` | Set to `'theme'` to override the chart callback for both cells and legend. Omit to inherit the chart ramp. |
 | `position` | `position` | `'bottom'` (default), `'top'`, `'left'`, or `'right'`. |
 | `align` | `align` | `'start'`, `'middle'` (default), or `'end'` along the chosen side. Start and end are left and right on horizontal legends, and top and bottom on vertical legends, regardless of text direction. |
 | `width`, `height` | `width`, `height` | Requested SVG dimensions in pixels, bounded by available space. Omit for position-specific sizing. |
@@ -813,6 +818,8 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | `enableTooltip`, `tooltip` | `enable-tooltip`, nested `<mc-tooltip>` | Show a dedicated legend tooltip on hover and keyboard focus. Set `enableTooltip: false` or `tooltip: false` to hide it. |
 
 Each discrete range includes its lower bound and excludes its upper bound. The last range also includes the domain maximum. Values outside the domain take the nearest end color. Set `legend.enabled: false` or remove `'legends'` from `layers` to hide the legend while keeping the cell colors.
+
+The heatmap uses the active palette by default. In Studio, choose **Custom colors** to switch to a custom ramp. In JavaScript, set `colorScheme: () => ['#164e63', '#38bdf8', '#ecfeff']`. The callback receives the requested count from `legend.steps`, which defaults to 10. Heatmap trims surplus colors or repeats endpoint colors according to `colorRampAdjust`. It splits adjustments across both ends by default, with any odd remainder applied at the end. See the [custom Heatmap ramp example](./charts/heatmap.md#custom-colors) for config and fallback behavior.
 
 Each discrete legend tooltip receives the range on `datum.meta`, with numeric `min`, `max`, and boolean `maxInclusive`.
 
@@ -865,7 +872,7 @@ The corresponding declarative legend goes inside `<mc-heatmap-chart>`.
       { id: 'Tue', data: [{ x: '09:00', y: 31 }, { x: '12:00', y: 92 }, { x: '15:00', y: 54 }] },
       { id: 'Wed', data: [{ x: '09:00', y: 18 }, { x: '12:00', y: 61 }, { x: '15:00', y: 88 }] }
     ],
-    colorScheme: 'viridis',
+    colorScheme: 'theme',
     cellShape: 'rect',
     borderRadius: 6,
     enableLabels: true,
@@ -878,7 +885,7 @@ The corresponding declarative legend goes inside `<mc-heatmap-chart>`.
 ## Common Pitfalls
 
 - Each cell uses `{ x: '<column>', y: <number> }` (NOT `value`).
-- `colorScheme` is case-sensitive for `'ylGnBu'` and `'rdYlBu'`.
+- Saved scheme names now resolve to the active palette. A saved `legend.colorScheme` still overrides a chart callback. Remove that legend setting when migrating to a custom ramp.
 
 ---
 

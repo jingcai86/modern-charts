@@ -199,19 +199,24 @@ export function resolvePaletteColors(
   return PALETTES[DEFAULT_PALETTE];
 }
 
-/** Resolve the opt-in theme scheme to explicit color stops or a ramp based on the primary theme color. */
-export function resolveSequentialColorRamp(
-  ctx: Pick<ChartRenderContext<any>, 'theme' | 'config'>,
-  colorScheme: string = 'viridis'
-): string | readonly string[] {
-  if (colorScheme !== 'theme') return colorScheme;
-
-  const colors = Array.isArray(ctx.config.colors) ? ctx.config.colors : [];
-  const stops = colors.flatMap((color) => {
+export function normalizeRampColors(colors: readonly string[]): string[] {
+  return colors.flatMap((color) => {
     const rgb = parseColorToRgb(color);
     return rgb ? [rgbToHex(...rgb)] : [];
   });
+}
+
+/**
+ * Resolves configured color stops or generates a ramp from the active palette.
+ * The optional scheme name is accepted for compatibility and uses the same ramp.
+ */
+export function resolveSequentialColorRamp(
+  ctx?: Pick<ChartRenderContext<any>, 'theme' | 'config'>,
+  _colorScheme?: string
+): readonly string[] {
+  const colors = ctx?.config.colors;
+  const stops = Array.isArray(colors) ? normalizeRampColors(colors) : [];
   if (stops.length >= 2) return stops;
-  const seedColor = stops[0] ?? ctx.theme.colors[0] ?? PALETTES[DEFAULT_PALETTE][0];
+  const seedColor = stops[0] ?? ctx?.theme.colors[0] ?? PALETTES[DEFAULT_PALETTE][0];
   return generateColorPalette(seedColor, 11).slice(1, 10);
 }

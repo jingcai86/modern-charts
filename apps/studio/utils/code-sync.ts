@@ -30,7 +30,7 @@ function isSimplePrimitive(val: unknown): boolean {
   );
 }
 
-type FormatCallback = (callback: Function) => string;
+type FormatCallback = (callback: Function) => string | undefined;
 
 /**
  * Serializes a chart config as a JavaScript object literal.
@@ -102,7 +102,8 @@ export function generateWebComponentHtmlSnippet(
   entry: ChartCatalogEntry,
   config: ChartConfig<any>,
   fallbackThemeMode: ThemeModePreference,
-  bootstrap: string
+  bootstrap: string,
+  formatCallback?: FormatCallback
 ): string {
   const themeMode = config.themeMode ?? fallbackThemeMode;
   const palette = config.palette ?? 'shadcn';
@@ -129,7 +130,7 @@ export function generateWebComponentHtmlSnippet(
     ...bootstrap.split('\n').map(line => line ? `  ${line}` : ''),
     ``,
     `  const chart = document.getElementById('my-${entry.id}-chart');`,
-    `  chart.config = ${formatConfigAsJsObject(config)
+    `  chart.config = ${formatConfigAsJsObject(config, 0, formatCallback)
       .split('\n')
       .map((l, idx) => (idx === 0 ? l : `  ${l}`))
       .join('\n')};`,

@@ -116,10 +116,6 @@ export function createAttributeControl(
       select.appendChild(optionEl);
     });
 
-    select.addEventListener('change', () => {
-      setAttributeValue(spec, select.value);
-    });
-
     const discreteTicks = isHeatmap && spec.configPath === 'legend.labelPlacement'
       ? select.querySelector<HTMLOptionElement>('option[value="ticks"]')
       : null;
@@ -128,6 +124,9 @@ export function createAttributeControl(
       if (discreteTicks) discreteTicks.disabled = getByPath(config, 'legend.type') !== 'discrete';
       select.value = discreteTicks?.disabled && v === 'ticks' ? String(spec.defaultValue) : v;
     };
+    select.addEventListener('change', () => {
+      setAttributeValue(spec, select.value);
+    });
     controlSyncCallbacks.set(spec.configPath, syncSelection);
     if (discreteTicks) syncSelection();
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  parseColorToRgb,
   registerModernCharts,
   type HeatmapRow,
   type LegendItem,
@@ -35,6 +36,11 @@ function mountHeatmap(config: MCHeatmapChart['config']): MCHeatmapChart {
 function legendOrigin(heatmap: MCHeatmapChart): number[] {
   const legend = heatmap.shadowRoot!.querySelector('.mc-legend')!;
   return legend.getAttribute('transform')!.slice('translate('.length, -1).split(',').map(Number);
+}
+
+function cellFills(heatmap: MCHeatmapChart): (string | null)[] {
+  return Array.from(heatmap.shadowRoot!.querySelectorAll('.mc-heatmap-cell'),
+    (cell) => cell.getAttribute('fill'));
 }
 
 describe('Heatmap Chart Enhancements (Issue #73)', () => {
@@ -99,7 +105,7 @@ describe('Heatmap Chart Enhancements (Issue #73)', () => {
 
   it('uses the ten default discrete swatches as cell colors and clamps out-of-range values', () => {
     const values = [-0.05, 0, 0.05, 0.2999, 0.3, 0.99, 1, 1.05, null];
-    const legend = { type: 'discrete', min: 0, max: 1, colorScheme: 'plasma' } as const;
+    const legend = { type: 'discrete', min: 0, max: 1 } as const;
     const heatmap = mountHeatmap({
       data: [{ id: 'A', data: values.map((y, index) => ({ x: String(index), y })) }],
       emptyColor: '#334155',
@@ -281,5 +287,107 @@ describe('Heatmap Chart Enhancements (Issue #73)', () => {
     expect(blocks[0].getAttribute('data-max')).toBe('-4');
     expect(root.querySelector('.mc-heatmap-cell')?.getAttribute('fill')).toBe(blocks[0].getAttribute('fill'));
     expect(root.querySelector('[data-label-id="legend-discrete-min"]')?.textContent).toBe('-4 C');
+  });
+
+  const red = '#e11d48';
+  const green = '#16a34a';
+  const blue = '#2563eb';
+  const yellow = '#eab308';
+  const purple = '#9333ea';
+  const shortRamp = [red, blue];
+  const longRamp = [red, green, blue, yellow, purple];
+
+  it.each([
+    ['pads the start', 'start', shortRamp, [red, red, red, red, blue]],
+    ['pads the end', 'end', shortRamp, [red, blue, blue, blue, blue]],
+    ['pads both ends by default', undefined, shortRamp, [red, red, blue, blue, blue]],
+    ['trims the start', 'start', longRamp, [blue, yellow, purple]],
+    ['trims the end', 'end', longRamp, [red, green, blue]],
+    ['trims both ends', 'both', longRamp, [green, blue, yellow]],
+    ['trims an odd remainder from the end', 'both', longRamp, [red, green, blue, yellow]]
+  ] as const)('%s for discrete cells and swatches', (_description, colorRampAdjust, colors, expected) => {
+    const colorScheme = vi.fn(() => colors);
+    const count = expected.length;
+    const heatmap = mountHeatmap({
+      colorScheme,
+      colorRampAdjust,
+      data: [{ id: 'A', data: expected.map((_, index) => ({ x: String(index), y: index + 0.5 })) }],
+      legend: { type: 'discrete', min: 0, max: count, steps: count }
+    });
+    const root = heatmap.shadowRoot!;
+    const fills = (selector: string) => Array.from(root.querySelectorAll(selector),
+      (node) => parseColorToRgb(node.getAttribute('fill') ?? ''));
+
+    expect(colorScheme).toHaveBeenCalledWith(count);
+    expect(fills('.mc-heatmap-cell')).toEqual(expected.map(parseColorToRgb));
+    expect(fills('.mc-legend-discrete-block')).toEqual(expected.map(parseColorToRgb));
+  });
+
+  it('uses the adjusted callback ramp as the continuous legend stops and cell colors', () => {
+    const colorScheme = vi.fn(() => shortRamp);
+    const heatmap = mountHeatmap({
+      colorScheme,
+      colorRampAdjust: 'start',
+      data: [{ id: 'A', data: [{ x: 'Low', y: 0 }, { x: 'Middle', y: 50 }, { x: 'High', y: 100 }] }],
+      legend: { type: 'continuous', steps: 3 }
+    });
+    const root = heatmap.shadowRoot!;
+    const stops = Array.from(root.querySelectorAll('linearGradient[id^="mc-legend-continuous-grad"] stop'));
+    const cellColors = Array.from(root.querySelectorAll('.mc-heatmap-cell'),
+      (node) => parseColorToRgb(node.getAttribute('fill') ?? ''));
+
+    expect(colorScheme).toHaveBeenCalledWith(3);
+    expect(stops.map((stop) => Number.parseFloat(stop.getAttribute('offset') ?? ''))).toEqual([0, 50, 100]);
+    expect(stops.map((stop) => parseColorToRgb(stop.getAttribute('stop-color') ?? ''))).toEqual(cellColors);
+    expect(cellColors).toEqual([red, red, blue].map(parseColorToRgb));
+  });
+
+  it('requests ten colors by default and one for a degenerate discrete domain', () => {
+    const colorScheme = vi.fn(() => [purple]);
+    const heatmap = mountHeatmap({ colorScheme });
+    expect(colorScheme).toHaveBeenCalledWith(10);
+
+    colorScheme.mockClear();
+    heatmap.setConfig({ ...heatmap.config, legend: { type: 'discrete', min: 20, max: 20 } });
+    expect(colorScheme).toHaveBeenCalledWith(1);
+    expect(heatmap.shadowRoot!.querySelectorAll('.mc-legend-discrete-block')).toHaveLength(1);
+  });
+
+  it.each(['continuous', 'discrete'] as const)(
+    'uses the active palette for the default and old named schemes in %s mode',
+    (type) => {
+      const heatmap = mountHeatmap({ animate: false, palette: '#737373', legend: { type } });
+      const neutralFills = cellFills(heatmap);
+      heatmap.setConfig({ ...heatmap.config, colorScheme: 'theme' });
+      expect(cellFills(heatmap)).toEqual(neutralFills);
+      heatmap.setConfig({ ...heatmap.config, colorScheme: 'viridis' });
+      expect(cellFills(heatmap)).toEqual(neutralFills);
+
+      heatmap.setConfig({ ...heatmap.config, palette: '#b91c1c' });
+      const redFills = cellFills(heatmap);
+      expect(redFills).not.toEqual(neutralFills);
+      heatmap.setConfig({ ...heatmap.config, colorScheme: 'theme' });
+      expect(cellFills(heatmap)).toEqual(redFills);
+    }
+  );
+
+  it('uses the theme for an invalid callback and honors an explicit legend scheme first', () => {
+    const colorScheme = vi.fn(() => []);
+    const theme = mountHeatmap({ colorScheme: 'theme', colors: [red, blue] });
+    const heatmap = mountHeatmap({ colorScheme, colors: [red, blue] });
+    const themeFills = cellFills(theme);
+
+    expect(cellFills(heatmap)).toEqual(themeFills);
+    heatmap.setConfig({ ...heatmap.config, colorScheme: () => ['invalid color'] });
+    expect(cellFills(heatmap)).toEqual(themeFills);
+    heatmap.setConfig({ ...heatmap.config, colorScheme: () => { throw new Error('no colors'); } });
+    expect(cellFills(heatmap)).toEqual(themeFills);
+
+    const customRamp = vi.fn(() => [green, yellow]);
+    for (const override of ['theme', 'plasma']) {
+      heatmap.setConfig({ ...heatmap.config, colorScheme: customRamp, legend: { colorScheme: override } });
+      expect(customRamp).not.toHaveBeenCalled();
+      expect(cellFills(heatmap)).toEqual(themeFills);
+    }
   });
 });

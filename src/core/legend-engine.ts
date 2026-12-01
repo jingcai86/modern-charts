@@ -172,8 +172,7 @@ export function renderUnifiedLegendLayer(
       if (cfg.min === undefined && cfg.max === undefined) return model.seqScale;
       return model.seqScale.copy().domain([minVal, maxVal]);
     }
-    const scheme = cfg.colorScheme || ctx.config.colorScheme || ctx.scaleConfig?.color?.scheme;
-    const ramp = resolveSequentialColorRamp(ctx, scheme);
+    const ramp = resolveSequentialColorRamp(ctx);
     return createSequentialColorScale(ramp, [minVal, maxVal]).clamp(true);
   };
 

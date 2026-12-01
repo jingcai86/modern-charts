@@ -49,8 +49,8 @@ describe('color ramps and gradients', () => {
   it('uses explicit theme ramp colors and falls back to the preset when no seed remains', () => {
     const theme = createDefaultTheme('light', '#737373');
     const config = { colors: ['#608', 'no color', 'rgb(40 80 120)'] };
-    expect(resolveSequentialColorRamp({ theme, config }, 'magma')).toBe('magma');
-    const ramp = resolveSequentialColorRamp({ theme, config }, 'theme');
+    const ramp = resolveSequentialColorRamp({ theme, config });
+    expect(resolveSequentialColorRamp({ theme, config }, 'magma')).toEqual(ramp);
     const scale = createSequentialColorScale(ramp, [5, 15]);
     expect(scale(5)).toBe('rgb(102, 0, 136)');
     expect(scale(15)).toBe('rgb(40, 80, 120)');
@@ -74,6 +74,7 @@ describe('color ramps and gradients', () => {
     expect(scale.domain()).toEqual([8, 8]);
     expect(createSequentialColorScale(['#000000'])(0)).toBe(createSequentialColorScale()(0));
     expect(createSequentialColorScale('unknown')(100)).toBe(createSequentialColorScale()(100));
+    expect(createSequentialColorScale('viridis')(50)).toBe(createSequentialColorScale()(50));
   });
 
   it('keeps extreme gradient stops legible and clamps invalid opacity values', () => {
