@@ -23,7 +23,8 @@ import { appendHtmlLayerExample } from './custom-layers-stream';
 import { createLiveConfigEditor } from './shared';
 
 type LayersGuideTabId =
-  | 'reference'
+  | 'overview'
+  | 'api'
   | 'extend'
   | 'replace'
   | 'overlays'
@@ -38,7 +39,8 @@ interface LayersTabSpec {
 
 const LAYERS_TAB_STORAGE_KEY = 'modern-charts-studio-layers-guide-tab';
 const VALID_LAYERS_TAB_IDS: readonly LayersGuideTabId[] = [
-  'reference',
+  'overview',
+  'api',
   'extend',
   'replace',
   'overlays',
@@ -48,14 +50,14 @@ const VALID_LAYERS_TAB_IDS: readonly LayersGuideTabId[] = [
 function readStoredLayersTab(): LayersGuideTabId {
   try {
     const saved = localStorage.getItem(LAYERS_TAB_STORAGE_KEY);
-    if (saved === 'overview') return 'reference';
+    if (saved === 'reference') return 'overview';
     if (saved && VALID_LAYERS_TAB_IDS.includes(saved as LayersGuideTabId)) {
       return saved as LayersGuideTabId;
     }
   } catch {
     // Use default tab when storage is unavailable
   }
-  return 'reference';
+  return 'overview';
 }
 
 function writeStoredLayersTab(tabId: LayersGuideTabId): void {
@@ -400,12 +402,19 @@ export function renderCustomLayersGuide(
 
   const tabSpecs: LayersTabSpec[] = [
     {
-      id: 'reference',
+      id: 'overview',
       group: 'reference',
-      label: 'Overview & API',
+      label: 'Overview',
       cards: [
         createPipelineConceptCard(),
-        createBuiltInLayerKeysCard(),
+        createBuiltInLayerKeysCard()
+      ]
+    },
+    {
+      id: 'api',
+      group: 'reference',
+      label: 'API Reference',
+      cards: [
         createContextApiReferenceCard(),
         createRuntimeLayerControlCard()
       ]

@@ -708,7 +708,7 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(barMark(chart, 'Q3').getAttribute('tabindex')).toBe('0');
   });
 
-  it('registers the Layers guide under id "layers" with left-rail vertical tabs (Reference + Use Cases), no nested accordions, and keys + context API in one Reference tab', () => {
+  it('registers the Layers guide under id "layers" with left-rail vertical tabs (Reference: Overview + API Reference, Use Cases), and no nested accordions', () => {
     expect(GUIDES_CATALOG.some((g) => g.id === 'layers')).toBe(true);
     expect(GUIDES_CATALOG.some((g) => (g.id as string) === 'custom-layers')).toBe(false);
 
@@ -729,13 +729,14 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panels = Array.from(container.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
     expect(tabs.map((t) => t.dataset.layersTab)).toEqual([
-      'reference',
+      'overview',
+      'api',
       'extend',
       'replace',
       'overlays',
       'html-stream'
     ]);
-    expect(panels.length).toBe(5);
+    expect(panels.length).toBe(6);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(panels[0].hidden).toBe(false);
     expect(panels[1].getAttribute('hidden')).toBe('until-found');
@@ -743,8 +744,8 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     // No nested accordions inside tabs
     expect(container.querySelectorAll('details').length).toBe(0);
 
-    // Reference tab combines Built-in Layer Keys (all 10 charts) and Context API tables
-    const refText = panels[0].textContent ?? '';
+    // Overview tab contains the pipeline overview and Built-in Layer Keys table (all 10 charts)
+    const overviewText = panels[0].textContent ?? '';
     for (const tag of [
       'mc-bar-chart',
       'mc-line-chart',
@@ -757,14 +758,19 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
       'mc-treemap-chart',
       'mc-sunburst-chart'
     ]) {
-      expect(refText).toContain(tag);
+      expect(overviewText).toContain(tag);
     }
     for (const key of ['outerLabels', 'arcLinkLabels', 'pointLabels', 'valueArc', 'trendline', 'tiles']) {
-      expect(refText).toContain(key);
+      expect(overviewText).toContain(key);
     }
-    expect(refText).toContain('Context API Reference');
-    expect(refText).toContain('ctx.layerName');
-    expect(refText).toContain('ctx.items');
+    expect(overviewText).not.toContain('Context API Reference');
+
+    // API Reference tab contains Context API tables and runtime controls
+    const apiText = panels[1].textContent ?? '';
+    expect(apiText).toContain('Context API Reference');
+    expect(apiText).toContain('ctx.layerName');
+    expect(apiText).toContain('ctx.items');
+    expect(apiText).toContain('chart.getActiveLayers()');
 
     // Switching tabs with click & ArrowDown updates aria-selected and reveals the selected panel
     tabs[1].click();
@@ -778,9 +784,9 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(panels[2].hidden).toBe(false);
 
     // Find-in-page beforematch switches to matching panel
-    panels[4].dispatchEvent(new Event('beforematch', { bubbles: true }));
-    expect(tabs[4].getAttribute('aria-selected')).toBe('true');
-    expect(panels[4].hidden).toBe(false);
+    panels[5].dispatchEvent(new Event('beforematch', { bubbles: true }));
+    expect(tabs[5].getAttribute('aria-selected')).toBe('true');
+    expect(panels[5].hidden).toBe(false);
   });
 
   it('includes starred optional layers in Active Layers dropdown (unchecked by default on Bar and non-marker charts)', () => {
