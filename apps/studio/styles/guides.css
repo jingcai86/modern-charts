@@ -79,7 +79,6 @@
   font-size: 0.92rem;
   color: var(--text-muted);
   line-height: 1.55;
-  max-width: 860px;
 }
 
 .guide-body-stack {
