@@ -1400,7 +1400,7 @@
   "🧩 Layers": "🧩 Camadas",
   "Layers guide": "Guia de camadas",
   "Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.": "Controle o que um gráfico desenha e em qual ordem. Substitua camadas integradas por seus próprios renderizadores JavaScript ou HTML declarativo. Em HTML, cada camada é um elemento nomeado que um servidor ou ferramenta de IA pode transmitir de forma independente. O gráfico em tempo real desenha os elementos à medida que chegam.",
-  "Replace the Built-in Grid": "Substituir a grade integrada",
+  "Replace a Built-in Layer with JavaScript or HTML": "Substituir uma camada integrada com JavaScript ou HTML",
   "Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.": "Os dois gráficos substituem a grade padrão por três linhas tracejadas. A função de callback e o HTML usam os mesmos valores de dados e se ajustam à área de plotagem.",
   "JavaScript Callback": "Callback JavaScript",
   "The callback maps each value with {{0}} and spans the plot with {{1}}.": "O callback mapeia cada valor com {{0}} e ocupa a área de plotagem com {{1}}.",

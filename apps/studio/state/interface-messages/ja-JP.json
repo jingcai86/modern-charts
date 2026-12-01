@@ -1400,7 +1400,7 @@
   "🧩 Layers": "🧩 レイヤー",
   "Layers guide": "レイヤーガイド",
   "Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.": "チャートが描画する内容と順序を制御します。組み込みレイヤーを独自の JavaScript レンダラーや宣言的 HTML に置き換えられます。HTML では各レイヤーが名前付き要素となり、サーバーや AI ツールが個別にストリーミングできます。ライブチャートは要素が届くたびに描画します。",
-  "Replace the Built-in Grid": "組み込みグリッドを置き換える",
+  "Replace a Built-in Layer with JavaScript or HTML": "組み込みレイヤーを JavaScript または HTML で置き換える",
   "Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.": "どちらのチャートも既定のグリッドを 3 本の破線に置き換えます。コールバックと HTML は同じデータ値を使用し、描画領域に合わせて拡大縮小されます。",
   "JavaScript Callback": "JavaScript コールバック",
   "The callback maps each value with {{0}} and spans the plot with {{1}}.": "コールバックは {{0}} で各値を対応付け、{{1}} で描画領域を横切ります。",

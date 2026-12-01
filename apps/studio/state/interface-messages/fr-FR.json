@@ -1400,7 +1400,7 @@
   "🧩 Layers": "🧩 Couches",
   "Layers guide": "Guide des couches",
   "Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.": "Contrôlez ce que dessine un graphique et dans quel ordre. Remplacez les couches intégrées par vos propres moteurs de rendu JavaScript ou du HTML déclaratif. En HTML, chaque couche est un élément nommé qu’un serveur ou un outil d’IA peut diffuser indépendamment. Le graphique en direct dessine les éléments dès leur arrivée.",
-  "Replace the Built-in Grid": "Remplacer la grille intégrée",
+  "Replace a Built-in Layer with JavaScript or HTML": "Remplacer une couche intégrée avec JavaScript ou HTML",
   "Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.": "Les deux graphiques remplacent la grille par défaut par trois lignes pointillées. La fonction de rappel et le HTML utilisent les mêmes valeurs de données et s’adaptent à la zone de tracé.",
   "JavaScript Callback": "Fonction de rappel JavaScript",
   "The callback maps each value with {{0}} and spans the plot with {{1}}.": "La fonction de rappel associe chaque valeur avec {{0}} et couvre la zone de tracé avec {{1}}.",

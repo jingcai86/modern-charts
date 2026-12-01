@@ -1400,7 +1400,7 @@
   "🧩 Layers": "🧩 Livelli",
   "Layers guide": "Guida ai livelli",
   "Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.": "Controlla cosa disegna un grafico e in quale ordine. Sostituisci i livelli integrati con renderer JavaScript personalizzati o HTML dichiarativo. In HTML, ogni livello è un elemento con nome che un server o uno strumento di IA può trasmettere indipendentemente. Il grafico in tempo reale disegna gli elementi man mano che arrivano.",
-  "Replace the Built-in Grid": "Sostituisci la griglia integrata",
+  "Replace a Built-in Layer with JavaScript or HTML": "Sostituisci un livello integrato con JavaScript o HTML",
   "Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.": "Entrambi i grafici sostituiscono la griglia predefinita con tre linee tratteggiate. La funzione di callback e l’HTML usano gli stessi valori dei dati e si adattano all’area del grafico.",
   "JavaScript Callback": "Callback JavaScript",
   "The callback maps each value with {{0}} and spans the plot with {{1}}.": "La callback mappa ogni valore con {{0}} e copre l’area del grafico con {{1}}.",

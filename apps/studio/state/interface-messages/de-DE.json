@@ -1400,7 +1400,7 @@
   "🧩 Layers": "🧩 Ebenen",
   "Layers guide": "Ebenen-Leitfaden",
   "Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.": "Steuere, was ein Diagramm in welcher Reihenfolge zeichnet. Ersetze integrierte Ebenen durch eigene JavaScript-Renderer oder deklaratives HTML. In HTML ist jede Ebene ein benanntes Element, das ein Server oder KI-Tool unabhängig streamen kann. Das Live-Diagramm zeichnet die Elemente bei ihrem Eintreffen.",
-  "Replace the Built-in Grid": "Integriertes Raster ersetzen",
+  "Replace a Built-in Layer with JavaScript or HTML": "Eine integrierte Ebene durch JavaScript oder HTML ersetzen",
   "Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.": "Beide Diagramme ersetzen das Standardraster durch drei gestrichelte Linien. Callback und HTML verwenden dieselben Datenwerte und skalieren mit dem Zeichenbereich.",
   "JavaScript Callback": "JavaScript-Callback",
   "The callback maps each value with {{0}} and spans the plot with {{1}}.": "Der Callback bildet jeden Wert mit {{0}} ab und erstreckt sich mit {{1}} über den Zeichenbereich.",

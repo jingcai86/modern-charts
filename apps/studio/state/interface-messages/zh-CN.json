@@ -1400,7 +1400,7 @@
   "🧩 Layers": "🧩 图层",
   "Layers guide": "图层指南",
   "Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.": "控制图表绘制的内容及顺序。使用自己的 JavaScript 渲染器或声明式 HTML 替换内置图层。在 HTML 中，每个图层都是具名元素，服务器或 AI 工具可以独立流式传输。实时图表会在元素到达时绘制它们。",
-  "Replace the Built-in Grid": "替换内置网格",
+  "Replace a Built-in Layer with JavaScript or HTML": "使用 JavaScript 或 HTML 替换内置图层",
   "Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.": "两个图表都用三条虚线替换默认网格。回调和 HTML 使用相同的数据值，并随绘图区缩放。",
   "JavaScript Callback": "JavaScript 回调",
   "The callback maps each value with {{0}} and spans the plot with {{1}}.": "回调使用 {{0}} 映射每个值，并通过 {{1}} 横跨绘图区。",

@@ -1400,7 +1400,7 @@
   "🧩 Layers": "🧩 Capas",
   "Layers guide": "Guía de capas",
   "Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.": "Controla qué dibuja un gráfico y en qué orden. Sustituye las capas integradas por tus propios renderizadores JavaScript o HTML declarativo. En HTML, cada capa es un elemento con nombre que un servidor o una herramienta de IA puede transmitir de forma independiente. El gráfico en vivo dibuja los elementos a medida que llegan.",
-  "Replace the Built-in Grid": "Sustituir la cuadrícula integrada",
+  "Replace a Built-in Layer with JavaScript or HTML": "Sustituir una capa integrada con JavaScript o HTML",
   "Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.": "Ambos gráficos sustituyen la cuadrícula predeterminada por tres líneas discontinuas. La función de retorno y el HTML usan los mismos valores de datos y se ajustan al área de trazado.",
   "JavaScript Callback": "Función de retorno JavaScript",
   "The callback maps each value with {{0}} and spans the plot with {{1}}.": "La función de retorno asigna cada valor con {{0}} y abarca el área de trazado con {{1}}.",
