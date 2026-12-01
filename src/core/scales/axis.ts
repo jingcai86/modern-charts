@@ -6,7 +6,7 @@ import {
   scaleSymlog,
   type ContinuousNumericScale
 } from './numeric';
-import type { ScaleAxisConfig, ScaleConfig } from '../types/layout';
+import type { ScaleAxisConfig, ScaleConfig } from './axis.types';
 
 export function createDefaultScaleConfig(
   xType: ScaleAxisConfig['type'] = 'point',

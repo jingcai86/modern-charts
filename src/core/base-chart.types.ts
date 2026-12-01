@@ -1,77 +1,46 @@
-import type * as d3 from 'd3';
-import type { ChartI18n, ChartI18nConfig } from '../i18n';
+import type { GaugePointerType } from '../charts/mc-gauge-chart.types';
+import type { LineCrosshairType, LineStrokeStyle } from '../charts/mc-line-chart.types';
+import type { PieRoseType } from '../charts/mc-pie-chart.types';
+import type { RadarBlendMode } from '../charts/mc-radar-chart.types';
+import type { SankeyAlign, SankeyFocusMode } from '../charts/mc-sankey-chart.types';
 import type {
-  ChartGradientConfig,
-  ChartPaletteName,
-  ChartTheme,
-  FillMatchContext,
-  FillRule,
-  GradientDirection,
-  SvgFillDef,
-  ThemeModePreference
-} from './appearance';
-import type {
-  GaugePointerType,
-  LineCrosshairType,
-  LineStrokeStyle,
-  PieRoseType,
-  RadarBlendMode,
-  SankeyAlign,
-  SankeyFocusMode,
   ScatterPoint,
   ScatterSeries,
-  ScatterSymbolType,
+  ScatterSymbolType
+} from '../charts/mc-scatter-chart.types';
+import type {
   SunburstFocusMode,
   SunburstLabelOrientation,
-  SunburstSortOrder,
-  TreemapColorBy,
-  TreemapTileMethod
-} from './data';
+  SunburstSortOrder
+} from '../charts/mc-sunburst-chart.types';
+import type { TreemapColorBy, TreemapTileMethod } from '../charts/mc-treemap-chart.types';
+import type { TooltipConfig, TooltipPositionMode } from '../components/mc-tooltip.types';
+import type { BarOuterLabelConfig } from '../presentation/layers/bar.layers.types';
+import type { AnimationConfig, MotionPresetName } from './animation-engine.types';
+import type { AriaConfig, AriaItemLabelAccessor } from './aria-engine.types';
+import type { LayerInput } from './chart-layers.types';
+import type { ChartMargin } from './chart-layout.types';
+import type { ViewConfig } from './chart-view-controller.types';
+import type { CsvExportOptions } from './csv-export.types';
+import type { ChartEventHandler, ChartEventsConfig } from './event-engine.types';
+import type { ChartI18nConfig } from './i18n';
 import type {
-  AnimationConfig,
-  CsvExportOptions,
-  ItemAnimationSpec,
-  MotionPresetName,
-  ViewConfig
-} from './features';
+  CustomLabelRenderer,
+  LabelRenderMode,
+  LabelStyleOverride
+} from './label-engine.types';
+import type { LabelOverflowConfig, LabelOverflowStrategy } from './label-overflow-config.types';
+import type { LegendConfig } from './legend-engine.types';
+import type { MarkerConfig } from './marker-engine.types';
+import type { FillRule, SvgFillDef } from './pattern-engine.types';
+import type { ScaleAxisConfig, ScaleConfig } from './scales/axis.types';
 import type {
-  AriaConfig,
-  AriaItemDescriptor,
-  AriaItemLabelAccessor,
-  ChartEventHandler,
-  ChartEventTargetRegistration,
-  ChartEventsConfig,
   SelectionChangeDetail,
   SelectionConfig,
-  SelectionMode,
-  TooltipConfig,
-  TooltipInput,
-  TooltipPositionMode
-} from './interaction';
-import type {
-  BarOuterLabelConfig,
-  CustomLabelRenderer,
-  LabelDescriptor,
-  LabelOverflowConfig,
-  LabelOverflowStrategy,
-  LabelRenderMode,
-  LabelStyleOverride,
-  MeasuredLabel
-} from './labels';
-import type {
-  ChartMargin,
-  LegendConfig,
-  LegendItem,
-  ResolvedLegendConfig,
-  ScaleAxisConfig,
-  ScaleConfig
-} from './layout';
-import type {
-  MarkerConfig,
-  ResolvedMarker,
-  ThresholdContextInfo,
-  ThresholdEvaluationResult
-} from './markers';
+  SelectionMode
+} from './selection-engine.types';
+import type { ChartGradientConfig, GradientDirection } from './theme-gradients.types';
+import type { ChartPaletteName, ChartTheme, ThemeModePreference } from './theme.types';
 
 /**
  * Single unified Nivo-style chart configuration object (`chart.config = { ... }`).
@@ -295,98 +264,3 @@ export interface ChartConfig<TData = any> {
   pointerLength?: number;
   pointerWidth?: number;
 }
-
-export interface ChartRenderContext<TData = unknown> {
-  /** Resolved internationalization shared by built-in and custom render layers. */
-  i18n: ChartI18n;
-  chartType: string;
-  config: ChartConfig<TData>;
-  data: TData;
-  width: number;
-  height: number;
-  innerWidth: number;
-  innerHeight: number;
-  margin: ChartMargin;
-  theme: ChartTheme;
-  scaleConfig: ScaleConfig;
-  viewConfig: ViewConfig;
-  animationConfig: AnimationConfig;
-  ariaConfig: AriaConfig;
-  /** Effective interactivity state (`false` renders a fully static chart with zero listeners/tooltips). */
-  isInteractive: boolean;
-  /** Whether interactive item selection is currently enabled on this chart. */
-  isSelectionEnabled?: boolean;
-  legendConfig: ResolvedLegendConfig;
-  /** Resolved marker lines and marker areas with pixel positions and matched threshold items */
-  markers: ResolvedMarker[];
-  /** Threshold evaluation state and helpers passed to both built-in layers and client custom layers */
-  thresholds: ThresholdContextInfo;
-  xScale?: any;
-  yScale?: any;
-  colorScale: (key: string | number) => string;
-  svg: SVGSVGElement;
-  rootGroup: SVGGElement;
-  layerGroup: SVGGElement;
-  d3: typeof d3;
-  renderLabel: (
-    parent: SVGElement,
-    descriptor: LabelDescriptor
-  ) => SVGGElement | null;
-  measureText: (
-    text: string,
-    options?: Partial<LabelDescriptor>
-  ) => MeasuredLabel;
-  decorateAriaItem: (
-    element: SVGElement,
-    descriptor: AriaItemDescriptor
-  ) => SVGElement;
-  animateItem: (
-    element: SVGElement,
-    spec: ItemAnimationSpec
-  ) => void;
-  /**
-   * Registers an SVG element with the Unified Event System so any pointer, mouse,
-   * click, focus, or keyboard interaction resolves to the target and carries its
-   * associated data payload.
-   */
-  registerEventTarget: <TEventData = any>(
-    element: Element,
-    registration: ChartEventTargetRegistration<TEventData>
-  ) => Element;
-  evaluateThresholds: (
-    value: number,
-    datum?: any,
-    axis?: 'x' | 'y',
-    defaultColor?: string
-  ) => ThresholdEvaluationResult;
-  showTooltip: (
-    content: TooltipInput,
-    clientX: number,
-    clientY: number,
-    overrideConfig?: TooltipConfig<any>
-  ) => void;
-  hideTooltip: () => void;
-  showLegendTooltip: (
-    content: TooltipInput<LegendItem>,
-    clientX: number,
-    clientY: number
-  ) => void;
-  hideLegendTooltip: () => void;
-  /** Resolves a configured pattern/gradient `url(#scopedId)` for a chart item or legend swatch, falling back to `matchCtx.color`. */
-  resolveFill: (matchCtx: FillMatchContext) => string;
-  /** Resolves a def ID or `url(#id)` string (e.g. from marker threshold styles) into a chart-scoped `url(#mc-def-...)`. */
-  resolveDefUrl: (raw: string | undefined, baseColor: string) => string | undefined;
-  state: Record<string, any>;
-}
-
-export type CustomLayerRenderer<TData = unknown> = (
-  ctx: ChartRenderContext<TData>
-) => SVGElement | string | void;
-
-export type LayerInput<TData = unknown> =
-  | string
-  | CustomLayerRenderer<TData>
-  | {
-      name: string;
-      render: CustomLayerRenderer<TData>;
-    };
