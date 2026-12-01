@@ -1391,7 +1391,7 @@
   "Use {{0}} for built-in layers and {{1}} for your own SVG, labels, or renderer.": "使用 {{0}} 指定内置图层，使用 {{1}} 添加自定义 SVG、标签或渲染器。",
   "Example 3: Stream Layers from HTML": "示例 3：从 HTML 流式添加图层",
   "Start with a direct {{0}} child and leave {{1}} unset. Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.": "以直接子元素 {{0}} 开始，不设置 {{1}}。在完整可信的图层元素从服务器或 AI 工具到达时将其追加。已挂载的图表按子元素顺序绘制它们。",
-  "This demo uses a template to simulate successive HTML fragments. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "此演示使用模板模拟依次到达的 HTML 片段。如果图层列表已在 JavaScript 中准备好，可调用 {{0}} 逐层显示。",
+  "The preview starts with all layers visible. Click Stream HTML Layers to replay their arrival from a template. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "预览开始时会显示所有图层。点击“流式添加 HTML 图层”，即可重新播放图层从模板依次到达的过程。如果图层列表已在 JavaScript 中准备好，可调用 {{0}} 逐层显示。",
   "Stream HTML Layers": "流式添加 HTML 图层",
   "HTML Layers and Streaming Code": "HTML 图层与流式加载代码",
   "Choose which built-in layers the chart draws. Your choices update the generated markup.": "选择图表要绘制的内置图层。你的选择会更新生成的标记代码。",

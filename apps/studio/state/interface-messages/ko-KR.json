@@ -1391,7 +1391,7 @@
   "Use {{0}} for built-in layers and {{1}} for your own SVG, labels, or renderer.": "내장 레이어에는 {{0}}을, 직접 만든 SVG, 레이블 또는 렌더러에는 {{1}}을 사용합니다.",
   "Example 3: Stream Layers from HTML": "예제 3: HTML에서 레이어 스트리밍",
   "Start with a direct {{0}} child and leave {{1}} unset. Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.": "직접 자식인 {{0}}으로 시작하고 {{1}}은 설정하지 않습니다. 완전하고 신뢰할 수 있는 레이어 요소가 서버나 AI 도구에서 도착할 때마다 추가합니다. 마운트된 차트는 자식 요소 순서대로 그립니다.",
-  "This demo uses a template to simulate successive HTML fragments. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "이 데모는 템플릿을 사용해 연속으로 도착하는 HTML 조각을 시뮬레이션합니다. JavaScript에 레이어 목록이 이미 있다면 {{0}}을 호출하여 한 레이어씩 표시합니다.",
+  "The preview starts with all layers visible. Click Stream HTML Layers to replay their arrival from a template. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "미리보기는 모든 레이어가 표시된 상태로 시작합니다. ‘HTML 레이어 스트리밍’을 클릭하면 템플릿에서 레이어가 도착하는 과정을 다시 재생합니다. JavaScript에 레이어 목록이 이미 있다면 {{0}}을 호출하여 한 레이어씩 표시합니다.",
   "Stream HTML Layers": "HTML 레이어 스트리밍",
   "HTML Layers and Streaming Code": "HTML 레이어 및 스트리밍 코드",
   "Choose which built-in layers the chart draws. Your choices update the generated markup.": "차트에 그릴 내장 레이어를 선택합니다. 선택 사항이 생성된 마크업에 반영됩니다.",

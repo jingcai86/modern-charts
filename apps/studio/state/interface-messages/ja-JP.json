@@ -1391,7 +1391,7 @@
   "Use {{0}} for built-in layers and {{1}} for your own SVG, labels, or renderer.": "組み込みレイヤーには {{0}} を、独自の SVG、ラベル、レンダラーには {{1}} を使います。",
   "Example 3: Stream Layers from HTML": "例 3：HTML からレイヤーをストリーミング",
   "Start with a direct {{0}} child and leave {{1}} unset. Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.": "直接の子要素 {{0}} から始め、{{1}} は未設定のままにします。完全で信頼できるレイヤー要素をサーバーや AI ツールから到着するたびに追加すると、マウント済みのチャートが子要素の順序で描画します。",
-  "This demo uses a template to simulate successive HTML fragments. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "このデモはテンプレートを使い、HTML フラグメントが順次届く様子を再現します。レイヤー一覧が JavaScript ですでに利用可能な場合は、{{0}} を呼び出して一つずつ表示します。",
+  "The preview starts with all layers visible. Click Stream HTML Layers to replay their arrival from a template. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "プレビューはすべてのレイヤーを表示した状態で始まります。「HTML レイヤーをストリーミング」をクリックすると、テンプレートからレイヤーが届く様子を再生できます。レイヤー一覧が JavaScript ですでに利用可能な場合は、{{0}} を呼び出して一つずつ表示します。",
   "Stream HTML Layers": "HTML レイヤーをストリーミング",
   "HTML Layers and Streaming Code": "HTML レイヤーとストリーミングのコード",
   "Choose which built-in layers the chart draws. Your choices update the generated markup.": "チャートに描画する組み込みレイヤーを選びます。選択内容は生成されるマークアップに反映されます。",

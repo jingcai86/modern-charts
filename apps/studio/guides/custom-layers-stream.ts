@@ -51,6 +51,8 @@ const exampleCode = `${chartMarkup}
   const button = document.getElementById('stream-html-layers');
   const grid = chart.firstElementChild;
 
+  chart.append(fragments.content.cloneNode(true));
+
   button.addEventListener('click', async () => {
     button.disabled = true;
     chart.replaceChildren(grid);
@@ -81,7 +83,7 @@ export function appendHtmlLayerExample(
           Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.
         </p>
         <p class="guide-prose" style="margin:4px 0 0;">
-          This demo uses a template to simulate successive HTML fragments.
+          The preview starts with all layers visible. Click Stream HTML Layers to replay their arrival from a template.
           When the layer list is already available in JavaScript, call <code>chart.streamLayers(layers, 300)</code> to reveal it one layer at a time.
         </p>
       </div>
@@ -101,6 +103,8 @@ export function appendHtmlLayerExample(
   const fragments = section.querySelector('template')!;
   const button = section.querySelector<HTMLButtonElement>('#stream-html-layers')!;
   const grid = chart.firstElementChild!;
+  chart.append(fragments.content.cloneNode(true));
+
   button.addEventListener('click', async () => {
     button.disabled = true;
     chart.replaceChildren(grid);
