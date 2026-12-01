@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { registerModernCharts } from '../src/index';
 import { renderDynamicUpdatesGuide } from '../apps/studio/guides/dynamic-updates';
+import { createStudioCopyTranslator } from '../apps/studio/state/interface-copy';
+import chinese from '../apps/studio/state/interface-messages/zh-CN.json';
 import { formatConfigAssignment, parseConfigObjectLiteral } from '../apps/studio/utils/code-sync';
 
 function mountDynamicUpdatesGuide() {
@@ -69,6 +71,40 @@ describe('Dynamic Updates guide', () => {
     expect(vi.getTimerCount()).toBe(0);
     vi.advanceTimersByTime(2_000);
     expect(streamChart.data).toBe(lastData);
+  });
+
+  it('localizes every chart tab and its live dataset editor in Simplified Chinese', async () => {
+    const { root, charts } = mountDynamicUpdatesGuide();
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('#guide-dyn-tablist [role="tab"]'));
+    const names = ['柱状图', '饼图', '折线图', '热力图', '雷达图', '旭日图', '桑基图', '散点图', '矩形树图', '仪表盘'];
+    const editor = root.querySelector<HTMLTextAreaElement>('#guide-dyn-ex2-code textarea')!;
+    const title = root.querySelector('#guide-dyn-ex2-code .guide-code-title')!;
+    const applyCopy = createStudioCopyTranslator(root);
+    const initialSource = editor.value;
+
+    try {
+      applyCopy(chinese);
+      expect(tabs.map(tab => tab.textContent)).toEqual(names);
+      expect(editor.value).toBe(initialSource);
+
+      for (const [index, tab] of tabs.entries()) {
+        tab.click();
+        const expectedTitle = `${names[index]}实时数据集`;
+        await vi.waitFor(() => {
+          expect(title.textContent).toBe(expectedTitle);
+          expect(editor.getAttribute('aria-label')).toBe(`编辑${expectedTitle}`);
+        });
+        expect(parseConfigObjectLiteral(editor.value)).toEqual({ data: charts[index + 1].data });
+      }
+
+      const gaugeSource = editor.value;
+      applyCopy({});
+      expect(title.textContent).toBe('Gauge Live Dataset (Live)');
+      expect(editor.getAttribute('aria-label')).toBe('Live editable Gauge Live Dataset (Live)');
+      expect(editor.value).toBe(gaugeSource);
+    } finally {
+      applyCopy({});
+    }
   });
 
   it('renders tabs for all 10 chart types, animates add/remove/randomize, and persists the selected tab in localStorage', async () => {

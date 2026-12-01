@@ -210,6 +210,12 @@ it('provides the same Studio phrases and preserves every placeholder in all nine
   expect(sources).toContain('Shared Label Overflow Config (Live)');
   expect(sources).toContain('Example 2: Overflow on Axis and Bar Labels');
   expect(sources).toContain('Full-text tooltip');
+  for (const chart of ['Bar', 'Pie', 'Line', 'Heatmap', 'Radar', 'Sunburst', 'Sankey', 'Scatter', 'Treemap', 'Gauge']) {
+    const title = `${chart} Live Dataset (Live)`;
+    expect(sources).toContain(chart);
+    expect(sources).toContain(title);
+    expect(sources).toContain(`Live editable ${title}`);
+  }
   for (const catalog of catalogs) {
     expect(Object.keys(catalog).sort()).toEqual(sources);
     for (const source of sources) {
