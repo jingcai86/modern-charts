@@ -21,7 +21,7 @@
   direction: rtl;
 }
 
-:root[dir="rtl"] :is(pre, textarea, .guide-section[translate="no"]) {
+:root[dir="rtl"] :is(pre, textarea) {
   direction: ltr;
 }
 

@@ -136,11 +136,7 @@ export function createStudioCopyTranslator(root: Element): (catalog: StudioCopyC
       if (previous || copy.original !== copy.translated) plainSources.set(node, copy);
       return;
     }
-    if (!(node instanceof Element)) return;
-    if (isExcluded(node)) {
-      if (node.matches('.guide-section[translate="no"]:not([lang])')) node.setAttribute('lang', 'en');
-      return;
-    }
+    if (!(node instanceof Element) || isExcluded(node)) return;
     applyAttributes(node);
     if (node.matches(literal)) return;
 

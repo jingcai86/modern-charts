@@ -46,7 +46,6 @@ export function renderThemesGuide(
 
   // Example 1: Built-in and generated palettes
   const introCard = document.createElement('section');
-  introCard.setAttribute('translate', 'no');
   introCard.className = 'panel-card guide-section';
   introCard.innerHTML = `
     <h2 class="panel-title">Example 1: Built-In and Generated Palettes</h2>
@@ -227,7 +226,6 @@ export function renderThemesGuide(
 
   // Example 2: Single-Color Light-to-Dark Palette Generator (generateColorPalette)
   const genCard = document.createElement('section');
-  genCard.setAttribute('translate', 'no');
   genCard.className = 'panel-card guide-section';
   genCard.innerHTML = `
     <div class="panel-header">
@@ -254,7 +252,7 @@ export function renderThemesGuide(
         <button type="button" data-seed-preset="#fa8c16">#fa8c16</button>
       </div>
     </div>
-    <div id="gen-swatch-strip" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px;"></div>
+    <div id="gen-swatch-strip" translate="no" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px;"></div>
     <div class="guide-example-grid">
       <div class="guide-chart-stage" id="guide-gen-chart"></div>
       <div id="guide-gen-code"></div>
@@ -444,7 +442,6 @@ chart.config = {
 
   // Example 3: Directional Gradient Generator (generateGradientPalette & config.gradient)
   const gradCard = document.createElement('section');
-  gradCard.setAttribute('translate', 'no');
   gradCard.className = 'panel-card guide-section';
   gradCard.innerHTML = `
     <div class="panel-header">
@@ -499,9 +496,9 @@ chart.config = {
         <input type="checkbox" id="grad-reverse-neg" checked />
         Flip negative bar direction
       </label>
-      <span id="grad-angle-badge" style="font-size:0.75rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-muted);padding:3px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-code);"></span>
+      <span id="grad-angle-badge" translate="no" style="font-size:0.75rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-muted);padding:3px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-code);"></span>
     </div>
-    <div id="grad-swatch-strip" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;"></div>
+    <div id="grad-swatch-strip" translate="no" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;"></div>
     <div class="guide-example-grid">
       <div class="guide-chart-stage" id="guide-grad-chart"></div>
       <div id="guide-grad-code"></div>
@@ -954,7 +951,6 @@ ${sourceColors ? '' : `// <mc-bar-chart palette="${palette}" layout="${gradLayou
   };
 
   const ex3 = document.createElement('section');
-  ex3.setAttribute('translate', 'no');
   ex3.className = 'panel-card guide-section';
   ex3.innerHTML = `
     <div class="panel-header">

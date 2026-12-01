@@ -89,7 +89,6 @@ export function renderChartStateGuide(
 
   // Example 1: Default Loading, Automatic Empty & mc-state-change
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.style.minWidth = '0';
   ex1.innerHTML = `
@@ -105,7 +104,7 @@ export function renderChartStateGuide(
         <button type="button" data-cs-mode="loading">Loading</button>
         <button type="button" data-cs-mode="empty">Empty ([])</button>
         <button type="button" data-cs-mode="custom-text">Custom Text</button>
-        <span id="cs-event-badge" class="comp-pill">state: ready · aria-busy: false</span>
+        <span id="cs-event-badge" class="comp-pill" translate="no">state: ready · aria-busy: false</span>
         <label><input type="checkbox" id="cs-overlay-enabled" checked> Show overlay in all examples</label>
       </div>
     </div>
@@ -122,6 +121,7 @@ export function renderChartStateGuide(
   bar1.addEventListener('mc-state-change', (e: Event) => {
     const detail = (e as CustomEvent<ChartStateChangeDetail>).detail;
     const busy = bar1.getAttribute('aria-busy') === 'true';
+    badge1.setAttribute('translate', 'no');
     badge1.textContent = `mc-state-change → ${detail.state} · aria-busy: ${busy}`;
   });
   ex1.querySelector('#cs-chart-1')!.appendChild(bar1);
@@ -196,6 +196,7 @@ export function renderChartStateGuide(
   });
   overlayEnabled.addEventListener('change', () => {
     void bootstrap.updateFeatures({ chartState: overlayEnabled.checked }).catch(() => {
+      badge1.removeAttribute('translate');
       badge1.textContent = 'The overlay could not load. Toggle it to retry.';
     });
   });
@@ -212,7 +213,6 @@ export function renderChartStateGuide(
 
   // Example 2: Custom Slots (slot="loading" and slot="empty") — Live Declarative HTML Editor
   const ex2 = document.createElement('section');
-  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.style.minWidth = '0';
   ex2.innerHTML = `
@@ -333,7 +333,6 @@ export function renderChartStateGuide(
 
   // Example 3: Live CSS ::part() & --mc-state-* Custom Properties
   const ex3 = document.createElement('section');
-  ex3.setAttribute('translate', 'no');
   ex3.className = 'panel-card guide-section';
   ex3.style.minWidth = '0';
   ex3.innerHTML = `

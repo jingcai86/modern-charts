@@ -38,7 +38,6 @@ export function renderAccessibilityGuide(
 
   // Example 1: Live Keyboard Focus, Screen-Reader Announcement & Data-Table Fallback Preview
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -109,6 +108,7 @@ export function renderAccessibilityGuide(
 
   bar.addEventListener('mc-aria-focus', (e: Event) => {
     const d = (e as CustomEvent).detail ?? {};
+    livePreview.setAttribute('translate', 'no');
     livePreview.textContent = `Announced: "${d.label}${
       d.description ? `. ${d.description}` : ''
     }" (tabindex="0", role="graphics-symbol")`;
@@ -116,6 +116,7 @@ export function renderAccessibilityGuide(
 
   bar.addEventListener('mc-item-activate', (e: Event) => {
     const d = (e as CustomEvent).detail ?? {};
+    livePreview.setAttribute('translate', 'no');
     livePreview.textContent = `Activated via keyboard: "${d.label}"`;
   });
 
@@ -139,7 +140,9 @@ export function renderAccessibilityGuide(
       '.mc-aria-table-container table'
     );
     if (generatedTable) {
-      tablePreview.replaceChildren(generatedTable.cloneNode(true));
+      const sampleTable = generatedTable.cloneNode(true) as HTMLTableElement;
+      sampleTable.setAttribute('translate', 'no');
+      tablePreview.replaceChildren(sampleTable);
     } else {
       const p = document.createElement('p');
       p.style.cssText = 'color:var(--text-muted);margin:0;';
@@ -205,7 +208,6 @@ export function renderAccessibilityGuide(
 
   // Example 2: Static Charts (isInteractive vs isFocusable) — Live Interactive Demo
   const staticSection = document.createElement('section');
-  staticSection.setAttribute('translate', 'no');
   staticSection.className = 'panel-card guide-section';
   staticSection.id = 'static-charts';
   staticSection.innerHTML = `
@@ -233,7 +235,7 @@ export function renderAccessibilityGuide(
         <input type="checkbox" id="chk-is-focusable" checked />
         <code>isFocusable</code>
       </label>
-      <span id="static-dom-badge" style="font-size:0.78rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:4px 10px;border-radius:6px;background:var(--bg-code);border:1px solid var(--border-subtle);color:var(--pill-cyan-fg);"></span>
+      <span id="static-dom-badge" translate="no" style="font-size:0.78rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:4px 10px;border-radius:6px;background:var(--bg-code);border:1px solid var(--border-subtle);color:var(--pill-cyan-fg);"></span>
     </div>
 
     <div class="guide-example-grid">

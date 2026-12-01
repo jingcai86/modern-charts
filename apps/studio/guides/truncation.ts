@@ -85,7 +85,6 @@ export function renderTruncationGuide(
 
   // Example 1: Long Category Names — Strategy, Width, Chars, Ellipsis & Tooltip Playground
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -102,24 +101,24 @@ export function renderTruncationGuide(
     <div id="tr-overflow-controls">
       <div class="guide-controls-row" style="gap:14px;margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);font-weight:600;">
         <label data-trunc-control="maxWidth">
-          <code>maxWidth</code> <strong id="tr-mw-val"></strong>
+          <span title="maxWidth">Max width</span> <strong id="tr-mw-val"></strong>
           <input type="range" id="tr-mw-slider" min="48" max="160" step="2" style="vertical-align:middle;margin-left:6px;" />
         </label>
         <label data-trunc-control="maxChars">
-          <code>maxChars</code> <strong id="tr-mc-val"></strong>
+          <span title="maxChars">Max characters</span> <strong id="tr-mc-val"></strong>
           <input type="range" id="tr-mc-slider" min="0" max="26" step="1" style="vertical-align:middle;margin-left:6px;" />
         </label>
         <label data-trunc-control="maxLines">
-          <code>maxLines</code> <strong id="tr-ml-val"></strong>
+          <span title="maxLines">Max lines</span> <strong id="tr-ml-val"></strong>
           <input type="range" id="tr-ml-slider" min="0" max="8" step="1" style="vertical-align:middle;margin-left:6px;" />
         </label>
         <label data-trunc-control="maxRotation">
-          <code>maxRotation</code> <strong id="tr-rot-val"></strong>
+          <span title="maxRotation">Max rotation</span> <strong id="tr-rot-val"></strong>
           <input type="range" id="tr-rot-slider" min="-90" max="90" step="5" style="vertical-align:middle;margin-left:6px;" />
         </label>
         <div data-trunc-control="ellipsis" class="guide-control-with-help">
           <label>
-            <code>ellipsis</code>
+            <span title="ellipsis">Ellipsis</span>
             <select id="tr-ellipsis-select" aria-describedby="tr-ellipsis-info" style="margin-left:4px;">
               <option value="…">… (default)</option>
               <option value="...">... (three periods)</option>
@@ -141,7 +140,7 @@ export function renderTruncationGuide(
         </div>
         <label data-trunc-control="enableTooltip">
           <input type="checkbox" id="tr-tip-toggle" />
-          <code>enableTooltip</code>
+          <span title="enableTooltip">Full-text tooltip</span>
         </label>
         <label>
           Apply to
@@ -405,7 +404,6 @@ export function renderTruncationGuide(
 
   // Example 2: Legend Truncation & Pie Arc Links
   const ex2 = document.createElement('section');
-  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">

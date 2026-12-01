@@ -19,7 +19,6 @@ interface ExampleOptions {
 
 function mountExample(container: HTMLElement, options: ExampleOptions): MCBaseChart<any> {
   const section = document.createElement('section');
-  section.setAttribute('translate', 'no');
   section.className = 'panel-card guide-section';
   section.id = `i18n-${options.id}`;
   section.innerHTML = `
@@ -36,7 +35,7 @@ function mountExample(container: HTMLElement, options: ExampleOptions): MCBaseCh
     </div>
     <div class="inspector-box" style="margin-top:12px;">
       <div class="inspector-title">Live formatter and accessibility output</div>
-      <div class="inspector-readout" role="status" aria-live="polite" aria-atomic="true" style="white-space:pre-line;"></div>
+      <div class="inspector-readout" role="status" aria-live="polite" aria-atomic="true" translate="no" style="white-space:pre-line;"></div>
     </div>
   `;
   section.querySelector('h2')!.textContent = options.title;

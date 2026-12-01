@@ -155,7 +155,6 @@ export function renderSsrGuide(
   );
 
   const preview = document.createElement('section');
-  preview.setAttribute('translate', 'no');
   preview.className = 'panel-card guide-section';
   preview.innerHTML = `
     <h2 class="panel-title">Preview the browser result</h2>
@@ -167,8 +166,8 @@ export function renderSsrGuide(
     <div class="guide-table-wrap">
       <table class="guide-table">
         <caption>Sales by quarter</caption>
-        <thead></thead>
-        <tbody></tbody>
+        <thead translate="no"></thead>
+        <tbody translate="no"></tbody>
       </table>
     </div>
   `;

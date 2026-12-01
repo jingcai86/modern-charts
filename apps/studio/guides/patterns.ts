@@ -76,7 +76,6 @@ export function renderPatternsGuide(
 
   // Example 1: Interactive Bar Playground + Grayscale Accessibility Simulator
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.style.minWidth = '0';
   ex1.innerHTML = `
@@ -291,7 +290,6 @@ export function renderPatternsGuide(
 
   // Example 2: Multi-Chart Gallery (Pie Patterns & Radial Gradients + Line Area Patterns) + Live Editor
   const ex2 = document.createElement('section');
-  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.style.minWidth = '0';
   ex2.innerHTML = `
@@ -464,7 +462,6 @@ export function renderPatternsGuide(
 
   // Example 3: Live Declarative <mc-def> HTML Support
   const ex3 = document.createElement('section');
-  ex3.setAttribute('translate', 'no');
   ex3.className = 'panel-card guide-section';
   ex3.style.minWidth = '0';
   ex3.innerHTML = `

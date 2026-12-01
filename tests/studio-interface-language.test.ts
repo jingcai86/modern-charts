@@ -176,6 +176,9 @@ it('provides the same Studio phrases and preserves every placeholder in all nine
   expect(catalogs).toHaveLength(9);
   expect(sources).toContain('Universal Label Architecture ({{0}} & {{1}})');
   expect(sources).toContain('Latest Event');
+  expect(sources).toContain('Shared Label Overflow Config (Live)');
+  expect(sources).toContain('Example 2: Overflow on Axis and Bar Labels');
+  expect(sources).toContain('Full-text tooltip');
   for (const catalog of catalogs) {
     expect(Object.keys(catalog).sort()).toEqual(sources);
     for (const source of sources) {

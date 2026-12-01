@@ -46,7 +46,6 @@ export function renderCustomLabelsGuide(
 
   // Example 1: Interactive 3-Mode Label Switcher on <mc-bar-chart>
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -276,7 +275,6 @@ export function renderCustomLabelsGuide(
 
   // Example 2: Shared overflow controls for axis and bar labels
   const ex2 = document.createElement('section');
-  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">
@@ -287,7 +285,7 @@ export function renderCustomLabelsGuide(
           Edit a row’s <code>dept</code> or <code>centerLabel</code> to change its text.
         </p>
       </div>
-      <div class="guide-controls-row" style="flex-wrap:wrap;gap:8px;">
+      <div class="guide-controls-row" role="group" aria-label="Label overflow strategy" style="flex-wrap:wrap;gap:8px;">
         ${LABEL_OVERFLOW_MODES.map(({ strategy, label }) =>
           `<button type="button" data-ov-strat="${strategy}">${label}</button>`
         ).join('')}
@@ -295,24 +293,24 @@ export function renderCustomLabelsGuide(
     </div>
     <div class="guide-controls-row" style="flex-wrap:wrap;gap:14px;margin:0 0 12px;">
       <label for="lbl-maxwidth-slider" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">
-        <code>maxWidth</code>: <strong id="lbl-maxwidth-val">82px</strong>
+        <span title="maxWidth">Max width</span>: <strong id="lbl-maxwidth-val">82px</strong>
         <input type="range" id="lbl-maxwidth-slider" min="48" max="170" step="2" value="82" style="vertical-align:middle;margin-left:6px;" />
       </label>
       <label for="lbl-maxchars-slider" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">
-        <code>maxChars</code>: <strong id="lbl-maxchars-val">off</strong>
+        <span title="maxChars">Max characters</span>: <strong id="lbl-maxchars-val">off</strong>
         <input type="range" id="lbl-maxchars-slider" min="0" max="26" step="1" value="0" style="vertical-align:middle;margin-left:6px;" />
       </label>
       <label for="lbl-maxlines-slider" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">
-        <code>maxLines</code>: <strong id="lbl-maxlines-val">2</strong>
+        <span title="maxLines">Max lines</span>: <strong id="lbl-maxlines-val">2</strong>
         <input type="range" id="lbl-maxlines-slider" min="0" max="6" step="1" value="2" style="vertical-align:middle;margin-left:6px;" />
       </label>
       <label for="lbl-maxrot-slider" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">
-        <code>maxRotation</code>: <strong id="lbl-maxrot-val">-45°</strong>
+        <span title="maxRotation">Max rotation</span>: <strong id="lbl-maxrot-val">-45°</strong>
         <input type="range" id="lbl-maxrot-slider" min="-90" max="90" step="5" value="-45" style="vertical-align:middle;margin-left:6px;" />
       </label>
       <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;cursor:pointer;">
         <input type="checkbox" id="lbl-tooltip-toggle" checked />
-        <code>enableTooltip</code>
+        <span title="enableTooltip">Full-text tooltip</span>
       </label>
     </div>
     <div style="overflow-x:auto;">

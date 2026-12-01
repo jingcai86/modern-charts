@@ -157,7 +157,6 @@ export function renderViewZoomGuide(
   // Example 1: Custom controls and viewport lock
   // ============================================================================
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.id = 'vz-custom-controls';
   ex1.innerHTML = `
@@ -175,7 +174,7 @@ export function renderViewZoomGuide(
     </div>
     <div class="inspector-box" style="margin-top:12px;">
       <div class="inspector-title">Live Zoom &amp; Viewport State</div>
-      <div class="inspector-readout" id="vz-readout-1" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="inspector-readout" id="vz-readout-1" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
     </div>
   `;
   container.appendChild(ex1);
@@ -276,7 +275,6 @@ export function renderViewZoomGuide(
   // Example 2: Universal Zoom & Pan Across All 10 Chart Types
   // ============================================================================
   const ex2 = document.createElement('section');
-  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.id = 'vz-chart-types';
   ex2.innerHTML = `
@@ -295,7 +293,7 @@ export function renderViewZoomGuide(
     </div>
     <div class="inspector-box" style="margin-top:12px;">
       <div class="inspector-title">Active Chart Zoom Status</div>
-      <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
     </div>
   `;
   container.appendChild(ex2);

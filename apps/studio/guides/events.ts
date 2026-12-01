@@ -71,7 +71,6 @@ export function renderEventsGuide(
 
   // Example 1: Live Event-Log Demo + Live Editable Config
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
@@ -118,11 +117,13 @@ export function renderEventsGuide(
     });
     entries.unshift(`[${ts}] ${name} — ${summary}`);
     if (entries.length > 25) entries.pop();
+    logList.setAttribute('translate', 'no');
     logList.textContent = entries.join('\n');
   };
 
   clearBtn.addEventListener('click', () => {
     entries.length = 0;
+    logList.removeAttribute('translate');
     logList.textContent = 'Log cleared. Interact with the chart to record events...';
   });
 

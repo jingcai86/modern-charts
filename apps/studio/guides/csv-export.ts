@@ -95,7 +95,6 @@ export function renderCsvExportGuide(
   // Example 1: Customizable CSV Export (columns, headers, formatValue, filename)
   // ============================================================================
   const ex1 = document.createElement('section');
-  ex1.setAttribute('translate', 'no');
   ex1.className = 'panel-card guide-section';
   ex1.id = 'ce-custom-csv';
   ex1.innerHTML = `
@@ -119,8 +118,8 @@ export function renderCsvExportGuide(
       <div id="ce-editor-1"></div>
     </div>
     <div class="inspector-box" style="margin-top:12px;">
-      <div class="inspector-title">Live Serialized CSV Preview (<span id="ce-filename-1">quarterly-spend-k.csv</span>)</div>
-      <div class="inspector-readout" id="ce-readout-1" role="status" aria-live="polite" aria-atomic="true" style="white-space:pre;font-family:var(--font-mono, monospace);"></div>
+      <div class="inspector-title">Live Serialized CSV Preview (<span id="ce-filename-1" translate="no">quarterly-spend-k.csv</span>)</div>
+      <div class="inspector-readout" id="ce-readout-1" role="status" aria-live="polite" aria-atomic="true" translate="no" style="white-space:pre;font-family:var(--font-mono, monospace);"></div>
     </div>
   `;
   container.appendChild(ex1);
@@ -189,6 +188,7 @@ export function renderCsvExportGuide(
 
   const syncEx1Csv = () => {
     if (!bar1.isFeatureEnabled('csvExport')) {
+      filenameEl1.removeAttribute('translate');
       filenameEl1.textContent = 'CSV export disabled';
       readoutEl1.textContent = '';
       return;
@@ -200,6 +200,7 @@ export function renderCsvExportGuide(
       bar1.config,
       bar1.resolveI18n()
     );
+    filenameEl1.setAttribute('translate', 'no');
     filenameEl1.textContent = payload.filename;
     readoutEl1.textContent = payload.csv;
   };
@@ -263,6 +264,7 @@ export function renderCsvExportGuide(
   const exportBtn1 = ex1.querySelector<HTMLButtonElement>('#ce-btn-export-1')!;
   exportBtn1.addEventListener('click', () => {
     const payload = bar1.exportCsv();
+    filenameEl1.setAttribute('translate', 'no');
     filenameEl1.textContent = `${payload.filename} (exported ${payload.rows.length} rows)`;
     readoutEl1.textContent = payload.csv;
   });
@@ -271,7 +273,6 @@ export function renderCsvExportGuide(
   // Example 2: Built-In Serialization & Custom Export Handler Across All 10 Charts
   // ============================================================================
   const ex2 = document.createElement('section');
-  ex2.setAttribute('translate', 'no');
   ex2.className = 'panel-card guide-section';
   ex2.id = 'ce-chart-types';
   ex2.innerHTML = `
@@ -293,7 +294,7 @@ export function renderCsvExportGuide(
         <div class="inspector-title" id="ce-handler-status-2">Built-in CSV rows &amp; headers</div>
         <button type="button" id="ce-btn-handler-2" disabled>⚡ Run Custom Export Handler</button>
       </div>
-      <div class="inspector-readout" id="ce-readout-2" role="status" aria-live="polite" aria-atomic="true" style="white-space:pre;font-family:var(--font-mono, monospace);margin-top:6px;"></div>
+      <div class="inspector-readout" id="ce-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no" style="white-space:pre;font-family:var(--font-mono, monospace);margin-top:6px;"></div>
     </div>
   `;
   container.appendChild(ex2);
@@ -419,6 +420,7 @@ export function renderCsvExportGuide(
 
   const syncEx2Csv = (spec: ChartDemoSpec) => {
     if (!activeChart2.isFeatureEnabled('csvExport')) {
+      statusEl2.removeAttribute('translate');
       statusEl2.textContent = 'CSV export disabled';
       readoutEl2.textContent = '';
       return;
@@ -430,6 +432,7 @@ export function renderCsvExportGuide(
       activeChart2.config,
       activeChart2.resolveI18n()
     );
+    statusEl2.setAttribute('translate', 'no');
     statusEl2.textContent = `${spec.label} (${payload.filename}) · ${payload.rows.length} rows · columns: [${payload.columns.join(', ')}]`;
     readoutEl2.textContent = payload.csv;
   };
@@ -512,6 +515,7 @@ export function renderCsvExportGuide(
     activeChart2.exportCsv(options);
     if (captured) {
       const p = captured as CsvExportPayload;
+      statusEl2.setAttribute('translate', 'no');
       statusEl2.textContent = `Custom handler invoked for <${activeSpec2.tag}> → ${p.filename} (${p.rows.length} rows, ${p.csv.length} bytes)`;
       readoutEl2.textContent = p.csv;
     }
