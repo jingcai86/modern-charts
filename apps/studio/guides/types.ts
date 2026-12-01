@@ -30,11 +30,11 @@ export interface GuideMeta {
 export const GUIDES_CATALOG: GuideMeta[] = [
   {
     id: 'custom-layers',
-    title: 'Custom Layers',
-    shortLabel: 'Custom Layers',
+    title: 'Layers & Streaming',
+    shortLabel: 'Layers & Streaming',
     icon: '🧩',
     summary:
-      'Create and inject your own SVG layers into the Nivo-style layer pipeline — inline functions, named layers, and declarative <mc-custom-layer> elements.'
+      'Customize the drawing order, replace built-in layers with your own renderers, and stream HTML layers into a live chart.'
   },
   {
     id: 'themes',

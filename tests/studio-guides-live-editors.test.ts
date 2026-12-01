@@ -321,6 +321,44 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
     expect(customLayerG!.textContent).toContain('Peak: 110K (Mon)');
   });
 
+  it('streams built-in and custom HTML layers onto the same chart and can replay them', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const root = document.createElement('div');
+      document.body.appendChild(root);
+      const [, , chart] = renderGuidePage(root, 'custom-layers', 'dark');
+      const streamButton = root.querySelector<HTMLButtonElement>('#stream-html-layers')!;
+      const layerNames = () => Array.from(
+        chart.shadowRoot!.querySelectorAll('[data-layer-name]'),
+        (layer) => layer.getAttribute('data-layer-name')
+      );
+
+      expect(chart.config.layers).toBeUndefined();
+      expect(layerNames()).toEqual(['grid']);
+      streamButton.click();
+      expect(streamButton.disabled).toBe(true);
+      await vi.advanceTimersByTimeAsync(450);
+      expect(layerNames()).toEqual(['grid', 'axes']);
+      await vi.advanceTimersByTimeAsync(450);
+      expect(layerNames()).toEqual(['grid', 'axes', 'bars']);
+      await vi.advanceTimersByTimeAsync(450);
+      expect(layerNames()).toEqual(['grid', 'axes', 'bars', 'sales-target']);
+      const target = chart.shadowRoot!.querySelector('[data-layer-name="sales-target"]')!;
+      expect(target.querySelector('line')?.getAttribute('stroke-dasharray')).toBe('5 4');
+      expect(target.textContent).toContain('Sales target: 60');
+      expect(streamButton.disabled).toBe(false);
+
+      streamButton.click();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(layerNames()).toEqual(['grid']);
+      await vi.advanceTimersByTimeAsync(1350);
+      expect(layerNames()).toEqual(['grid', 'axes', 'bars', 'sales-target']);
+      expect(root.querySelector('#html-stream-chart')).toBe(chart);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('applies SVG renderer edits on request and restores the original renderer on reset', async () => {
     const root = document.createElement('div');
     document.body.appendChild(root);

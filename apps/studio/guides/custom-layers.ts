@@ -5,6 +5,7 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
+import { appendHtmlLayerExample } from './custom-layers-stream';
 import { createLiveConfigEditor } from './shared';
 
 export function renderCustomLayersGuide(
@@ -13,30 +14,29 @@ export function renderCustomLayersGuide(
 ): MCBaseChart<any>[] {
   const mounted: MCBaseChart<any>[] = [];
 
-  // Intro & 3 Injection Patterns
   const introCard = document.createElement('section');
   introCard.className = 'panel-card guide-section';
   introCard.innerHTML = `
     <h2 class="panel-title">How the Layer Pipeline Works</h2>
     <p class="guide-prose">
-      Every chart renders an ordered array of layers defined in <code>chart.config.layers</code>.
-      Built-in layers are referenced by string name (such as <code>'grid'</code>, <code>'axes'</code>,
-      <code>'bars'</code>, <code>'lines'</code>, <code>'points'</code>, <code>'markers'</code>,
-      <code>'labels'</code>, <code>'legends'</code>), rendered back-to-front in SVG paint order.
-      You can insert your own custom layer at <strong>any position</strong> in the array in three ways:
+      Layers are the core of each chart's drawing. The chart paints them back to front, so later layers appear over earlier ones.
+    </p>
+    <p class="guide-prose">
+      Every chart starts with its own default layers. Set <code>chart.config.layers</code> to choose, reorder, or replace them.
+      You can supply an entirely custom layer list and still use the chart's data, layout, and scales.
     </p>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
-        <h3>1. Inline Function</h3>
-        <p>Pass <code>(ctx: ChartRenderContext) =&gt; SVGElement | void</code> directly inside <code>config.layers</code>. Return an SVG node or append into <code>ctx.layerGroup</code>.</p>
+        <h3>Built-in layers</h3>
+        <p>Use names such as <code>'grid'</code>, <code>'axes'</code>, and <code>'bars'</code> to draw the grid, axes, and bars. Call <code>chart.getActiveLayers()</code> to inspect the current order.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>2. Named Layer Object</h3>
-        <p>Pass <code>{ name: 'peak-callout', render: (ctx) =&gt; ... }</code> for readable debugging and explicit <code>data-layer="peak-callout"</code> SVG group attributes.</p>
+        <h3>Custom renderers</h3>
+        <p>Put a renderer function or a <code>{ name, render }</code> object in the layer list. The renderer can return SVG or add elements to <code>ctx.layerGroup</code>.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>3. Declarative HTML &amp; Streaming</h3>
-        <p>Nest <code>&lt;mc-custom-layer name="badge"&gt;</code> as a child element in HTML and attach its <code>.renderer</code> callback — ideal for AI progressive layer streaming.</p>
+        <h3>Declarative HTML</h3>
+        <p>Use <code>&lt;mc-chart-layer&gt;</code> for built-in layers and <code>&lt;mc-custom-layer&gt;</code> for your own SVG, labels, or renderer.</p>
       </div>
     </div>
   `;
@@ -355,6 +355,8 @@ export function renderCustomLayersGuide(
     }
   });
   ex2.querySelector('#guide-custom-layer-code-2')!.appendChild(editor2.element);
+
+  mounted.push(appendHtmlLayerExample(container, themeMode));
 
   // Context Reference Table
   const refCard = document.createElement('section');
