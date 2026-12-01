@@ -44,4 +44,4 @@ export type * from '../charts/mc-scatter-chart.types';
 export type * from '../charts/mc-sunburst-chart.types';
 export type * from '../charts/mc-treemap-chart.types';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
