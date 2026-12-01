@@ -113,3 +113,69 @@ export type LayerInput<TData = unknown> =
       name: string;
       render: CustomLayerRenderer<TData>;
     };
+
+/** Computed item paired with its rendered SVG mark and wrapper group for a built-in layer. */
+export interface RenderedLayerItem<
+  TItem = unknown,
+  TMark extends SVGElement = SVGElement
+> {
+  /** Computed model item produced for this rendered mark. */
+  readonly item: TItem;
+  /** Primary rendered SVG mark element (ARIA, tooltip, event, and selection host when interactive). */
+  readonly mark: TMark;
+  /**
+   * Wrapper `<g>` that owns keyed data-transition transforms for joined layers,
+   * or the containing `<g>` (`ctx.layerGroup` or sub-group) for non-joined layers.
+   */
+  readonly group: SVGGElement;
+  /** Zero-based index of this item within the active rendered items for the layer. */
+  readonly index: number;
+}
+
+/** Context passed to a built-in layer extension callback immediately after the built-in layer renders. */
+export interface BuiltInLayerExtensionContext<
+  TData = unknown,
+  TItem = unknown,
+  TMark extends SVGElement = SVGElement
+> extends ChartRenderContext<TData> {
+  /** Name of the built-in layer being extended (e.g. `'bars'`, `'arcs'`, `'markers'`). */
+  readonly layerName: string;
+  /** Active computed items paired with their rendered SVG marks and groups (excludes exiting ghosts). */
+  readonly items: readonly RenderedLayerItem<TItem, TMark>[];
+}
+
+export type BuiltInLayerExtension<
+  TData = unknown,
+  TItem = unknown,
+  TMark extends SVGElement = SVGElement
+> = (ctx: BuiltInLayerExtensionContext<TData, TItem, TMark>) => void;
+
+export type LayerExtensionEntry<
+  TData = unknown,
+  TItem = unknown,
+  TMark extends SVGElement = SVGElement
+> =
+  | BuiltInLayerExtension<TData, TItem, TMark>
+  | readonly BuiltInLayerExtension<TData, TItem, TMark>[];
+
+export type ChartLayerExtensions<
+  TData = unknown,
+  TLayers extends Record<string, any> = Record<string, any>
+> = {
+  [K in keyof TLayers]?: LayerExtensionEntry<TData, TLayers[K]>;
+};
+
+/** Computed item descriptor for a rendered Cartesian grid line (`grid` layer). */
+export interface CartesianGridLineItem {
+  readonly axis: 'x' | 'y';
+  readonly value: unknown;
+  readonly position: number;
+}
+
+/** Computed item descriptor for a rendered Cartesian axis tick (`axes` layer). */
+export interface CartesianAxisTickItem {
+  readonly axis: 'x' | 'y';
+  readonly value: unknown;
+  readonly coordinate: number;
+  readonly label: SVGGElement | null;
+}

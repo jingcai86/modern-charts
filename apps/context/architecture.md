@@ -75,6 +75,12 @@ interface SharedChartConfig<TData> {
     | ((ctx: ChartRenderContext<TData>) => SVGElement | string | void)
     | { name: string; render: (ctx: ChartRenderContext<TData>) => SVGElement | string | void }
   >;
+  // Built-in layer extensions (runs immediately after each named built-in layer renders with typed `ctx.items`)
+  layerExtensions?: Record<
+    string,
+    | ((ctx: BuiltInLayerExtensionContext<TData, any>) => void)
+    | Array<(ctx: BuiltInLayerExtensionContext<TData, any>) => void>
+  >;
 
   // Theme (<mc-theme-layer>)
   themeMode?: 'light' | 'dark' | 'system'; // default 'light'
@@ -381,6 +387,31 @@ chart.config = {
 };
 ```
 
+### Extending a Built-in Layer In Place (`layerExtensions` & `chart.extendLayer()`)
+
+Decorate or augment a named built-in layer while preserving its default z-order, keyed data transitions, pointer/keyboard interactions, tooltips, and selection:
+
+```js
+chart.config = {
+  ...baseConfig,
+  layerExtensions: {
+    bars: (ctx) => {
+      // ctx extends ChartRenderContext with `ctx.layerName` and typed `ctx.items`
+      // where each entry is `{ item, mark, group, index }`.
+      for (const { item, mark } of ctx.items) {
+        if (item.value < 75) continue;
+        mark.setAttribute('stroke', ctx.theme.textColor);
+        mark.setAttribute('stroke-width', '2');
+        mark.setAttribute('vector-effect', 'non-scaling-stroke');
+      }
+    }
+  }
+};
+
+// Imperative registration (returns a disposer):
+const dispose = chart.extendLayer('bars', (ctx) => { /* ... */ });
+```
+
 ---
 
 ## 6. AI Progressive Layer Streaming
@@ -463,6 +494,7 @@ chart.addEventListener('mc-event', (e) => console.log(e.detail));
 - `chart.render()` — Re-renders immediately.
 - `chart.resize(width?, height?)` — Explicitly updates dimensions (especially when `autoSize: false`).
 - `chart.on(eventName, handler)` / `chart.off(eventName, handler)` — Subscribe/unsubscribe to unified chart events (`'click'`, `'item:click'`, `'barItem:click'`, `'axis:click'`, `'legend:mouseenter'`, `'canvas:click'`, `'*'`).
+- `chart.extendLayer(layerName, fn)` / `chart.clearLayerExtensions(layerName?)` — Register or clear imperative built-in layer extensions (returns a disposer function).
 - `chart.streamLayers(delayMs?)` — Streams layers progressively, firing `mc-layer-stream` per layer and `mc-stream-complete` on finish.
 - `chart.getTooltipElement()` — Returns the chart's singleton item `<mc-tooltip>` instance.
 - `chart.getLegendTooltipElement()` — Returns the chart's dedicated singleton legend `<mc-tooltip>` instance.

@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { physicalTextAnchor } from '../../core/i18n';
 import { renderLegendLayer } from '../../core/scale-manager';
 import type { ChartRenderContext, RadarDatum } from '../../core/types';
@@ -156,6 +157,12 @@ export function renderRadarGridLayer(
         bandPath.setAttribute('d', outerCircle + innerCircle);
       }
       g.appendChild(bandPath);
+      recordLayerItem(
+        ctx,
+        { kind: 'splitArea' as const, level: lvl, radius: rOuter },
+        bandPath,
+        g
+      );
     }
   }
 
@@ -171,6 +178,7 @@ export function renderRadarGridLayer(
       poly.setAttribute('fill', 'none');
       poly.setAttribute('stroke', ctx.theme.gridColor);
       g.appendChild(poly);
+      recordLayerItem(ctx, { kind: 'ring' as const, level: lvl, radius: r }, poly, g);
     } else {
       const circle = document.createElementNS(SVG_NS, 'circle');
       circle.setAttribute('class', 'mc-radar-grid-level');
@@ -180,6 +188,7 @@ export function renderRadarGridLayer(
       circle.setAttribute('fill', 'none');
       circle.setAttribute('stroke', ctx.theme.gridColor);
       g.appendChild(circle);
+      recordLayerItem(ctx, { kind: 'ring' as const, level: lvl, radius: r }, circle, g);
     }
   }
 
@@ -247,6 +256,12 @@ export function renderRadarAxesLayer(
         }
       });
     }
+    recordLayerItem(
+      ctx,
+      { axis: axisName, index: i, angle, label: axisLabelG },
+      line,
+      g
+    );
   });
 
   ctx.layerGroup.appendChild(g);
@@ -262,6 +277,7 @@ export function renderRadarPolygonsLayer(
       const polygon = renderRadarPolygonItem(series, ctx, initial);
       group.setAttribute('transform', center);
       group.replaceChildren(polygon);
+      recordLayerItem(ctx, series, polygon, group);
       const keys = pointKeys(series.points);
       const target = new Map(keys.map((key, index) => [key, series.points[index]]));
       const previous = drawnPolygons.get(group);
@@ -274,7 +290,7 @@ export function renderRadarPolygonsLayer(
       });
     },
     (group, motion) => {
-      const polygon = group.lastElementChild;
+      const polygon = group.querySelector('polygon') ?? group.lastElementChild;
       const previous = drawnPolygons.get(group);
       if (polygon && previous) tweenPolygon(group, polygon, previous, new Map(), motion);
     }
@@ -294,13 +310,14 @@ export function renderRadarDotsLayer(
       const dot = renderRadarDotItem(pt, ctx, initial);
       group.setAttribute('transform', center);
       group.replaceChildren(dot);
+      recordLayerItem(ctx, pt, dot, group);
       const target = { x: pt.x, y: pt.y, r: pt.dotRadius };
       const previous = drawnDots.get(group) ?? { ...(pointMotion.get(pt)?.from ?? origin), r: 0 };
       drawnDots.set(group, target);
       if (motion) tweenDot(group, dot, previous, target, motion);
     },
     (group, motion) => {
-      const dot = group.lastElementChild;
+      const dot = group.querySelector('circle') ?? group.lastElementChild;
       const previous = drawnDots.get(group);
       if (dot && previous) tweenDot(group, dot, previous, { ...origin, r: 0 }, motion);
     }
@@ -331,6 +348,7 @@ export function renderRadarDotLabelsLayer(
         color: s.color,
         datum: { id: s.key, axis: pt.axis, value: pt.value }
       });
+      recordLayerItem(ctx, pt, label, g);
       const transition = pointMotion.get(pt);
       if (label && transition) {
         const transform = label.getAttribute('transform') ?? '';

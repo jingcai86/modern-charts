@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { physicalTextAnchor } from '../../core/i18n';
 import { formatGroupedNumber } from '../../core/format';
 import { renderLegendLayer } from '../../core/scale-manager';
@@ -108,6 +109,7 @@ export function renderPieArcsLayer(
       group.setAttribute('transform', center);
       const path = renderPieArcItem(slice, ctx, initial);
       group.replaceChildren(path);
+      recordLayerItem(ctx, slice, path, group);
 
       const target = slice.geometry;
       const from = drawnArcs.get(group)?.geometry ?? collapseArc(target, entering.get(key) ?? target.startAngle);
@@ -165,6 +167,7 @@ export function renderPieArcLabelsLayer(
         percentage: Math.round(arc.percentage)
       }
     });
+    recordLayerItem(ctx, arc, label, g);
     const moving = movingArcs.get(arc);
     if (!label || !moving) return;
     const transform = label.getAttribute('transform') ?? '';
@@ -236,6 +239,12 @@ export function renderPieArcLinkLabelsLayer(
         }
       });
     }
+    recordLayerItem(
+      ctx,
+      { ...arc, connector: polyline, label: linkLabelG },
+      linkLabelG ?? polyline,
+      g
+    );
     const moving = movingArcs.get(arc);
     if (moving) {
       const transform = linkLabelG?.getAttribute('transform') ?? '';
@@ -269,7 +278,7 @@ export function renderPieCenterLayer(
   g.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
 
   const text = model.centerLabel || `${ctx.i18n.messages.total}\n${formatGroupedNumber(model.total, ctx.i18n)}`;
-  ctx.renderLabel(g, {
+  const centerLabel = ctx.renderLabel(g, {
     id: 'pie-center-label',
     text,
     x: 0,
@@ -285,6 +294,18 @@ export function renderPieCenterLayer(
   });
 
   ctx.layerGroup.appendChild(g);
+  recordLayerItem(
+    ctx,
+    {
+      total: model.total,
+      label: text,
+      cx: model.cx,
+      cy: model.cy,
+      innerRadius: model.innerRadius
+    },
+    centerLabel ?? g,
+    g
+  );
 }
 
 export function renderPieLegendsLayer(

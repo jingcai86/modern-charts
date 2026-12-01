@@ -2,6 +2,7 @@ import { MCBaseChart } from '../core/base-chart';
 import type {
   ChartMargin,
   ChartRenderContext,
+  PieChartLayerItems,
   PieDatum,
   PieRoseType,
   SunburstSortOrder
@@ -19,7 +20,7 @@ import {
  * `<mc-pie-chart>` Orchestrator Web Component.
  * Wires the pure `computePieChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCPieChart extends MCBaseChart<PieDatum[]> {
+export class MCPieChart extends MCBaseChart<PieDatum[], PieChartLayerItems> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'inner-radius',

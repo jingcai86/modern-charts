@@ -7,6 +7,7 @@ import {
 import type {
   ChartMargin,
   ChartRenderContext,
+  HeatmapChartLayerItems,
   HeatmapRow,
   ScaleConfig
 } from '../core/types';
@@ -24,7 +25,10 @@ import {
  * `<mc-heatmap-chart>` Orchestrator Web Component.
  * Wires the pure `computeHeatmapChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCHeatmapChart extends MCBaseChart<HeatmapRow[]> {
+export class MCHeatmapChart extends MCBaseChart<
+  HeatmapRow[],
+  HeatmapChartLayerItems
+> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'cell-shape',

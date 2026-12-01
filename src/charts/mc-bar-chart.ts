@@ -6,6 +6,7 @@ import {
   renderCartesianGrid
 } from '../core/scale-manager';
 import type {
+  BarChartLayerItems,
   BarDatum,
   BarNegativeLabelPosition,
   BarOuterLabelConfig,
@@ -41,7 +42,7 @@ interface CategoryTick {
  * (`renderBarsLayer`, `renderBarLabelsLayer`, `renderBarOuterLabelsLayer`,
  * `renderBarLegendsLayer`, `renderCartesianGrid`, `renderCartesianAxes`).
  */
-export class MCBarChart extends MCBaseChart<BarDatum[]> {
+export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'keys',

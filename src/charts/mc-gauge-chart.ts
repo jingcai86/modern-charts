@@ -2,6 +2,7 @@ import { MCBaseChart } from '../core/base-chart';
 import type {
   ChartMargin,
   ChartRenderContext,
+  GaugeChartLayerItems,
   GaugeDataInput,
   GaugePointerType
 } from '../core/types';
@@ -23,7 +24,10 @@ import {
  * `<mc-gauge-chart>` Orchestrator Web Component.
  * Wires the pure `computeGaugeChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCGaugeChart extends MCBaseChart<GaugeDataInput> {
+export class MCGaugeChart extends MCBaseChart<
+  GaugeDataInput,
+  GaugeChartLayerItems
+> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'min',

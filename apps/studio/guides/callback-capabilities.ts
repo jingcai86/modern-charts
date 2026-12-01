@@ -1,5 +1,10 @@
 import { layoutWithLines, prepareWithSegments } from '@chenglou/pretext';
-import type { ChartRenderContext, LabelDescriptor } from '../../../src/index';
+import type {
+  BuiltInLayerExtensionContext,
+  ChartRenderContext,
+  LabelDescriptor,
+  RenderedLayerItem
+} from '../../../src/index';
 import { escapeHtml } from '../utils/html';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -10,7 +15,8 @@ const commonAttributes = new Set(['aria-hidden', 'aria-label', 'class', 'role', 
 const svgAttributes = new Set([
   'cx', 'cy', 'd', 'dominant-baseline', 'dx', 'dy', 'fill', 'fill-opacity', 'font-family', 'font-size',
   'font-weight', 'height', 'opacity', 'pointer-events', 'points', 'r', 'rx', 'ry', 'stroke', 'stroke-dasharray',
-  'stroke-opacity', 'stroke-width', 'text-anchor', 'transform', 'viewBox', 'width', 'x', 'x1', 'x2', 'y', 'y1', 'y2'
+  'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'stroke-width', 'text-anchor', 'transform',
+  'vector-effect', 'viewBox', 'width', 'x', 'x1', 'x2', 'y', 'y1', 'y2'
 ]);
 const styles = new Set([
   'align-items', 'background', 'background-color', 'border', 'border-radius', 'border-top', 'color', 'cursor',
@@ -29,14 +35,27 @@ type ChartContext = ChartRenderContext<unknown>;
 type DefaultRenderer = () => Node;
 type CallbackEvent = { index: number; data: { clientX: number; clientY: number } };
 
+interface SerializedLayerItem {
+  index: number;
+  item: JsonValue;
+  markTag: string;
+  markAttributes: Record<string, string>;
+}
+
 interface PreparedCallback {
   input: {
     args: JsonValue[];
     bindings: Record<string, JsonValue>;
-    chart?: { index: number; xScale: boolean; yScale: boolean };
+    chart?: {
+      index: number;
+      xScale: boolean;
+      yScale: boolean;
+      items?: SerializedLayerItem[];
+    };
     defaultRenderIndex?: number;
   };
   chartContext?: ChartContext;
+  renderedItems?: readonly RenderedLayerItem<any, any>[];
   defaultRender?: DefaultRenderer;
   invoke: (name: string, args: unknown) => unknown;
 }
@@ -86,7 +105,32 @@ function isChartContext(value: unknown): value is ChartContext {
 function snapshotChart(context: ChartContext): JsonValue {
   const chart = Object.fromEntries(chartFields.map((field) => [field, context[field]]));
   chart.thresholds = { matchedItems: context.thresholds?.matchedItems };
+  if ('layerName' in context && typeof (context as BuiltInLayerExtensionContext).layerName === 'string') {
+    chart.layerName = (context as BuiltInLayerExtensionContext).layerName;
+  }
   return copyData(chart) ?? null;
+}
+
+function readExtensionItems(context: ChartContext): readonly RenderedLayerItem<any, any>[] | undefined {
+  const candidate = (context as Partial<BuiltInLayerExtensionContext>).items;
+  if (!Array.isArray(candidate)) return undefined;
+  return candidate.filter(
+    (entry): entry is RenderedLayerItem<any, any> =>
+      Boolean(entry) &&
+      typeof entry === 'object' &&
+      entry.mark instanceof SVGElement &&
+      entry.group instanceof SVGElement
+  );
+}
+
+function snapshotMarkAttributes(mark: SVGElement): Record<string, string> {
+  const attrs: Record<string, string> = Object.create(null);
+  for (const attr of Array.from(mark.attributes)) {
+    if (svgAttributes.has(attr.name) || commonAttributes.has(attr.name) || attr.name.startsWith('data-')) {
+      attrs[attr.name] = attr.value.slice(0, maxText);
+    }
+  }
+  return attrs;
 }
 
 function readDefaultRenderer(args: unknown[], path: readonly string[]) {
@@ -107,11 +151,22 @@ export function prepareCallbackInvocation(
     args: args.map((value) => isChartContext(value) ? snapshotChart(value) : copyData(value) ?? null),
     bindings: Object.create(null)
   };
+  const renderedItems = context ? readExtensionItems(context) : undefined;
   if (context) {
     input.chart = {
       index: args.indexOf(context),
       xScale: typeof context.xScale === 'function',
-      yScale: typeof context.yScale === 'function'
+      yScale: typeof context.yScale === 'function',
+      ...(renderedItems
+        ? {
+            items: renderedItems.slice(0, maxRows).map((entry, idx) => ({
+              index: idx,
+              item: copyData(entry.item) ?? null,
+              markTag: entry.mark.localName,
+              markAttributes: snapshotMarkAttributes(entry.mark)
+            }))
+          }
+        : {})
     };
   }
   if (renderer) input.defaultRenderIndex = renderer.index;
@@ -131,6 +186,7 @@ export function prepareCallbackInvocation(
   return {
     input,
     chartContext: context,
+    renderedItems,
     defaultRender: renderer?.render,
     invoke: (name, request) => {
       if (!Array.isArray(request)) return undefined;
@@ -346,6 +402,32 @@ export function applyCallbackOutput(
   const ownerDocument = chart?.layerGroup.ownerDocument ?? document;
   const context: MaterializeContext = { prepared, document: ownerDocument, replayEvent, remaining: 1_500 };
   if (chart && isRecord(output.layer)) materializeChildren(chart.layerGroup, output.layer.children, context, 0);
+  if (prepared.renderedItems && Array.isArray(output.items)) {
+    for (const patch of output.items.slice(0, maxRows)) {
+      if (!isRecord(patch) || !isNumber(patch.index) || !Number.isSafeInteger(patch.index)) continue;
+      const entry = prepared.renderedItems[patch.index];
+      if (!entry) continue;
+      if (isRecord(patch.mark)) {
+        if (Array.isArray(patch.mark.removedAttributes)) {
+          for (const attr of patch.mark.removedAttributes) {
+            if (typeof attr === 'string' && svgAttributes.has(attr)) {
+              entry.mark.removeAttribute(attr);
+            }
+          }
+        }
+        copyAttributes(entry.mark, patch.mark.writtenAttributes, true);
+        renderStyles(entry.mark, patch.mark.style);
+        if (entry.mark.localName === 'g') {
+          materializeChildren(entry.mark, patch.mark.children, context, 0);
+        }
+      }
+      if (isRecord(patch.group)) {
+        copyAttributes(entry.group, patch.group.writtenAttributes, true);
+        renderStyles(entry.group, patch.group.style);
+        materializeChildren(entry.group, patch.group.children, context, 0);
+      }
+    }
+  }
   if (chart && Array.isArray(output.actions)) {
     for (const action of output.actions.slice(0, 32)) {
       if (!isRecord(action)) continue;

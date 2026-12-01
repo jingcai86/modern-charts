@@ -1,3 +1,4 @@
+import { recordLayerItem } from './chart-layers';
 import { formatAxisDate, formatAxisNumber } from './format';
 import { physicalTextAnchor } from './i18n';
 import { getScalePosition, getScaleTicks } from './scales/axis';
@@ -40,6 +41,12 @@ export function renderCartesianGrid(
       line.setAttribute('stroke', ctx.theme.gridColor);
       line.setAttribute('stroke-dasharray', ctx.theme.gridStrokeDasharray);
       ctx.layerGroup.appendChild(line);
+      recordLayerItem(
+        ctx,
+        { axis: 'y' as const, value: tick, position: y },
+        line,
+        ctx.layerGroup
+      );
     }
   }
 
@@ -57,6 +64,12 @@ export function renderCartesianGrid(
       line.setAttribute('stroke', ctx.theme.gridColor);
       line.setAttribute('stroke-dasharray', ctx.theme.gridStrokeDasharray);
       ctx.layerGroup.appendChild(line);
+      recordLayerItem(
+        ctx,
+        { axis: 'x' as const, value: tick, position: x },
+        line,
+        ctx.layerGroup
+      );
     }
   }
 }
@@ -202,6 +215,12 @@ export function renderCartesianAxes(
           });
         }
         onTick?.('x', tick, x, tickLine, xTickLabel);
+        recordLayerItem(
+          ctx,
+          { axis: 'x' as const, value: tick, coordinate: x, label: xTickLabel },
+          tickLine,
+          xAxisG
+        );
 
         const rotDeg = Number(
           xTickLabel?.getAttribute('data-applied-rotation') || 0
@@ -360,6 +379,12 @@ export function renderCartesianAxes(
           });
         }
         onTick?.('y', tick, y, tickLine, yTickLabel);
+        recordLayerItem(
+          ctx,
+          { axis: 'y' as const, value: tick, coordinate: y, label: yTickLabel },
+          tickLine,
+          yAxisG
+        );
       });
 
       if (yTitle) {

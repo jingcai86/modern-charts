@@ -1,4 +1,8 @@
-import type { ChartRenderContext, CustomLayerRenderer } from '../../core/types';
+import type {
+  BuiltInLayerExtension,
+  ChartRenderContext,
+  CustomLayerRenderer
+} from '../../core/types';
 import type { MCLabelElement } from '../mc-label';
 import { MCConfigBaseElement } from './mc-config-base';
 
@@ -10,6 +14,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  */
 export class MCChartLayer extends MCConfigBaseElement {
   static observedAttributes = ['name', 'enabled', 'opacity'];
+
+  #extension?: BuiltInLayerExtension<any, any>;
 
   get layerName(): string {
     return this.getAttribute('name') ?? '';
@@ -32,6 +38,14 @@ export class MCChartLayer extends MCConfigBaseElement {
     return this.hasAttribute('opacity')
       ? Number(this.getAttribute('opacity'))
       : 1;
+  }
+
+  get extension(): BuiltInLayerExtension<any, any> | undefined {
+    return this.#extension;
+  }
+  set extension(fn: BuiltInLayerExtension<any, any> | undefined) {
+    this.#extension = fn;
+    this.notifyChange();
   }
 }
 

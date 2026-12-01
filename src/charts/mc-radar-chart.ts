@@ -3,6 +3,7 @@ import type {
   ChartMargin,
   ChartRenderContext,
   RadarBlendMode,
+  RadarChartLayerItems,
   RadarDatum
 } from '../core/types';
 import {
@@ -22,7 +23,10 @@ import {
  * `<mc-radar-chart>` Orchestrator Web Component.
  * Wires the pure `computeRadarChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCRadarChart extends MCBaseChart<RadarDatum[]> {
+export class MCRadarChart extends MCBaseChart<
+  RadarDatum[],
+  RadarChartLayerItems
+> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'keys',

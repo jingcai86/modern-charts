@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { renderLegendLayer } from '../../core/scale-manager';
 import { allocateUniqueSvgId } from '../../core/threshold-clip';
 import type { ChartRenderContext, ScatterSeries, ScatterSymbolType } from '../../core/types';
@@ -57,6 +58,7 @@ export function renderScatterTrendlineLayer(
   line.setAttribute('stroke-width', '1.8');
   line.setAttribute('stroke-dasharray', '6 4');
   ctx.layerGroup.appendChild(line);
+  recordLayerItem(ctx, model.trendline, line, ctx.layerGroup);
 }
 
 export function renderScatterNodesLayer(
@@ -106,6 +108,7 @@ export function renderScatterNodesLayer(
     (group, node, { initial, motion }) => {
       const mark = renderScatterNodeItem(node, ctx, initial);
       group.replaceChildren(mark);
+      recordLayerItem(ctx, node, mark, group);
       const { px, py, radius, symbolRotate } = node;
       const target = { px, py, radius, symbolRotate };
       const rendered = { mark, frame: target };
@@ -234,6 +237,7 @@ export function renderScatterLabelsLayer(
         value: node.yValue
       }
     });
+    recordLayerItem(ctx, node, label, ctx.layerGroup);
     const moving = movingNodes.get(node);
     if (!label || !moving) return;
     const transform = label.getAttribute('transform') ?? '';

@@ -1,11 +1,61 @@
 import type { MCChartLayer, MCCustomLayer } from '../components/layers/mc-layers';
-import type { ChartRenderContext, LayerInput, MarkerConfig } from './types';
+import type {
+  ChartRenderContext,
+  LayerInput,
+  MarkerConfig,
+  RenderedLayerItem
+} from './types';
 
 export interface ResolvedChartLayer<TData> {
   name: string;
   input: LayerInput<TData>;
   render: (ctx: ChartRenderContext<TData>) => void;
   builtIn?: true;
+  element?: MCChartLayer;
+}
+
+const activeLayerCollectors = new WeakMap<
+  SVGGElement,
+  RenderedLayerItem<any, any>[]
+>();
+
+/** Starts collecting active rendered items for the currently executing built-in layer. */
+export function beginLayerItemCollection(
+  ctx: ChartRenderContext<any>
+): RenderedLayerItem<any, any>[] {
+  const items: RenderedLayerItem<any, any>[] = [];
+  activeLayerCollectors.set(ctx.layerGroup, items);
+  return items;
+}
+
+/** Stops collecting rendered items for the current layer and returns them. */
+export function endLayerItemCollection(
+  ctx: ChartRenderContext<any>
+): RenderedLayerItem<any, any>[] {
+  const items = activeLayerCollectors.get(ctx.layerGroup) ?? [];
+  activeLayerCollectors.delete(ctx.layerGroup);
+  return items;
+}
+
+/**
+ * Records an active computed item paired with its rendered SVG mark and wrapper group
+ * during a built-in layer render pass. Safe no-op outside built-in layer execution.
+ */
+export function recordLayerItem<TItem, TMark extends SVGElement = SVGElement>(
+  ctx: ChartRenderContext<any>,
+  item: TItem,
+  mark: TMark | null | undefined,
+  group: SVGGElement = ctx.layerGroup
+): void {
+  if (!mark) return;
+  const items = activeLayerCollectors.get(ctx.layerGroup);
+  if (!items) return;
+  items.push({
+    item,
+    mark,
+    group,
+    index: items.length
+  });
 }
 
 interface LayerChart<TData> {
@@ -48,6 +98,7 @@ export function resolveChartLayers<TData>(
             name,
             input: name,
             builtIn: true,
+            element: chartLayer,
             render: builtInRenderers[name]
           });
         }
@@ -165,9 +216,10 @@ export function resolveChartLayers<TData>(
     !sequence.some((s) => s.name === 'markers') &&
     !hasExplicitLayers
   ) {
-    const markerEntry = {
+    const markerEntry: ResolvedChartLayer<TData> = {
       name: 'markers',
       input: 'markers' as LayerInput<TData>,
+      builtIn: true,
       render: builtInRenderers.markers
     };
     const labelIdx = sequence.findIndex(

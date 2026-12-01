@@ -30,7 +30,7 @@ export function renderCustomLayersGuide(
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
         <h3>Built-in layers</h3>
-        <p>Use names such as <code>'grid'</code>, <code>'axes'</code>, and <code>'bars'</code> to draw the grid, axes, and bars. Call <code>chart.getActiveLayers()</code> to inspect the current order.</p>
+        <p>Use names such as <code>'grid'</code>, <code>'axes'</code>, and <code>'bars'</code> to draw the grid, axes, and bars, or pass <code>layerExtensions</code> to decorate a named built-in layer in place. Call <code>chart.getActiveLayers()</code> to inspect the current order.</p>
       </div>
       <div class="guide-pillar-card">
         <h3>Custom renderers</h3>
@@ -386,7 +386,9 @@ export function renderCustomLayersGuide(
           <tr><td><code>ctx.colorScale</code></td><td><code>(key) =&gt; string</code></td><td>Active ordinal color scale derived from the chart's theme/palette.</td></tr>
           <tr><td><code>ctx.innerWidth</code> / <code>ctx.innerHeight</code></td><td><code>number</code></td><td>Drawable plot area dimensions inside chart margins.</td></tr>
           <tr><td><code>ctx.d3</code></td><td><code>typeof d3</code></td><td>Bundled D3 namespace for selections, generators, and stats.</td></tr>
-          <tr><td><code>ctx.layerGroup</code></td><td><code>SVGGElement</code></td><td>Dedicated SVG <code>&lt;g&gt;</code> container for the custom layer.</td></tr>
+          <tr><td><code>ctx.layerGroup</code></td><td><code>SVGGElement</code></td><td>Dedicated SVG <code>&lt;g&gt;</code> container for the custom or extended built-in layer.</td></tr>
+          <tr><td><code>ctx.layerName</code></td><td><code>string</code></td><td>Built-in layer extensions only: name of the built-in layer being extended (for example <code>'bars'</code>).</td></tr>
+          <tr><td><code>ctx.items</code></td><td><code>readonly RenderedLayerItem[]</code></td><td>Built-in layer extensions only: active computed items paired with their rendered SVG <code>mark</code>, wrapper <code>group</code>, and <code>index</code>.</td></tr>
           <tr><td><code>ctx.renderLabel()</code> / <code>ctx.measureText()</code></td><td>Function</td><td>Pretext-powered zero-reflow text measurement and SVG/HTML label rendering.</td></tr>
           <tr><td><code>ctx.thresholds</code></td><td><code>ThresholdContextInfo</code></td><td>Resolved markers and matched items with pixel positions.</td></tr>
           <tr><td><code>ctx.showTooltip()</code> / <code>ctx.hideTooltip()</code></td><td>Function</td><td>Show/hide the chart's styled floating tooltip at pointer coordinates.</td></tr>

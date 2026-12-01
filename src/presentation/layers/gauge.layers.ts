@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { renderLegendLayer } from '../../core/scale-manager';
 import type {
   ChartRenderContext,
@@ -26,6 +27,7 @@ interface GaugeFrame extends GaugeArcGeometry {
 }
 
 const displayed = new WeakMap<SVGGElement, GaugeFrame>();
+const renderedMarks = new WeakMap<SVGGElement, SVGElement>();
 
 function gaugeSeriesKey(item: ComputedGaugeSeriesModel): string {
   return item.datum.label ? `label:${item.datum.label}` : `index:${item.index}`;
@@ -102,10 +104,12 @@ function joinGaugeSeries(
     (group, item, { initial, motion }) => {
       const mark = render(group, item, initial);
       group.replaceChildren(mark);
+      renderedMarks.set(group, mark);
+      recordLayerItem(ctx, item, mark, group);
       tweenGaugeItem(group, mark, gaugeFrame(model, item), motion);
     },
     (group, motion) => {
-      const mark = group.lastElementChild as SVGElement | null;
+      const mark = renderedMarks.get(group) ?? (group.lastElementChild as SVGElement | null);
       const frame = displayed.get(group);
       if (mark && frame) tweenGaugeItem(group, mark, collapse(frame), motion);
     }
@@ -126,6 +130,7 @@ export function renderGaugeTrackLayer(
     path.setAttribute('d', item.trackPathD);
     path.setAttribute('fill', ctx.theme.gridColor);
     g.appendChild(path);
+    recordLayerItem(ctx, item, path, g);
   });
 
   ctx.layerGroup.appendChild(g);
@@ -145,6 +150,7 @@ export function renderGaugeBandsLayer(
     path.setAttribute('d', b.pathD);
     path.setAttribute('fill', b.band.color);
     g.appendChild(path);
+    recordLayerItem(ctx, b, path, g);
   });
 
   ctx.layerGroup.appendChild(g);
@@ -167,7 +173,7 @@ function appendTick(
   tick: ComputedGaugeTickLineModel,
   stroke: string,
   minor = false
-): void {
+): SVGLineElement {
   const line = document.createElementNS(SVG_NS, 'line');
   line.setAttribute('class', minor ? 'mc-gauge-minor-tick-line' : 'mc-gauge-tick-line');
   for (const coord of ['x1', 'y1', 'x2', 'y2'] as const) {
@@ -176,6 +182,7 @@ function appendTick(
   line.setAttribute('stroke', stroke);
   line.setAttribute('stroke-width', minor ? '1' : '1.5');
   group.appendChild(line);
+  return line;
 }
 
 export function renderGaugeTicksLayer(
@@ -185,14 +192,21 @@ export function renderGaugeTicksLayer(
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
 
-  (model.minorTicks ?? []).forEach((tick) => appendTick(g, tick, ctx.theme.gridColor, true));
+  (model.minorTicks ?? []).forEach((tick) => {
+    const line = appendTick(g, tick, ctx.theme.gridColor, true);
+    recordLayerItem(ctx, { kind: 'minor' as const, ...tick }, line, g);
+  });
 
   model.ticks.forEach((tick) => {
+    let tickLine: SVGLineElement | null = null;
     if ([tick.x1, tick.y1, tick.x2, tick.y2].every(Number.isFinite)) {
-      appendTick(g, tick, ctx.theme.axisColor);
+      tickLine = appendTick(g, tick, ctx.theme.axisColor);
     }
 
-    if (model.enableLabels === false) return;
+    if (model.enableLabels === false) {
+      recordLayerItem(ctx, { kind: 'major' as const, ...tick, label: null }, tickLine, g);
+      return;
+    }
 
     const tickG = ctx.renderLabel(g, {
       id: `gauge-tick-${tick.index}`,
@@ -224,6 +238,7 @@ export function renderGaugeTicksLayer(
         }
       });
     }
+    recordLayerItem(ctx, { kind: 'major' as const, ...tick, label: tickG }, tickLine ?? tickG, g);
   });
 
   ctx.layerGroup.appendChild(g);
@@ -271,7 +286,7 @@ export function renderGaugeCenterLayer(
           .join(' / ')
       : `${ctx.i18n.formatNumber(model.value, { useGrouping: false })}${model.unit}`;
 
-  ctx.renderLabel(g, {
+  const valueLabel = ctx.renderLabel(g, {
     id: 'gauge-value-label',
     text: valueText,
     x: 0,
@@ -284,9 +299,21 @@ export function renderGaugeCenterLayer(
     color: ctx.theme.textColor,
     datum: { value: model.value, label: model.label }
   });
+  recordLayerItem(
+    ctx,
+    {
+      kind: 'value' as const,
+      text: valueText,
+      value: model.value,
+      unit: model.unit,
+      label: model.label
+    },
+    valueLabel,
+    g
+  );
 
   if (model.label) {
-    ctx.renderLabel(g, {
+    const subtitleLabel = ctx.renderLabel(g, {
       id: 'gauge-subtitle-label',
       text: model.label,
       x: 0,
@@ -300,6 +327,18 @@ export function renderGaugeCenterLayer(
       color: ctx.theme.mutedTextColor,
       datum: { value: model.value, label: model.label }
     });
+    recordLayerItem(
+      ctx,
+      {
+        kind: 'subtitle' as const,
+        text: model.label,
+        value: model.value,
+        unit: model.unit,
+        label: model.label
+      },
+      subtitleLabel,
+      g
+    );
   }
 
   ctx.layerGroup.appendChild(g);

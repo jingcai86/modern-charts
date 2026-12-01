@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { physicalTextAnchor } from '../../core/i18n';
 import { renderLegendLayer } from '../../core/scale-manager';
 import type {
@@ -21,6 +22,7 @@ interface BarFrame {
 interface BarMotionState {
   frame: BarFrame;
   painted: BarGeometry;
+  mark: SVGElement;
   category: string;
   isHorizontal: boolean;
 }
@@ -194,12 +196,14 @@ export function renderBarsLayer(
       const mark = renderBarItem(bar, ctx, initial ? bar.index : false);
       group.replaceChildren(mark);
       group.removeAttribute('transform');
+      recordLayerItem(ctx, bar, mark, group);
 
       const previous = barMotion.get(group);
       const target = frameForBar(bar);
-      const state = {
+      const state: BarMotionState = {
         frame: target,
         painted: bar,
+        mark,
         category: bar.indexValue,
         isHorizontal: bar.isHorizontal
       };
@@ -224,8 +228,7 @@ export function renderBarsLayer(
     },
     (group, motion) => {
       const state = barMotion.get(group);
-      // Shared paint retention can prepend a defs node before the original mark.
-      const mark = group.lastElementChild;
+      const mark = state?.mark ?? group.lastElementChild;
       if (!state || !mark) return;
       const target = collapsedBarFrame(state, previousBands, nextBands, span);
       animateBarFrame(group, mark, state, state.frame, target, motion);
@@ -242,7 +245,8 @@ export function renderBarsLayer(
  */
 export function renderBarOuterLabelsLayer(
   model: BarChartModel,
-  ctx: ChartRenderContext<BarDatum[]>
+  ctx: ChartRenderContext<BarDatum[]>,
+  options: { tagKind?: boolean } = {}
 ): void {
   const cfg = model.outerLabels;
   if (!cfg.enabled) return;
@@ -384,6 +388,12 @@ export function renderBarOuterLabelsLayer(
       rendered.setAttribute('data-bar-outer-sign', item.sign);
       rendered.setAttribute('data-bar-outer-placement', placement);
       rendered.setAttribute('data-bar-outer-category', item.category);
+      recordLayerItem(
+        ctx,
+        options.tagKind ? { kind: 'outer' as const, ...item } : item,
+        rendered,
+        ctx.layerGroup
+      );
     }
   });
 }
@@ -464,6 +474,9 @@ export function renderBarLabelsLayer(
           ...b.datum
         }
       });
+      if (rendered) {
+        recordLayerItem(ctx, { kind: 'bar' as const, ...b }, rendered, ctx.layerGroup);
+      }
       if (rendered && ctx.animationConfig.enabled) {
         const binding = barLabelMotion(b);
         binding.label = {
@@ -477,7 +490,7 @@ export function renderBarLabelsLayer(
   }
 
   if (includeOuter && model.outerLabels.enabled) {
-    renderBarOuterLabelsLayer(model, ctx);
+    renderBarOuterLabelsLayer(model, ctx, { tagKind: true });
   }
 }
 

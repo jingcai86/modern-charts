@@ -1,3 +1,4 @@
+import { recordLayerItem } from '../../core/chart-layers';
 import {
   COLOR_LEGEND_LABEL_GAP,
   COLOR_LEGEND_TICK_LENGTH,
@@ -208,6 +209,7 @@ function renderBlocks(
     item.appendChild(block);
     addRangeInteractions(item, block, ctx, bin, index, model.bins.length, format);
     legend.appendChild(item);
+    recordLayerItem(ctx, { kind: 'bin' as const, ...bin }, block, item);
   });
 }
 
@@ -250,6 +252,12 @@ function renderGradient(
   item.appendChild(swatch);
   addRangeInteractions(item, swatch, ctx, { min, max, color: seqScale(min / 2 + max / 2) }, 0, 1, format);
   legend.appendChild(item);
+  recordLayerItem(
+    ctx,
+    { kind: 'continuous' as const, min, max, color: seqScale(max) },
+    swatch,
+    item
+  );
   if (ctx.legendConfig.calculable) {
     legend.setAttribute('data-calculable', 'true');
     for (const end of ['min', 'max'] as const) {
