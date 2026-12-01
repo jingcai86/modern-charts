@@ -14,7 +14,7 @@ function wirePickerDismissal(ownerDocument: Document): void {
 
 export function createCheckboxPicker<T extends string>(
   id: string,
-  title: string,
+  { title, tooltip: tooltipText }: { title: string; tooltip: string },
   choices: readonly { value: T; label?: string }[],
   onChange: (value: T, checked: boolean) => void
 ) {
@@ -25,6 +25,15 @@ export function createCheckboxPicker<T extends string>(
   const trigger = document.createElement('summary');
   trigger.id = `${id}-label`;
   trigger.className = 'checkbox-picker-trigger';
+  const tooltip = document.createElement('div');
+  tooltip.id = `${id}-tooltip`;
+  tooltip.className = 'section-info-popover chart-action-tooltip';
+  tooltip.setAttribute('popover', 'hint');
+  tooltip.setAttribute('role', 'tooltip');
+  tooltip.textContent = tooltipText;
+  trigger.dataset.infoTarget = tooltip.id;
+  trigger.setAttribute('aria-describedby', tooltip.id);
+
   const chevron = document.createElement('span');
   chevron.setAttribute('aria-hidden', 'true');
   chevron.textContent = '▾';
@@ -51,8 +60,8 @@ export function createCheckboxPicker<T extends string>(
   element.addEventListener('keydown', event => {
     if (event.key === 'Escape' && element.open) {
       event.preventDefault();
-      element.open = false;
       trigger.focus();
+      element.open = false;
     }
   });
   element.addEventListener('focusout', event => {
@@ -64,6 +73,7 @@ export function createCheckboxPicker<T extends string>(
 
   return {
     element,
+    tooltip,
     sync(isChecked: (value: T) => boolean) {
       for (const { value, checkbox } of inputs) checkbox.checked = isChecked(value);
     },

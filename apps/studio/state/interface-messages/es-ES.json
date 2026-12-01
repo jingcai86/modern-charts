@@ -1397,5 +1397,7 @@
   "Start with a direct {{0}} child and leave {{1}} unset. Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.": "Comienza con un elemento {{0}} como hijo directo y deja {{1}} sin definir. Añade los elementos de capa completos y de confianza a medida que llegan desde un servidor o una herramienta de IA. El gráfico montado los dibuja en el orden de sus hijos.",
   "This demo uses a template to simulate successive HTML fragments. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "Esta demostración usa una plantilla para simular fragmentos HTML sucesivos. Si la lista de capas ya está disponible en JavaScript, llama a {{0}} para mostrarlas una a una.",
   "Stream HTML Layers": "Transmitir capas HTML",
-  "HTML Layers and Streaming Code": "Capas HTML y código de transmisión"
+  "HTML Layers and Streaming Code": "Capas HTML y código de transmisión",
+  "Choose which built-in layers the chart draws. Your choices update the generated markup.": "Elige qué capas integradas dibuja el gráfico. Tu selección actualiza el código de marcado generado.",
+  "Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.": "Elige funciones como el zoom, la exportación CSV y la selección de elementos. Tu selección actualiza el gráfico y su código de registro."
 }

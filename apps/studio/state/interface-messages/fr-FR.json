@@ -1397,5 +1397,7 @@
   "Start with a direct {{0}} child and leave {{1}} unset. Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.": "Commencez par un enfant direct {{0}} et laissez {{1}} non défini. Ajoutez les éléments de couche complets et fiables au fur et à mesure de leur arrivée depuis un serveur ou un outil d’IA. Le graphique monté les dessine dans l’ordre des enfants.",
   "This demo uses a template to simulate successive HTML fragments. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "Cette démo utilise un modèle pour simuler des fragments HTML successifs. Si la liste des couches est déjà disponible en JavaScript, appelez {{0}} pour les révéler une par une.",
   "Stream HTML Layers": "Diffuser les couches HTML",
-  "HTML Layers and Streaming Code": "Couches HTML et code de diffusion"
+  "HTML Layers and Streaming Code": "Couches HTML et code de diffusion",
+  "Choose which built-in layers the chart draws. Your choices update the generated markup.": "Choisissez les couches intégrées que le graphique dessine. Votre sélection met à jour le balisage généré.",
+  "Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.": "Choisissez des fonctions comme le zoom, l’export CSV et la sélection d’éléments. Votre sélection met à jour le graphique et son code d’enregistrement."
 }

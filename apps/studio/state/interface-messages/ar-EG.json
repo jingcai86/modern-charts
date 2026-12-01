@@ -1397,5 +1397,7 @@
   "Start with a direct {{0}} child and leave {{1}} unset. Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.": "ابدأ بعنصر {{0}} تابع مباشر واترك {{1}} دون تعيين. أضف عناصر طبقات مكتملة وموثوقة عند وصولها من خادم أو أداة ذكاء اصطناعي. يرسمها المخطط المثبّت حسب ترتيب العناصر التابعة.",
   "This demo uses a template to simulate successive HTML fragments. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "يستخدم هذا العرض قالبًا لمحاكاة أجزاء HTML متتابعة. عندما تكون قائمة الطبقات متاحة بالفعل في JavaScript، استدعِ {{0}} لإظهارها طبقة تلو الأخرى.",
   "Stream HTML Layers": "بث طبقات HTML",
-  "HTML Layers and Streaming Code": "طبقات HTML وكود البث"
+  "HTML Layers and Streaming Code": "طبقات HTML وكود البث",
+  "Choose which built-in layers the chart draws. Your choices update the generated markup.": "اختر الطبقات المدمجة التي يرسمها المخطط. تؤدي اختياراتك إلى تحديث الترميز المُنشأ.",
+  "Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.": "اختر ميزات مثل التكبير والتصغير وتصدير CSV واختيار العناصر. تؤدي اختياراتك إلى تحديث المخطط وكود تسجيله."
 }

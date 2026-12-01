@@ -23,7 +23,13 @@ export function createLayerPicker(
   }
 
   const picker = createCheckboxPicker(
-    'detail-layer-picker', 'Active Layers', defaultLayers.map(value => ({ value })), changeLayer
+    'detail-layer-picker',
+    {
+      title: 'Active Layers',
+      tooltip: 'Choose which built-in layers the chart draws. Your choices update the generated markup.'
+    },
+    defaultLayers.map(value => ({ value })),
+    changeLayer
   );
   picker.element.classList.add('layer-picker');
 

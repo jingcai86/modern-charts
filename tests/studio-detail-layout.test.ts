@@ -213,6 +213,42 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     }
   });
 
+  it('shows picker help immediately and keeps it out of open menus', () => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    renderChartDetailPage(root, CHART_CATALOG.find((entry) => entry.id === 'bar')!);
+
+    const pickers = root.querySelectorAll<HTMLDetailsElement>('.markup-pickers details');
+    expect(pickers).toHaveLength(2);
+    for (const picker of pickers) {
+      const trigger = picker.querySelector('summary')!;
+      const tooltip = picker.nextElementSibling!;
+      const option = picker.querySelector('input')!;
+      expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.id);
+      expect(tooltip.getAttribute('role')).toBe('tooltip');
+      expect(tooltip.classList.contains('is-open')).toBe(false);
+
+      trigger.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(tooltip.classList.contains('is-open')).toBe(true);
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(tooltip.classList.contains('is-open')).toBe(false);
+
+      trigger.focus();
+      expect(tooltip.classList.contains('is-open')).toBe(true);
+      trigger.click();
+      expect(tooltip.classList.contains('is-open')).toBe(false);
+      picker.open = true;
+      trigger.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(tooltip.classList.contains('is-open')).toBe(false);
+
+      option.focus();
+      option.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(picker.open).toBe(false);
+      expect(document.activeElement).toBe(trigger);
+      expect(tooltip.classList.contains('is-open')).toBe(false);
+    }
+  });
+
   it('minimizes subtext into 4 hoverable info icon tooltips next to the 4 section titles on all 10 chart pages', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);

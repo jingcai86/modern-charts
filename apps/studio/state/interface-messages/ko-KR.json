@@ -1397,5 +1397,7 @@
   "Start with a direct {{0}} child and leave {{1}} unset. Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.": "직접 자식인 {{0}}으로 시작하고 {{1}}은 설정하지 않습니다. 완전하고 신뢰할 수 있는 레이어 요소가 서버나 AI 도구에서 도착할 때마다 추가합니다. 마운트된 차트는 자식 요소 순서대로 그립니다.",
   "This demo uses a template to simulate successive HTML fragments. When the layer list is already available in JavaScript, call {{0}} to reveal it one layer at a time.": "이 데모는 템플릿을 사용해 연속으로 도착하는 HTML 조각을 시뮬레이션합니다. JavaScript에 레이어 목록이 이미 있다면 {{0}}을 호출하여 한 레이어씩 표시합니다.",
   "Stream HTML Layers": "HTML 레이어 스트리밍",
-  "HTML Layers and Streaming Code": "HTML 레이어 및 스트리밍 코드"
+  "HTML Layers and Streaming Code": "HTML 레이어 및 스트리밍 코드",
+  "Choose which built-in layers the chart draws. Your choices update the generated markup.": "차트에 그릴 내장 레이어를 선택합니다. 선택 사항이 생성된 마크업에 반영됩니다.",
+  "Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.": "확대 및 축소, CSV 내보내기, 항목 선택 등의 기능을 선택합니다. 선택 사항이 차트와 해당 등록 코드에 반영됩니다."
 }

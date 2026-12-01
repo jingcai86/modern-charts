@@ -88,11 +88,18 @@ export function createCodeEditorPanel(opts: {
   const layerPicker = createLayerPicker(defaultLayers, onLayersChanged);
   let features = opts.features;
   const featurePicker = createCheckboxPicker(
-    'detail-feature-picker', 'Optional Features', FEATURE_CHOICES,
+    'detail-feature-picker',
+    {
+      title: 'Optional Features',
+      tooltip: 'Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.'
+    },
+    FEATURE_CHOICES,
     (feature, checked) => onFeaturesChanged({ ...features, [feature]: checked })
   );
   featurePicker.element.classList.add('feature-picker');
-  editorCard.querySelector('.markup-pickers')!.append(layerPicker.element, featurePicker.element);
+  editorCard.querySelector('.markup-pickers')!.append(
+    layerPicker.element, layerPicker.tooltip, featurePicker.element, featurePicker.tooltip
+  );
   let lastSyncedTagAttrs: Record<string, string> = {};
 
   function clearConfigError(): void {
