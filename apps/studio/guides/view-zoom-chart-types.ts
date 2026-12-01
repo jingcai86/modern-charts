@@ -12,6 +12,7 @@ import {
 } from '../sample-data';
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import type { createFeatureGuideBootstrap } from './bootstrapping';
+import { appendChartTypeExample, type ChartDemoSpec } from './chart-type-example';
 
 export function appendChartTypesZoomExample(
   container: HTMLElement,
@@ -19,36 +20,16 @@ export function appendChartTypesZoomExample(
   mounted: MCBaseChart<any>[],
   bootstrap: ReturnType<typeof createFeatureGuideBootstrap>
 ): () => void {
-  const ex2 = document.createElement('section');
-  ex2.className = 'panel-card guide-section';
-  ex2.id = 'vz-chart-types';
-  ex2.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title">Example 2: Universal Zoom &amp; Pan Across All 10 Chart Types</h2>
-        <p class="guide-prose" style="margin:4px 0 0;">
-          Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.
-        </p>
-      </div>
-      <div class="guide-controls-row" role="group" aria-label="Chart type zoom presets" id="vz-type-buttons"></div>
-    </div>
-    <div class="guide-example-grid">
-      <div class="guide-chart-stage" id="vz-chart-2"></div>
-      <div id="vz-editor-2"></div>
-    </div>
-    <div class="inspector-box" style="margin-top:12px;">
+  const ex2 = appendChartTypeExample(container, {
+    idPrefix: 'vz',
+    title: 'Example 2: Universal Zoom & Pan Across All 10 Chart Types',
+    description: 'Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.',
+    controlsLabel: 'Chart type zoom presets',
+    inspectorMarkup: `
       <div class="inspector-title">Active Chart Zoom Status</div>
       <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
-    </div>
-  `;
-  container.appendChild(ex2);
-
-  interface ChartDemoSpec {
-    id: string;
-    label: string;
-    tag: string;
-    config: Record<string, any>;
-  }
+    `
+  });
 
   const chartSpecs: ChartDemoSpec[] = [
     {

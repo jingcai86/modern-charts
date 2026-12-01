@@ -19,6 +19,7 @@ import {
 } from '../../../src/index';
 import type { createFeatureGuideBootstrap } from './bootstrapping';
 import { guideCallback } from './callback-source';
+import { appendChartTypeExample, type ChartDemoSpec } from './chart-type-example';
 
 function csvActionSnippet(label: string, onClick: string): string {
   return `const exportButton = document.createElement('button');
@@ -234,39 +235,19 @@ function appendChartTypesCsvExample(
   mounted: MCBaseChart<any>[],
   bootstrap: ReturnType<typeof createFeatureGuideBootstrap>
 ) {
-  const ex2 = document.createElement('section');
-  ex2.className = 'panel-card guide-section';
-  ex2.id = 'ce-chart-types';
-  ex2.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title">Example 2: Built-In CSV Serialization Across All 10 Chart Types</h2>
-        <p class="guide-prose" style="margin:4px 0 0;">
-          Select any chart type to preview its built-in tabular serialization and test a custom export handler.
-        </p>
-      </div>
-      <div class="guide-controls-row" role="group" aria-label="Chart type CSV presets" id="ce-type-buttons"></div>
-    </div>
-    <div class="guide-example-grid">
-      <div class="guide-chart-stage" id="ce-chart-2"></div>
-      <div id="ce-editor-2"></div>
-    </div>
-    <div class="inspector-box" style="margin-top:12px;">
+  const ex2 = appendChartTypeExample(container, {
+    idPrefix: 'ce',
+    title: 'Example 2: Built-In CSV Serialization Across All 10 Chart Types',
+    description: 'Select any chart type to preview its built-in tabular serialization and test a custom export handler.',
+    controlsLabel: 'Chart type CSV presets',
+    inspectorMarkup: `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <div class="inspector-title" id="ce-handler-status-2">Built-in CSV rows &amp; headers</div>
         <button type="button" id="ce-btn-handler-2" disabled>⚡ Run Custom Export Handler</button>
       </div>
       <div class="inspector-readout" id="ce-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no" style="white-space:pre;font-family:var(--font-mono, monospace);margin-top:6px;"></div>
-    </div>
-  `;
-  container.appendChild(ex2);
-
-  interface ChartDemoSpec {
-    id: string;
-    label: string;
-    tag: string;
-    config: Record<string, any>;
-  }
+    `
+  });
 
   const chartSpecs: ChartDemoSpec[] = [
     {
