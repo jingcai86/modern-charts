@@ -21,7 +21,7 @@ export function createCheckboxPicker<T extends string>(
     tooltip: string;
     guide: { id: GuideId; label: string };
   },
-  choices: readonly { value: T; label?: string }[],
+  choices: readonly { value: T; label?: string; display?: string; title?: string }[],
   onChange: (value: T, checked: boolean) => void
 ) {
   const element = document.createElement('details');
@@ -55,15 +55,16 @@ export function createCheckboxPicker<T extends string>(
   const options = document.createElement('fieldset');
   options.className = 'checkbox-picker-options';
   options.setAttribute('aria-labelledby', trigger.id);
-  const inputs = choices.map(({ value, label }) => {
+  const inputs = choices.map(({ value, label, display, title }) => {
     const row = document.createElement('label');
+    if (title) row.title = title;
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.value = value;
     checkbox.addEventListener('change', () => onChange(value, checkbox.checked));
     const caption = document.createElement(label ? 'span' : 'code');
     caption.setAttribute('translate', 'no');
-    caption.textContent = label ?? value;
+    caption.textContent = label ?? display ?? value;
     row.append(checkbox, caption);
     options.append(row);
     return { value, checkbox };

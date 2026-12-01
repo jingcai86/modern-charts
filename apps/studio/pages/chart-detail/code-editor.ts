@@ -104,7 +104,7 @@ export function createCodeEditorPanel(opts: {
   const editorHelperDesc = editorCard.querySelector(
     '#editor-helper-desc'
   ) as HTMLElement;
-  const layerPicker = createLayerPicker(defaultLayers, onLayersChanged);
+  const layerPicker = createLayerPicker(defaultLayers, onLayersChanged, entry.id);
   let features = opts.features;
   const featurePicker = createCheckboxPicker(
     'detail-feature-picker',
@@ -168,7 +168,7 @@ export function createCodeEditorPanel(opts: {
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
-    layerPicker.sync(nextCfg.layers);
+    layerPicker.sync(nextCfg.layers, Boolean(nextCfg.markers?.length));
     featurePicker.sync(feature => features[feature]);
     clearConfigError();
   };
@@ -254,7 +254,7 @@ export function createCodeEditorPanel(opts: {
       return;
     }
     lastSyncedTagAttrs = currentTagAttrs;
-    layerPicker.sync(nextCfg.layers);
+    layerPicker.sync(nextCfg.layers, Boolean(nextCfg.markers?.length));
     if (nextFeatures) {
       features = nextFeatures;
       featurePicker.sync(feature => features[feature]);

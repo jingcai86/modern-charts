@@ -21,6 +21,7 @@ import {
 import { appendLayerExtensionExample } from '../apps/studio/guides/custom-layers-extension';
 import { renderCustomLayersGuide } from '../apps/studio/guides/custom-layers';
 import { GUIDES_CATALOG } from '../apps/studio/guides/types';
+import { createLayerPicker } from '../apps/studio/pages/chart-detail/layer-picker';
 import { loadGuideCallbackCompiler } from '../apps/studio/guides/callback-runtime';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -781,5 +782,50 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     panels[4].dispatchEvent(new Event('beforematch', { bubbles: true }));
     expect(tabs[4].getAttribute('aria-selected')).toBe('true');
     expect(panels[4].hidden).toBe(false);
+  });
+
+  it('includes starred optional layers in Active Layers dropdown (unchecked by default on Bar and non-marker charts)', () => {
+    // Bar: outerLabels* appears after labels and defaults to unchecked (false)
+    let barNext: any[] = [];
+    const barPicker = createLayerPicker(
+      ['grid', 'axes', 'bars', 'markers', 'labels', 'legends'],
+      (layers) => { barNext = layers; },
+      'bar'
+    );
+    barPicker.sync(undefined, false);
+    const barLabels = Array.from(barPicker.element.querySelectorAll('label code')).map((el) => el.textContent);
+    expect(barLabels).toEqual(['grid', 'axes', 'bars', 'markers', 'labels', 'outerLabels*', 'legends']);
+    const outerCheckbox = barPicker.element.querySelector<HTMLInputElement>('input[value="outerLabels"]')!;
+    expect(outerCheckbox.checked).toBe(false);
+    outerCheckbox.checked = true;
+    outerCheckbox.dispatchEvent(new Event('change'));
+    expect(barNext).toEqual(['grid', 'axes', 'bars', 'markers', 'labels', 'outerLabels', 'legends']);
+
+    // Pie (and other charts omitting markers): markers* defaults to unchecked, checks when markers are configured
+    let pieNext: any[] = [];
+    const piePicker = createLayerPicker(
+      ['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'legends'],
+      (layers) => { pieNext = layers; },
+      'pie'
+    );
+    piePicker.sync(undefined, false);
+    const pieLabels = Array.from(piePicker.element.querySelectorAll('label code')).map((el) => el.textContent);
+    expect(pieLabels).toEqual(['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'markers*', 'legends']);
+    const pieMarkersBox = piePicker.element.querySelector<HTMLInputElement>('input[value="markers"]')!;
+    expect(pieMarkersBox.checked).toBe(false);
+    piePicker.sync(undefined, true);
+    expect(pieMarkersBox.checked).toBe(true);
+    pieMarkersBox.checked = false;
+    pieMarkersBox.dispatchEvent(new Event('change'));
+    expect(pieNext).toEqual(['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'legends']);
+
+    // Scatter & Line already include markers in defaultLayers (no starred entries)
+    const scatterPicker = createLayerPicker(
+      ['grid', 'markers', 'axes', 'trendline', 'nodes', 'labels', 'legends'],
+      () => {},
+      'scatter'
+    );
+    const scatterLabels = Array.from(scatterPicker.element.querySelectorAll('label code')).map((el) => el.textContent);
+    expect(scatterLabels.some((text) => text?.endsWith('*'))).toBe(false);
   });
 });
