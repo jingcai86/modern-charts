@@ -93,6 +93,10 @@ it('provides a default English language control alongside Theme and Appearance',
   expect(globalControls?.querySelector('#global-appearance-select')).not.toBeNull();
   expect(globalControls?.querySelector('label[for="global-language-select"]')?.textContent).toContain('Language');
   expect(Array.from(languageSelect.options, (option) => option.value)).toEqual(locales);
+  expect(Array.from(languageSelect.options, (option) => option.text)).toEqual([
+    'English', 'German', 'Spanish', 'French', 'Italian', 'Portuguese (Brazil)',
+    'Japanese', 'Korean', 'Chinese (Simplified)', 'Arabic'
+  ]);
   expect(initialMarkupLanguage).toBe('en-US');
   expect(languageSelect.value).toBe('en-US');
   expect(getStudioLanguage()).toBe('en-US');
@@ -187,7 +191,17 @@ it('updates mounted chart language and direction across overview, detail, and gu
   const guide = await waitForChart('#guide-theme-bar mc-bar-chart');
   expect(guide.resolveI18n()).toMatchObject({ locale: 'fr-FR', direction: 'ltr' });
   expect(languageSelect.value).toBe('fr-FR');
+  expect(languageSelect.selectedOptions[0].text).toBe('French');
   expect(document.querySelector('.global-controls #global-language-select')).toBe(languageSelect);
+  await vi.waitFor(() => {
+    expect(document.querySelector('label[for="global-appearance-select"]')?.textContent).toBe('Apparence :');
+    expect(document.querySelector('#nav-resources-label')?.textContent).toBe('Ressources');
+  });
+  const appearance = document.querySelector<HTMLSelectElement>('#global-appearance-select')!;
+  expect(Array.from(appearance.options, (option) => option.text)).toEqual(['System', 'Dark', 'Light']);
+  expect(document.querySelector('[data-nav-route="guide:themes"]')?.textContent).toBe('🎨 Themes');
+  expect(document.querySelector('#nav-pages-current-label')?.textContent).toBe('🎨 Themes');
+  expect(document.querySelector('#grad-direction-select option[value="vertical"]')?.textContent).toBe('Vertical (0° / 180°)');
 }, 15_000);
 
 it('synchronizes language across tabs without replacing a chart or its custom i18n', async () => {

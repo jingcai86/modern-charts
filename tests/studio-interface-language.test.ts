@@ -26,6 +26,9 @@ it('collects prose, rich strings, and accessible attributes outside sample conte
     <button aria-label="Show menu" title="Open guide">Documentation</button>
     <img src="" alt="Example diagram">
     <input placeholder="Filter charts">
+    <select aria-label="Chart type">
+      <optgroup label="Cartesian charts"><option>Scatter chart</option></optgroup>
+    </select>
     <section translate="no"><h2>Live example</h2><button title="Keep this title">Run example</button></section>
     <textarea>Editable source</textarea>
     <pre><code>const title = 'Sample code';</code></pre>
@@ -34,7 +37,7 @@ it('collects prose, rich strings, and accessible attributes outside sample conte
   `);
 
   expect(collectStudioCopy(root)).toEqual([
-    richSource, 'Documentation', 'Example diagram', 'Filter charts', 'Open guide',
+    richSource, 'Chart type', 'Documentation', 'Example diagram', 'Filter charts', 'Open guide',
     'Show menu', 'This is explanatory copy.', 'the guide'
   ].sort((a, b) => a.localeCompare(b, 'en-US')));
 });
@@ -43,7 +46,7 @@ it('switches language in place while keeping example content and inline elements
   const root = mount(`
     <h2>Describe <code>chart.config</code> with <a href="/guide">the guide</a></h2>
     <button title="Open guide" aria-label="Show documentation">Documentation</button>
-    <select><option value="scatter">Scatter chart</option></select>
+    <select aria-label="Chart type"><option value="scatter">Scatter chart</option></select>
     <section translate="no"><h3>Live example</h3><textarea>const example = 1;</textarea></section>
     <pre><code>const title = 'Sample code';</code></pre>
     <div class="event-inspector-row">{"type":"point click"}</div>
@@ -56,7 +59,8 @@ it('switches language in place while keeping example content and inline elements
   const guideClick = vi.fn((event: Event) => event.preventDefault());
   link.addEventListener('click', guideClick);
   const button = root.querySelector('button')!;
-  const option = root.querySelector('option')!;
+  const select = root.querySelector('select')!;
+  const option = select.options[0];
   const editor = root.querySelector('textarea')!;
   editor.value = 'const pending = 2;';
 
@@ -67,6 +71,7 @@ it('switches language in place while keeping example content and inline elements
       'Open guide': 'Leitfaden öffnen',
       'Show documentation': 'Dokumentation anzeigen',
       Documentation: 'Dokumentation',
+      'Chart type': 'Diagrammtyp',
       'Scatter chart': 'Streudiagramm',
       'Live example': 'Changed example',
       'chart.config': 'Changed inline code',
@@ -82,8 +87,9 @@ it('switches language in place while keeping example content and inline elements
     expect(button.textContent).toBe('Dokumentation');
     expect(button.title).toBe('Leitfaden öffnen');
     expect(button.getAttribute('aria-label')).toBe('Dokumentation anzeigen');
-    expect(option.textContent).toBe('Streudiagramm');
-    expect(option.value).toBe('scatter');
+    expect(select.getAttribute('aria-label')).toBe('Diagrammtyp');
+    expect(option.textContent).toBe('Scatter chart');
+    expect(select.value).toBe('scatter');
     expect(root.querySelector('h3')!.textContent).toBe('Live example');
     expect(root.querySelector('textarea')).toBe(editor);
     expect(editor.value).toBe('const pending = 2;');
@@ -107,8 +113,16 @@ it('translates mounted routes and updated copy without observing sample output',
   const inspector = root.querySelector('.event-inspector-row')!;
   const apply = createStudioCopyTranslator(root);
   try {
-    apply({ Ready: 'Bereit', Loading: 'Lädt', 'Preview chart': 'Diagrammvorschau', '{"type":"hover"}': 'Changed JSON' });
-    view.innerHTML = '<p>Ready</p><section translate="no"><p>Ready</p></section>';
+    apply({
+      Ready: 'Bereit',
+      Loading: 'Lädt',
+      'Preview chart': 'Diagrammvorschau',
+      'Cartesian charts': 'Kartesische Diagramme',
+      'Bar chart': 'Balkendiagramm',
+      'Scatter chart': 'Streudiagramm',
+      '{"type":"hover"}': 'Changed JSON'
+    });
+    view.innerHTML = '<p>Ready</p><select></select><section translate="no"><p>Ready</p></section>';
     const status = view.querySelector('p')!;
     await vi.waitFor(() => expect(status.textContent).toBe('Bereit'));
 
@@ -116,6 +130,15 @@ it('translates mounted routes and updated copy without observing sample output',
     statusText.nodeValue = 'Loading';
     status.setAttribute('aria-label', 'Preview chart');
     inspector.textContent = '{"type":"hover"}';
+    const select = view.querySelector('select')!;
+    const group = document.createElement('optgroup');
+    group.label = 'Cartesian charts';
+    const option = document.createElement('option');
+    option.value = 'scatter';
+    option.textContent = 'Scatter chart';
+    const optionText = option.firstChild!;
+    group.append(option);
+    select.append(group);
     await vi.waitFor(() => {
       expect(status.textContent).toBe('Lädt');
       expect(status.getAttribute('aria-label')).toBe('Diagrammvorschau');
@@ -123,10 +146,18 @@ it('translates mounted routes and updated copy without observing sample output',
     expect(status.firstChild).toBe(statusText);
     expect(view.querySelector('section p')!.textContent).toBe('Ready');
     expect(inspector.textContent).toBe('{"type":"hover"}');
+    expect(group.label).toBe('Cartesian charts');
+    expect(optionText.nodeValue).toBe('Scatter chart');
+    expect(select.value).toBe('scatter');
+
+    optionText.nodeValue = 'Bar chart';
+    status.setAttribute('aria-label', 'Ready');
+    await vi.waitFor(() => expect(status.getAttribute('aria-label')).toBe('Bereit'));
+    expect(option.text).toBe('Bar chart');
 
     apply({});
     expect(status.textContent).toBe('Loading');
-    expect(status.getAttribute('aria-label')).toBe('Preview chart');
+    expect(status.getAttribute('aria-label')).toBe('Ready');
   } finally {
     apply({});
   }

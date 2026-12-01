@@ -21,7 +21,7 @@
   direction: rtl;
 }
 
-:root[dir="rtl"] :is(pre, textarea) {
+:root[dir="rtl"] :is(pre, select, textarea) {
   direction: ltr;
 }
 

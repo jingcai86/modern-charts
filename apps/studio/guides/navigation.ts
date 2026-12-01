@@ -31,6 +31,9 @@ export function createGuideNavigationGroups(): DocumentFragment {
       const link = document.createElement('a');
       link.href = `#/guide/${guide.id}`;
       link.className = 'nav-dropdown-link';
+      link.lang = 'en';
+      link.dir = 'ltr';
+      link.setAttribute('translate', 'no');
       link.dataset.navRoute = `guide:${guide.id}`;
       link.dataset.navLabel = `${guide.icon} ${guide.shortLabel}`;
       link.textContent = link.dataset.navLabel;
