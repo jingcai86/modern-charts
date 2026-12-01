@@ -24,9 +24,11 @@ const REGISTER_FN_BY_ID: Record<string, string> = {
   gauge: 'registerGaugeChart'
 };
 
+const BOOTSTRAP_IMPORT = /^import\s*\{\s*(register\w+)\s*\}\s*from\s*(['"])(modern-charts(?:\/[a-z]+)?)\2/;
+
 export function parseBootstrap(source: string) {
   const code = source.trim();
-  const declaration = /^import\s*\{\s*(register\w+)\s*\}\s*from\s*(['"])(modern-charts(?:\/[a-z]+)?)\2/.exec(code);
+  const declaration = BOOTSTRAP_IMPORT.exec(code);
   if (!declaration) throw new SyntaxError('Use a Modern Charts import followed by its registration call.');
 
   const [, registrar, , modulePath] = declaration;
@@ -55,13 +57,27 @@ export function parseBootstrap(source: string) {
 
 /** Reads the registration preamble from the markup editor's module script. */
 export function parseMarkupBootstrap(markup: string, selectedChartId: string): BootstrapFeatures | undefined {
-  const preamble = /<script\b[^>]*>\s*(import\s*\{\s*register\w+\s*\}\s*from\s*(['"])modern-charts(?:\/[a-z]+)?\2[^<]*?)\s+const\s+chart\s*=/.exec(markup)?.[1];
-  if (!preamble) return;
-  const { chartId, ...features } = parseBootstrap(preamble);
-  if (chartId && chartId !== selectedChartId) {
-    throw new SyntaxError('Use the selected chart’s subpath or the full library import.');
+  const scriptTag = /<script\b/g;
+  while (scriptTag.test(markup)) {
+    const openingEnd = markup.indexOf('>', scriptTag.lastIndex);
+    if (openingEnd === -1) break;
+
+    const nextTag = markup.indexOf('<', openingEnd + 1);
+    // Resume at the next tag instead of rescanning this script body.
+    scriptTag.lastIndex = nextTag === -1 ? markup.length : nextTag;
+    const script = markup.slice(openingEnd + 1, scriptTag.lastIndex).trimStart();
+    if (!BOOTSTRAP_IMPORT.test(script)) continue;
+
+    const chartStart = script.search(/\sconst\s+chart\s*=/);
+    if (chartStart === -1) continue;
+
+    const { chartId, ...features } = parseBootstrap(script.slice(0, chartStart));
+    if (chartId && chartId !== selectedChartId) {
+      throw new SyntaxError('Use the selected chart’s subpath or the full library import.');
+    }
+    return features;
   }
-  return features;
+  return undefined;
 }
 
 export function formatBootstrap(
