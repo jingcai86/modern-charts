@@ -152,5 +152,13 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[2].querySelectorAll('table.guide-table tbody tr').length).toBeGreaterThanOrEqual(10);
     expect(panels[3].querySelector('a[href*="w3.org/International/questions/qa-html-dir"]')).toBeTruthy();
     expect(panels[3].querySelectorAll('table.guide-table tbody tr')).toHaveLength(2);
+
+    // Messages tab explains Messages vs. Formatters and lists shared + all 10 chart-specific keys
+    const messagesTables = panels[4].querySelectorAll('table.guide-table');
+    expect(messagesTables).toHaveLength(2);
+    expect(messagesTables[0].querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(messagesTables[1].querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(panels[4].textContent).toContain('Messages vs. Formatters');
+    expect(panels[4].textContent).toContain('ariaSankeyLink');
   });
 });

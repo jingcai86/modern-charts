@@ -5,6 +5,12 @@ import {
   type ThemeModePreference
 } from '../../../src/index';
 import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
+import {
+  createDirectionReferenceCard,
+  createLocaleReferenceCard,
+  createMessagesReferenceCard,
+  createTimezoneReferenceCard
+} from './i18n-reference';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
 
 interface ExampleOptions {
@@ -137,171 +143,6 @@ function createExampleCard(options: ExampleOptions): {
   }
   apply(currentConfig);
   return { card: section, chart, sync: updateReadout };
-}
-
-const COMMON_LOCALES: ReadonlyArray<{ locale: string; label: string; currency: string }> = [
-  { locale: 'en-US', label: 'English (United States)', currency: 'USD' },
-  { locale: 'en-GB', label: 'English (United Kingdom)', currency: 'GBP' },
-  { locale: 'de-DE', label: 'German (Germany)', currency: 'EUR' },
-  { locale: 'fr-FR', label: 'French (France)', currency: 'EUR' },
-  { locale: 'es-ES', label: 'Spanish (Spain)', currency: 'EUR' },
-  { locale: 'it-IT', label: 'Italian (Italy)', currency: 'EUR' },
-  { locale: 'pt-BR', label: 'Portuguese (Brazil)', currency: 'BRL' },
-  { locale: 'ja-JP', label: 'Japanese (Japan)', currency: 'JPY' },
-  { locale: 'ko-KR', label: 'Korean (South Korea)', currency: 'KRW' },
-  { locale: 'zh-CN', label: 'Chinese (China)', currency: 'CNY' },
-  { locale: 'en-IN', label: 'English (India)', currency: 'INR' },
-  { locale: 'ar-EG', label: 'Arabic (Egypt)', currency: 'EGP' }
-];
-
-const COMMON_TIMEZONES: ReadonlyArray<{ timeZone: string; region: string }> = [
-  { timeZone: 'UTC', region: 'Coordinated Universal Time' },
-  { timeZone: 'America/Los_Angeles', region: 'US Pacific (PST / PDT)' },
-  { timeZone: 'America/Denver', region: 'US Mountain (MST / MDT)' },
-  { timeZone: 'America/Chicago', region: 'US Central (CST / CDT)' },
-  { timeZone: 'America/New_York', region: 'US Eastern (EST / EDT)' },
-  { timeZone: 'America/Sao_Paulo', region: 'Brazil (BRT)' },
-  { timeZone: 'Europe/London', region: 'United Kingdom (GMT / BST)' },
-  { timeZone: 'Europe/Berlin', region: 'Central Europe (CET / CEST)' },
-  { timeZone: 'Africa/Cairo', region: 'Egypt (EET)' },
-  { timeZone: 'Asia/Kolkata', region: 'India (IST)' },
-  { timeZone: 'Asia/Shanghai', region: 'China (CST)' },
-  { timeZone: 'Asia/Tokyo', region: 'Japan (JST)' },
-  { timeZone: 'Australia/Sydney', region: 'Australia Eastern (AEDT / AEST)' }
-];
-
-function createLocaleReferenceCard(): HTMLElement {
-  const card = document.createElement('section');
-  card.className = 'panel-card guide-section';
-  const rowsHtml = COMMON_LOCALES.map(({ locale, label, currency }) => {
-    const i18n = createChartI18n({ locale, timeZone: 'UTC' });
-    const num = i18n.formatNumber(123456.78);
-    const pct = i18n.formatPercent(0.125, { maximumFractionDigits: 1 });
-    const cur = i18n.formatNumber(1234.56, { style: 'currency', currency });
-    return `
-      <tr>
-        <td><code>${locale}</code></td>
-        <td>${label}</td>
-        <td translate="no">${num}</td>
-        <td translate="no">${pct}</td>
-        <td translate="no">${cur} <code>(${currency})</code></td>
-      </tr>`;
-  }).join('');
-
-  card.innerHTML = `
-    <h2 class="panel-title">Available Locales</h2>
-    <p class="guide-prose">
-      <code>i18n.locale</code> accepts any valid
-      <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl#locales_argument" target="_blank" rel="noopener noreferrer">BCP 47 locale tag</a>
-      (<a href="https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry" target="_blank" rel="noopener noreferrer">IANA Registry</a>).
-      <code>formatNumber()</code> and <code>formatPercent()</code> support all
-      <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat" target="_blank" rel="noopener noreferrer">Intl.NumberFormat options</a>
-      and <a href="https://en.wikipedia.org/wiki/ISO_4217#List_of_ISO_4217_currency_codes" target="_blank" rel="noopener noreferrer">ISO 4217 currency codes</a>.
-      Below are common examples formatted live by your browser:
-    </p>
-    <div class="guide-table-wrap">
-      <table class="guide-table">
-        <thead>
-          <tr>
-            <th>Locale</th>
-            <th>Language / Region</th>
-            <th>Number (<code>123456.78</code>)</th>
-            <th>Percent (<code>0.125</code>)</th>
-            <th>Currency (<code>1234.56</code>)</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-  `;
-  return card;
-}
-
-function createTimezoneReferenceCard(instant: Date): HTMLElement {
-  const card = document.createElement('section');
-  card.className = 'panel-card guide-section';
-  const rowsHtml = COMMON_TIMEZONES.map(({ timeZone, region }) => {
-    const i18n = createChartI18n({ locale: 'en-US', timeZone });
-    const formatted = i18n.formatDate(instant, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-    return `
-      <tr>
-        <td><code>${timeZone}</code></td>
-        <td>${region}</td>
-        <td translate="no">${formatted}</td>
-      </tr>`;
-  }).join('');
-
-  card.innerHTML = `
-    <h2 class="panel-title">Available Time Zones</h2>
-    <p class="guide-prose">
-      <code>i18n.timeZone</code> accepts any
-      <a href="https://www.iana.org/time-zones" target="_blank" rel="noopener noreferrer">IANA Time Zone</a>
-      (<a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones" target="_blank" rel="noopener noreferrer">full searchable list</a>)
-      and formats dates with
-      <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat" target="_blank" rel="noopener noreferrer">Intl.DateTimeFormat options</a>.
-      Omit <code>timeZone</code> to use the runtime’s local timezone, or call <code>Intl.supportedValuesOf('timeZone')</code> in DevTools for every identifier supported by your browser.
-    </p>
-    <div class="guide-table-wrap">
-      <table class="guide-table">
-        <thead>
-          <tr>
-            <th>Time Zone (IANA)</th>
-            <th>Region</th>
-            <th>Formatted (<code>2026-01-05T00:00:00Z</code>)</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-  `;
-  return card;
-}
-
-function createDirectionReferenceCard(): HTMLElement {
-  const card = document.createElement('section');
-  card.className = 'panel-card guide-section';
-  card.innerHTML = `
-    <h2 class="panel-title">Available Directions</h2>
-    <p class="guide-prose">
-      <code>i18n.direction</code> accepts strictly <code>ltr</code> or <code>rtl</code> (passing <code>auto</code> or any other value throws a <code>RangeError</code>).
-      See the <a href="https://www.w3.org/International/questions/qa-html-dir" target="_blank" rel="noopener noreferrer">W3C Right-to-Left &amp; BiDi Guide</a>,
-      <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir" target="_blank" rel="noopener noreferrer">MDN HTML <code>dir</code></a>, and
-      <a href="https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/direction" target="_blank" rel="noopener noreferrer">MDN SVG <code>direction</code></a>.
-    </p>
-    <div class="guide-table-wrap">
-      <table class="guide-table">
-        <thead>
-          <tr>
-            <th>Value</th>
-            <th>Default</th>
-            <th>Behavior</th>
-            <th>Example Locales</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>ltr</code></td>
-            <td>Yes</td>
-            <td>Left-to-right text anchors, legends, and tooltips.</td>
-            <td translate="no"><code>en-US</code>, <code>de-DE</code>, <code>fr-FR</code>, <code>es-ES</code>, <code>ja-JP</code>, <code>zh-CN</code></td>
-          </tr>
-          <tr>
-            <td><code>rtl</code></td>
-            <td>No</td>
-            <td>Flips text anchors, legend alignment, and tooltip direction while keeping chart data and scale order unchanged. Pair with <code>labelMode: 'foreignObject'</code> for complex BiDi scripts.</td>
-            <td translate="no"><code>ar-EG</code>, <code>ar-SA</code>, <code>he-IL</code>, <code>fa-IR</code>, <code>ur-PK</code></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  `;
-  return card;
 }
 
 function createOverviewCards(): HTMLElement[] {
@@ -596,7 +437,7 @@ export function renderI18nGuide(
       id: 'messages',
       group: 'use-cases',
       label: 'Messages',
-      cards: [messages.card]
+      cards: [messages.card, createMessagesReferenceCard()]
     }
   ];
 
