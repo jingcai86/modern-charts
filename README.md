@@ -4,39 +4,56 @@
 
 # modern-charts
 
-Web Component charts built with D3 and Pretext.
+Composable, framework-agnostic Web Component charts built with **D3** and **Pretext**.
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/modern-charts"><img src="https://img.shields.io/badge/npm-package-cb3837" alt="npm package" /></a>
+  <a href="https://www.npmjs.com/package/modern-charts"><img src="https://img.shields.io/npm/v/modern-charts?color=cb3837&label=npm" alt="npm version" /></a>
   <a href="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml"><img src="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml/badge.svg" alt="CI Pipeline" /></a>
   <a href="https://github.com/jingcai86/modern-charts/actions/workflows/lighthouse.yml"><img src="https://github.com/jingcai86/modern-charts/actions/workflows/lighthouse.yml/badge.svg" alt="Lighthouse CI Audit" /></a>
   <a href="https://github.com/jingcai86/modern-charts/actions/workflows/codeql.yml"><img src="https://github.com/jingcai86/modern-charts/actions/workflows/codeql.yml/badge.svg" alt="CodeQL Analysis" /></a>
-  <a href="https://github.com/jingcai86/modern-charts/blob/main/.size-limit.json"><img src="https://img.shields.io/badge/bundle%20budget-160kB%20gzip-blueviolet" alt="Bundle size budget: 160 kB gzip with dependencies" /></a>
-  <a href="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/tests-210%20passed%20(33%20files)-brightgreen.svg" alt="Tests" /></a>
+  <a href="https://github.com/jingcai86/modern-charts/blob/main/.size-limit.json"><img src="https://img.shields.io/badge/bundle%20budget-155kB%20brotli-blueviolet" alt="Bundle size budget: 155 kB brotli (180 kB gzip) with dependencies" /></a>
+  <a href="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/tests-418%20passed%20(63%20files)-brightgreen.svg" alt="Tests: 418 passed across 63 files" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-7.0-blue.svg" alt="TypeScript" /></a>
 </p>
 
-[Live Studio](https://jingcai86.github.io/modern-charts/) · [Documentation wiki](https://github.com/jingcai86/modern-charts/wiki) · [npm](https://www.npmjs.com/package/modern-charts)
+[Live Studio](https://jingcai86.github.io/modern-charts/) · [Interactive Guides](https://jingcai86.github.io/modern-charts/#/guide/layers) · [Documentation Wiki](https://github.com/jingcai86/modern-charts/wiki) · [AI Context (`llms.txt`)](apps/context/llms.txt) · [npm](https://www.npmjs.com/package/modern-charts)
+
+<br />
+
+<a href="https://jingcai86.github.io/modern-charts/#/chart/bar">
+  <img src="assets/readme-demo.gif" alt="Interactive Modern Charts bar chart demo showing animated entrance, item-anchored tooltips, keyed data transitions, threshold markers with extendLayer peak callouts, and light/dark theme switching" width="92%" />
+</a>
+
+<sub><em>Click to explore in Live Studio — animated entry, unified <code>&lt;mc-tooltip&gt;</code>, keyed data transitions, threshold markers &amp; <code>extendLayer()</code>, and light/dark themes.</em></sub>
 
 </div>
 
-## Use
+---
 
-Install the package:
+## Highlights
+
+- **10 Framework-Agnostic Web Components** — Standard Custom Elements (`<mc-*-chart>`) that run natively in Vanilla HTML, React, Vue, Svelte, Angular, and Solid, with tree-shakeable per-chart subpath imports (`modern-charts/bar`, etc.) and SSR-safe entry points.
+- **D3 Math + Zero-Reflow Pretext Typography** — [`d3`](https://d3js.org/) computes scales, paths, hierarchies, Sankey flows, and zoom math while [`@chenglou/pretext`](https://www.npmjs.com/package/@chenglou/pretext) measures, wraps, and truncates text in pure JavaScript without triggering DOM reflows.
+- **Composable Layers & Built-In Layer Extensions** — Reorder, replace, or extend any built-in layer (`chart.extendLayer()`, `config.layerExtensions`), stream layers progressively (`streamLayers()`), or compose declarative `<mc-chart-layer>` elements.
+- **Keyed Data Transitions Across All 10 Charts** — Reassigning `chart.data` or `chart.config` smoothly morphs bars, lines, arcs, cells, tiles, radar polygons, scatter nodes, Sankey ribbons, and gauge pointers—automatically respecting `prefers-reduced-motion`.
+- **On-Demand Feature Bootstrapping** — Opt-in async chunks for viewport zoom (`features.zoom`), RFC 4180 CSV export (`features.csvExport`), and item selection (`features.selection`); opt-out defaults for built-in tooltips (`features.tooltip` + `slot="tooltip"`) and loading/empty overlays (`features.chartState`).
+- **Accessibility & Internationalization First** — W3C ARIA roles, `Tab` / Arrow / `Home` / `End` keyboard navigation, polite live announcements, hidden semantic `<table>` fallback, `isInteractive` static mode, plus shared `Intl` formatting (`locale`, `timeZone`, `direction: 'rtl'`, and `messages`).
+
+---
+
+## Quick Start
+
+Install from npm:
 
 ```bash
 npm install modern-charts
 ```
 
-In an application served by a JavaScript bundler, import a chart and assign its configuration:
-
-<p align="center">
-  <a href="https://jingcai86.github.io/modern-charts/#/chart/bar"><img src="assets/readme-example.svg" alt="Bar chart showing Cloud and Edge spending for two quarters" width="92%" /></a>
-</p>
+Import a single chart entry point (or `import 'modern-charts'` for all 10 charts) and assign `chart.config` inside a sized container:
 
 ```html
-<mc-bar-chart id="spending" style="display: block; width: 100%; height: 360px;"></mc-bar-chart>
+<mc-bar-chart id="spending" style="display: block; width: 100%; height: 380px;"></mc-bar-chart>
 
 <script type="module">
   import 'modern-charts/bar';
@@ -45,35 +62,140 @@ In an application served by a JavaScript bundler, import a chart and assign its 
   chart.config = {
     data: [
       { quarter: 'Q1', Cloud: 142, Edge: 94 },
-      { quarter: 'Q2', Cloud: 168, Edge: 118 }
+      { quarter: 'Q2', Cloud: 168, Edge: 118 },
+      { quarter: 'Q3', Cloud: 184, Edge: 126 },
+      { quarter: 'Q4', Cloud: 216, Edge: 148 }
     ],
     indexBy: 'quarter',
     keys: ['Cloud', 'Edge'],
     title: 'Quarterly spending',
     palette: 'shadcn',
-    themeMode: 'system'
+    themeMode: 'system',
+    markers: [
+      { id: 'target', type: 'line', axis: 'y', value: 180, label: 'Target · 180', condition: 'above' }
+    ]
   };
 </script>
 ```
 
-Give the chart a sized container. Import `modern-charts` to register every chart, or use a [per-chart entry point](https://github.com/jingcai86/modern-charts/wiki/Chart-Components). Replace `chart.data` or assign a new `chart.config` to update it.
+Reassign `chart.data = nextData` or call `chart.setConfig(...)` to animate updates in place.
 
-Studio automatically lazy-loads each chart as its gallery preview approaches the viewport or its playground opens. In your app, call `await import('modern-charts/bar')` when you need the bar chart, then assign its config.
+<details>
+<summary><strong>More patterns: Built-in layer extensions, feature bootstrapping, i18n, and SSR</strong></summary>
 
-Loading and empty overlays and built-in tooltips are enabled by default. To skip their downloads, set `features.chartState: false` or `features.tooltip: false` when registering your charts, and mount custom tooltip UI in `slot="tooltip"`. [Feature Bootstrapping guide](https://jingcai86.github.io/modern-charts/#/guide/bootstrapping).
+#### Extend a built-in layer (`chart.extendLayer`)
 
-For server-rendered apps, emit a sized chart host from the server and assign its config after the browser mounts. [Server-side rendering guide](https://jingcai86.github.io/modern-charts/#/guide/ssr).
+Add custom SVG annotations with typed access to computed items and rendered marks without replacing the layer:
 
-See the wiki for [features](https://github.com/jingcai86/modern-charts/wiki/Features), [components](https://github.com/jingcai86/modern-charts/wiki/Component-Architecture), [Studio guides](https://github.com/jingcai86/modern-charts/wiki/Studio-and-Guides), [internationalization](https://github.com/jingcai86/modern-charts/wiki/Internationalization), and [AI context](https://github.com/jingcai86/modern-charts/wiki/AI-Context).
+```js
+const dispose = chart.extendLayer('bars', ({ items, layerGroup, renderLabel }) => {
+  let peak = items[0];
+  for (const entry of items) {
+    if (entry.item.value >= 180) {
+      entry.mark.setAttribute('stroke', '#f59e0b');
+      entry.mark.setAttribute('stroke-width', '2');
+    }
+    if (entry.item.value > peak.item.value) peak = entry;
+  }
+  if (peak) {
+    renderLabel(layerGroup, {
+      text: `Peak · $${peak.item.value}k`,
+      x: peak.item.x + peak.item.width / 2,
+      y: peak.item.y - 14,
+      anchor: 'middle'
+    });
+  }
+});
+// Later: dispose(); or chart.clearLayerExtensions('bars');
+```
 
-### Why D3 and Pretext
+#### Bootstrap optional features on demand (`features`)
 
-- **D3 (`d3`)**: Computes scales, SVG path/arc geometry, hierarchy and Sankey layouts, color interpolation, and zoom math while the Web Components own the DOM and layer lifecycle.
-- **Pretext (`@chenglou/pretext`)**: Measures, wraps, and truncates chart text in pure JavaScript without querying the live DOM, eliminating layout thrashing and synchronous reflows during rendering.
+Zoom, CSV export, and item selection default to `false` (zero download cost until enabled). Built-in state overlays and tooltips default to `true` and can be opted out when using custom slots (`slot="loading"`, `slot="empty"`, `slot="tooltip"`):
 
-## Build
+```js
+import { registerBarChart } from 'modern-charts/bar';
 
-Use Node.js 22.12+ and npm.
+registerBarChart({
+  features: {
+    zoom: true,
+    csvExport: true,
+    selection: true,
+    chartState: true,
+    tooltip: true
+  }
+});
+```
+
+#### Global or per-chart internationalization (`configureI18n`)
+
+```js
+import { configureI18n } from 'modern-charts/core';
+
+configureI18n({
+  locale: 'de-DE',
+  timeZone: 'UTC',
+  direction: 'ltr',
+  messages: { loading: 'Wird geladen…', empty: 'Keine Daten' }
+});
+```
+
+#### Server-Side Rendering (SSR)
+
+Emit a sized `<mc-bar-chart>` host (optionally with an accessible fallback table) from the server, then dynamically `await import('modern-charts/bar')` and assign `chart.config` after client mount. See the [SSR guide](https://jingcai86.github.io/modern-charts/#/guide/ssr).
+
+</details>
+
+---
+
+## Chart Components
+
+Prefer per-chart subpath imports for smaller bundles (all 10 charts share the same unified config, legend, tooltip, marker, ARIA, i18n, and layer pipeline):
+
+| Chart | Custom Element | Subpath Import | Live Playground |
+| :--- | :--- | :--- | :--- |
+| **Bar Chart** | `<mc-bar-chart>` | `modern-charts/bar` | [Try Bar →](https://jingcai86.github.io/modern-charts/#/chart/bar) |
+| **Line & Area Chart** | `<mc-line-chart>` | `modern-charts/line` | [Try Line →](https://jingcai86.github.io/modern-charts/#/chart/line) |
+| **Pie & Donut Chart** | `<mc-pie-chart>` | `modern-charts/pie` | [Try Pie →](https://jingcai86.github.io/modern-charts/#/chart/pie) |
+| **Matrix Heatmap** | `<mc-heatmap-chart>` | `modern-charts/heatmap` | [Try Heatmap →](https://jingcai86.github.io/modern-charts/#/chart/heatmap) |
+| **Radar Chart** | `<mc-radar-chart>` | `modern-charts/radar` | [Try Radar →](https://jingcai86.github.io/modern-charts/#/chart/radar) |
+| **Sunburst Chart** | `<mc-sunburst-chart>` | `modern-charts/sunburst` | [Try Sunburst →](https://jingcai86.github.io/modern-charts/#/chart/sunburst) |
+| **Sankey Diagram** | `<mc-sankey-chart>` | `modern-charts/sankey` | [Try Sankey →](https://jingcai86.github.io/modern-charts/#/chart/sankey) |
+| **Scatter & Bubble** | `<mc-scatter-chart>` | `modern-charts/scatter` | [Try Scatter →](https://jingcai86.github.io/modern-charts/#/chart/scatter) |
+| **Treemap** | `<mc-treemap-chart>` | `modern-charts/treemap` | [Try Treemap →](https://jingcai86.github.io/modern-charts/#/chart/treemap) |
+| **Radial Gauge** | `<mc-gauge-chart>` | `modern-charts/gauge` | [Try Gauge →](https://jingcai86.github.io/modern-charts/#/chart/gauge) |
+
+---
+
+## Interactive Studio Guides
+
+Every feature ships with live-editable examples in [Modern Charts Studio](https://jingcai86.github.io/modern-charts/) and deep-dive pages in the [Documentation Wiki](https://github.com/jingcai86/modern-charts/wiki):
+
+| Topic | Live Interactive Guides |
+| :--- | :--- |
+| **Integrations & Extensions** | [🧩 Layers & Built-In Extensions](https://jingcai86.github.io/modern-charts/#/guide/layers) · [📐 Working with D3](https://jingcai86.github.io/modern-charts/#/guide/d3) · [🖥️ Server-Side Rendering](https://jingcai86.github.io/modern-charts/#/guide/ssr) |
+| **Colors, Patterns & Gradients** | [🎨 Themes & Palettes](https://jingcai86.github.io/modern-charts/#/guide/themes) · [✨ Patterns & Gradients](https://jingcai86.github.io/modern-charts/#/guide/patterns) |
+| **Labels & Layout** | [↔ Responsive Sizing (`autoSize`)](https://jingcai86.github.io/modern-charts/#/guide/auto-size) · [🏷️ Custom Labels](https://jingcai86.github.io/modern-charts/#/guide/custom-labels) · [✂️ Truncation & Overflow](https://jingcai86.github.io/modern-charts/#/guide/truncation) |
+| **Data & Interaction** | [🔄 Dynamic Updates & Streaming](https://jingcai86.github.io/modern-charts/#/guide/dynamic-updates) · [⏳ Loading & Empty States](https://jingcai86.github.io/modern-charts/#/guide/chart-state) · [💬 Unified Tooltips](https://jingcai86.github.io/modern-charts/#/guide/tooltips) · [⚡ Events & Interactions](https://jingcai86.github.io/modern-charts/#/guide/events) |
+| **Optional Features** | [🚀 Feature Bootstrapping](https://jingcai86.github.io/modern-charts/#/guide/bootstrapping) · [🔍 Zoom & Viewport Lock](https://jingcai86.github.io/modern-charts/#/guide/view-zoom) · [📥 CSV Data Export](https://jingcai86.github.io/modern-charts/#/guide/csv-export) · [🎯 Item Selection](https://jingcai86.github.io/modern-charts/#/guide/selection) |
+| **Accessibility & Localization** | [♿ Accessibility, Keyboard & Screen Reader](https://jingcai86.github.io/modern-charts/#/guide/accessibility) · [🌐 Internationalization (Locale, Timezone, RTL, Messages)](https://jingcai86.github.io/modern-charts/#/guide/i18n) |
+
+---
+
+## AI-Ready Context
+
+Machine-readable documentation and schemas ship inside [`apps/context/`](apps/context/) (also exported via `modern-charts/context/*`):
+
+- [`llms.txt`](apps/context/llms.txt) — Concise rules and 10-chart selection matrix for coding agents.
+- [`llms-full.txt`](apps/context/llms-full.txt) — Single-file full specification for one-shot context injection.
+- [`charts.schema.json`](apps/context/charts.schema.json) — Structured JSON catalog of tags, default layers, data shapes, and sample configs.
+- [`architecture.md`](apps/context/architecture.md) & [`charts/*.md`](apps/context/charts/) — Shared architecture and per-chart specifications.
+
+---
+
+## Build & Develop Locally
+
+Requires **Node.js 22.12+** and npm.
 
 ```bash
 git clone https://github.com/jingcai86/modern-charts.git
@@ -82,7 +204,7 @@ npm ci
 npm run dev
 ```
 
-Open the Studio at [localhost:5173](http://localhost:5173).
+Open the Studio at [http://localhost:5173](http://localhost:5173).
 
 ```bash
 npm run build         # Library and TypeScript declarations → dist/
@@ -90,16 +212,18 @@ npm run build:apps    # Studio and documentation assets → dist-examples/
 npm run preview:apps  # Preview the built Studio
 ```
 
-To run with Docker:
+Or run with Docker:
 
 ```bash
-docker compose up --build                                      # Studio at localhost:8080
-docker compose --profile dev up --build modern-charts-dev      # Hot reload at localhost:5173
+docker compose up --build                                      # Studio at http://localhost:8080
+docker compose --profile dev up --build modern-charts-dev      # Hot reload at http://localhost:5173
 ```
+
+---
 
 ## Contribute
 
-[Report a bug](https://github.com/jingcai86/modern-charts/issues/new?template=bug_report.yml), [propose a feature](https://github.com/jingcai86/modern-charts/issues/new?template=feature_request.yml), or open a pull request against `main`. Include a reproduction for fixes and tests for changes to library behavior.
+[Report a bug](https://github.com/jingcai86/modern-charts/issues/new?template=bug_report.yml), [propose a feature](https://github.com/jingcai86/modern-charts/issues/new?template=feature_request.yml), or open a pull request against `main`. Include a reproduction for fixes and tests for library changes.
 
 Before submitting a pull request, run:
 
@@ -113,10 +237,13 @@ npm run size
 npm run build:apps
 ```
 
-Review and include any generated context changes when updating chart defaults. CI also runs coverage, CodeQL, bundle-size checks, and a Lighthouse audit.
+Review and include any generated context changes when updating chart defaults. CI also runs coverage, CodeQL, bundle-size checks, SonarCloud, and Lighthouse audits.
 
-The library is in [`src/`](src/), the Studio in [`apps/studio/`](apps/studio/), machine-readable documentation in [`apps/context/`](apps/context/), and tests in [`tests/`](tests/).
+- Library source: [`src/`](src/)
+- Interactive Studio: [`apps/studio/`](apps/studio/)
+- Machine-readable AI context: [`apps/context/`](apps/context/)
+- Test suite: [`tests/`](tests/)
 
-Made with Gemini Argon and GPT 6.1.
+---
 
-Licensed under [MIT](LICENSE).
+Made with Gemini Argon and GPT 6.1. Licensed under [MIT](LICENSE).
