@@ -1,7 +1,10 @@
-import type { ChartConfig } from '../../../../src/index';
+import type { ChartConfig, LayerInput } from '../../../../src/index';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../../catalog';
 import { escapeHtml } from '../../utils/html';
 import { getGlobalThemeMode, STUDIO_PALETTES } from '../../state/theme';
+import { formatBootstrap, parseMarkupBootstrap, type BootstrapFeatures } from '../../utils/bootstrap-code';
+import { createCheckboxPicker } from './checkbox-picker';
+import { createLayerPicker } from './layer-picker';
 import {
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
@@ -17,28 +20,38 @@ import {
 
 export interface CodeEditorPanelHandle {
   element: HTMLElement;
-  syncFromConfig: (config: ChartConfig<any>) => void;
+  syncFromConfig: (config: ChartConfig<any>, features?: BootstrapFeatures) => void;
 }
 
+const FEATURE_CHOICES = [
+  { value: 'selection', label: 'Item selection' },
+  { value: 'csvExport', label: 'CSV export' },
+  { value: 'zoom', label: 'Zoom' },
+  { value: 'chartState', label: 'Loading & empty overlay' },
+  { value: 'tooltip', label: 'Tooltips' }
+] as const satisfies readonly { value: keyof BootstrapFeatures; label: string }[];
+
 /**
- * Renders the bottom live two-way Web Component HTML Markup & `chart.config` editor,
- * including Randomize Data, Copy AI Context, and Reset Default buttons.
+ * Renders the two-way Web Component HTML Markup and `chart.config` editor.
  */
 export function createCodeEditorPanel(opts: {
   entry: ChartCatalogEntry;
   config: ChartConfig<any>;
+  features: BootstrapFeatures;
   allAttributes: ChartAttributeSpec[];
-  onMarkupEdited: (nextConfig: ChartConfig<any>) => void;
-  onRandomizeData: () => void;
-  onResetDefault: () => void;
+  defaultLayers: readonly string[];
+  onMarkupEdited: (nextConfig: ChartConfig<any>, features?: BootstrapFeatures) => void;
+  onLayersChanged: (layers: LayerInput<any>[]) => void;
+  onFeaturesChanged: (features: BootstrapFeatures) => void;
 }): CodeEditorPanelHandle {
   const {
     entry,
     config,
     allAttributes,
+    defaultLayers,
     onMarkupEdited,
-    onRandomizeData,
-    onResetDefault
+    onLayersChanged,
+    onFeaturesChanged
   } = opts;
 
   const editorCard = document.createElement('section');
@@ -53,20 +66,7 @@ export function createCodeEditorPanel(opts: {
           `Live-editable Web Component HTML markup. Edit attributes on <code>&lt;${escapeHtml(entry.tagName)}&gt;</code> or any field (including <code>data</code>) inside <code>chart.config</code> — changes reflect on the live chart immediately.`
         )}
       </div>
-      <div class="code-editor-actions">
-        <span class="guide-copy-wrap">
-          <button type="button" id="btn-copy-ai-context" title="Copy LLM-ready chart context specification">
-            🤖 Copy AI Context
-          </button>
-          <span class="guide-copy-status" id="copy-ai-context-status" role="status"></span>
-        </span>
-        <button type="button" id="btn-editor-randomize-data" class="btn-primary">
-          🎲 Randomize Data
-        </button>
-        <button type="button" id="btn-reset-config">
-          ↺ Reset Default
-        </button>
-      </div>
+      <div class="markup-pickers"></div>
     </div>
 
     <p style="margin:0;font-size:0.8rem;color:#f87171;" id="editor-helper-desc" hidden></p>
@@ -85,9 +85,43 @@ export function createCodeEditorPanel(opts: {
   const editorHelperDesc = editorCard.querySelector(
     '#editor-helper-desc'
   ) as HTMLElement;
+  const layerPicker = createLayerPicker(defaultLayers, onLayersChanged);
+  let features = opts.features;
+  const featurePicker = createCheckboxPicker(
+    'detail-feature-picker',
+    {
+      title: 'Optional Features',
+      tooltip: 'Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.',
+      guide: { id: 'bootstrapping', label: 'Feature Bootstrapping & Lazy Loading guide' }
+    },
+    FEATURE_CHOICES,
+    (feature, checked) => onFeaturesChanged({ ...features, [feature]: checked })
+  );
+  featurePicker.element.classList.add('feature-picker');
+  editorCard.querySelector('.markup-pickers')!.append(
+    layerPicker.element, layerPicker.tooltip, featurePicker.element, featurePicker.tooltip
+  );
   let lastSyncedTagAttrs: Record<string, string> = {};
 
-  const syncFromConfig = (nextCfg: ChartConfig<any>): void => {
+  function clearConfigError(): void {
+    editorHelperDesc.textContent = '';
+    editorHelperDesc.hidden = true;
+    layerPicker.setDisabled(false);
+    featurePicker.setDisabled(false);
+  }
+
+  function showEditorError(message: string, heading = 'Waiting for valid chart.config: '): void {
+    const detail = document.createElement('span');
+    detail.setAttribute('translate', 'no');
+    detail.textContent = message;
+    editorHelperDesc.replaceChildren(heading, detail);
+    editorHelperDesc.hidden = false;
+    layerPicker.setDisabled(true);
+    featurePicker.setDisabled(true);
+  }
+
+  const syncFromConfig = (nextCfg: ChartConfig<any>, nextFeatures = features): void => {
+    features = nextFeatures;
     // Include Studio's generated colors so the snippet works as a standalone example.
     const snippetConfig = nextCfg.palette === 'neutral' && !nextCfg.colors?.length
       ? { ...nextCfg, colors: STUDIO_PALETTES.neutral }
@@ -95,12 +129,14 @@ export function createCodeEditorPanel(opts: {
     const nextSnippet = generateWebComponentHtmlSnippet(
       entry,
       snippetConfig,
-      getGlobalThemeMode()
+      getGlobalThemeMode(),
+      formatBootstrap(entry.id, features)
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
-    editorHelperDesc.textContent = '';
-    editorHelperDesc.hidden = true;
+    layerPicker.sync(nextCfg.layers);
+    featurePicker.sync(feature => features[feature]);
+    clearConfigError();
   };
 
   syncFromConfig(config);
@@ -108,33 +144,29 @@ export function createCodeEditorPanel(opts: {
   htmlPreviewBox.addEventListener('input', () => {
     const rawMarkup = htmlPreviewBox.value;
     const configBlock = extractChartConfigBlock(rawMarkup);
+    if (configBlock === null && /\bchart\.config\s*=/.test(rawMarkup)) {
+      showEditorError('Expected a complete config object');
+      return;
+    }
     const currentTagAttrs = extractTagAttributes(rawMarkup, entry.tagName);
 
     let nextCfg: ChartConfig<any> = { ...config };
 
     if (configBlock !== null) {
       try {
-        const parsedRaw = parseConfigObjectLiteral(configBlock);
-        if (parsedRaw && typeof parsedRaw === 'object' && !Array.isArray(parsedRaw)) {
-          nextCfg = restoreSerializedFunctions(parsedRaw, config);
-          // Treat the generated array as inherited unless the user edits its colors.
-          if (
-            config.palette === 'neutral' &&
-            !config.colors?.length &&
-            Array.isArray(nextCfg.colors) &&
-            nextCfg.colors.length === STUDIO_PALETTES.neutral.length &&
-            nextCfg.colors.every((color, index) => color === STUDIO_PALETTES.neutral[index])
-          ) {
-            delete nextCfg.colors;
-          }
-          editorHelperDesc.textContent = '';
-          editorHelperDesc.hidden = true;
+        nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock), config);
+        // Treat the generated array as inherited unless the user edits its colors.
+        if (
+          config.palette === 'neutral' &&
+          !config.colors?.length &&
+          Array.isArray(nextCfg.colors) &&
+          nextCfg.colors.length === STUDIO_PALETTES.neutral.length &&
+          nextCfg.colors.every((color, index) => color === STUDIO_PALETTES.neutral[index])
+        ) {
+          delete nextCfg.colors;
         }
       } catch (err: any) {
-        editorHelperDesc.textContent = `Waiting for valid chart.config: ${
-          err?.message ?? 'Syntax error'
-        }`;
-        editorHelperDesc.hidden = false;
+        showEditorError(err?.message ?? 'Syntax error');
         return;
       }
     }
@@ -145,48 +177,25 @@ export function createCodeEditorPanel(opts: {
         applyHtmlAttributeToConfig(nextCfg, attrName, attrVal, allAttributes);
       }
     }
-    lastSyncedTagAttrs = currentTagAttrs;
-    onMarkupEdited(nextCfg);
-  });
-
-  editorCard
-    .querySelector('#btn-editor-randomize-data')
-    ?.addEventListener('click', onRandomizeData);
-
-  editorCard
-    .querySelector('#btn-reset-config')
-    ?.addEventListener('click', onResetDefault);
-
-  const copyAiContextBtn = editorCard.querySelector(
-    '#btn-copy-ai-context'
-  ) as HTMLButtonElement | null;
-  const copyAiContextStatus = editorCard.querySelector(
-    '#copy-ai-context-status'
-  ) as HTMLElement | null;
-  let copyAiContextTimer: ReturnType<typeof setTimeout> | null = null;
-  copyAiContextBtn?.addEventListener('click', async () => {
-    try {
-      const res = await fetch(`./charts/${entry.id}.md`);
-      const text = res.ok
-        ? await res.text()
-        : `# <${entry.tagName}>\n\nSubpath: modern-charts/${entry.id}\nDefault Layers: ${JSON.stringify(
-            entry.defaultLayers
-          )}`;
-      await navigator.clipboard.writeText(text);
-      if (copyAiContextTimer) clearTimeout(copyAiContextTimer);
-      copyAiContextBtn.setAttribute('data-copied', '');
-      if (copyAiContextStatus) {
-        copyAiContextStatus.textContent = '✓ Copied AI Context';
-      }
-      copyAiContextTimer = setTimeout(() => {
-        copyAiContextBtn.removeAttribute('data-copied');
-        if (copyAiContextStatus) {
-          copyAiContextStatus.textContent = '';
-        }
-      }, 1800);
-    } catch {
-      window.open(`./charts/${entry.id}.md`, '_blank', 'noopener,noreferrer');
+    if (nextCfg.layers !== undefined && !Array.isArray(nextCfg.layers)) {
+      showEditorError('layers must be an array');
+      return;
     }
+    let nextFeatures: BootstrapFeatures | undefined;
+    try {
+      nextFeatures = parseMarkupBootstrap(rawMarkup, entry.id);
+    } catch (err) {
+      showEditorError(err instanceof Error ? err.message : 'Syntax error', 'Waiting for valid chart registration: ');
+      return;
+    }
+    lastSyncedTagAttrs = currentTagAttrs;
+    layerPicker.sync(nextCfg.layers);
+    if (nextFeatures) {
+      features = nextFeatures;
+      featurePicker.sync(feature => features[feature]);
+    }
+    clearConfigError();
+    onMarkupEdited(nextCfg, nextFeatures);
   });
 
   wireSectionInfoTooltips(editorCard);

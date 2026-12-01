@@ -5,6 +5,9 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
+import { appendLayerExtensionExample } from './custom-layers-extension';
+import { appendLayerReplacementExample } from './custom-layers-replacement';
+import { appendHtmlLayerExample } from './custom-layers-stream';
 import { createLiveConfigEditor } from './shared';
 
 export function renderCustomLayersGuide(
@@ -13,46 +16,53 @@ export function renderCustomLayersGuide(
 ): MCBaseChart<any>[] {
   const mounted: MCBaseChart<any>[] = [];
 
-  // Intro & 3 Injection Patterns
   const introCard = document.createElement('section');
   introCard.className = 'panel-card guide-section';
   introCard.innerHTML = `
     <h2 class="panel-title">How the Layer Pipeline Works</h2>
     <p class="guide-prose">
-      Every chart renders an ordered array of layers defined in <code>chart.config.layers</code>.
-      Built-in layers are referenced by string name (such as <code>'grid'</code>, <code>'axes'</code>,
-      <code>'bars'</code>, <code>'lines'</code>, <code>'points'</code>, <code>'markers'</code>,
-      <code>'labels'</code>, <code>'legends'</code>), rendered back-to-front in SVG paint order.
-      You can insert your own custom layer at <strong>any position</strong> in the array in three ways:
+      Layers are the core of each chart's drawing. The chart paints them back to front, so later layers appear over earlier ones.
+    </p>
+    <p class="guide-prose">
+      Every chart starts with its own default layers. Set <code>chart.config.layers</code> to choose, reorder, or replace them.
+      You can supply an entirely custom layer list and still use the chart's data, layout, and scales.
     </p>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
-        <h3>1. Inline Function</h3>
-        <p>Pass <code>(ctx: ChartRenderContext) =&gt; SVGElement | void</code> directly inside <code>config.layers</code>. Return an SVG node or append into <code>ctx.layerGroup</code>.</p>
+        <h3>Built-in layers</h3>
+        <p>Use names such as <code>'grid'</code>, <code>'axes'</code>, and <code>'bars'</code> to draw the grid, axes, and bars. Call <code>chart.getActiveLayers()</code> to inspect the current order.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>2. Named Layer Object</h3>
-        <p>Pass <code>{ name: 'peak-callout', render: (ctx) =&gt; ... }</code> for readable debugging and explicit <code>data-layer="peak-callout"</code> SVG group attributes.</p>
+        <h3>Custom renderers</h3>
+        <p>Put a renderer function or a <code>{ name, render }</code> object in the layer list. The renderer can return SVG or add elements to <code>ctx.layerGroup</code>.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>3. Declarative HTML &amp; Streaming</h3>
-        <p>Nest <code>&lt;mc-custom-layer name="badge"&gt;</code> as a child element in HTML and attach its <code>.renderer</code> callback — ideal for AI progressive layer streaming.</p>
+        <h3>Declarative HTML</h3>
+        <p>Use <code>&lt;mc-chart-layer&gt;</code> for built-in layers and <code>&lt;mc-custom-layer&gt;</code> for your own SVG, labels, or renderer.</p>
       </div>
     </div>
+    <p class="guide-prose">
+      The callback can also read <code>ctx.data</code> and compute positions at runtime. HTML uses the same scales for the coordinates you declare.
+    </p>
   `;
   container.appendChild(introCard);
+  mounted.push(...appendLayerReplacementExample(container, themeMode));
+  mounted.push(appendLayerExtensionExample(container, themeMode));
 
-  // Live Example 1: Peak Callout & Average Band Custom Layer on <mc-line-chart>
+  // Control layer order with a peak callout and reference band.
   const ex1 = document.createElement('section');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 1: Custom Peak Callout &amp; Average Reference Band</h2>
+        <h2 class="panel-title">Example 3: Control Layer Order</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          A custom layer function computes the series mean and peak point directly from <code>ctx.data</code>,
-          positions elements with <code>ctx.xScale</code> / <code>ctx.yScale</code>, and renders a Pretext-measured callout via <code>ctx.renderLabel()</code>.
-          Edit <code>data</code> values or reorder <code>layers</code> in the live editor to watch the peak &amp; mean recalculate immediately.
+          Put a named custom layer before or after a built-in layer in <code>chart.config.layers</code> to control what draws on top.
+          Use the position buttons to move the reference band and peak callout above or behind the line.
+        </p>
+        <p class="guide-prose" style="margin:4px 0 0;">
+          The layer reads <code>ctx.data</code> to find the series mean and peak. It positions the band and peak with <code>ctx.xScale</code> and <code>ctx.yScale</code>
+          and draws the peak label with <code>ctx.renderLabel()</code>. Edit the values to see both annotations update.
         </p>
       </div>
       <div class="guide-controls-row">
@@ -254,17 +264,19 @@ export function renderCustomLayersGuide(
     placeCustomLayer(customLayerPlacement === 'hidden' ? 'front' : 'hidden');
   });
 
-  // Live Example 2: Threshold-Aware Custom Layer
+  // Add an overlay using calculated threshold matches.
   const ex2 = document.createElement('section');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 2: Reading Threshold Matches Inside a Custom Layer</h2>
+        <h2 class="panel-title">Example 4: Add a Data-Driven Overlay</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Custom layers receive <code>ctx.thresholds.matchedItems</code> with each matched bar's pixel coordinates
-          (<code>px</code>, <code>py</code>, <code>width</code>, <code>value</code>), letting you attach custom warning badges automatically.
-          Edit <code>markers[0].value</code> or regional <code>Uptime</code> numbers in the editor to see badges move live.
+          Put a custom layer after the built-in marks in <code>chart.config.layers</code>. Use the chart’s calculated positions to draw annotations based on the current data and layout.
+        </p>
+        <p class="guide-prose" style="margin:4px 0 0;">
+          This overlay reads <code>ctx.thresholds.matchedItems</code> for each match’s <code>px</code>, <code>py</code>, <code>width</code>, and <code>value</code>.
+          It uses those details to label bars below the SLA threshold. Edit <code>markers[0].value</code> or <code>Uptime</code> to change which badges appear.
         </p>
       </div>
     </div>
@@ -355,6 +367,8 @@ export function renderCustomLayersGuide(
     }
   });
   ex2.querySelector('#guide-custom-layer-code-2')!.appendChild(editor2.element);
+
+  mounted.push(appendHtmlLayerExample(container, themeMode));
 
   // Context Reference Table
   const refCard = document.createElement('section');

@@ -41,9 +41,10 @@ function positionInfoPopover(
   popover.style.left = `${Math.round(left)}px`;
 }
 
-function getInfoTrigger(popover: HTMLElement): HTMLButtonElement | null {
-  const trigger = popover.previousElementSibling;
-  return trigger instanceof HTMLButtonElement && trigger.dataset.infoTarget === popover.id
+function getInfoTrigger(popover: HTMLElement): HTMLElement | null {
+  const sibling = popover.previousElementSibling;
+  const trigger = sibling instanceof HTMLDetailsElement ? sibling.firstElementChild : sibling;
+  return trigger instanceof HTMLElement && trigger.dataset.infoTarget === popover.id
     ? trigger
     : null;
 }
@@ -55,10 +56,12 @@ function getOpenInfoPopover(): HTMLElement | null {
   return null;
 }
 
-function setInfoOpen(trigger: HTMLButtonElement, popover: HTMLElement, isOpen: boolean): void {
+function setInfoOpen(trigger: HTMLElement, popover: HTMLElement, isOpen: boolean): void {
   popover.classList.toggle('is-open', isOpen);
-  trigger.setAttribute('aria-expanded', String(isOpen));
-  trigger.classList.toggle('interest-source', isOpen);
+  if (trigger.hasAttribute('aria-expanded')) {
+    trigger.setAttribute('aria-expanded', String(isOpen));
+    trigger.classList.toggle('interest-source', isOpen);
+  }
   if (isOpen) {
     openInfoId = popover.id;
     positionInfoPopover(trigger, popover);
@@ -67,7 +70,7 @@ function setInfoOpen(trigger: HTMLButtonElement, popover: HTMLElement, isOpen: b
   }
 }
 
-function hideInfoPopover(trigger: HTMLButtonElement, popover: HTMLElement): void {
+function hideInfoPopover(trigger: HTMLElement, popover: HTMLElement): void {
   setInfoOpen(trigger, popover, false);
   try {
     popover.hidePopover?.();
@@ -178,22 +181,63 @@ export function renderSectionInfoTooltip(
   `;
 }
 
+/** Renders an icon-only action. The icon is trusted SVG markup or a glyph. */
+export function renderChartActionButton({
+  id, label, tooltip, icon, primary = false
+}: {
+  id: string;
+  label: string;
+  tooltip: string;
+  icon: string;
+  primary?: boolean;
+}): string {
+  const safeId = escapeHtmlAttribute(id);
+  const tooltipId = `${safeId}-tooltip`;
+  return `
+    <button
+      type="button"
+      id="${safeId}"
+      class="chart-action-button${primary ? ' btn-primary' : ''}"
+      data-info-target="${tooltipId}"
+      aria-label="${escapeHtmlAttribute(label)}"
+      aria-describedby="${tooltipId}"
+    >
+      <span class="chart-action-icon" aria-hidden="true" translate="no">${icon}</span>
+    </button>
+    <div id="${tooltipId}" class="section-info-popover chart-action-tooltip" popover="hint" role="tooltip">
+      ${escapeHtml(tooltip)}
+    </div>
+  `;
+}
+
+export function renderResetDefaultButton(id: string): string {
+  return renderChartActionButton({
+    id,
+    label: 'Reset Default',
+    tooltip: 'Restore default chart settings and sample data',
+    icon: '↺'
+  });
+}
+
 /**
- * Wires hover, focus, click, and Escape dismissal for `.section-info-btn` triggers
- * inside `container` so tooltips show on hover/focus across all browsers.
+ * Wires instant hover and focus tooltips and their dismissal behavior.
  */
 export function wireSectionInfoTooltips(container: HTMLElement): void {
   ensureGlobalInfoListeners();
 
-  const buttons = container.querySelectorAll<HTMLButtonElement>('.section-info-btn');
-  buttons.forEach((btn) => {
-    if (btn.dataset.infoWired === 'true') return;
-    btn.dataset.infoWired = 'true';
+  const triggers = container.querySelectorAll<HTMLElement>(
+    'button[data-info-target], summary[data-info-target]'
+  );
+  triggers.forEach((trigger) => {
+    if (trigger.dataset.infoWired === 'true') return;
+    trigger.dataset.infoWired = 'true';
 
-    const targetId = btn.dataset.infoTarget;
+    const targetId = trigger.dataset.infoTarget;
     if (!targetId) return;
     const popover = container.querySelector<HTMLElement>(`#${CSS.escape(targetId)}`);
     if (!popover) return;
+    const picker = trigger.parentElement instanceof HTMLDetailsElement ? trigger.parentElement : null;
+    const hideDelay = popover.querySelector('a[href]') ? 200 : 100;
 
     let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -206,6 +250,7 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
 
     const showInfo = () => {
       clearHideTimer();
+      if (picker?.open) return;
       const other = getOpenInfoPopover();
       if (other && other !== popover) {
         const otherTrigger = getInfoTrigger(other);
@@ -216,28 +261,35 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
       } catch {
         // CSS also displays the tooltip when native popovers are unavailable.
       }
-      setInfoOpen(btn, popover, true);
+      setInfoOpen(trigger, popover, true);
     };
 
     const hideInfoImmediate = () => {
       clearHideTimer();
-      hideInfoPopover(btn, popover);
+      hideInfoPopover(trigger, popover);
     };
 
     const scheduleHideInfo = () => {
       clearHideTimer();
-      hideTimer = setTimeout(hideInfoImmediate, 100);
+      hideTimer = setTimeout(() => {
+        hideTimer = null;
+        if (!popover.contains(popover.ownerDocument.activeElement)) hideInfoImmediate();
+      }, hideDelay);
     };
 
-    btn.addEventListener('mouseenter', showInfo);
-    btn.addEventListener('mouseleave', scheduleHideInfo);
-    btn.addEventListener('focus', showInfo);
-    btn.addEventListener('blur', scheduleHideInfo);
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      showInfo();
-    });
-    btn.addEventListener('keydown', (e) => {
+    trigger.addEventListener('mouseenter', showInfo);
+    trigger.addEventListener('mouseleave', scheduleHideInfo);
+    trigger.addEventListener('focus', showInfo);
+    trigger.addEventListener('blur', scheduleHideInfo);
+    if (trigger.classList.contains('section-info-btn')) {
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showInfo();
+      });
+    } else {
+      trigger.addEventListener('click', hideInfoImmediate);
+    }
+    trigger.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         hideInfoImmediate();
       }
@@ -245,5 +297,14 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
 
     popover.addEventListener('mouseenter', clearHideTimer);
     popover.addEventListener('mouseleave', scheduleHideInfo);
+    popover.addEventListener('focusin', clearHideTimer);
+    popover.addEventListener('focusout', scheduleHideInfo);
+    popover.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        trigger.focus();
+        hideInfoImmediate();
+      }
+    });
   });
 }

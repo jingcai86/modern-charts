@@ -8,9 +8,11 @@ import {
   buildMarkersForVirtualState,
   type ChartVirtualState
 } from '../../state/config-store';
+import { studioInterfaceText } from '../../state/interface-language';
 import { escapeHtml } from '../../utils/html';
 import { getByPath, setByPath } from '../../utils/object-path';
 import {
+  renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -26,8 +28,7 @@ function stripInlineAnnotations(text: string, annotation: RegExp): string {
 }
 
 /**
- * Renders the collapsible Nivo-style attribute & config control panel on the right
- * side of the Chart Detail Playground, with search filtering and Expand/Minimize All.
+ * Renders the collapsible attribute and config panel with search and scope filters.
  */
 export function createAttributePanel(opts: {
   entry: ChartCatalogEntry;
@@ -89,11 +90,9 @@ export function createAttributePanel(opts: {
           'More about Attributes & Config',
           `Interactive controls for chart-specific options and shared layers on <code>&lt;${escapeHtml(entry.tagName)}&gt;</code>. Changes update the live chart and HTML markup immediately.`
         )}
-        <button type="button" id="btn-reset-default-attrs">Reset Default</button>
       </div>
-      <div class="attributes-filter-bar">
-        <button type="button" id="btn-expand-all-attrs">Expand All</button>
-        <button type="button" id="btn-collapse-all-attrs">Minimize All</button>
+      <div class="attributes-header-actions">
+        ${renderResetDefaultButton('btn-reset-default-attrs')}
         <input
           type="text"
           id="attr-search-input"
@@ -237,7 +236,8 @@ export function createAttributePanel(opts: {
       }
     } else if (
       spec.configPath === 'i18n.locale' ||
-      spec.configPath === 'i18n.timeZone'
+      spec.configPath === 'i18n.timeZone' ||
+      spec.configPath === 'i18n.direction'
     ) {
       const value = String(rawVal).trim();
       if (value) {
@@ -338,7 +338,12 @@ export function createAttributePanel(opts: {
           <span class="attr-html-badge">${escapeHtml(cleanAttrBadge)}</span>
         </div>
       `;
-      metaDiv.querySelector<HTMLElement>('.attr-config-path')!.title = spec.description;
+      const name = metaDiv.querySelector<HTMLElement>('.attr-config-path')!;
+      name.title = spec.description;
+      if (!spec.label) name.dataset.studioLiteral = '';
+      if (cleanAttrBadge !== 'config only') {
+        metaDiv.querySelector<HTMLElement>('.attr-html-badge')!.dataset.studioLiteral = '';
+      }
 
       const controlCell = document.createElement('div');
       controlCell.className = 'attr-control-cell';
@@ -489,6 +494,7 @@ export function createAttributePanel(opts: {
         const textInput = document.createElement('input');
         textInput.type = 'text';
         textInput.value = String(currentVal ?? '');
+        if (spec.configPath === 'i18n.locale') textInput.placeholder = 'Studio language';
 
         textInput.addEventListener('input', () => {
           const isLocale = spec.configPath === 'i18n.locale';
@@ -509,7 +515,7 @@ export function createAttributePanel(opts: {
                   : 'Enter a valid IANA time zone, such as Europe/Berlin.';
               }
             }
-            textInput.setCustomValidity(validationMessage);
+            textInput.setCustomValidity(studioInterfaceText(validationMessage));
             if (validationMessage) {
               textInput.setAttribute('aria-invalid', 'true');
               return;
@@ -577,7 +583,12 @@ export function createAttributePanel(opts: {
       let cardHasMatches = false;
       rows.forEach((row) => {
         const visible = conditionalRows.get(row)?.(config) ?? true;
-        const matches = scopeMatches && visible && (!query || (row.dataset.searchText ?? '').includes(query));
+        let matches = scopeMatches && visible;
+        if (matches && query) {
+          const name = row.querySelector<HTMLElement>('.attr-config-path');
+          const searchText = `${row.dataset.searchText} ${name?.textContent ?? ''} ${name?.title ?? ''}`.toLowerCase();
+          matches = searchText.includes(query);
+        }
         row.hidden = !matches;
         if (matches) cardHasMatches = true;
       });
@@ -607,26 +618,6 @@ export function createAttributePanel(opts: {
     });
   });
   searchInput.addEventListener('input', filterAttributes);
-
-  // Apply bulk actions to the categories currently shown by the filters.
-  function setVisibleCategoriesOpen(open: boolean): void {
-    cards.filter((card) => !card.hidden).forEach((card) => {
-      card.open = open;
-      beforeSearchOpen?.set(card, open);
-    });
-  }
-
-  attributesSection
-    .querySelector('#btn-expand-all-attrs')
-    ?.addEventListener('click', () => {
-      setVisibleCategoriesOpen(true);
-    });
-
-  attributesSection
-    .querySelector('#btn-collapse-all-attrs')
-    ?.addEventListener('click', () => {
-      setVisibleCategoriesOpen(false);
-    });
 
   attributesSection
     .querySelector('#btn-reset-default-attrs')

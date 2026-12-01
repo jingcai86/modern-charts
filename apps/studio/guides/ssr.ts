@@ -166,8 +166,8 @@ export function renderSsrGuide(
     <div class="guide-table-wrap">
       <table class="guide-table">
         <caption>Sales by quarter</caption>
-        <thead></thead>
-        <tbody></tbody>
+        <thead translate="no"></thead>
+        <tbody translate="no"></tbody>
       </table>
     </div>
   `;

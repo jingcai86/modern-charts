@@ -174,7 +174,7 @@ export function renderViewZoomGuide(
     </div>
     <div class="inspector-box" style="margin-top:12px;">
       <div class="inspector-title">Live Zoom &amp; Viewport State</div>
-      <div class="inspector-readout" id="vz-readout-1" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="inspector-readout" id="vz-readout-1" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
     </div>
   `;
   container.appendChild(ex1);
@@ -293,7 +293,7 @@ export function renderViewZoomGuide(
     </div>
     <div class="inspector-box" style="margin-top:12px;">
       <div class="inspector-title">Active Chart Zoom Status</div>
-      <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="inspector-readout" id="vz-readout-2" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>
     </div>
   `;
   container.appendChild(ex2);

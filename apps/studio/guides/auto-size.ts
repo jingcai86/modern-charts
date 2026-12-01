@@ -153,7 +153,7 @@ export function renderAutoSizeGuide(
         <div class="guide-table-wrap">
           <table class="guide-table">
             <thead><tr><th scope="col">Quarter and series</th><th scope="col">Value</th><th scope="col">Plot (x, y)</th><th scope="col">Width × height</th></tr></thead>
-            <tbody>
+            <tbody translate="no">
               <tr><th scope="row">Q1 North America</th><td>50</td><td>(14, 92)</td><td>36 × 92</td></tr>
               <tr><th scope="row">Q1 Europe</th><td>25</td><td>(52, 138)</td><td>36 × 46</td></tr>
               <tr><th scope="row">Q1 Asia Pacific</th><td>75</td><td>(90, 46)</td><td>36 × 138</td></tr>
@@ -310,11 +310,11 @@ export function renderAutoSizeGuide(
       </label>
       <label for="auto-size-width">
         Width <input id="auto-size-width" type="range" min="360" max="600" step="20" value="600" />
-        <span id="auto-size-width-value" aria-hidden="true">600 px</span>
+        <span id="auto-size-width-value" aria-hidden="true" translate="no">600 px</span>
       </label>
       <label for="auto-size-height">
         Height <input id="auto-size-height" type="range" min="240" max="520" step="20" value="320" />
-        <span id="auto-size-height-value" aria-hidden="true">320 px</span>
+        <span id="auto-size-height-value" aria-hidden="true" translate="no">320 px</span>
       </label>
     </div>
     <div class="guide-example-grid">
@@ -323,7 +323,7 @@ export function renderAutoSizeGuide(
       </div>
       <div id="auto-size-editor"></div>
     </div>
-    <output id="auto-size-dimensions" class="guide-prose"
+    <output id="auto-size-dimensions" class="guide-prose" translate="no"
       for="auto-size-chart auto-size-width auto-size-height"></output>
   `;
 
@@ -349,7 +349,7 @@ export function renderAutoSizeGuide(
     </div>
     <p class="guide-prose">
       <a href="https://github.com/jingcai86/modern-charts/wiki/AutoSize">AutoSize reference</a>
-      · <a href="#/guide/custom-layers">Custom layers guide</a>
+      · <a href="#/guide/custom-layers">Layers guide</a>
     </p>
   `;
 

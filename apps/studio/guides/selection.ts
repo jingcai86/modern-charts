@@ -148,6 +148,7 @@ export function renderSelectionGuide(
     btnPreset1.disabled = !enabled;
     btnClear1.disabled = !enabled || bar1.selectedIds.length === 0;
 
+    readout1.toggleAttribute('data-studio-literal', enabled);
     if (!enabled) {
       readout1.textContent = 'Item selection disabled (enable features.selection and selection.enabled).';
       return;
@@ -274,12 +275,14 @@ export function renderSelectionGuide(
       activeChart2.isFeatureEnabled('selection') && activeChart2.selectable;
     btnSelectFirst2.disabled = !enabled;
     btnClear2.disabled = !enabled || activeChart2.selectedIds.length === 0;
+    status2.toggleAttribute('data-studio-literal', enabled);
     if (!enabled) {
       status2.textContent = `${activeEntry2.title} · selection disabled`;
       readout2.textContent = '';
       return;
     }
     const items = activeChart2.selectedItems;
+    readout2.toggleAttribute('data-studio-literal', items.length > 0 || Boolean(lastEvent));
     status2.textContent = `${activeEntry2.title} (<${activeEntry2.tagName}>) · mode: ${activeChart2.selectionMode} · ${items.length} selected`;
     if (items.length === 0) {
       readout2.textContent = lastEvent

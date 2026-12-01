@@ -104,7 +104,7 @@ export function renderChartStateGuide(
         <button type="button" data-cs-mode="loading">Loading</button>
         <button type="button" data-cs-mode="empty">Empty ([])</button>
         <button type="button" data-cs-mode="custom-text">Custom Text</button>
-        <span id="cs-event-badge" class="comp-pill">state: ready · aria-busy: false</span>
+        <span id="cs-event-badge" class="comp-pill" translate="no">state: ready · aria-busy: false</span>
         <label><input type="checkbox" id="cs-overlay-enabled" checked> Show overlay in all examples</label>
       </div>
     </div>
@@ -121,6 +121,7 @@ export function renderChartStateGuide(
   bar1.addEventListener('mc-state-change', (e: Event) => {
     const detail = (e as CustomEvent<ChartStateChangeDetail>).detail;
     const busy = bar1.getAttribute('aria-busy') === 'true';
+    badge1.setAttribute('translate', 'no');
     badge1.textContent = `mc-state-change → ${detail.state} · aria-busy: ${busy}`;
   });
   ex1.querySelector('#cs-chart-1')!.appendChild(bar1);
@@ -195,6 +196,7 @@ export function renderChartStateGuide(
   });
   overlayEnabled.addEventListener('change', () => {
     void bootstrap.updateFeatures({ chartState: overlayEnabled.checked }).catch(() => {
+      badge1.removeAttribute('translate');
       badge1.textContent = 'The overlay could not load. Toggle it to retry.';
     });
   });

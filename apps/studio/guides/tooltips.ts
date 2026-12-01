@@ -179,7 +179,7 @@ export function renderTooltipsGuide(
       </div>
     </div>
     <div class="guide-split">
-      <div class="guide-chart-box" id="guide-tooltip-chart-1"></div>
+      <div class="guide-chart-box" translate="no" id="guide-tooltip-chart-1"></div>
       <div id="guide-tooltip-code-1"></div>
     </div>
   `;
@@ -282,7 +282,7 @@ mc-bar-chart::part(tooltip-badge) {
       </div>
     </div>
     <div class="guide-split">
-      <div class="guide-chart-box" id="guide-tooltip-chart-2"></div>
+      <div class="guide-chart-box" translate="no" id="guide-tooltip-chart-2"></div>
       <div id="guide-tooltip-code-2"></div>
     </div>
   `;
@@ -387,7 +387,7 @@ mc-bar-chart::part(tooltip-badge) {
       </div>
     </div>
     <div class="guide-split">
-      <div class="guide-chart-box" id="guide-tooltip-chart-3"></div>
+      <div class="guide-chart-box" translate="no" id="guide-tooltip-chart-3"></div>
       <div id="guide-tooltip-code-3"></div>
     </div>
   `;
@@ -468,7 +468,7 @@ mc-bar-chart::part(tooltip-badge) {
       </div>
     </div>
     <div class="guide-split">
-      <div class="guide-chart-box" id="guide-tooltip-chart-4"></div>
+      <div class="guide-chart-box" translate="no" id="guide-tooltip-chart-4"></div>
       <div id="guide-tooltip-code-4"></div>
     </div>
   `;
@@ -566,6 +566,7 @@ mc-bar-chart::part(tooltip-badge) {
   ) as HTMLElement;
   bar4.addEventListener('mc-tooltip-show', (e: Event) => {
     const p = (e as CustomEvent<TooltipPayload>).detail;
+    tipEventReadout.setAttribute('translate', 'no');
     tipEventReadout.textContent = `mc-tooltip-show → mode="${p.positionMode}" | source="${
       p.source ?? 'pointer'
     }" | series="${p.seriesId ?? p.label ?? ''}" | category="${
@@ -573,6 +574,7 @@ mc-bar-chart::part(tooltip-badge) {
     }" | value=${p.formattedValue ?? p.value ?? ''}`;
   });
   bar4.addEventListener('mc-tooltip-hide', () => {
+    tipEventReadout.setAttribute('translate', 'no');
     tipEventReadout.textContent = 'mc-tooltip-hide → tooltip dismissed';
   });
 
@@ -591,11 +593,11 @@ mc-bar-chart::part(tooltip-badge) {
       </div>
       <div class="guide-controls-row">
         <label><input type="checkbox" id="tp-builtin-enabled" checked> Built-in <code>&lt;mc-tooltip&gt;</code> enabled</label>
-        <span id="tp-slot-badge" class="comp-pill">built-in: enabled · slot: idle</span>
+        <span id="tp-slot-badge" class="comp-pill" translate="no">built-in: enabled · slot: idle</span>
       </div>
     </div>
     <div class="guide-split">
-      <div class="guide-chart-box" id="guide-tooltip-chart-5"></div>
+      <div class="guide-chart-box" translate="no" id="guide-tooltip-chart-5"></div>
       <div id="guide-tooltip-code-5"></div>
     </div>
   `;

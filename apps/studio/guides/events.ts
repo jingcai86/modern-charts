@@ -117,11 +117,13 @@ export function renderEventsGuide(
     });
     entries.unshift(`[${ts}] ${name} — ${summary}`);
     if (entries.length > 25) entries.pop();
+    logList.setAttribute('translate', 'no');
     logList.textContent = entries.join('\n');
   };
 
   clearBtn.addEventListener('click', () => {
     entries.length = 0;
+    logList.removeAttribute('translate');
     logList.textContent = 'Log cleared. Interact with the chart to record events...';
   });
 

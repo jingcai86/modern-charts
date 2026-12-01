@@ -30,7 +30,7 @@ apps/
     ├── guides/
     │   ├── types.ts              # GuideId, GuideMeta & GUIDES_CATALOG
     │   ├── shared.ts             # Copyable code blocks & guide header tabs
-    │   ├── custom-layers.ts      # Custom Layers guide (#/guide/custom-layers)
+    │   ├── custom-layers.ts      # Layers guide (#/guide/custom-layers)
     │   ├── themes.ts             # Themes & Palettes guide (#/guide/themes)
     │   ├── d3.ts                 # Working with D3 guide (#/guide/d3)
     │   ├── custom-labels.ts      # Custom Labels guide (#/guide/custom-labels)

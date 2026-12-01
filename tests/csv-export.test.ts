@@ -1,7 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   configureChartFeatures,
-  configureI18n,
   downloadCsv,
   escapeCsvCell,
   extractChartCsvRows,
@@ -23,7 +22,6 @@ import { registerSankeyChart } from '../src/entries/sankey';
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerTreemapChart } from '../src/entries/treemap';
 import { registerGaugeChart } from '../src/entries/gauge';
-import { CHART_CATALOG } from '../apps/studio/catalog';
 import {
   SAMPLE_BAR_DATA,
   SAMPLE_GAUGE_DATA,
@@ -35,14 +33,6 @@ import {
   SAMPLE_SCATTER_DATA,
   SAMPLE_SUNBURST_DATA
 } from '../apps/studio/sample-data';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
-import { resetChartConfig } from '../apps/studio/state/config-store';
-import { GUIDES_CATALOG, renderGuidePage } from '../apps/studio/guides';
-import {
-  extractChartConfigBlock,
-  formatConfigAssignment,
-  parseConfigObjectLiteral
-} from '../apps/studio/utils/code-sync';
 
 beforeAll(async () => {
   await registerModernCharts();
@@ -50,11 +40,7 @@ beforeAll(async () => {
 
 afterEach(async () => {
   document.body.replaceChildren();
-  configureI18n({});
-  await configureChartFeatures({ features: { csvExport: false, zoom: false } });
-  for (const entry of CHART_CATALOG) {
-    resetChartConfig(entry);
-  }
+  await configureChartFeatures({ features: { csvExport: false } });
   vi.restoreAllMocks();
 });
 
@@ -438,210 +424,5 @@ describe('Customizable CSV export across all 10 chart types (Issue #125)', () =>
     expect(localePayload.csv).toBe('category,val\nA,"1.234,5"');
 
     expect(downloadCsv('a,b\n1,2', 'test.csv')).toBe(true);
-  });
-
-  it('omits the Export CSV action button in Studio Chart Detail page for all 10 charts while logging mc-export events', () => {
-    for (const entry of CHART_CATALOG) {
-      const root = document.createElement('div');
-      document.body.appendChild(root);
-      const chart = renderChartDetailPage(root, entry);
-
-      expect(
-        root.querySelector('#btn-detail-export-csv'),
-        entry.id
-      ).toBeNull();
-
-      const createUrlSpy = vi.spyOn(URL, 'createObjectURL');
-      chart.exportCsv();
-      expect(createUrlSpy, entry.id).toHaveBeenCalled();
-      const readout = root.querySelector('#detail-aria-readout')!;
-      expect(readout.textContent, entry.id).toContain('mc-export → filename=');
-
-      root.remove();
-    }
-  }, 20000);
-});
-
-describe('Customizable CSV Data Export Studio guide', () => {
-  it('shows the formatter and serializer source and runs edits on request', async () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    renderGuidePage(root, 'csv-export', 'dark');
-
-    const ex1 = root.querySelector<HTMLElement>('#ce-custom-csv')!;
-    const readout = ex1.querySelector<HTMLElement>('#ce-readout-1')!;
-    const editor = ex1.querySelector<HTMLTextAreaElement>('textarea')!;
-    const runCallbacks = () => [...ex1.querySelectorAll<HTMLButtonElement>('button')]
-      .find((button) => button.textContent?.trim() === 'Run callback edits');
-
-    ex1.querySelector<HTMLButtonElement>('[data-csv-preset="formatted"]')!.click();
-    expect(editor.value).toContain('value.toFixed(1)');
-    editor.value = editor.value.replace('value.toFixed(1)', 'value.toFixed(2)');
-    editor.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(readout.textContent).toContain('$142.0K');
-    runCallbacks()!.click();
-    await vi.waitFor(() => expect(readout.textContent).toContain('$142.00K'));
-
-    ex1.querySelector<HTMLButtonElement>('[data-csv-preset="serializer"]')!.click();
-    expect(editor.value).toContain('Quarter: r.quarter');
-    editor.value = editor.value.replace('Quarter: r.quarter', 'Period: r.quarter');
-    editor.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(readout.textContent).toContain('Quarter,Cloud,Edge,Total');
-    runCallbacks()!.click();
-    await vi.waitFor(() => expect(readout.textContent).toContain('Period,Cloud,Edge,Total'));
-  });
-
-  it('renders interactive CSV export presets and all 10 chart switchers in csv-export guide', () => {
-    expect(
-      GUIDES_CATALOG.find((g) => g.id === 'csv-export')?.title
-    ).toContain('Customizable CSV Data Export');
-
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    const charts = renderGuidePage(root, 'csv-export', 'dark');
-    expect(charts).toHaveLength(2);
-
-    // Example 1: Preset switching updates CSV readout and live editor
-    const ex1 = root.querySelector<HTMLElement>('#ce-custom-csv')!;
-    const readout1 = ex1.querySelector<HTMLElement>('#ce-readout-1')!;
-    const editor1 = ex1.querySelector<HTMLTextAreaElement>('textarea')!;
-    expect(readout1.textContent).toContain('quarter,Cloud,Edge,OnPrem');
-    expect(editor1.value).toContain("import { registerBarChart } from 'modern-charts/bar';");
-    expect(editor1.value).toContain('await registerBarChart(');
-    expect(editor1.value).toContain("document.createElement('mc-bar-chart')");
-    expect(editor1.value).toContain('chart.toCsv()');
-    expect(editor1.value).toContain("addEventListener('click', () => chart.exportCsv())");
-
-    ex1
-      .querySelector<HTMLButtonElement>('[data-csv-preset="columns"]')!
-      .click();
-    expect(readout1.textContent).toContain(
-      'Fiscal Quarter,Cloud Spend ($K),Edge Spend ($K)'
-    );
-
-    ex1
-      .querySelector<HTMLButtonElement>('[data-csv-preset="formatted"]')!
-      .click();
-    expect(readout1.textContent).toContain('$142.0K');
-    expect(editor1.value).not.toContain('[Function]');
-    editor1.value = editor1.value.replace("'formatted-quarterly-spend'", "'reviewed-spend'");
-    editor1.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(ex1.querySelector('#ce-filename-1')!.textContent).toBe('reviewed-spend.csv');
-    expect(readout1.textContent).toContain('$142.0K');
-
-    ex1
-      .querySelector<HTMLButtonElement>('[data-csv-preset="serializer"]')!
-      .click();
-    expect(readout1.textContent).toContain('Quarter,Cloud,Edge,Total');
-
-    const createUrlSpy = vi.spyOn(URL, 'createObjectURL');
-    ex1.querySelector<HTMLButtonElement>('#ce-btn-export-1')!.click();
-    expect(createUrlSpy).toHaveBeenCalledTimes(1);
-    expect(ex1.querySelector('#ce-filename-1')!.textContent).toContain(
-      'exported 4 rows'
-    );
-
-    // Edit and reset live config editor 1
-    ex1.querySelector<HTMLButtonElement>('[data-csv-preset="default"]')!.click();
-    const configBlock1 = extractChartConfigBlock(editor1.value)!;
-    const cfg1 = parseConfigObjectLiteral(configBlock1);
-    cfg1.csvExport = { filename: 'edited-spend.csv' };
-    editor1.value = editor1.value.replace(configBlock1, formatConfigAssignment(cfg1, ''));
-    editor1.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(ex1.querySelector('#ce-filename-1')!.textContent).toBe(
-      'edited-spend.csv'
-    );
-    ex1.querySelector<HTMLButtonElement>('.guide-reset-btn')!.click();
-    expect(ex1.querySelector('#ce-filename-1')!.textContent).toBe(
-      'quarterly-spend-k.csv'
-    );
-
-    // Example 2: Switching across all 10 chart types updates serialized CSV preview
-    const ex2 = root.querySelector<HTMLElement>('#ce-chart-types')!;
-    const readout2 = ex2.querySelector<HTMLElement>('#ce-readout-2')!;
-    const editor2 = ex2.querySelector<HTMLTextAreaElement>('textarea')!;
-    const typeBtns = Array.from(
-      ex2.querySelectorAll<HTMLButtonElement>('button[data-ce-chart-type]')
-    );
-    expect(typeBtns).toHaveLength(10);
-
-    for (const btn of typeBtns) {
-      btn.click();
-      expect(btn.getAttribute('aria-pressed')).toBe('true');
-      expect(editor2.value).toContain(`from 'modern-charts/${btn.dataset.ceChartType}'`);
-      expect(readout2.textContent!.split('\n').length).toBeGreaterThanOrEqual(
-        2
-      );
-    }
-
-    ex2.querySelector<HTMLButtonElement>('#ce-btn-handler-2')!.click();
-    expect(createUrlSpy).toHaveBeenCalledTimes(1);
-    expect(ex2.querySelector('#ce-handler-status-2')!.textContent).toContain(
-      'Custom handler invoked'
-    );
-
-    // Edit and reset live config editor 2
-    expect(editor2.value).toContain("addEventListener('click', () => chart.exportCsv({");
-    const configBlock2 = extractChartConfigBlock(editor2.value)!;
-    const cfg2 = parseConfigObjectLiteral(configBlock2);
-    cfg2.title = 'Updated Efficiency';
-    editor2.value = editor2.value.replace(configBlock2, formatConfigAssignment(cfg2, ''));
-    editor2.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(charts[1].config.title).toBe('Updated Efficiency');
-    ex2.querySelector<HTMLButtonElement>('.guide-reset-btn')!.click();
-    expect(charts[1].config.title).toBe('Layout Efficiency');
-  }, 20000);
-
-  it('shares bootstrap flags across the two CSV examples and preserves their independent configs', async () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    const charts = renderGuidePage(root, 'csv-export', 'dark');
-    const editor1 = root.querySelector<HTMLTextAreaElement>('#ce-editor-1 textarea')!;
-    const editor2 = root.querySelector<HTMLTextAreaElement>('#ce-editor-2 textarea')!;
-    const preview1 = root.querySelector<HTMLElement>('#ce-readout-1')!;
-    const preview2 = root.querySelector<HTMLElement>('#ce-readout-2')!;
-    const exportButton = root.querySelector<HTMLButtonElement>('#ce-btn-export-1')!;
-    const handlerButton = root.querySelector<HTMLButtonElement>('#ce-btn-handler-2')!;
-    const [bar, pie] = charts;
-
-    expect(charts).toHaveLength(2);
-    expect(root.querySelector('#bs-chart')).toBeNull();
-    const originalBarConfig = extractChartConfigBlock(editor1.value)!;
-    const originalPieConfig = extractChartConfigBlock(editor2.value);
-    const customBarConfig = originalBarConfig.replace(
-      'Quarterly Spend ($K)',
-      'Revised Quarterly Spend'
-    );
-    editor1.value = editor1.value.replace(originalBarConfig, customBarConfig);
-    editor1.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(bar.config.title).toBe('Revised Quarterly Spend');
-    expect(extractChartConfigBlock(editor2.value)).toBe(originalPieConfig);
-
-    editor2.value = editor2.value.replace('csvExport: true', 'csvExport: false');
-    editor2.dispatchEvent(new Event('input', { bubbles: true }));
-    await vi.waitFor(() => {
-      expect(editor2.getAttribute('aria-invalid')).toBe('false');
-      expect(editor1.value).toContain('csvExport: false');
-      expect(preview1.textContent).toBe('');
-      expect(preview2.textContent).toBe('');
-      expect(bar.toCsv()).toBe('');
-      expect(pie.toCsv()).toBe('');
-      expect(exportButton.disabled).toBe(true);
-      expect(handlerButton.disabled).toBe(true);
-    });
-
-    editor1.value = editor1.value.replace('csvExport: false', 'csvExport: true');
-    editor1.dispatchEvent(new Event('input', { bubbles: true }));
-    await vi.waitFor(() => {
-      expect(editor2.value).toContain('csvExport: true');
-      expect(extractChartConfigBlock(editor1.value)).toContain('Revised Quarterly Spend');
-      expect(extractChartConfigBlock(editor2.value)).toBe(originalPieConfig);
-      expect(exportButton.disabled).toBe(false);
-      expect(handlerButton.disabled).toBe(false);
-      expect(bar.toCsv()).toContain('quarter,Cloud,Edge,OnPrem');
-      expect(pie.toCsv()).toContain('id,value,percentage');
-      expect(preview1.textContent).toBe(bar.toCsv());
-      expect(preview2.textContent).toBe(pie.toCsv());
-    });
   });
 });

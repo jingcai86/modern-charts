@@ -108,7 +108,7 @@ export function renderDynamicUpdatesGuide(
           <input type="checkbox" id="chk-stream-animate" checked />
           <code>animate</code>
         </label>
-        <span id="stream-window-badge" class="comp-pill">Window: 8/12 · Latest: t8</span>
+        <span id="stream-window-badge" class="comp-pill" translate="no">Window: 8/12 · Latest: t8</span>
       </div>
     </div>
     <div class="guide-example-grid">

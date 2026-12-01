@@ -15,19 +15,24 @@ import { generateRandomDataForChart } from '../../sample-data';
 import {
   getChartVirtualState,
   getOrInitChartConfig,
+  getStoredChartFeatures,
   resetChartConfig,
-  setStoredChartConfig
+  setStoredChartConfig,
+  setStoredChartFeatures
 } from '../../state/config-store';
+import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import {
+  renderChartActionButton,
+  renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
 
 /**
  * Renders the Dedicated Chart Playground View (`#/chart/:id`), coordinating:
- * 1. Live chart stage, layer toggle chips, and AI progressive layer streamer
+ * 1. Live chart stage and progressive layer streamer
  * 2. Collapsible right-hand Attribute & Config Control Panel
  * 3. Bottom row: two-way Web Component HTML & chart.config Editor (left) + Live Unified Event Inspector (right)
  */
@@ -36,7 +41,8 @@ export function renderChartDetailPage(
   entry: ChartCatalogEntry
 ): MCBaseChart<any> {
   root.replaceChildren();
-  void configureChartFeatures(STUDIO_BOOTSTRAP_OPTIONS);
+  let features = getStoredChartFeatures(entry.id);
+  void configureChartFeatures({ features });
 
   const config = getOrInitChartConfig(entry);
   const vState = getChartVirtualState(entry.id);
@@ -49,7 +55,7 @@ export function renderChartDetailPage(
   const chartCard = document.createElement('div');
   chartCard.className = 'panel-card';
   chartCard.innerHTML = `
-    <div class="panel-header">
+    <div class="panel-header chart-display-header">
       <div class="panel-title-group">
         <h2 class="panel-title">
           <span>${escapeHtml(entry.title)}</span>
@@ -61,17 +67,36 @@ export function renderChartDetailPage(
           escapeHtml(entry.summary)
         )}
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="btn-detail-ai-stream" class="btn-primary">
-          ▶ Stream AI Layers
-        </button>
-        <button type="button" id="btn-detail-replay-anim">
-          ↻ Replay Animation
-        </button>
+      <div class="chart-display-actions">
+        ${renderChartActionButton({
+          id: 'btn-detail-randomize-data',
+          label: 'Randomize Data',
+          tooltip: 'Replace the chart data with randomized values',
+          icon: '🎲',
+          primary: true
+        })}
+        ${renderResetDefaultButton('btn-reset-config')}
+        ${renderChartActionButton({
+          id: 'btn-detail-ai-stream',
+          label: 'Stream AI Layers',
+          tooltip: 'Stream HTML layers for AI',
+          primary: true,
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+          </svg>`
+        })}
+        ${renderChartActionButton({
+          id: 'btn-copy-ai-context',
+          label: 'Copy AI Context',
+          tooltip: 'Copy this chart’s AI context to the clipboard',
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 12h8m-8 4h8"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+          </svg>`
+        })}
       </div>
+      <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
     </div>
-
-    <div class="layer-chips" id="detail-layer-chips"></div>
 
     <div class="detail-chart-stage" id="detail-chart-stage"></div>
   `;
@@ -88,6 +113,7 @@ export function renderChartDetailPage(
     return chart;
   }
   let chartEl = mountChart(config);
+  const defaultLayers = chartEl.defaultLayers;
 
   // Bottom-Right Card: Live Unified Event Inspector (beside Web Component HTML Markup)
   const inspectorCard = document.createElement('section');
@@ -246,42 +272,20 @@ export function renderChartDetailPage(
   }
   wireChartEvents(chartEl);
 
-  // Layer Toggle Chips
-  const layerChipsContainer = chartCard.querySelector(
-    '#detail-layer-chips'
-  ) as HTMLElement;
-  let activeLayerNames = [
-    ...((config.layers as string[] | undefined) ?? entry.defaultLayers)
-  ];
-
-  function renderLayerChips(): void {
-    layerChipsContainer.innerHTML = `<span style="font-size:0.76rem;color:var(--text-muted);margin-right:4px;">Active Layers:</span>`;
-    entry.defaultLayers.forEach((layerName) => {
-      const isOn = activeLayerNames.includes(layerName);
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = `layer-chip ${isOn ? 'active' : ''}`;
-      chip.textContent = `${isOn ? '✓ ' : '+ '}${layerName}`;
-      chip.addEventListener('click', () => {
-        if (activeLayerNames.includes(layerName)) {
-          activeLayerNames = activeLayerNames.filter((l) => l !== layerName);
-        } else {
-          activeLayerNames = entry.defaultLayers.filter(
-            (l) => activeLayerNames.includes(l) || l === layerName
-          );
-        }
-        config.layers = [...activeLayerNames];
-        applyConfigUpdate(config, 'controls');
-        renderLayerChips();
-      });
-      layerChipsContainer.appendChild(chip);
-    });
-  }
-  renderLayerChips();
-
   let activeStream: symbol | undefined;
+  function updateFeatures(next: BootstrapFeatures): void {
+    const changed = Object.entries(next).some(([feature, enabled]) =>
+      features[feature as keyof BootstrapFeatures] !== enabled
+    );
+    if (!changed) return;
+    features = next;
+    setStoredChartFeatures(entry.id, features);
+    void configureChartFeatures({ features });
+  }
+
   function resetDefaultConfig(): void {
     activeStream = undefined;
+    updateFeatures(STUDIO_BOOTSTRAP_OPTIONS.features);
     const fresh = resetChartConfig(entry);
     Object.keys(config).forEach((key) => delete config[key as keyof ChartConfig]);
     Object.assign(config, fresh);
@@ -305,17 +309,25 @@ export function renderChartDetailPage(
   const editorPanel = createCodeEditorPanel({
     entry,
     config,
+    features,
     allAttributes,
-    onMarkupEdited: (nextCfg) => {
+    defaultLayers,
+    onMarkupEdited: (nextCfg, nextFeatures) => {
+      activeStream = undefined;
+      if (nextFeatures) updateFeatures(nextFeatures);
       Object.keys(config).forEach((k) => delete (config as any)[k]);
       Object.assign(config, nextCfg);
       applyConfigUpdate(config, 'html-editor');
     },
-    onRandomizeData: () => {
-      config.data = generateRandomDataForChart(entry.id, config.data);
-      applyConfigUpdate(config, 'randomize');
+    onLayersChanged: (layers) => {
+      activeStream = undefined;
+      config.layers = layers;
+      applyConfigUpdate(config, 'controls');
     },
-    onResetDefault: resetDefaultConfig
+    onFeaturesChanged: (nextFeatures) => {
+      updateFeatures(nextFeatures);
+      editorPanel.syncFromConfig(config, features);
+    }
   });
 
   function applyConfigUpdate(
@@ -328,53 +340,74 @@ export function renderChartDetailPage(
       chartEl = mountChart(nextCfg);
       wireChartEvents(chartEl);
     } else {
-      chartEl.setConfig(nextCfg);
+      // An explicit empty array hides every layer. An omitted list restores the defaults.
+      const restoreLayers = nextCfg.layers === undefined && chartEl.config.layers !== undefined;
+      chartEl.setConfig(restoreLayers ? { ...nextCfg, layers: defaultLayers } : nextCfg);
     }
 
     if (source !== 'html-editor') {
-      editorPanel.syncFromConfig(nextCfg);
+      editorPanel.syncFromConfig(nextCfg, features);
     }
 
     if (source !== 'controls') {
       attrPanel.syncAllControls();
-      if (Array.isArray(nextCfg.layers)) {
-        activeLayerNames = nextCfg.layers.filter(
-          (l): l is string => typeof l === 'string'
-        );
-      } else {
-        activeLayerNames = [...entry.defaultLayers];
-      }
-      renderLayerChips();
     }
   }
 
-  // Action Buttons: Stream AI Layers & Replay Animation
+  // Chart display actions
+  chartCard.querySelector('#btn-detail-randomize-data')!.addEventListener('click', () => {
+    config.data = generateRandomDataForChart(entry.id, config.data);
+    applyConfigUpdate(config, 'randomize');
+  });
+  chartCard.querySelector('#btn-reset-config')!.addEventListener('click', resetDefaultConfig);
+
+  const copyAiContextBtn = chartCard.querySelector(
+    '#btn-copy-ai-context'
+  ) as HTMLButtonElement | null;
+  const copyAiContextStatus = chartCard.querySelector(
+    '#copy-ai-context-status'
+  ) as HTMLElement | null;
+  let copyAiContextTimer: ReturnType<typeof setTimeout> | null = null;
+  copyAiContextBtn?.addEventListener('click', async () => {
+    try {
+      const res = await fetch(`./charts/${entry.id}.md`);
+      const text = res.ok
+        ? await res.text()
+        : `# <${entry.tagName}>\n\nSubpath: modern-charts/${entry.id}\nDefault Layers: ${JSON.stringify(
+            entry.defaultLayers
+          )}`;
+      await navigator.clipboard.writeText(text);
+      if (copyAiContextTimer) clearTimeout(copyAiContextTimer);
+      copyAiContextBtn.setAttribute('data-copied', '');
+      if (copyAiContextStatus) {
+        copyAiContextStatus.textContent = '✓ Copied AI Context';
+      }
+      copyAiContextTimer = setTimeout(() => {
+        copyAiContextBtn.removeAttribute('data-copied');
+        if (copyAiContextStatus) {
+          copyAiContextStatus.textContent = '';
+        }
+      }, 3000);
+    } catch {
+      window.open(`./charts/${entry.id}.md`, '_blank', 'noopener,noreferrer');
+    }
+  });
+
   chartCard
     .querySelector('#btn-detail-ai-stream')
     ?.addEventListener('click', async () => {
       if (activeStream) return;
       const stream = Symbol();
       activeStream = stream;
-      activeLayerNames = [];
-      renderLayerChips();
 
-      for (let i = 0; i < entry.defaultLayers.length; i++) {
+      for (let i = 0; i < defaultLayers.length; i++) {
         if (activeStream !== stream || !root.contains(chartEl)) return;
-        const nextSlice = entry.defaultLayers.slice(0, i + 1);
-        activeLayerNames = [...nextSlice];
-        config.layers = [...nextSlice];
+        config.layers = defaultLayers.slice(0, i + 1);
         chartEl.setConfig(config);
         editorPanel.syncFromConfig(config);
-        renderLayerChips();
         await new Promise((r) => setTimeout(r, 240));
       }
       if (activeStream === stream) activeStream = undefined;
-    });
-
-  chartCard
-    .querySelector('#btn-detail-replay-anim')
-    ?.addEventListener('click', () => {
-      chartEl.replayAnimation();
     });
 
   const bottomGrid = document.createElement('section');

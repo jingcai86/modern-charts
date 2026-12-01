@@ -34,10 +34,8 @@ export function renderThemesGuide(
   const explanation = document.createElement('section');
   explanation.className = 'panel-card guide-section';
   explanation.innerHTML = `
-    <h2 class="panel-title">Theme and Appearance are independent</h2>
-    <p class="guide-prose">The Studio header's <strong>Theme</strong> menu chooses the default chart palette:
-      Shadcn, Material, Bootstrap, Ant Design, or Neutral (generated). <strong>Appearance</strong> chooses System, Light, or Dark for Studio and chart surfaces.
-      Both preferences are saved separately. Use Theme to change chart colors while keeping the current light/dark appearance.</p>
+    <h2 class="panel-title">Color and Theme are independent</h2>
+    <p class="guide-prose">The <strong>Color</strong> menu sets the default chart palette. <strong>Theme</strong> switches Studio and chart surfaces between System, Light, and Dark.</p>
     <p class="guide-prose">The examples below let you override that default with their own palette, custom colors, or gradients.
       Their live editors show the exact chart configuration. Change <code>palette</code> for design-system colors or Neutral grayscale,
       <code>themeMode</code> for appearance, and <code>colors</code> or <code>theme</code> for custom styling.</p>
@@ -56,7 +54,7 @@ export function renderThemesGuide(
     </p>
     <div class="guide-palette-grid" id="guide-palette-picker"></div>
     <div class="guide-controls-row" style="margin-top:4px;">
-      <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Appearance:</span>
+      <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Theme:</span>
       <button type="button" id="btn-theme-mode-system" class="${themeMode === 'system' ? 'btn-primary' : ''}">System</button>
       <button type="button" id="btn-theme-mode-dark" class="${themeMode === 'dark' ? 'btn-primary' : ''}">Dark</button>
       <button type="button" id="btn-theme-mode-light" class="${themeMode === 'light' ? 'btn-primary' : ''}">Light</button>
@@ -252,7 +250,7 @@ export function renderThemesGuide(
         <button type="button" data-seed-preset="#fa8c16">#fa8c16</button>
       </div>
     </div>
-    <div id="gen-swatch-strip" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px;"></div>
+    <div id="gen-swatch-strip" translate="no" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px;"></div>
     <div class="guide-example-grid">
       <div class="guide-chart-stage" id="guide-gen-chart"></div>
       <div id="guide-gen-code"></div>
@@ -496,9 +494,9 @@ chart.config = {
         <input type="checkbox" id="grad-reverse-neg" checked />
         Flip negative bar direction
       </label>
-      <span id="grad-angle-badge" style="font-size:0.75rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-muted);padding:3px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-code);"></span>
+      <span id="grad-angle-badge" translate="no" style="font-size:0.75rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-muted);padding:3px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-code);"></span>
     </div>
-    <div id="grad-swatch-strip" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;"></div>
+    <div id="grad-swatch-strip" translate="no" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;"></div>
     <div class="guide-example-grid">
       <div class="guide-chart-stage" id="guide-grad-chart"></div>
       <div id="guide-grad-code"></div>

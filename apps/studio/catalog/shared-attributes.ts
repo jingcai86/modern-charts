@@ -78,8 +78,8 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
     category: 'Internationalization',
     control: 'text',
     description:
-      'BCP 47 locale for chart numbers and dates, such as en-US, de-DE, or ar-EG. Clear to restore the default.',
-    defaultValue: 'en-US'
+      'BCP 47 locale for chart numbers and dates, such as en-US, de-DE, or ar-EG. Leave blank to use the Studio language.',
+    defaultValue: ''
   },
   {
     configPath: 'i18n.timeZone',
@@ -96,12 +96,13 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
     category: 'Internationalization',
     control: 'select',
     options: [
+      { label: 'Studio language', value: '' },
       { label: 'ltr (left to right)', value: 'ltr' },
       { label: 'rtl (right to left)', value: 'rtl' }
     ],
     description:
       'Text direction for chart labels, legends, and tooltips.',
-    defaultValue: 'ltr'
+    defaultValue: ''
   },
 
   // Theme Layer

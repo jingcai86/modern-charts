@@ -1,6 +1,7 @@
 import { escapeHtml } from '../utils/html';
 import { isUnsafePathKey } from '../utils/object-path';
 import { formatGuideConfigAssignment, parseGuideConfig, type GuideCallbackCompiler } from './callback-config';
+import { GUIDE_INTRODUCTIONS } from './introductions';
 import { GUIDES_CATALOG, type GuideId } from './types';
 
 export { escapeHtml } from '../utils/html';
@@ -753,7 +754,7 @@ export function renderGuideHeader(activeId: GuideId): HTMLElement {
   header.innerHTML = `
     <div class="guide-hero-copy">
       <h1 class="guide-hero-title">${meta.icon} ${escapeHtml(meta.title)}${featureDefault}</h1>
-      <p class="guide-hero-summary">${escapeHtml(meta.summary)}</p>
+      <p class="guide-hero-summary">${escapeHtml(GUIDE_INTRODUCTIONS[activeId])}</p>
     </div>
   `;
   return header;

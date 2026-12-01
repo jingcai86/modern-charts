@@ -16,6 +16,12 @@ import {
 import { disposeOverviewPage, renderOverviewPage, writeStoredHomeTab } from './pages/overview';
 import { renderChartDetailPage } from './pages/chart-detail';
 import { syncAllStoredConfigsPalette, syncAllStoredConfigsTheme } from './state/config-store';
+import { createStudioInterfaceLocalizer } from './state/interface-language';
+import {
+  initializeStudioLanguage,
+  setStudioLanguage,
+  subscribeStudioLanguageChanges
+} from './state/language';
 import {
   getGlobalPalette,
   getGlobalThemeMode,
@@ -253,7 +259,7 @@ function handleRoute(): void {
     }
   }
 
-  if (activeGuide) {
+  if (activeGuide || activeDetailEntry) {
     root.replaceChildren();
     void configureChartFeatures(STUDIO_BOOTSTRAP_OPTIONS);
   }
@@ -265,7 +271,7 @@ function handleRoute(): void {
 
 window.addEventListener('hashchange', handleRoute);
 
-// Appearance controls the light/dark surfaces independently of the design-system palette.
+// Theme controls the light/dark surfaces independently of the design-system palette.
 const globalAppearanceSelect = document.getElementById(
   'global-appearance-select'
 ) as HTMLSelectElement | null;
@@ -335,5 +341,17 @@ globalPaletteSelect?.addEventListener('change', () => {
   syncActiveViewPalette(setGlobalPalette(globalPaletteSelect.value));
 });
 subscribePaletteChanges(syncActiveViewPalette);
+
+const globalLanguageSelect = document.querySelector<HTMLSelectElement>('#global-language-select');
+const localizeStudioInterface = createStudioInterfaceLocalizer(document, VERSION);
+const syncStudioLanguage = (language: ReturnType<typeof initializeStudioLanguage>) => {
+  if (globalLanguageSelect) globalLanguageSelect.value = language;
+  void localizeStudioInterface(language);
+};
+syncStudioLanguage(initializeStudioLanguage());
+globalLanguageSelect?.addEventListener('change', () => {
+  syncStudioLanguage(setStudioLanguage(globalLanguageSelect.value));
+});
+subscribeStudioLanguageChanges(syncStudioLanguage);
 
 handleRoute();

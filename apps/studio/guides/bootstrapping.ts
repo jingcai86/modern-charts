@@ -3,7 +3,7 @@ import { getGlobalPalette } from '../state/theme';
 import type { MCBaseChart } from '../../../src/core/base-chart';
 import { configureChartFeatures } from '../../../src/core/features';
 import type { ThemeModePreference } from '../../../src/core/types';
-import { formatBootstrap, parseBootstrap } from './bootstrap-code';
+import { formatBootstrap, parseBootstrap } from '../utils/bootstrap-code';
 import { createCodeBlock, createLiveCodeEditor } from './shared';
 
 export { createFeatureGuideBootstrap } from './bootstrap-code';
