@@ -1,4 +1,4 @@
-import { HTMLElementBase, lazyTemplate } from '../core/dom';
+import { HTMLElementBase } from '../core/dom';
 import { needsFullTextTooltip } from '../core/label-overflow';
 import {
   DEFAULT_MAX_ROTATION,
@@ -7,8 +7,6 @@ import {
   resolveLabelOverflowConfig,
   truncateTextWithPretext
 } from '../core/label-truncate';
-import { createDefaultTheme } from '../core/theme';
-import { resolveElementAnchor } from '../core/tooltip-anchor';
 import type {
   LabelDescriptor,
   LabelOverflowConfig,
@@ -16,79 +14,11 @@ import type {
   LabelStyleOverride,
   LabelTargetType,
   LabelTruncateResult,
-  ThemeModePreference,
-  TooltipConfig,
-  TooltipPayload
+  TooltipConfig
 } from '../core/types';
 import type { MCTooltipElement } from './mc-tooltip';
-
-const getTruncateTemplate = lazyTemplate(`
-  <span class="mc-truncate-host" part="container">
-    <span class="mc-truncate-text" part="text"></span>
-    <mc-tooltip
-      class="mc-truncate-tooltip"
-      part="tooltip-host"
-      exportparts="tooltip, container: tooltip-container, header: tooltip-header, body: tooltip-body"
-      hidden
-    ></mc-tooltip>
-  </span>
-  <slot style="display:none"></slot>
-`);
-
-let sharedTruncateSheet: CSSStyleSheet | null = null;
-function getTruncateStyleSheet(): CSSStyleSheet | null {
-  if (sharedTruncateSheet) return sharedTruncateSheet;
-  if (
-    typeof CSSStyleSheet !== 'undefined' &&
-    'replaceSync' in CSSStyleSheet.prototype
-  ) {
-    sharedTruncateSheet = new CSSStyleSheet();
-    sharedTruncateSheet.replaceSync(`
-      :host {
-        display: inline-block;
-        position: relative;
-        vertical-align: middle;
-        --_mc-truncate-color: var(--mc-truncate-color, inherit);
-        --_mc-truncate-font: var(--mc-truncate-font, inherit);
-      }
-      :host([hidden]),
-      :host([data-config-only]) {
-        display: none;
-      }
-      .mc-truncate-host {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--_mc-truncate-color);
-        font-family: var(--_mc-truncate-font);
-      }
-      .mc-truncate-tooltip {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: max-content;
-        max-width: 280px;
-        z-index: 9999;
-      }
-      .mc-truncate-text {
-        display: inline-block;
-        white-space: pre;
-        transform-origin: center center;
-        outline: none;
-      }
-      .mc-truncate-text.mc-truncate-text--interactive {
-        cursor: pointer;
-      }
-      .mc-truncate-text.mc-truncate-text--interactive:focus-visible {
-        outline: 2px solid var(--mc-focus-color, #38bdf8);
-        outline-offset: 2px;
-        border-radius: 3px;
-      }
-    `);
-  }
-  return sharedTruncateSheet;
-}
+import { hideStandaloneTooltip } from './standalone-tooltip';
+import { bindStandaloneTruncateEvents, initializeTruncateView } from './truncate-standalone-view';
 
 function parseOptionalNumber(raw: string | null): number | undefined {
   if (raw === null || raw.trim() === '') return undefined;
@@ -135,11 +65,7 @@ export class MCTruncateElement extends HTMLElementBase {
   constructor() {
     super();
     const shadow = this.attachShadow({ mode: 'open' });
-    const sheet = getTruncateStyleSheet();
-    if (sheet && 'adoptedStyleSheets' in shadow) {
-      shadow.adoptedStyleSheets = [sheet];
-    }
-    shadow.append(getTruncateTemplate().content.cloneNode(true));
+    initializeTruncateView(shadow);
   }
 
   connectedCallback(): void {
@@ -370,7 +296,7 @@ export class MCTruncateElement extends HTMLElementBase {
     if (this.#isConfigOnly()) {
       textEl.textContent = '';
       this.#lastResult = null;
-      this.#hideTooltip();
+      hideStandaloneTooltip(this.getTooltipElement());
       return;
     }
 
@@ -453,7 +379,7 @@ export class MCTruncateElement extends HTMLElementBase {
       textEl.setAttribute('tabindex', '0');
     } else {
       textEl.removeAttribute('tabindex');
-      this.#hideTooltip();
+      hideStandaloneTooltip(this.getTooltipElement());
     }
   }
 
@@ -504,107 +430,7 @@ export class MCTruncateElement extends HTMLElementBase {
     if (!textEl) return;
     this.#eventsBound = true;
 
-    const show = (
-      source: 'pointer' | 'keyboard',
-      clientX: number,
-      clientY: number
-    ) => {
-      const result = this.#lastResult;
-      const overflow = resolveLabelOverflowConfig(this.toStyleOverride());
-      if (!result || !needsFullTextTooltip(result) || !overflow.enableTooltip) return;
-      const tooltip = this.getTooltipElement();
-      const hostEl = this.shadowRoot?.querySelector(
-        '.mc-truncate-host'
-      ) as HTMLElement | null;
-      if (!tooltip || !hostEl || typeof tooltip.show !== 'function') return;
-
-      const themeMode =
-        (this.getAttribute('theme-mode') as ThemeModePreference) || 'light';
-      const theme = createDefaultTheme(themeMode, 'shadcn');
-      const customTip = overflow.tooltip;
-      const anchor = resolveElementAnchor(textEl, {
-        left: 0,
-        top: 0,
-        width: Math.max(20, result.width),
-        height: 20,
-        relative: true
-      });
-      const payload: TooltipPayload<LabelDescriptor> = {
-        chartType: 'truncate',
-        title: result.originalText,
-        value: result.originalText,
-        formattedValue: result.originalText,
-        datum: {
-          text: result.originalText,
-          x: 0,
-          y: 0,
-          type: 'custom',
-          meta: {
-            truncated: result.truncated,
-            displayText: result.text,
-            appliedStrategy: result.appliedStrategy,
-            appliedRotation: result.appliedRotation
-          }
-        },
-        clientX,
-        clientY,
-        source,
-        anchor
-      };
-
-      const viewportRect = {
-        left: 0,
-        top: 0,
-        right: typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : 800,
-        bottom: typeof window !== 'undefined' && window.innerHeight > 0 ? window.innerHeight : 600,
-        width: typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : 800,
-        height: typeof window !== 'undefined' && window.innerHeight > 0 ? window.innerHeight : 600,
-        x: 0,
-        y: 0,
-        toJSON: () => ({})
-      } as DOMRect;
-
-      tooltip.show(payload, theme, viewportRect, {
-        enabled: true,
-        position: customTip?.position ?? 'item',
-        anchorGap: customTip?.anchorGap ?? 8,
-        offsetX: customTip?.offsetX,
-        offsetY: customTip?.offsetY,
-        className: customTip?.className,
-        formatter: customTip?.formatter,
-        renderer: customTip?.renderer,
-        templateHtml: customTip?.templateHtml
-      });
-    };
-
-    textEl.addEventListener('mouseenter', (e: MouseEvent) => {
-      show('pointer', e.clientX, e.clientY);
-    });
-    textEl.addEventListener('mouseleave', () => {
-      this.#hideTooltip();
-    });
-    textEl.addEventListener('focus', () => {
-      const r = textEl.getBoundingClientRect();
-      show('keyboard', r.left + r.width / 2, r.top);
-    });
-    textEl.addEventListener('blur', () => {
-      this.#hideTooltip();
-    });
-    textEl.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        this.#hideTooltip();
-      }
-    });
-  }
-
-  #hideTooltip(): void {
-    const tooltip = this.getTooltipElement();
-    if (!tooltip) return;
-    if (typeof tooltip.hide === 'function') {
-      tooltip.hide();
-    } else {
-      tooltip.hidden = true;
-    }
+    bindStandaloneTruncateEvents(this, textEl, () => this.#lastResult);
   }
 
   #notifyParent(): void {
