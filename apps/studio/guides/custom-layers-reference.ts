@@ -104,7 +104,7 @@ export function createPipelineConceptCard(): HTMLElement {
         <p>Put a custom renderer or <code>&lt;mc-custom-layer&gt;</code> in a built-in key’s slot inside <code>config.layers</code> when you want completely different geometry for that stage (such as a custom grid or custom marks).</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>Add a custom overlay</h3>
+        <h3>Add a custom layer</h3>
         <p>Insert a function or <code>{ name, render }</code> object before or after any built-in key in <code>config.layers</code> to draw chart-level annotations like reference bands, peak callouts, or threshold alerts at an exact z-index.</p>
       </div>
       <div class="guide-pillar-card">
@@ -283,7 +283,7 @@ export function createCustomOverlayModesCard(): HTMLElement {
     </template>
   </mc-custom-layer>
 </mc-bar-chart>`,
-      'Relative Declarative Overlay Ordering (order="before:|after:")'
+      'Relative Declarative Layer Ordering (order="before:|after:")'
     )
   );
   return section;

@@ -284,7 +284,7 @@ function createThresholdOverlayCard(
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   section.innerHTML = `
-    <h2 class="panel-title">Threshold-Aware Overlay: SLA Breach Badges</h2>
+    <h2 class="panel-title">Threshold-Aware Custom Layer: SLA Breach Badges</h2>
     <p class="guide-prose">
       When a chart configures <code>markers</code> with a threshold <code>condition</code>, any custom layer placed after <code>'bars'</code> can read <code>ctx.thresholds.matchedItems</code> to draw floating alerts directly above every matched bar.
     </p>
@@ -440,7 +440,7 @@ export function renderCustomLayersGuide(
     {
       id: 'overlays',
       group: 'use-cases',
-      label: 'Custom Overlays',
+      label: 'Add Custom Layers',
       cards: [
         orderOverlay.card,
         thresholdOverlay.card,
