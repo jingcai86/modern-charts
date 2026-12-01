@@ -53,6 +53,20 @@ function hasOuterLabelsEnabled(cfg: ChartConfig<any>): boolean {
   return cfg.outerLabels === true || (typeof cfg.outerLabels === 'object' && cfg.outerLabels?.enabled === true);
 }
 
+function isLegendActiveInConfig(cfg: ChartConfig<any>, chartId: string): boolean {
+  if (cfg.legend === false) return false;
+  if (typeof cfg.legend === 'object' && cfg.legend?.enabled === false) return false;
+  if (
+    chartId === 'gauge' &&
+    cfg.legend === undefined &&
+    !Array.isArray(cfg.data) &&
+    !(Array.isArray(cfg.layers) && cfg.layers.includes('legends'))
+  ) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * Renders the two-way Web Component HTML Markup and `chart.config` editor.
  */
@@ -174,7 +188,8 @@ export function createCodeEditorPanel(opts: {
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
     layerPicker.sync(nextCfg.layers, {
       hasMarkers: Boolean(nextCfg.markers?.length),
-      hasOuterLabels: hasOuterLabelsEnabled(nextCfg)
+      hasOuterLabels: hasOuterLabelsEnabled(nextCfg),
+      hasLegend: isLegendActiveInConfig(nextCfg, entry.id)
     });
     featurePicker.sync(feature => features[feature]);
     clearConfigError();
@@ -266,7 +281,8 @@ export function createCodeEditorPanel(opts: {
     lastSyncedTagAttrs = currentTagAttrs;
     layerPicker.sync(nextCfg.layers, {
       hasMarkers: Boolean(nextCfg.markers?.length),
-      hasOuterLabels: hasOuterLabelsEnabled(nextCfg)
+      hasOuterLabels: hasOuterLabelsEnabled(nextCfg),
+      hasLegend: isLegendActiveInConfig(nextCfg, entry.id)
     });
     if (nextFeatures) {
       features = nextFeatures;
