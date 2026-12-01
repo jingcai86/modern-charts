@@ -61,12 +61,24 @@ export function renderChartDetailPage(
           escapeHtml(entry.summary)
         )}
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="chart-display-actions">
         <button type="button" id="btn-detail-ai-stream" class="btn-primary">
           ▶ Stream AI Layers
         </button>
         <button type="button" id="btn-detail-replay-anim">
           ↻ Replay Animation
+        </button>
+        <span class="guide-copy-wrap">
+          <button type="button" id="btn-copy-ai-context" title="Copy LLM-ready chart context specification">
+            🤖 Copy AI Context
+          </button>
+          <span class="guide-copy-status" id="copy-ai-context-status" role="status"></span>
+        </span>
+        <button type="button" id="btn-editor-randomize-data" class="btn-primary">
+          🎲 Randomize Data
+        </button>
+        <button type="button" id="btn-reset-config">
+          ↺ Reset Default
         </button>
       </div>
     </div>
@@ -310,12 +322,7 @@ export function renderChartDetailPage(
       Object.keys(config).forEach((k) => delete (config as any)[k]);
       Object.assign(config, nextCfg);
       applyConfigUpdate(config, 'html-editor');
-    },
-    onRandomizeData: () => {
-      config.data = generateRandomDataForChart(entry.id, config.data);
-      applyConfigUpdate(config, 'randomize');
-    },
-    onResetDefault: resetDefaultConfig
+    }
   });
 
   function applyConfigUpdate(
@@ -348,7 +355,50 @@ export function renderChartDetailPage(
     }
   }
 
-  // Action Buttons: Stream AI Layers & Replay Animation
+  // Chart display actions
+  chartCard
+    .querySelector('#btn-editor-randomize-data')
+    ?.addEventListener('click', () => {
+      config.data = generateRandomDataForChart(entry.id, config.data);
+      applyConfigUpdate(config, 'randomize');
+    });
+
+  chartCard
+    .querySelector('#btn-reset-config')
+    ?.addEventListener('click', resetDefaultConfig);
+
+  const copyAiContextBtn = chartCard.querySelector(
+    '#btn-copy-ai-context'
+  ) as HTMLButtonElement | null;
+  const copyAiContextStatus = chartCard.querySelector(
+    '#copy-ai-context-status'
+  ) as HTMLElement | null;
+  let copyAiContextTimer: ReturnType<typeof setTimeout> | null = null;
+  copyAiContextBtn?.addEventListener('click', async () => {
+    try {
+      const res = await fetch(`./charts/${entry.id}.md`);
+      const text = res.ok
+        ? await res.text()
+        : `# <${entry.tagName}>\n\nSubpath: modern-charts/${entry.id}\nDefault Layers: ${JSON.stringify(
+            entry.defaultLayers
+          )}`;
+      await navigator.clipboard.writeText(text);
+      if (copyAiContextTimer) clearTimeout(copyAiContextTimer);
+      copyAiContextBtn.setAttribute('data-copied', '');
+      if (copyAiContextStatus) {
+        copyAiContextStatus.textContent = '✓ Copied AI Context';
+      }
+      copyAiContextTimer = setTimeout(() => {
+        copyAiContextBtn.removeAttribute('data-copied');
+        if (copyAiContextStatus) {
+          copyAiContextStatus.textContent = '';
+        }
+      }, 1800);
+    } catch {
+      window.open(`./charts/${entry.id}.md`, '_blank', 'noopener,noreferrer');
+    }
+  });
+
   chartCard
     .querySelector('#btn-detail-ai-stream')
     ?.addEventListener('click', async () => {

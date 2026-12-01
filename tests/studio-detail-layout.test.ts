@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { registerModernCharts } from '../src/index';
 import { CHART_CATALOG } from '../apps/studio/catalog';
 import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
+import { extractChartConfigBlock, parseConfigObjectLiteral } from '../apps/studio/utils/code-sync';
 
 describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () => {
   beforeAll(() => {
@@ -33,6 +34,14 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     expect(bottomGrid!.children[1].classList.contains('event-inspector-card')).toBe(true);
     expect(bottomGrid!.children[1].querySelector('#detail-aria-readout')).not.toBeNull();
 
+    const displayCard = topGrid!.firstElementChild!;
+    const actions = displayCard.querySelector('.chart-display-actions')!;
+    const randomize = actions.querySelector<HTMLButtonElement>('#btn-editor-randomize-data')!;
+    const reset = actions.querySelector<HTMLButtonElement>('#btn-reset-config')!;
+    expect(actions.querySelector('#btn-copy-ai-context')).not.toBeNull();
+    expect(reset).not.toBeNull();
+    expect(bottomGrid!.querySelector('#btn-copy-ai-context, #btn-editor-randomize-data, #btn-reset-config')).toBeNull();
+
     // Clicking a heatmap cell populates both Latest Event and Recent Event Stream
     const cell = chartEl.shadowRoot?.querySelector(
       '[data-event-target="heatmapCell"]'
@@ -55,6 +64,20 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     clearBtn.click();
     expect(bottomGrid!.querySelectorAll('.event-inspector-row').length).toBe(0);
     expect(bottomGrid!.querySelector('.event-inspector-empty')).not.toBeNull();
+
+    const initialData = chartEl.data;
+    const editor = bottomGrid!.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    randomize.click();
+    random.mockRestore();
+    expect(displayCard.querySelector('mc-heatmap-chart')).toBe(chartEl);
+    expect(chartEl.data).not.toEqual(initialData);
+    const randomizedConfig = parseConfigObjectLiteral(extractChartConfigBlock(editor.value)!);
+    expect(randomizedConfig.data).toEqual(chartEl.data);
+
+    reset.click();
+    const resetConfig = parseConfigObjectLiteral(extractChartConfigBlock(editor.value)!);
+    expect(resetConfig.data).toEqual(initialData);
   });
 
   it('copies AI Context without mutating button text or shifting layout', async () => {

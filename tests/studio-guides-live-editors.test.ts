@@ -687,9 +687,7 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
       allAttributes: barEntry.specificAttributes,
       onMarkupEdited: (next) => {
         latestCfg = next;
-      },
-      onRandomizeData: () => {},
-      onResetDefault: () => {}
+      }
     });
     const ta = panel.element.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
     expect(ta.value).toContain("palette: 'shadcn'");

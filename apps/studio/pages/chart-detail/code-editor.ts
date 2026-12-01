@@ -21,24 +21,19 @@ export interface CodeEditorPanelHandle {
 }
 
 /**
- * Renders the bottom live two-way Web Component HTML Markup & `chart.config` editor,
- * including Randomize Data, Copy AI Context, and Reset Default buttons.
+ * Renders the two-way Web Component HTML Markup and `chart.config` editor.
  */
 export function createCodeEditorPanel(opts: {
   entry: ChartCatalogEntry;
   config: ChartConfig<any>;
   allAttributes: ChartAttributeSpec[];
   onMarkupEdited: (nextConfig: ChartConfig<any>) => void;
-  onRandomizeData: () => void;
-  onResetDefault: () => void;
 }): CodeEditorPanelHandle {
   const {
     entry,
     config,
     allAttributes,
-    onMarkupEdited,
-    onRandomizeData,
-    onResetDefault
+    onMarkupEdited
   } = opts;
 
   const editorCard = document.createElement('section');
@@ -52,20 +47,6 @@ export function createCodeEditorPanel(opts: {
           'More about Web Component HTML Markup',
           `Live-editable Web Component HTML markup. Edit attributes on <code>&lt;${escapeHtml(entry.tagName)}&gt;</code> or any field (including <code>data</code>) inside <code>chart.config</code> — changes reflect on the live chart immediately.`
         )}
-      </div>
-      <div class="code-editor-actions">
-        <span class="guide-copy-wrap">
-          <button type="button" id="btn-copy-ai-context" title="Copy LLM-ready chart context specification">
-            🤖 Copy AI Context
-          </button>
-          <span class="guide-copy-status" id="copy-ai-context-status" role="status"></span>
-        </span>
-        <button type="button" id="btn-editor-randomize-data" class="btn-primary">
-          🎲 Randomize Data
-        </button>
-        <button type="button" id="btn-reset-config">
-          ↺ Reset Default
-        </button>
       </div>
     </div>
 
@@ -148,46 +129,6 @@ export function createCodeEditorPanel(opts: {
     }
     lastSyncedTagAttrs = currentTagAttrs;
     onMarkupEdited(nextCfg);
-  });
-
-  editorCard
-    .querySelector('#btn-editor-randomize-data')
-    ?.addEventListener('click', onRandomizeData);
-
-  editorCard
-    .querySelector('#btn-reset-config')
-    ?.addEventListener('click', onResetDefault);
-
-  const copyAiContextBtn = editorCard.querySelector(
-    '#btn-copy-ai-context'
-  ) as HTMLButtonElement | null;
-  const copyAiContextStatus = editorCard.querySelector(
-    '#copy-ai-context-status'
-  ) as HTMLElement | null;
-  let copyAiContextTimer: ReturnType<typeof setTimeout> | null = null;
-  copyAiContextBtn?.addEventListener('click', async () => {
-    try {
-      const res = await fetch(`./charts/${entry.id}.md`);
-      const text = res.ok
-        ? await res.text()
-        : `# <${entry.tagName}>\n\nSubpath: modern-charts/${entry.id}\nDefault Layers: ${JSON.stringify(
-            entry.defaultLayers
-          )}`;
-      await navigator.clipboard.writeText(text);
-      if (copyAiContextTimer) clearTimeout(copyAiContextTimer);
-      copyAiContextBtn.setAttribute('data-copied', '');
-      if (copyAiContextStatus) {
-        copyAiContextStatus.textContent = '✓ Copied AI Context';
-      }
-      copyAiContextTimer = setTimeout(() => {
-        copyAiContextBtn.removeAttribute('data-copied');
-        if (copyAiContextStatus) {
-          copyAiContextStatus.textContent = '';
-        }
-      }, 1800);
-    } catch {
-      window.open(`./charts/${entry.id}.md`, '_blank', 'noopener,noreferrer');
-    }
   });
 
   wireSectionInfoTooltips(editorCard);
