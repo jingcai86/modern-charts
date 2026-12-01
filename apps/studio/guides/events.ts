@@ -11,70 +11,8 @@ import {
   createStandardEventsApiCard,
   createTargetCategoriesCard
 } from './events-reference';
+import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
-
-type EventsGuideTabId =
-  | 'overview'
-  | 'standard-api'
-  | 'special-api'
-  | 'config-events'
-  | 'on-api'
-  | 'dom-events';
-
-interface EventsTabSpec {
-  id: EventsGuideTabId;
-  group: 'reference' | 'use-cases';
-  label: string;
-  cards: HTMLElement[];
-}
-
-const EVENTS_TAB_STORAGE_KEY = 'modern-charts-studio-events-guide-tab';
-const VALID_EVENTS_TAB_IDS: readonly EventsGuideTabId[] = [
-  'overview',
-  'standard-api',
-  'special-api',
-  'config-events',
-  'on-api',
-  'dom-events'
-];
-
-function readStoredEventsTab(): EventsGuideTabId {
-  try {
-    const saved = localStorage.getItem(EVENTS_TAB_STORAGE_KEY);
-    if (saved === 'playground') return 'dom-events';
-    if (saved === 'wiring') return 'config-events';
-    if (saved && VALID_EVENTS_TAB_IDS.includes(saved as EventsGuideTabId)) {
-      return saved as EventsGuideTabId;
-    }
-  } catch {
-    // Use default tab when storage is unavailable
-  }
-  return 'overview';
-}
-
-function writeStoredEventsTab(tabId: EventsGuideTabId): void {
-  try {
-    localStorage.setItem(EVENTS_TAB_STORAGE_KEY, tabId);
-  } catch {
-    // Ignore storage failures in restricted contexts
-  }
-}
-
-function resizeChartsIn(container: ParentNode): void {
-  const trigger = () => {
-    for (const el of container.querySelectorAll<MCBaseChart<any>>(
-      'mc-bar-chart, mc-line-chart, mc-pie-chart, mc-scatter-chart, mc-heatmap-chart, mc-radar-chart, mc-gauge-chart, mc-sankey-chart, mc-treemap-chart, mc-sunburst-chart'
-    )) {
-      if (typeof el.resize === 'function') {
-        el.resize();
-      }
-    }
-  };
-  trigger();
-  if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(trigger);
-  }
-}
 
 function createEventLogger(
   logEl: HTMLElement,
@@ -547,7 +485,7 @@ export function renderEventsGuide(
     domPlayground.chart
   ];
 
-  const tabSpecs: EventsTabSpec[] = [
+  const tabSpecs: GuideTabSpec[] = [
     {
       id: 'overview',
       group: 'reference',
@@ -600,128 +538,11 @@ export function renderEventsGuide(
     }
   ];
 
-  const layout = document.createElement('div');
-  layout.className = 'layers-guide-layout';
-
-  const sidebar = document.createElement('aside');
-  sidebar.className = 'layers-sidebar';
-  sidebar.setAttribute('aria-label', 'Events topics');
-
-  const tablist = document.createElement('div');
-  tablist.className = 'layers-vtablist';
-  tablist.id = 'guide-events-tablist';
-  tablist.setAttribute('role', 'tablist');
-  tablist.setAttribute('aria-orientation', 'vertical');
-  tablist.setAttribute('focusgroup', 'tablist block nomemory');
-  tablist.setAttribute('aria-label', 'Events guide sections');
-
-  const tabpanels = document.createElement('div');
-  tabpanels.className = 'overview-tabpanels';
-  tabpanels.id = 'guide-events-tabpanels';
-
-  let activeTabId = readStoredEventsTab();
-
-  interface MountedEventsTab {
-    spec: EventsTabSpec;
-    btn: HTMLButtonElement;
-    panel: HTMLElement;
-  }
-  const tabEntries = new Map<EventsGuideTabId, MountedEventsTab>();
-
-  let lastGroup: EventsTabSpec['group'] | null = null;
-  for (const spec of tabSpecs) {
-    if (spec.group !== lastGroup) {
-      const groupLabel = document.createElement('span');
-      groupLabel.className =
-        lastGroup === null
-          ? 'layers-vtab-group-label'
-          : 'layers-vtab-group-label layers-vtab-group-label--spaced';
-      groupLabel.setAttribute('role', 'presentation');
-      groupLabel.textContent = spec.group === 'reference' ? 'Reference' : 'Use Cases';
-      tablist.append(groupLabel);
-      lastGroup = spec.group;
-    }
-
-    const isSelected = spec.id === activeTabId;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = `events-tab-${spec.id}`;
-    btn.className = 'layers-vtab';
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(isSelected));
-    btn.tabIndex = isSelected ? 0 : -1;
-    btn.toggleAttribute('focusgroupstart', isSelected);
-    btn.dataset.eventsTab = spec.id;
-    btn.textContent = spec.label;
-    tablist.append(btn);
-
-    const panel = document.createElement('div');
-    panel.className = 'overview-tabpanel';
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-labelledby', btn.id);
-    if (!isSelected) {
-      panel.setAttribute('hidden', 'until-found');
-    }
-
-    const body = document.createElement('div');
-    body.className = 'layers-tab-body';
-    body.append(...spec.cards);
-    panel.append(body);
-    tabpanels.append(panel);
-
-    tabEntries.set(spec.id, { spec, btn, panel });
-  }
-
-  const selectTab = (nextId: EventsGuideTabId) => {
-    if (!tabEntries.has(nextId)) return;
-    activeTabId = nextId;
-    writeStoredEventsTab(nextId);
-    for (const [id, entry] of tabEntries.entries()) {
-      const selected = id === nextId;
-      entry.btn.setAttribute('aria-selected', String(selected));
-      entry.btn.tabIndex = selected ? 0 : -1;
-      entry.btn.toggleAttribute('focusgroupstart', selected);
-      if (selected) {
-        entry.panel.removeAttribute('hidden');
-      } else {
-        entry.panel.setAttribute('hidden', 'until-found');
-      }
-    }
-    const active = tabEntries.get(nextId)!;
-    active.btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    resizeChartsIn(active.panel);
-  };
-
-  const orderedEntries = Array.from(tabEntries.values());
-  orderedEntries.forEach((entry, idx) => {
-    entry.btn.addEventListener('click', () => selectTab(entry.spec.id));
-    entry.btn.addEventListener('keydown', (e) => {
-      let targetIdx: number | null = null;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        targetIdx = (idx + 1) % orderedEntries.length;
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        targetIdx = (idx - 1 + orderedEntries.length) % orderedEntries.length;
-      } else if (e.key === 'Home') {
-        targetIdx = 0;
-      } else if (e.key === 'End') {
-        targetIdx = orderedEntries.length - 1;
-      }
-      if (targetIdx !== null) {
-        e.preventDefault();
-        const target = orderedEntries[targetIdx];
-        target.btn.focus();
-        selectTab(target.spec.id);
-      }
-    });
-    entry.panel.addEventListener('beforematch', () => {
-      selectTab(entry.spec.id);
-    });
+  appendGuideTabs(container, {
+    name: 'Events',
+    tabs: tabSpecs,
+    legacyIds: { playground: 'dom-events', wiring: 'config-events' }
   });
-
-  sidebar.append(tablist);
-  layout.append(sidebar, tabpanels);
-  container.append(layout);
 
   return mounted;
 }

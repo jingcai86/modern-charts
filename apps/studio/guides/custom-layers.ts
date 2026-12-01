@@ -20,69 +20,8 @@ import {
 } from './custom-layers-reference';
 import { appendLayerReplacementExample } from './custom-layers-replacement';
 import { appendHtmlLayerExample } from './custom-layers-stream';
+import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import { createLiveConfigEditor } from './shared';
-
-type LayersGuideTabId =
-  | 'overview'
-  | 'api'
-  | 'extend'
-  | 'replace'
-  | 'overlays'
-  | 'html-stream';
-
-interface LayersTabSpec {
-  id: LayersGuideTabId;
-  group: 'reference' | 'use-cases';
-  label: string;
-  cards: HTMLElement[];
-}
-
-const LAYERS_TAB_STORAGE_KEY = 'modern-charts-studio-layers-guide-tab';
-const VALID_LAYERS_TAB_IDS: readonly LayersGuideTabId[] = [
-  'overview',
-  'api',
-  'extend',
-  'replace',
-  'overlays',
-  'html-stream'
-];
-
-function readStoredLayersTab(): LayersGuideTabId {
-  try {
-    const saved = localStorage.getItem(LAYERS_TAB_STORAGE_KEY);
-    if (saved === 'reference') return 'overview';
-    if (saved && VALID_LAYERS_TAB_IDS.includes(saved as LayersGuideTabId)) {
-      return saved as LayersGuideTabId;
-    }
-  } catch {
-    // Use default tab when storage is unavailable
-  }
-  return 'overview';
-}
-
-function writeStoredLayersTab(tabId: LayersGuideTabId): void {
-  try {
-    localStorage.setItem(LAYERS_TAB_STORAGE_KEY, tabId);
-  } catch {
-    // Ignore storage failures in restricted contexts
-  }
-}
-
-function resizeChartsIn(container: ParentNode): void {
-  const trigger = () => {
-    for (const el of container.querySelectorAll<MCBaseChart<any>>(
-      'mc-bar-chart, mc-line-chart, mc-pie-chart, mc-scatter-chart, mc-heatmap-chart, mc-radar-chart, mc-gauge-chart, mc-sankey-chart, mc-treemap-chart, mc-sunburst-chart'
-    )) {
-      if (typeof el.resize === 'function') {
-        el.resize();
-      }
-    }
-  };
-  trigger();
-  if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(trigger);
-  }
-}
 
 function createOrderOverlayCard(
   themeMode: ThemeModePreference
@@ -400,7 +339,7 @@ export function renderCustomLayersGuide(
   mounted.push(appendHtmlLayerExample(htmlStreamHost, themeMode));
   const htmlStreamCard = htmlStreamHost.firstElementChild as HTMLElement;
 
-  const tabSpecs: LayersTabSpec[] = [
+  const tabSpecs: GuideTabSpec[] = [
     {
       id: 'overview',
       group: 'reference',
@@ -458,129 +397,11 @@ export function renderCustomLayersGuide(
     }
   ];
 
-  const layout = document.createElement('div');
-  layout.className = 'layers-guide-layout';
-
-  const sidebar = document.createElement('aside');
-  sidebar.className = 'layers-sidebar';
-  sidebar.setAttribute('aria-label', 'Layers topics');
-
-  const tablist = document.createElement('div');
-  tablist.className = 'layers-vtablist';
-  tablist.id = 'guide-layers-tablist';
-  tablist.setAttribute('role', 'tablist');
-  tablist.setAttribute('aria-orientation', 'vertical');
-  tablist.setAttribute('focusgroup', 'tablist block nomemory');
-  tablist.setAttribute('aria-label', 'Layers guide sections');
-
-  const tabpanels = document.createElement('div');
-  tabpanels.className = 'overview-tabpanels';
-  tabpanels.id = 'guide-layers-tabpanels';
-
-  let activeTabId = readStoredLayersTab();
-
-  interface MountedLayersTab {
-    spec: LayersTabSpec;
-    btn: HTMLButtonElement;
-    panel: HTMLElement;
-  }
-  const tabEntries = new Map<LayersGuideTabId, MountedLayersTab>();
-
-  let lastGroup: LayersTabSpec['group'] | null = null;
-  for (const spec of tabSpecs) {
-    if (spec.group !== lastGroup) {
-      const groupLabel = document.createElement('span');
-      groupLabel.className =
-        lastGroup === null
-          ? 'layers-vtab-group-label'
-          : 'layers-vtab-group-label layers-vtab-group-label--spaced';
-      groupLabel.setAttribute('role', 'presentation');
-      groupLabel.textContent = spec.group === 'reference' ? 'Reference' : 'Use Cases';
-      tablist.append(groupLabel);
-      lastGroup = spec.group;
-    }
-
-    const isSelected = spec.id === activeTabId;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = `layers-tab-${spec.id}`;
-    btn.className = 'layers-vtab';
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(isSelected));
-    btn.tabIndex = isSelected ? 0 : -1;
-    btn.toggleAttribute('focusgroupstart', isSelected);
-    btn.dataset.layersTab = spec.id;
-    btn.textContent = spec.label;
-    tablist.append(btn);
-
-    // Keep zero padding/margin/border on [role="tabpanel"] so hidden="until-found" leaves no empty strip.
-    const panel = document.createElement('div');
-    panel.className = 'overview-tabpanel';
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-labelledby', btn.id);
-    if (!isSelected) {
-      panel.setAttribute('hidden', 'until-found');
-    }
-
-    const body = document.createElement('div');
-    body.className = 'layers-tab-body';
-    body.append(...spec.cards);
-    panel.append(body);
-    tabpanels.append(panel);
-
-    tabEntries.set(spec.id, { spec, btn, panel });
-  }
-
-  const selectTab = (nextId: LayersGuideTabId) => {
-    if (!tabEntries.has(nextId)) return;
-    activeTabId = nextId;
-    writeStoredLayersTab(nextId);
-    for (const [id, entry] of tabEntries.entries()) {
-      const selected = id === nextId;
-      entry.btn.setAttribute('aria-selected', String(selected));
-      entry.btn.tabIndex = selected ? 0 : -1;
-      entry.btn.toggleAttribute('focusgroupstart', selected);
-      if (selected) {
-        entry.panel.removeAttribute('hidden');
-      } else {
-        entry.panel.setAttribute('hidden', 'until-found');
-      }
-    }
-    const active = tabEntries.get(nextId)!;
-    active.btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    resizeChartsIn(active.panel);
-  };
-
-  const orderedEntries = Array.from(tabEntries.values());
-  orderedEntries.forEach((entry, idx) => {
-    entry.btn.addEventListener('click', () => selectTab(entry.spec.id));
-    entry.btn.addEventListener('keydown', (e) => {
-      let targetIdx: number | null = null;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        targetIdx = (idx + 1) % orderedEntries.length;
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        targetIdx = (idx - 1 + orderedEntries.length) % orderedEntries.length;
-      } else if (e.key === 'Home') {
-        targetIdx = 0;
-      } else if (e.key === 'End') {
-        targetIdx = orderedEntries.length - 1;
-      }
-      if (targetIdx !== null) {
-        e.preventDefault();
-        const target = orderedEntries[targetIdx];
-        target.btn.focus();
-        selectTab(target.spec.id);
-      }
-    });
-    entry.panel.addEventListener('beforematch', () => {
-      selectTab(entry.spec.id);
-    });
+  appendGuideTabs(container, {
+    name: 'Layers',
+    tabs: tabSpecs,
+    legacyIds: { reference: 'overview' }
   });
-
-  sidebar.append(tablist);
-  layout.append(sidebar, tabpanels);
-  container.append(layout);
 
   return mounted;
 }

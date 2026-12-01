@@ -1,244 +1,157 @@
-interface StandardEventRow {
-  type: string;
-  handler: string;
-  domEvent: string;
-  trigger: string;
-}
+type StandardEventRow = [type: string, handler: string, trigger: string];
 
 const STANDARD_EVENTS: readonly StandardEventRow[] = [
-  {
-    type: 'click',
-    handler: 'onClick',
-    domEvent: 'mc-click / mc-&lt;category&gt;-click',
-    trigger: 'Primary pointer click on any chart target or empty canvas'
-  },
-  {
-    type: 'dblclick',
-    handler: 'onDoubleClick',
-    domEvent: 'mc-dblclick / mc-&lt;category&gt;-dblclick',
-    trigger: 'Double-click on any chart target or empty canvas'
-  },
-  {
-    type: 'contextmenu',
-    handler: 'onContextMenu',
-    domEvent: 'mc-contextmenu / mc-&lt;category&gt;-contextmenu',
-    trigger: 'Right-click / context menu trigger on a chart target or canvas'
-  },
-  {
-    type: 'pointerdown',
-    handler: 'onPointerDown',
-    domEvent: 'mc-pointerdown / mc-&lt;category&gt;-pointerdown',
-    trigger: 'Pointer button pressed down (mouse, touch, or pen)'
-  },
-  {
-    type: 'pointerup',
-    handler: 'onPointerUp',
-    domEvent: 'mc-pointerup / mc-&lt;category&gt;-pointerup',
-    trigger: 'Pointer button released on a chart target or canvas'
-  },
-  {
-    type: 'mouseenter',
-    handler: 'onMouseEnter',
-    domEvent: 'mc-mouseenter / mc-&lt;category&gt;-mouseenter',
-    trigger: 'Pointer enters a target (fires once on target change; no bubbling noise)'
-  },
-  {
-    type: 'mouseleave',
-    handler: 'onMouseLeave',
-    domEvent: 'mc-mouseleave / mc-&lt;category&gt;-mouseleave',
-    trigger: 'Pointer leaves a target or exits the chart SVG'
-  },
-  {
-    type: 'mouseover',
-    handler: 'onMouseOver',
-    domEvent: 'mc-mouseover / mc-&lt;category&gt;-mouseover',
-    trigger: 'Pointer moves onto a target (fires with target transition)'
-  },
-  {
-    type: 'mouseout',
-    handler: 'onMouseOut',
-    domEvent: 'mc-mouseout / mc-&lt;category&gt;-mouseout',
-    trigger: 'Pointer moves off a target'
-  },
-  {
-    type: 'mousemove',
-    handler: 'onMouseMove',
-    domEvent: 'mc-mousemove / mc-&lt;category&gt;-mousemove',
-    trigger: 'Continuous pointer movement across a target or canvas (includes chartX / chartY)'
-  },
-  {
-    type: 'focus',
-    handler: 'onFocus',
-    domEvent: 'mc-focus / mc-&lt;category&gt;-focus',
-    trigger: 'Keyboard focus lands on a focusable item, legend, or interactive label'
-  },
-  {
-    type: 'blur',
-    handler: 'onBlur',
-    domEvent: 'mc-blur / mc-&lt;category&gt;-blur',
-    trigger: 'Keyboard focus leaves a focused chart target'
-  },
-  {
-    type: 'keydown',
-    handler: 'onKeyDown',
-    domEvent: 'mc-keydown / mc-&lt;category&gt;-keydown',
-    trigger: 'Key pressed while focus is inside the chart (arrows, Enter, Space, Escape, etc.)'
-  }
+  ['click', 'onClick', 'Primary pointer click on any chart target or empty canvas'],
+  ['dblclick', 'onDoubleClick', 'Double-click on any chart target or empty canvas'],
+  ['contextmenu', 'onContextMenu', 'Right-click / context menu trigger on a chart target or canvas'],
+  ['pointerdown', 'onPointerDown', 'Pointer button pressed down (mouse, touch, or pen)'],
+  ['pointerup', 'onPointerUp', 'Pointer button released on a chart target or canvas'],
+  ['mouseenter', 'onMouseEnter', 'Pointer enters a target (fires once on target change; no bubbling noise)'],
+  ['mouseleave', 'onMouseLeave', 'Pointer leaves a target or exits the chart SVG'],
+  ['mouseover', 'onMouseOver', 'Pointer moves onto a target (fires with target transition)'],
+  ['mouseout', 'onMouseOut', 'Pointer moves off a target'],
+  ['mousemove', 'onMouseMove', 'Continuous pointer movement across a target or canvas (includes chartX / chartY)'],
+  ['focus', 'onFocus', 'Keyboard focus lands on a focusable item, legend, or interactive label'],
+  ['blur', 'onBlur', 'Keyboard focus leaves a focused chart target'],
+  ['keydown', 'onKeyDown', 'Key pressed while focus is inside the chart (arrows, Enter, Space, Escape, etc.)']
 ];
 
-interface ChartEventSupportRow {
-  chart: string;
-  tag: string;
-  itemTargets: string;
-  structuralTargets: string;
-  supportedEvents: string;
-}
+type ChartEventSupportRow = [chart: string, itemTargets: string, structuralTargets: string, supportedEvents: string];
+
+const CARTESIAN_TARGETS = '<code>axis</code> (X/Y line, ticks, titles), <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>';
+const SHARED_TARGETS = '<code>legend</code>, <code>title</code>, <code>canvas</code>';
 
 const CHART_EVENT_MATRIX: readonly ChartEventSupportRow[] = [
-  {
-    chart: 'Bar',
-    tag: 'mc-bar-chart',
-    itemTargets: '<code>barItem</code> (each bar)',
-    structuralTargets: '<code>axis</code> (X/Y line, ticks, titles), <code>legend</code>, <code>marker</code> (annotation pill), <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events on <code>barItem</code> (focusable, selectable, tooltips); pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Line',
-    tag: 'mc-line-chart',
-    itemTargets: '<code>linePoint</code> (points), <code>lineSeries</code> (paths/areas), <code>lineSlice</code> (hover slice bands)',
-    structuralTargets: '<code>axis</code> (X/Y line, ticks, titles), <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>linePoint</code>; pointer/click/hover on <code>lineSeries</code>, <code>lineSlice</code>, <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Pie',
-    tag: 'mc-pie-chart',
-    itemTargets: '<code>pieSlice</code> (each slice / donut arc)',
-    structuralTargets: '<code>label</code> (<code>arc-link</code> callout labels), <code>legend</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>pieSlice</code>; pointer/click/hover on <code>label</code>, <code>legend</code>, <code>title</code>, <code>canvas</code> (inner <code>arcLabels</code> pass hover through to <code>pieSlice</code>)'
-  },
-  {
-    chart: 'Scatter',
-    tag: 'mc-scatter-chart',
-    itemTargets: '<code>scatterPoint</code> (each symbol node)',
-    structuralTargets: '<code>axis</code> (X/Y line, ticks, titles), <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>scatterPoint</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Heatmap',
-    tag: 'mc-heatmap-chart',
-    itemTargets: '<code>heatmapCell</code> (each matrix cell)',
-    structuralTargets: '<code>axis</code> (row/col ticks &amp; titles), <code>legend</code> (continuous or discrete), <code>marker</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>heatmapCell</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Radar',
-    tag: 'mc-radar-chart',
-    itemTargets: '<code>radarDot</code> (vertex dots), <code>radarPolygon</code> (series polygons)',
-    structuralTargets: '<code>axis</code> (radial spoke labels), <code>legend</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>radarDot</code>; pointer/click/hover/tooltip on <code>radarPolygon</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Gauge',
-    tag: 'mc-gauge-chart',
-    itemTargets: '<code>gaugeArc</code> (value arc), <code>gaugeNeedle</code> (pointer needle)',
-    structuralTargets: '<code>axis</code> (major tick labels), <code>legend</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>gaugeArc</code>; pointer/click/hover/tooltip on <code>gaugeNeedle</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Sankey',
-    tag: 'mc-sankey-chart',
-    itemTargets: '<code>sankeyNode</code> (node rects), <code>sankeyLink</code> (flow ribbons)',
-    structuralTargets: '<code>legend</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on both <code>sankeyNode</code> and <code>sankeyLink</code>; pointer/click/hover on <code>legend</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Treemap',
-    tag: 'mc-treemap-chart',
-    itemTargets: '<code>treemapTile</code> (leaf tiles)',
-    structuralTargets: '<code>legend</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>treemapTile</code>; pointer/click/hover on <code>legend</code>, <code>title</code>, <code>canvas</code>'
-  },
-  {
-    chart: 'Sunburst',
-    tag: 'mc-sunburst-chart',
-    itemTargets: '<code>sunburstArc</code> (hierarchy wedges), <code>sunburstCenter</code> (center drill-up disc)',
-    structuralTargets: '<code>legend</code>, <code>title</code>, <code>canvas</code>',
-    supportedEvents: 'All 13 standard events + focus/selection/tooltip on <code>sunburstArc</code>; pointer/click/hover on <code>sunburstCenter</code> (triggers drill-up), <code>legend</code>, <code>title</code>, <code>canvas</code>'
-  }
+  [
+    'Bar',
+    '<code>barItem</code> (each bar)',
+    '<code>axis</code> (X/Y line, ticks, titles), <code>legend</code>, <code>marker</code> (annotation pill), <code>title</code>, <code>canvas</code>',
+    'All 13 standard events on <code>barItem</code> (focusable, selectable, tooltips); pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Line',
+    '<code>linePoint</code> (points), <code>lineSeries</code> (paths/areas), <code>lineSlice</code> (hover slice bands)',
+    CARTESIAN_TARGETS,
+    'All 13 standard events + focus/selection/tooltip on <code>linePoint</code>; pointer/click/hover on <code>lineSeries</code>, <code>lineSlice</code>, <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Pie',
+    '<code>pieSlice</code> (each slice / donut arc)',
+    '<code>label</code> (<code>arc-link</code> callout labels), <code>legend</code>, <code>title</code>, <code>canvas</code>',
+    'All 13 standard events + focus/selection/tooltip on <code>pieSlice</code>; pointer/click/hover on <code>label</code>, <code>legend</code>, <code>title</code>, <code>canvas</code> (inner <code>arcLabels</code> pass hover through to <code>pieSlice</code>)'
+  ],
+  [
+    'Scatter',
+    '<code>scatterPoint</code> (each symbol node)',
+    CARTESIAN_TARGETS,
+    'All 13 standard events + focus/selection/tooltip on <code>scatterPoint</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Heatmap',
+    '<code>heatmapCell</code> (each matrix cell)',
+    '<code>axis</code> (row/col ticks &amp; titles), <code>legend</code> (continuous or discrete), <code>marker</code>, <code>title</code>, <code>canvas</code>',
+    'All 13 standard events + focus/selection/tooltip on <code>heatmapCell</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Radar',
+    '<code>radarDot</code> (vertex dots), <code>radarPolygon</code> (series polygons)',
+    '<code>axis</code> (radial spoke labels), <code>legend</code>, <code>title</code>, <code>canvas</code>',
+    'All 13 standard events + focus/selection/tooltip on <code>radarDot</code>; pointer/click/hover/tooltip on <code>radarPolygon</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Gauge',
+    '<code>gaugeArc</code> (value arc), <code>gaugeNeedle</code> (pointer needle)',
+    '<code>axis</code> (major tick labels), <code>legend</code>, <code>title</code>, <code>canvas</code>',
+    'All 13 standard events + focus/selection/tooltip on <code>gaugeArc</code>; pointer/click/hover/tooltip on <code>gaugeNeedle</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Sankey',
+    '<code>sankeyNode</code> (node rects), <code>sankeyLink</code> (flow ribbons)',
+    SHARED_TARGETS,
+    'All 13 standard events + focus/selection/tooltip on both <code>sankeyNode</code> and <code>sankeyLink</code>; pointer/click/hover on <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Treemap',
+    '<code>treemapTile</code> (leaf tiles)',
+    SHARED_TARGETS,
+    'All 13 standard events + focus/selection/tooltip on <code>treemapTile</code>; pointer/click/hover on <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Sunburst',
+    '<code>sunburstArc</code> (hierarchy wedges), <code>sunburstCenter</code> (center drill-up disc)',
+    SHARED_TARGETS,
+    'All 13 standard events + focus/selection/tooltip on <code>sunburstArc</code>; pointer/click/hover on <code>sunburstCenter</code> (triggers drill-up), <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ]
 ];
 
-interface SpecialEventRow {
-  name: string;
-  chartsAndTargets: string;
-  payload: string;
-}
+type SpecialEventRow = [name: string, targets: string, payload: string];
 
 const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
-  {
-    name: '<code>mc-tooltip-show</code> / <code>mc-tooltip-hide</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong>: data items (<code>barItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>treemapTile</code>, <code>sunburstArc</code>), truncated labels, and marker annotations (Bar, Line, Scatter, Heatmap)',
-    payload: '<code>TooltipPayload</code> (<code>chartType</code>, <code>seriesId</code>, <code>category</code>, <code>value</code>, <code>datum</code>, <code>positionMode</code>, <code>source</code>, <code>clientX</code>, <code>clientY</code>)'
-  },
-  {
-    name: '<code>mc-legend-tooltip-show</code> / <code>mc-legend-tooltip-hide</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong>: series &amp; marker <code>legend</code> entries (and discrete/continuous legend on Heatmap)',
-    payload: '<code>TooltipPayload&lt;LegendItem&gt;</code> (<code>title</code>, <code>seriesId</code>, <code>color</code>, <code>datum</code>)'
-  },
-  {
-    name: '<code>mc-aria-focus</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong>: keyboard-focused items (<code>barItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>treemapTile</code>, <code>sunburstArc</code>)',
-    payload: '<code>{ item, label, description, chartType }</code>'
-  },
-  {
-    name: '<code>mc-item-activate</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong>: <code>Enter</code> / <code>Space</code> on any focused item target listed above',
-    payload: '<code>{ item, label, chartType }</code>'
-  },
-  {
-    name: '<code>mc-selection-change</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong> (when <code>features.selection: true</code> + <code>selectable</code>): pointer click, keyboard activation, or selection API on focusable item targets',
-    payload: '<code>SelectionChangeDetail</code> (<code>selectedIds</code>, <code>selectedItems</code>, <code>item?</code>, <code>action</code>, <code>mode</code>, <code>source</code>, <code>chartType</code>)'
-  },
-  {
-    name: '<code>mc-zoom</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong> (when <code>features.zoom: true</code>): wheel zoom, drag pan, or <code>+</code>/<code>−</code>/<code>Reset</code> controls',
-    payload: '<code>{ k, x, y }</code>'
-  },
-  {
-    name: '<code>mc-zoom-toggle</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong> (when <code>features.zoom: true</code>): zoom lock toggle button or <code>chart.toggleZoom()</code>',
-    payload: '<code>{ zoomable, chartType }</code>'
-  },
-  {
-    name: '<code>mc-brush</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong> (when <code>features.zoom: true</code> + brush zoom): drag-to-brush region selection',
-    payload: '<code>{ x0, y0, x1, y1, start, end, k, x, y }</code>'
-  },
-  {
-    name: '<code>mc-export</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong> (when <code>features.csvExport: true</code>): <code>chart.exportCsv()</code> (cancelable via <code>e.preventDefault()</code>)',
-    payload: '<code>CsvExportPayload</code> (<code>csv</code>, <code>filename</code>, <code>rows</code>, <code>columns</code>, <code>headers</code>, <code>chartType</code>, <code>mimeType</code>)'
-  },
-  {
-    name: '<code>mc-state-change</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong> (fires even if <code>features.chartState: false</code>): transitions between <code>ready</code>, <code>loading</code>, and <code>empty</code>',
-    payload: '<code>ChartStateChangeDetail</code> (<code>state</code>, <code>previousState</code>, <code>chartType</code>)'
-  },
-  {
-    name: '<code>mc-layer-rendered</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong>: each built-in or custom layer mounted on render or <code>streamLayers()</code>',
-    payload: '<code>{ layerName, index, total, chartType }</code>'
-  },
-  {
-    name: '<code>mc-layer-change</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong>: declarative sub-components (<code>&lt;mc-theme-layer&gt;</code>, <code>&lt;mc-label&gt;</code>, <code>&lt;mc-legend&gt;</code>, <code>&lt;mc-tooltip&gt;</code>, <code>&lt;mc-truncate&gt;</code>, <code>&lt;mc-animation-layer&gt;</code>, <code>&lt;mc-aria-layer&gt;</code>, <code>&lt;mc-def&gt;</code>; plus <code>&lt;mc-marker&gt;</code> on Bar, Line, Scatter, Heatmap)',
-    payload: 'Internal change notification bubbling to the parent chart host'
-  },
-  {
-    name: '<code>mc-event</code> / <code>mc-&lt;type&gt;</code> / <code>mc-&lt;category&gt;-&lt;type&gt;</code>',
-    chartsAndTargets: '<strong>All 10 charts</strong>: composed DOM mirror of every Unified Standard Event on any target in the chart-by-chart matrix',
-    payload: '<code>ChartEventPayload</code> (<code>type</code>, <code>target</code>, <code>category</code>, <code>data</code>, <code>element</code>, <code>chartX</code>, <code>chartY</code>)'
-  }
+  [
+    '<code>mc-tooltip-show</code> / <code>mc-tooltip-hide</code>',
+    ': data items (<code>barItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>treemapTile</code>, <code>sunburstArc</code>), truncated labels, and marker annotations (Bar, Line, Scatter, Heatmap)',
+    '<code>TooltipPayload</code> (<code>chartType</code>, <code>seriesId</code>, <code>category</code>, <code>value</code>, <code>datum</code>, <code>positionMode</code>, <code>source</code>, <code>clientX</code>, <code>clientY</code>)'
+  ],
+  [
+    '<code>mc-legend-tooltip-show</code> / <code>mc-legend-tooltip-hide</code>',
+    ': series &amp; marker <code>legend</code> entries (and discrete/continuous legend on Heatmap)',
+    '<code>TooltipPayload&lt;LegendItem&gt;</code> (<code>title</code>, <code>seriesId</code>, <code>color</code>, <code>datum</code>)'
+  ],
+  [
+    '<code>mc-aria-focus</code>',
+    ': keyboard-focused items (<code>barItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>treemapTile</code>, <code>sunburstArc</code>)',
+    '<code>{ item, label, description, chartType }</code>'
+  ],
+  [
+    '<code>mc-item-activate</code>',
+    ': <code>Enter</code> / <code>Space</code> on any focused item target listed above',
+    '<code>{ item, label, chartType }</code>'
+  ],
+  [
+    '<code>mc-selection-change</code>',
+    ' (when <code>features.selection: true</code> + <code>selectable</code>): pointer click, keyboard activation, or selection API on focusable item targets',
+    '<code>SelectionChangeDetail</code> (<code>selectedIds</code>, <code>selectedItems</code>, <code>item?</code>, <code>action</code>, <code>mode</code>, <code>source</code>, <code>chartType</code>)'
+  ],
+  [
+    '<code>mc-zoom</code>',
+    ' (when <code>features.zoom: true</code>): wheel zoom, drag pan, or <code>+</code>/<code>−</code>/<code>Reset</code> controls',
+    '<code>{ k, x, y }</code>'
+  ],
+  [
+    '<code>mc-zoom-toggle</code>',
+    ' (when <code>features.zoom: true</code>): zoom lock toggle button or <code>chart.toggleZoom()</code>',
+    '<code>{ zoomable, chartType }</code>'
+  ],
+  [
+    '<code>mc-brush</code>',
+    ' (when <code>features.zoom: true</code> + brush zoom): drag-to-brush region selection',
+    '<code>{ x0, y0, x1, y1, start, end, k, x, y }</code>'
+  ],
+  [
+    '<code>mc-export</code>',
+    ' (when <code>features.csvExport: true</code>): <code>chart.exportCsv()</code> (cancelable via <code>e.preventDefault()</code>)',
+    '<code>CsvExportPayload</code> (<code>csv</code>, <code>filename</code>, <code>rows</code>, <code>columns</code>, <code>headers</code>, <code>chartType</code>, <code>mimeType</code>)'
+  ],
+  [
+    '<code>mc-state-change</code>',
+    ' (fires even if <code>features.chartState: false</code>): transitions between <code>ready</code>, <code>loading</code>, and <code>empty</code>',
+    '<code>ChartStateChangeDetail</code> (<code>state</code>, <code>previousState</code>, <code>chartType</code>)'
+  ],
+  [
+    '<code>mc-layer-rendered</code>',
+    ': each built-in or custom layer mounted on render or <code>streamLayers()</code>',
+    '<code>{ layerName, index, total, chartType }</code>'
+  ],
+  [
+    '<code>mc-layer-change</code>',
+    ': declarative sub-components (<code>&lt;mc-theme-layer&gt;</code>, <code>&lt;mc-label&gt;</code>, <code>&lt;mc-legend&gt;</code>, <code>&lt;mc-tooltip&gt;</code>, <code>&lt;mc-truncate&gt;</code>, <code>&lt;mc-animation-layer&gt;</code>, <code>&lt;mc-aria-layer&gt;</code>, <code>&lt;mc-def&gt;</code>; plus <code>&lt;mc-marker&gt;</code> on Bar, Line, Scatter, Heatmap)',
+    'Internal change notification bubbling to the parent chart host'
+  ],
+  [
+    '<code>mc-event</code> / <code>mc-&lt;type&gt;</code> / <code>mc-&lt;category&gt;-&lt;type&gt;</code>',
+    ': composed DOM mirror of every Unified Standard Event on any target in the chart-by-chart matrix',
+    '<code>ChartEventPayload</code> (<code>type</code>, <code>target</code>, <code>category</code>, <code>data</code>, <code>element</code>, <code>chartX</code>, <code>chartY</code>)'
+  ]
 ];
 
 export function createEventsOverviewCard(): HTMLElement {
@@ -314,12 +227,12 @@ export function createStandardEventsApiCard(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   const rowsHtml = STANDARD_EVENTS.map(
-    (row) => `
+    ([type, handler, trigger]) => `
       <tr>
-        <th scope="row"><code>${row.type}</code></th>
-        <td><code>${row.handler}</code></td>
-        <td><code>${row.domEvent}</code></td>
-        <td>${row.trigger}</td>
+        <th scope="row"><code>${type}</code></th>
+        <td><code>${handler}</code></td>
+        <td><code>mc-${type} / mc-&lt;category&gt;-${type}</code></td>
+        <td>${trigger}</td>
       </tr>`
   ).join('');
 
@@ -353,12 +266,12 @@ export function createTargetCategoriesCard(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   const rowsHtml = CHART_EVENT_MATRIX.map(
-    (row) => `
+    ([chart, itemTargets, structuralTargets, supportedEvents]) => `
       <tr>
-        <th scope="row">${row.chart}<br><span translate="no" style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;${row.tag}&gt;</span></th>
-        <td>${row.itemTargets}</td>
-        <td>${row.structuralTargets}</td>
-        <td>${row.supportedEvents}</td>
+        <th scope="row">${chart}<br><span translate="no" style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;mc-${chart.toLowerCase()}-chart&gt;</span></th>
+        <td>${itemTargets}</td>
+        <td>${structuralTargets}</td>
+        <td>${supportedEvents}</td>
       </tr>`
   ).join('');
 
@@ -395,11 +308,11 @@ export function createSpecialEventsApiCard(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   const rowsHtml = SPECIAL_EVENTS.map(
-    (row) => `
+    ([name, targets, payload]) => `
       <tr>
-        <th scope="row">${row.name}</th>
-        <td>${row.chartsAndTargets}</td>
-        <td>${row.payload}</td>
+        <th scope="row">${name}</th>
+        <td><strong>All 10 charts</strong>${targets}</td>
+        <td>${payload}</td>
       </tr>`
   ).join('');
 
