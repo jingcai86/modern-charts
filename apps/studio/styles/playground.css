@@ -251,12 +251,34 @@
   gap: 6px;
 }
 
-.chart-animation-actions button {
-  padding-inline: 6px;
+.chart-action-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
-#btn-copy-ai-context {
-  white-space: nowrap;
+.chart-action-button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.chart-action-icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.chart-action-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.chart-action-tooltip {
+  padding: 6px 9px;
 }
 
 #btn-copy-ai-context[data-copied] {

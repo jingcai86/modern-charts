@@ -6,6 +6,7 @@ import { formatBootstrap, parseMarkupBootstrap, type BootstrapFeatures } from '.
 import { createCheckboxPicker } from './checkbox-picker';
 import { createLayerPicker } from './layer-picker';
 import {
+  renderChartActionButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -72,8 +73,19 @@ export function createCodeEditorPanel(opts: {
       </div>
       <div class="markup-pickers"></div>
       <div class="markup-actions">
-        <button type="button" id="btn-editor-randomize-data" class="btn-primary">🎲 Randomize Data</button>
-        <button type="button" id="btn-reset-config">↺ Reset Default</button>
+        ${renderChartActionButton({
+          id: 'btn-editor-randomize-data',
+          label: 'Randomize Data',
+          tooltip: 'Replace the chart data with randomized values',
+          icon: '🎲',
+          primary: true
+        })}
+        ${renderChartActionButton({
+          id: 'btn-reset-config',
+          label: 'Reset Default',
+          tooltip: 'Restore default chart settings and sample data',
+          icon: '↺'
+        })}
       </div>
     </div>
 

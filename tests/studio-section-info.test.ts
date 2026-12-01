@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  renderChartActionButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips,
 } from '../apps/studio/pages/chart-detail/section-info';
@@ -8,6 +9,41 @@ describe('Studio section info tooltips', () => {
   afterEach(() => {
     document.body.replaceChildren();
     vi.restoreAllMocks();
+  });
+
+  it('shows icon action tooltips immediately and dismisses them without intercepting the action', () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderChartActionButton({
+      id: 'copy-context-test',
+      label: 'Copy AI Context',
+      tooltip: 'Copy this chart’s AI context to the clipboard',
+      icon: '▣'
+    });
+    document.body.appendChild(container);
+    wireSectionInfoTooltips(container);
+    const action = container.querySelector('button')!;
+    const tooltip = container.querySelector('[role="tooltip"]')!;
+    const click = vi.fn();
+    container.addEventListener('click', click);
+
+    expect(action.getAttribute('aria-label')).toBe('Copy AI Context');
+    expect(action.getAttribute('aria-describedby')).toBe(tooltip.id);
+    expect(action.textContent?.trim()).toBe('▣');
+    expect(action.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(action.hasAttribute('title')).toBe(false);
+
+    action.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(tooltip.classList.contains('is-open')).toBe(true);
+    expect(action.hasAttribute('aria-expanded')).toBe(false);
+    action.click();
+    expect(click).toHaveBeenCalledOnce();
+    expect(tooltip.classList.contains('is-open')).toBe(false);
+
+    action.focus();
+    expect(tooltip.classList.contains('is-open')).toBe(true);
+    action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(tooltip.classList.contains('is-open')).toBe(false);
+    expect(document.activeElement).toBe(action);
   });
 
   it('keeps untrusted IDs and labels inside all attributes while preserving trusted help markup', () => {

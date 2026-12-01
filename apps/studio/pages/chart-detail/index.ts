@@ -24,6 +24,7 @@ import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import {
+  renderChartActionButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -66,15 +67,34 @@ export function renderChartDetailPage(
         )}
       </div>
       <div class="chart-animation-actions">
-        <button type="button" id="btn-detail-ai-stream" class="btn-primary">
-          ▶ Stream AI Layers
-        </button>
-        <button type="button" id="btn-detail-replay-anim">
-          ↻ Replay Animation
-        </button>
-        <button type="button" id="btn-copy-ai-context" title="Copy LLM-ready chart context specification">
-          🤖 Copy AI Context
-        </button>
+        ${renderChartActionButton({
+          id: 'btn-detail-ai-stream',
+          label: 'Stream AI Layers',
+          tooltip: 'Stream HTML layers for AI',
+          primary: true,
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+          </svg>`
+        })}
+        ${renderChartActionButton({
+          id: 'btn-detail-replay-anim',
+          label: 'Replay Animation',
+          tooltip: 'Replay the chart’s entrance animation',
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M7 5v14m10-14v14M3 10h4m-4 4h4m10-4h4m-4 4h4"/>
+            <path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>
+          </svg>`
+        })}
+        ${renderChartActionButton({
+          id: 'btn-copy-ai-context',
+          label: 'Copy AI Context',
+          tooltip: 'Copy this chart’s AI context to the clipboard',
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 12h8m-8 4h8"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+          </svg>`
+        })}
       </div>
       <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
     </div>

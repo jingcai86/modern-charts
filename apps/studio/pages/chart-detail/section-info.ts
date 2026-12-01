@@ -57,8 +57,10 @@ function getOpenInfoPopover(): HTMLElement | null {
 
 function setInfoOpen(trigger: HTMLButtonElement, popover: HTMLElement, isOpen: boolean): void {
   popover.classList.toggle('is-open', isOpen);
-  trigger.setAttribute('aria-expanded', String(isOpen));
-  trigger.classList.toggle('interest-source', isOpen);
+  if (trigger.hasAttribute('aria-expanded')) {
+    trigger.setAttribute('aria-expanded', String(isOpen));
+    trigger.classList.toggle('interest-source', isOpen);
+  }
   if (isOpen) {
     openInfoId = popover.id;
     positionInfoPopover(trigger, popover);
@@ -178,14 +180,42 @@ export function renderSectionInfoTooltip(
   `;
 }
 
+/** Renders an icon-only action. The icon is trusted SVG markup or a glyph. */
+export function renderChartActionButton({
+  id, label, tooltip, icon, primary = false
+}: {
+  id: string;
+  label: string;
+  tooltip: string;
+  icon: string;
+  primary?: boolean;
+}): string {
+  const safeId = escapeHtmlAttribute(id);
+  const tooltipId = `${safeId}-tooltip`;
+  return `
+    <button
+      type="button"
+      id="${safeId}"
+      class="chart-action-button${primary ? ' btn-primary' : ''}"
+      data-info-target="${tooltipId}"
+      aria-label="${escapeHtmlAttribute(label)}"
+      aria-describedby="${tooltipId}"
+    >
+      <span class="chart-action-icon" aria-hidden="true" translate="no">${icon}</span>
+    </button>
+    <div id="${tooltipId}" class="section-info-popover chart-action-tooltip" popover="hint" role="tooltip">
+      ${escapeHtml(tooltip)}
+    </div>
+  `;
+}
+
 /**
- * Wires hover, focus, click, and Escape dismissal for `.section-info-btn` triggers
- * inside `container` so tooltips show on hover/focus across all browsers.
+ * Wires instant hover and focus tooltips and their dismissal behavior.
  */
 export function wireSectionInfoTooltips(container: HTMLElement): void {
   ensureGlobalInfoListeners();
 
-  const buttons = container.querySelectorAll<HTMLButtonElement>('.section-info-btn');
+  const buttons = container.querySelectorAll<HTMLButtonElement>('button[data-info-target]');
   buttons.forEach((btn) => {
     if (btn.dataset.infoWired === 'true') return;
     btn.dataset.infoWired = 'true';
@@ -233,10 +263,14 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
     btn.addEventListener('mouseleave', scheduleHideInfo);
     btn.addEventListener('focus', showInfo);
     btn.addEventListener('blur', scheduleHideInfo);
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      showInfo();
-    });
+    if (btn.classList.contains('section-info-btn')) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showInfo();
+      });
+    } else {
+      btn.addEventListener('click', hideInfoImmediate);
+    }
     btn.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         hideInfoImmediate();
