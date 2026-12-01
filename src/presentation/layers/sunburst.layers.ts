@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { formatGroupedNumber } from '../../core/format';
 import { renderLegendLayer } from '../../core/scale-manager';
 import type { ChartRenderContext, HierarchyNode } from '../../core/types';
@@ -63,6 +64,7 @@ export function renderSunburstArcsLayer(
       group.setAttribute('transform', center);
       const path = renderSunburstArcItem(slice, initial ? ctx : withoutEntrance, model.interactiveDrilldown, onDrilldown);
       group.replaceChildren(path);
+      recordLayerItem(ctx, slice, path, group);
       const from = displayed.get(group) ?? collapseSlice(slice.geometry);
       if (!motion || (sunburstArcPath(from) === slice.pathD && !group.style.opacity)) {
         displayed.set(group, slice.geometry);
@@ -127,6 +129,7 @@ export function renderSunburstLabelsLayer(
         percentage: Math.round(arc.percentage)
       }
     });
+    recordLayerItem(ctx, arc, label, g);
     const transition = moving.get(arc);
     if (!label || !transition) return;
     const transform = label.getAttribute('transform') ?? '';
@@ -183,7 +186,7 @@ export function renderSunburstCenterLayer(
     ? `↩ ${model.activeRootName}`
     : `${model.activeRootName}\n${formatGroupedNumber(model.total, ctx.i18n)}`;
 
-  ctx.renderLabel(g, {
+  const centerLabel = ctx.renderLabel(g, {
     id: 'sunburst-center-label',
     text: title,
     x: 0,
@@ -202,6 +205,18 @@ export function renderSunburstCenterLayer(
   });
 
   ctx.layerGroup.appendChild(g);
+  recordLayerItem(
+    ctx,
+    {
+      activeRootName: model.activeRootName,
+      total: model.total,
+      isDrilledDown: model.isDrilledDown,
+      innerHole: model.innerHole,
+      label: centerLabel
+    },
+    circle,
+    g
+  );
 }
 
 export function renderSunburstLegendsLayer(

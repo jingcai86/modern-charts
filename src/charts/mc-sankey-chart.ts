@@ -3,6 +3,7 @@ import type {
   ChartMargin,
   ChartRenderContext,
   SankeyAlign,
+  SankeyChartLayerItems,
   SankeyData,
   SankeyFocusMode
 } from '../core/types';
@@ -21,7 +22,10 @@ import {
  * `<mc-sankey-chart>` Orchestrator Web Component.
  * Wires the pure `computeSankeyChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCSankeyChart extends MCBaseChart<SankeyData> {
+export class MCSankeyChart extends MCBaseChart<
+  SankeyData,
+  SankeyChartLayerItems
+> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'layout',

@@ -40,7 +40,7 @@ export function renderGuidePage(
   }
 
   switch (guideId) {
-    case 'custom-layers':
+    case 'layers':
       return renderCustomLayersGuide(body, themeMode);
     case 'themes':
       return renderThemesGuide(body, themeMode);

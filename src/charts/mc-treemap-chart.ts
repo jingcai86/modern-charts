@@ -3,6 +3,7 @@ import type {
   ChartMargin,
   ChartRenderContext,
   HierarchyNode,
+  TreemapChartLayerItems,
   TreemapColorBy,
   TreemapTileMethod
 } from '../core/types';
@@ -20,7 +21,10 @@ import {
  * `<mc-treemap-chart>` Orchestrator Web Component.
  * Wires the pure `computeTreemapChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCTreemapChart extends MCBaseChart<HierarchyNode> {
+export class MCTreemapChart extends MCBaseChart<
+  HierarchyNode,
+  TreemapChartLayerItems
+> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'tile',

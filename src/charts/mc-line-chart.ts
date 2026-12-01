@@ -6,6 +6,7 @@ import {
 import { allocateUniqueSvgId } from '../core/threshold-clip';
 import type {
   ChartRenderContext,
+  LineChartLayerItems,
   LineCrosshairType,
   LineSeries,
   LineStrokeStyle,
@@ -36,7 +37,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * (`renderLineAreasLayer`, `renderLinesLayer`, `renderLinePointsLayer`, `renderLinePointLabelsLayer`, `renderLineSlicesLayer`, `renderLineLegendsLayer`)
  * and smoothly interpolates lines, areas, and points across live/streaming data updates.
  */
-export class MCLineChart extends MCBaseChart<LineSeries[]> {
+export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'curve',

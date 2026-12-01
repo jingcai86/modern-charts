@@ -1,5 +1,5 @@
 export type GuideId =
-  | 'custom-layers'
+  | 'layers'
   | 'themes'
   | 'd3'
   | 'custom-labels'
@@ -29,12 +29,12 @@ export interface GuideMeta {
 
 export const GUIDES_CATALOG: GuideMeta[] = [
   {
-    id: 'custom-layers',
+    id: 'layers',
     title: 'Layers',
     shortLabel: 'Layers',
     icon: '🧩',
     summary:
-      'Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.'
+      'Control what a chart draws and in what order. Extend or replace built-in layers, add custom overlays, inspect every chart’s built-in layer keys, or stream declarative HTML layers as they arrive.'
   },
   {
     id: 'themes',
@@ -234,7 +234,7 @@ export function wireGuideGroupPersistence(
 }
 
 const GUIDE_GROUP_ORDER = [
-  ['integrations', 'Integrations & Extensions', ['custom-layers', 'ssr', 'd3']],
+  ['integrations', 'Integrations & Extensions', ['layers', 'd3', 'ssr']],
   ['colors-patterns-and-gradients', 'Colors, Patterns & Gradients', ['themes', 'patterns']],
   ['labels-and-layout', 'Labels & Layout', ['auto-size', 'custom-labels', 'truncation']],
   ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'chart-state', 'tooltips', 'events']],

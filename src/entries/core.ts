@@ -17,6 +17,7 @@ export * from '../core/pattern-engine';
 export * from '../core/legend-engine';
 export * from '../core/threshold-clip';
 export * from '../core/scale-manager';
+export { recordLayerItem } from '../core/chart-layers';
 export * from '../core/d3-context';
 export * from '../core/registry';
 export * from '../core/base-chart';

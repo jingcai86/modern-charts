@@ -19,7 +19,7 @@ import type { TooltipConfig, TooltipPositionMode } from '../components/mc-toolti
 import type { BarOuterLabelConfig } from '../presentation/layers/bar.layers.types';
 import type { AnimationConfig, MotionPresetName } from './animation-engine.types';
 import type { AriaConfig, AriaItemLabelAccessor } from './aria-engine.types';
-import type { LayerInput } from './chart-layers.types';
+import type { ChartLayerExtensions, LayerInput } from './chart-layers.types';
 import type { ChartMargin } from './chart-layout.types';
 import type { ViewConfig } from './chart-view-controller.types';
 import type { CsvExportOptions } from './csv-export.types';
@@ -49,7 +49,10 @@ import type { ChartPaletteName, ChartTheme, ThemeModePreference } from './theme.
  * `<mc-theme-layer>`, `<mc-scale-layer>`, `<mc-view-layer>`, `<mc-animation-layer>`,
  * `<mc-aria-layer>`, `<mc-marker-layer>`, `<mc-label>`, and the `layers` rendering pipeline.
  */
-export interface ChartConfig<TData = any> {
+export interface ChartConfig<
+  TData = any,
+  TLayers extends Record<string, any> = Record<string, any>
+> {
   /** Locale, time zone, text direction, and UI messages for this chart. */
   i18n?: ChartI18nConfig;
   data?: TData;
@@ -66,6 +69,12 @@ export interface ChartConfig<TData = any> {
 
   // Nivo-style layers list (built-in layer names or custom layer functions)
   layers?: LayerInput<TData>[];
+
+  /**
+   * Extends one or more named built-in layers in place while preserving layer order,
+   * keyed transitions, interactions, tooltips, and selection.
+   */
+  layerExtensions?: ChartLayerExtensions<TData, TLayers>;
 
   // Theme layer config
   theme?: Partial<ChartTheme>;

@@ -118,3 +118,117 @@
   text-transform: none;
   letter-spacing: normal;
 }
+
+/* Responsive semantic tables (sticky column + row headers, stacked cards < 600px) */
+.layers-table-wrap {
+  container-type: inline-size;
+  max-block-size: min(560px, 75vh);
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+
+.layers-table-wrap:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.layers-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.layers-table caption {
+  text-align: start;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.layers-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.layers-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-card);
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.layers-table tbody tr:last-child th,
+.layers-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@container (width < 600px) {
+  .layers-table,
+  .layers-table thead,
+  .layers-table tbody,
+  .layers-table tr,
+  .layers-table th,
+  .layers-table td {
+    display: block;
+  }
+
+  .layers-table thead {
+    display: none;
+  }
+
+  .layers-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .layers-table tbody tr {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-code);
+  }
+
+  .layers-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--bg-elevated);
+    white-space: normal;
+  }
+
+  .layers-table tbody td {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .layers-table tbody td::before {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-block-end: 4px;
+  }
+
+  .layers-table tbody td:nth-child(2)::before {
+    content: var(--label-2);
+  }
+
+  .layers-table tbody td:nth-child(3)::before {
+    content: var(--label-3);
+  }
+
+  .layers-table tbody td:nth-child(4)::before {
+    content: var(--label-4);
+  }
+}

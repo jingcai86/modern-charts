@@ -14,6 +14,7 @@ import { escapeHtml } from '../../utils/html';
 import { getByPath, setByPath } from '../../utils/object-path';
 import { createAttributeControl } from './attribute-control';
 import {
+  renderChartActionButton,
   renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
@@ -34,7 +35,7 @@ function stripInlineAnnotations(text: string, annotation: RegExp): string {
 }
 
 /**
- * Renders the collapsible attribute and config panel with search and scope filters.
+ * Renders the collapsible attribute and config panel with search.
  */
 export function createAttributePanel(opts: {
   entry: ChartCatalogEntry;
@@ -43,6 +44,7 @@ export function createAttributePanel(opts: {
   allAttributes: ChartAttributeSpec[];
   onConfigChanged: () => void;
   onResetDefault: () => void;
+  onRandomize?: () => void;
   onClearSelection?: () => void;
 }): AttributePanelHandle {
   const {
@@ -52,6 +54,7 @@ export function createAttributePanel(opts: {
     allAttributes,
     onConfigChanged,
     onResetDefault,
+    onRandomize,
     onClearSelection
   } = opts;
   type AttributeScope = 'specific' | 'common';
@@ -98,6 +101,13 @@ export function createAttributePanel(opts: {
         )}
       </div>
       <div class="attributes-header-actions">
+        ${renderChartActionButton({
+          id: 'btn-detail-randomize-data',
+          label: 'Randomize Data',
+          tooltip: 'Replace the chart data with randomized values',
+          icon: '🎲',
+          primary: true
+        })}
         ${renderResetDefaultButton('btn-reset-default-attrs')}
         <input
           type="text"
@@ -108,10 +118,6 @@ export function createAttributePanel(opts: {
           aria-controls="attributes-categories-grid"
         />
       </div>
-    </div>
-    <div class="attributes-scope-filter" role="group" aria-label="Attribute scope">
-      <button type="button" class="attr-scope-filter-button" data-scope="all" aria-pressed="true" aria-controls="attributes-categories-grid">All</button>
-      ${scopes.map((scope) => `<button type="button" class="attr-scope-filter-button" data-scope="${scope.id}" aria-pressed="false" aria-controls="attributes-categories-grid">${scope.label}</button>`).join('')}
     </div>
     <div class="attributes-accordion-list" id="attributes-categories-grid"></div>
   `;
@@ -396,10 +402,6 @@ export function createAttributePanel(opts: {
   const searchInput = attributesSection.querySelector(
     '#attr-search-input'
   ) as HTMLInputElement;
-  const scopeButtons = Array.from(attributesSection.querySelectorAll<HTMLButtonElement>(
-    '.attr-scope-filter-button'
-  ));
-  let activeScope: AttributeScope | 'all' = 'all';
   let beforeSearchOpen: Map<HTMLDetailsElement, boolean> | undefined;
 
   function filterAttributes(): void {
@@ -410,11 +412,10 @@ export function createAttributePanel(opts: {
     let hasMatches = false;
     cards.forEach((card) => {
       const rows = Array.from(card.querySelectorAll<HTMLElement>('.attr-row'));
-      const scopeMatches = activeScope === 'all' || card.dataset.scope === activeScope;
       let cardHasMatches = false;
       rows.forEach((row) => {
         const visible = conditionalRows.get(row)?.(config) ?? true;
-        let matches = scopeMatches && visible;
+        let matches = visible;
         if (matches && query) {
           const name = row.querySelector<HTMLElement>('.attr-config-path');
           const searchText = `${row.dataset.searchText} ${name?.textContent ?? ''} ${name?.title ?? ''}`.toLowerCase();
@@ -436,19 +437,16 @@ export function createAttributePanel(opts: {
       group.hidden = !Array.from(group.querySelectorAll<HTMLDetailsElement>('.attr-category-accordion'))
         .some((card) => !card.hidden);
     });
-    scopeButtons.forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.scope === activeScope));
-    });
     emptyState.hidden = hasMatches;
   }
 
-  scopeButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      activeScope = button.dataset.scope as typeof activeScope;
-      filterAttributes();
-    });
-  });
   searchInput.addEventListener('input', filterAttributes);
+
+  attributesSection
+    .querySelector('#btn-detail-randomize-data')
+    ?.addEventListener('click', () => {
+      onRandomize?.();
+    });
 
   attributesSection
     .querySelector('#btn-reset-default-attrs')

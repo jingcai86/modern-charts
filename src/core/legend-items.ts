@@ -1,3 +1,4 @@
+import { recordLayerItem } from './chart-layers';
 import { createChartI18n } from './i18n';
 import { computeLegendLayout } from './legend-layout';
 import type { ChartRenderContext, LegendItem, LegendType, ResolvedLegendConfig } from './types';
@@ -293,6 +294,7 @@ export function renderLegendItems(
     }
 
     legendG.appendChild(itemG);
+    recordLayerItem(ctx, item, itemG, legendG);
   });
 
   ctx.layerGroup.appendChild(legendG);

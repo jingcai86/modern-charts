@@ -1,7 +1,7 @@
 import type { GuideId } from '../guides/types';
 
 export const GUIDE_PREVIEW_SVGS: Record<GuideId | 'ai-context', string> = {
-  'custom-layers': `
+  layers: `
     <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
       <rect x="24" y="58" width="172" height="22" rx="6" fill="#6366f1" fill-opacity="0.22" stroke="#818cf8" stroke-width="1.5"/>
       <rect x="38" y="38" width="144" height="22" rx="6" fill="#06b6d4" fill-opacity="0.22" stroke="#22d3ee" stroke-width="1.5"/>

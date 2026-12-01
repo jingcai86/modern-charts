@@ -77,7 +77,7 @@ export function appendHtmlLayerExample(
   section.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 5: Stream Layers from HTML</h2>
+        <h2 class="panel-title">Stream Layers from HTML</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Start with a direct <code>&lt;mc-chart-layer&gt;</code> child and leave <code>chart.config.layers</code> unset.
           Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.

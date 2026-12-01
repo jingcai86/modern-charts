@@ -1,8 +1,8 @@
 import type { GuideId } from './types';
 
 export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
-  'custom-layers':
-    'Choose what a chart draws and how its layers stack. Compare two replacements for the built-in grid that share the same plot scales, one using a JavaScript callback and one using declarative HTML. Then see how an AI tool or server can stream named HTML elements into a chart that is already on the page.',
+  'layers':
+    'Explore every part of the layer pipeline one topic at a time: browse every chart’s built-in layer keys, extend built-in layers in place with typed items and marks, replace built-in layers with JavaScript or HTML, stack custom overlays, stream declarative HTML layers, and look up the full render context API.',
   'themes':
     'Choose chart colors independently of the light or dark theme. Compare the built-in palettes, generate a range of shades from one color, or make directional gradients for positive and negative values. The examples also show how to apply your own colors, typography, and surface styles in chart config or HTML.',
   'd3':

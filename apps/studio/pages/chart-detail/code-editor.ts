@@ -49,6 +49,10 @@ function validateColorRamp(compile: GuideCallbackCompiler): GuideCallbackCompile
   };
 }
 
+function hasOuterLabelsEnabled(cfg: ChartConfig<any>): boolean {
+  return cfg.outerLabels === true || (typeof cfg.outerLabels === 'object' && cfg.outerLabels?.enabled === true);
+}
+
 /**
  * Renders the two-way Web Component HTML Markup and `chart.config` editor.
  */
@@ -104,7 +108,7 @@ export function createCodeEditorPanel(opts: {
   const editorHelperDesc = editorCard.querySelector(
     '#editor-helper-desc'
   ) as HTMLElement;
-  const layerPicker = createLayerPicker(defaultLayers, onLayersChanged);
+  const layerPicker = createLayerPicker(defaultLayers, onLayersChanged, entry.id);
   let features = opts.features;
   const featurePicker = createCheckboxPicker(
     'detail-feature-picker',
@@ -168,7 +172,10 @@ export function createCodeEditorPanel(opts: {
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
-    layerPicker.sync(nextCfg.layers);
+    layerPicker.sync(nextCfg.layers, {
+      hasMarkers: Boolean(nextCfg.markers?.length),
+      hasOuterLabels: hasOuterLabelsEnabled(nextCfg)
+    });
     featurePicker.sync(feature => features[feature]);
     clearConfigError();
   };
@@ -242,6 +249,9 @@ export function createCodeEditorPanel(opts: {
         applyHtmlAttributeToConfig(nextCfg, attrName, attrVal, allAttributes);
       }
     }
+    if ('loading' in lastSyncedTagAttrs && !('loading' in currentTagAttrs)) {
+      delete nextCfg.loading;
+    }
     if (nextCfg.layers !== undefined && !Array.isArray(nextCfg.layers)) {
       showEditorError('layers must be an array');
       return;
@@ -254,7 +264,10 @@ export function createCodeEditorPanel(opts: {
       return;
     }
     lastSyncedTagAttrs = currentTagAttrs;
-    layerPicker.sync(nextCfg.layers);
+    layerPicker.sync(nextCfg.layers, {
+      hasMarkers: Boolean(nextCfg.markers?.length),
+      hasOuterLabels: hasOuterLabelsEnabled(nextCfg)
+    });
     if (nextFeatures) {
       features = nextFeatures;
       featurePicker.sync(feature => features[feature]);

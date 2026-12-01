@@ -22,7 +22,12 @@ import {
   resolveChartViewConfig
 } from './chart-config';
 import { resolveElementAnchor } from './tooltip-anchor';
-import { resolveChartLayers, type ResolvedChartLayer } from './chart-layers';
+import {
+  beginLayerItemCollection,
+  endLayerItemCollection,
+  resolveChartLayers,
+  type ResolvedChartLayer
+} from './chart-layers';
 import { resolveChartDimensions, resolveChartMargin } from './chart-layout';
 import { attachChartShadow } from './chart-shadow';
 import {
@@ -60,6 +65,8 @@ import type {
   AnimationConfig,
   AriaConfig,
   AriaItemDescriptor,
+  BuiltInLayerExtension,
+  BuiltInLayerExtensionContext,
   ChartConfig,
   ChartDimensions,
   ChartEventHandler,
@@ -68,6 +75,7 @@ import type {
   ChartEventTargetRegistration,
   ChartFeaturesConfig,
   ChartGradientConfig,
+  ChartLayerExtensions,
   ChartMargin,
   ChartRenderContext,
   ChartStateChangeDetail,
@@ -105,7 +113,10 @@ import type {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
+export abstract class MCBaseChart<
+  TData = any,
+  TLayers extends Record<string, any> = Record<string, any>
+> extends HTMLElementBase {
   static get baseObservedAttributes(): string[] {
     return [
       'config',
@@ -155,6 +166,10 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   #tooltipMoveHandler: ((e: MouseEvent) => void) | null = null;
   #tooltipVisible = { item: false, legend: false };
   #activeItemTooltipPayload: TooltipPayload | null = null;
+  #imperativeLayerExtensions = new Map<
+    string,
+    Set<BuiltInLayerExtension<TData, any>>
+  >();
 
   protected labelEngine = new LabelEngine();
   protected animationEngine = new AnimationEngine();
@@ -162,7 +177,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   protected markerEngine = new MarkerEngine();
   protected patternEngine = new PatternEngine();
 
-  protected _config: ChartConfig<TData> = {};
+  protected _config: ChartConfig<TData, TLayers> = {};
   protected _data: TData | null = null;
   protected _customLayers: LayerInput<TData>[] | null = null;
   protected _customTheme: Partial<ChartTheme> | null = null;
@@ -456,11 +471,19 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     return createChartI18n(this._config.i18n);
   }
 
-  get config(): ChartConfig<TData> {
+  get config(): ChartConfig<TData, TLayers> {
     return this._config;
   }
-  set config(val: ChartConfig<TData>) {
+  set config(val: ChartConfig<TData, TLayers>) {
     this.setConfig(val);
+  }
+
+  get layerExtensions(): ChartLayerExtensions<TData, TLayers> | undefined {
+    return this._config.layerExtensions;
+  }
+  set layerExtensions(val: ChartLayerExtensions<TData, TLayers> | undefined) {
+    this._config.layerExtensions = val;
+    this.#renderIfConnected();
   }
 
   get events(): ChartEventsConfig | undefined {
@@ -492,13 +515,20 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     this.eventEngine.off(eventName, handler);
   }
 
-  public setConfig(nextConfig: ChartConfig<TData>): void {
+  public setConfig(nextConfig: ChartConfig<TData, TLayers>): void {
+    const prevConfigLayers = this._config.layers;
+    const prevConfigLoading = this._config.loading;
     this._config = nextConfig ? { ...nextConfig } : {};
     if (this._config.data !== undefined) {
       this._data = this._config.data;
     }
     if (this._config.layers !== undefined) {
       this._customLayers = this._config.layers;
+    } else if (
+      prevConfigLayers !== undefined &&
+      this._customLayers === prevConfigLayers
+    ) {
+      this._customLayers = null;
     }
     if (this._config.markers !== undefined) {
       this._customMarkers = this._config.markers;
@@ -524,6 +554,8 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
       if (this._config.loading !== undefined) {
         if (this._config.loading) this.setAttribute('loading', '');
         else this.removeAttribute('loading');
+      } else if (prevConfigLoading) {
+        this.removeAttribute('loading');
       }
       this.#syncInternalSubComponentsFromConfig();
     } finally {
@@ -555,11 +587,11 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     );
   }
 
-  protected getOption<K extends keyof ChartConfig<TData>>(
+  protected getOption<K extends keyof ChartConfig<TData, TLayers>>(
     propKey: K,
     attrName?: string,
-    defaultValue?: ChartConfig<TData>[K]
-  ): ChartConfig<TData>[K] {
+    defaultValue?: ChartConfig<TData, TLayers>[K]
+  ): ChartConfig<TData, TLayers>[K] {
     if (this._config && this._config[propKey] !== undefined) {
       return this._config[propKey];
     }
@@ -1137,6 +1169,81 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     }
   }
 
+  /**
+   * Registers an extension callback that runs immediately after a named built-in layer
+   * renders, preserving built-in layer order, keyed transitions, interactions, tooltips,
+   * and selection. Returns a disposer function that removes the extension.
+   */
+  public extendLayer<K extends keyof TLayers & string>(
+    layerName: K,
+    extension: BuiltInLayerExtension<TData, TLayers[K]>
+  ): () => void;
+  public extendLayer(
+    layerName: string,
+    extension: BuiltInLayerExtension<TData, any>
+  ): () => void;
+  public extendLayer(
+    layerName: string,
+    extension: BuiltInLayerExtension<TData, any>
+  ): () => void {
+    let bucket = this.#imperativeLayerExtensions.get(layerName);
+    if (!bucket) {
+      bucket = new Set();
+      this.#imperativeLayerExtensions.set(layerName, bucket);
+    }
+    bucket.add(extension);
+    this.#renderIfConnected();
+    return () => {
+      const current = this.#imperativeLayerExtensions.get(layerName);
+      if (!current?.delete(extension)) return;
+      if (current.size === 0) {
+        this.#imperativeLayerExtensions.delete(layerName);
+      }
+      this.#renderIfConnected();
+    };
+  }
+
+  /**
+   * Removes imperatively registered built-in layer extensions for a specific layer,
+   * or for all layers when `layerName` is omitted.
+   */
+  public clearLayerExtensions(layerName?: string): void {
+    if (layerName === undefined) {
+      if (this.#imperativeLayerExtensions.size === 0) return;
+      this.#imperativeLayerExtensions.clear();
+      this.#renderIfConnected();
+      return;
+    }
+    if (!this.#imperativeLayerExtensions.delete(layerName)) return;
+    this.#renderIfConnected();
+  }
+
+  #resolveBuiltInLayerExtensions(
+    layerDef: ResolvedChartLayer<TData>
+  ): BuiltInLayerExtension<TData, any>[] {
+    const extensions: BuiltInLayerExtension<TData, any>[] = [];
+    const configured = this._config.layerExtensions?.[
+      layerDef.name as keyof TLayers
+    ];
+    if (typeof configured === 'function') {
+      extensions.push(configured);
+    } else if (Array.isArray(configured)) {
+      for (const fn of configured) {
+        if (typeof fn === 'function') extensions.push(fn);
+      }
+    }
+    if (typeof layerDef.element?.extension === 'function') {
+      extensions.push(layerDef.element.extension);
+    }
+    const imperative = this.#imperativeLayerExtensions.get(layerDef.name);
+    if (imperative) {
+      for (const fn of imperative) {
+        extensions.push(fn);
+      }
+    }
+    return extensions;
+  }
+
   public async streamLayers(
     layersToStream?: LayerInput<TData>[],
     intervalMs?: number
@@ -1313,11 +1420,17 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     return resolveChartLabelOverrides(this, this._config);
   }
 
+  protected get supportsMarkers(): boolean {
+    return this.defaultLayers.includes('markers');
+  }
+
   protected getResolvedLayerSequence(): ResolvedChartLayer<TData>[] {
     return resolveChartLayers(
       this,
       {
-        markers: (ctx) => this.markerEngine.renderMarkersLayer(ctx),
+        ...(this.supportsMarkers
+          ? { markers: (ctx: ChartRenderContext<TData>) => this.markerEngine.renderMarkersLayer(ctx) }
+          : {}),
         ...this.getLayerRenderers()
       },
       Boolean(this._customLayers || this._config.layers)
@@ -1651,7 +1764,11 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     };
 
     this.prepareContext(ctx);
-    if (ctx.markers.length === 0 && this.resolveMarkersConfig().length > 0) {
+    if (
+      this.supportsMarkers &&
+      ctx.markers.length === 0 &&
+      this.resolveMarkersConfig().length > 0
+    ) {
       this.setupMarkersAndThresholds(ctx);
     }
 
@@ -1713,7 +1830,30 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
 
       rootGroup.appendChild(layerG);
       ctx.layerGroup = layerG;
-      layerDef.render(ctx);
+      if (layerDef.builtIn) {
+        const extensions = this.#resolveBuiltInLayerExtensions(layerDef);
+        if (extensions.length > 0) {
+          beginLayerItemCollection(ctx);
+          let items;
+          try {
+            layerDef.render(ctx);
+          } finally {
+            items = endLayerItemCollection(ctx);
+          }
+          const extensionCtx: BuiltInLayerExtensionContext<TData, any> = {
+            ...ctx,
+            layerName: layerDef.name,
+            items
+          };
+          for (const extend of extensions) {
+            extend(extensionCtx);
+          }
+        } else {
+          layerDef.render(ctx);
+        }
+      } else {
+        layerDef.render(ctx);
+      }
 
       this._renderedLayerSet.add(layerDef.name);
 

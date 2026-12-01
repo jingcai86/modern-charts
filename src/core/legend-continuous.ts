@@ -1,3 +1,4 @@
+import { recordLayerItem } from './chart-layers';
 import { allocateUniqueSvgId } from './threshold-clip';
 import type { SequentialColorScale } from './color-schemes';
 import type { ChartRenderContext, ResolvedLegendConfig } from './types';
@@ -137,4 +138,15 @@ export function renderContinuousLegend(
   });
 
   ctx.layerGroup.appendChild(legendG);
+  recordLayerItem(
+    ctx,
+    {
+      id: 'continuous',
+      label: `${minVal}–${maxVal}`,
+      color: seqScale(maxVal),
+      value: `${minVal}–${maxVal}`
+    },
+    barRect,
+    legendG
+  );
 }

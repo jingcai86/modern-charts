@@ -1,4 +1,5 @@
 import { joinChartItems } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { physicalTextAnchor } from '../../core/i18n';
 import { formatGroupedNumber } from '../../core/format';
 import { renderLegendLayer } from '../../core/scale-manager';
@@ -99,6 +100,7 @@ export function renderTreemapTilesLayer(
       });
     }
     ctx.layerGroup.appendChild(rect);
+    recordLayerItem(ctx, { kind: 'parent' as const, ...parent }, rect, ctx.layerGroup);
   });
 
   // 3. Leaf tiles
@@ -120,6 +122,7 @@ export function renderTreemapTilesLayer(
         onDrilldown
       );
       renderRectangularItem(group, mark, leaf, motion);
+      recordLayerItem(ctx, { kind: 'leaf' as const, ...leaf }, mark, group);
     },
     retractRectangularItem
   );
@@ -135,7 +138,7 @@ export function renderTreemapLabelsLayer(
   if (!model.leavesOnly && model.parents.length > 0) {
     model.parents.forEach((parent, idx) => {
       if (parent.width < 44 || parent.headerHeight < 14) return;
-      ctx.renderLabel(ctx.layerGroup, {
+      const parentLabel = ctx.renderLabel(ctx.layerGroup, {
         id: `treemap-parent-label-${idx}`,
         text: `${parent.name} (${formatGroupedNumber(parent.value, ctx.i18n)})`,
         x: parent.x0 + 8,
@@ -154,6 +157,7 @@ export function renderTreemapLabelsLayer(
           value: parent.value
         }
       });
+      recordLayerItem(ctx, { kind: 'parent' as const, ...parent }, parentLabel, ctx.layerGroup);
     });
   }
 
@@ -188,6 +192,7 @@ export function renderTreemapLabelsLayer(
       }
     });
     bindRectangularItemLabel(leaf, label);
+    recordLayerItem(ctx, { kind: 'leaf' as const, ...leaf }, label, ctx.layerGroup);
   });
 }
 

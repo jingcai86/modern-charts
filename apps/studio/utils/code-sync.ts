@@ -123,6 +123,7 @@ export function generateWebComponentHtmlSnippet(
     `  aria-label="${config.ariaLabel ?? entry.title}"`,
     `  is-interactive="${config.isInteractive !== false}"`,
     `  is-focusable="${config.isFocusable !== false}"`,
+    ...(config.loading ? [`  loading="true"`] : []),
     `></${entry.tagName}>`,
     ``,
     `<!-- 2. Or configure everything via a single chart.config object -->`,
@@ -307,6 +308,9 @@ const STANDARD_HTML_ATTR_TO_CONFIG: Record<
   'aria-label': { path: 'ariaLabel', type: 'string' },
   'is-interactive': { path: 'isInteractive', type: 'boolean' },
   'is-focusable': { path: 'isFocusable', type: 'boolean' },
+  loading: { path: 'loading', type: 'boolean' },
+  'loading-text': { path: 'loadingText', type: 'string' },
+  'empty-text': { path: 'emptyText', type: 'string' },
   selectable: { path: 'selection.enabled', type: 'boolean' },
   'selection-mode': { path: 'selection.mode', type: 'string' }
 };

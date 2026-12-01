@@ -10,11 +10,13 @@ function runPreviewCallback(inputJson, makeCallback) {
   const svgNamespace = 'http://www.w3.org/2000/svg';
 
   class VirtualElement {
-    constructor(tag, namespace) {
+    constructor(tag, namespace, initialAttributes) {
       this.kind = 'node';
       this.tag = String(tag);
       this.namespace = namespace;
-      this.attributes = Object.create(null);
+      this.attributes = Object.assign(Object.create(null), initialAttributes ?? null);
+      this.writtenAttributes = Object.create(null);
+      this.removedAttributes = [];
       this.style = Object.create(null);
       this.children = [];
       this.events = [];
@@ -23,9 +25,19 @@ function runPreviewCallback(inputJson, makeCallback) {
       });
     }
 
-    setAttribute(name, value) { this.attributes[String(name)] = String(value); }
+    setAttribute(name, value) {
+      const key = String(name);
+      const val = String(value);
+      this.attributes[key] = val;
+      this.writtenAttributes[key] = val;
+    }
     getAttribute(name) { return this.attributes[name] ?? null; }
-    removeAttribute(name) { delete this.attributes[name]; }
+    removeAttribute(name) {
+      const key = String(name);
+      delete this.attributes[key];
+      delete this.writtenAttributes[key];
+      this.removedAttributes.push(key);
+    }
 
     set textContent(value) {
       this.children.length = 0;
@@ -118,11 +130,21 @@ function runPreviewCallback(inputJson, makeCallback) {
   const args = input.args;
   if (typeof input.defaultRenderIndex === 'number') args[input.defaultRenderIndex] = () => ({ kind: 'default' });
   let layerGroup;
+  let extensionItems;
   if (input.chart) {
     const index = input.chart === true ? 0 : input.chart.index;
     layerGroup = new VirtualElement('g', 'svg');
+    if (Array.isArray(input.chart.items)) {
+      extensionItems = input.chart.items.map((entry) => ({
+        index: entry.index,
+        item: entry.item,
+        mark: new VirtualElement(entry.markTag || 'g', 'svg', entry.markAttributes),
+        group: new VirtualElement('g', 'svg')
+      }));
+    }
     args[index] = {
       ...args[index], d3, layerGroup,
+      ...(extensionItems ? { items: extensionItems } : {}),
       xScale: input.chart.xScale === false ? undefined : (value) => rpc('xScale', value),
       yScale: input.chart.yScale === false ? undefined : (value) => rpc('yScale', value),
       renderLabel: (parent, descriptor) => parent.appendChild({ kind: 'label', descriptor }),
@@ -133,7 +155,8 @@ function runPreviewCallback(inputJson, makeCallback) {
 
   const callback = makeCallback(document, bindings);
   const value = callback(...args);
-  if (!input.event) return JSON.stringify({ value, layer: layerGroup, actions });
+  const itemPatches = extensionItems?.map(({ index, mark, group }) => ({ index, mark, group }));
+  if (!input.event) return JSON.stringify({ value, layer: layerGroup, items: itemPatches, actions });
 
   actions.length = 0;
   const match = listeners[input.event.index];

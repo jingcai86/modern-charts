@@ -6,6 +6,7 @@ import {
   renderCartesianGrid
 } from '../core/scale-manager';
 import type {
+  BarChartLayerItems,
   BarDatum,
   BarNegativeLabelPosition,
   BarOuterLabelConfig,
@@ -41,7 +42,7 @@ interface CategoryTick {
  * (`renderBarsLayer`, `renderBarLabelsLayer`, `renderBarOuterLabelsLayer`,
  * `renderBarLegendsLayer`, `renderCartesianGrid`, `renderCartesianAxes`).
  */
-export class MCBarChart extends MCBaseChart<BarDatum[]> {
+export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'keys',
@@ -313,6 +314,14 @@ export class MCBarChart extends MCBaseChart<BarDatum[]> {
     string,
     (ctx: ChartRenderContext<BarDatum[]>) => void
   > {
+    const hasExplicitLayers = Boolean(
+      this._customLayers ||
+      this._config.layers ||
+      this.hasAttribute('layers') ||
+      Array.from(this.children).some(
+        (el) => el.tagName.toLowerCase() === 'mc-chart-layer'
+      )
+    );
     const hasExplicitOuterLayer = this.layers.some((l) => l === 'outerLabels');
     return {
       grid: (ctx) =>
@@ -336,7 +345,8 @@ export class MCBarChart extends MCBaseChart<BarDatum[]> {
       },
       labels: (ctx) =>
         renderBarLabelsLayer(ctx.state.model as BarChartModel, ctx, {
-          includeOuterLabels: !hasExplicitOuterLayer
+          includeOuterLabels: !hasExplicitLayers,
+          avoidOuterLabelCollision: !hasExplicitLayers || hasExplicitOuterLayer
         }),
       outerLabels: (ctx) =>
         renderBarOuterLabelsLayer(ctx.state.model as BarChartModel, ctx),

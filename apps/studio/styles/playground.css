@@ -243,7 +243,18 @@
 }
 
 .chart-display-actions {
+  gap: 8px;
+}
+
+.chart-action-group {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+}
+
+.chart-action-group + .chart-action-group {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--border-subtle);
 }
 
 .chart-action-button {
@@ -255,6 +266,36 @@
   padding: 0;
   font-size: 1.1rem;
   line-height: 1;
+}
+
+.chart-action-button[aria-pressed="true"] {
+  background: var(--pill-purple-bg);
+  border-color: var(--pill-purple-fg);
+  color: var(--pill-purple-fg);
+}
+
+.chart-action-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chart-action-button[data-quick-action="loading"][aria-pressed="true"] .chart-action-icon svg {
+    animation: chart-action-loading-spin 1s linear infinite;
+  }
+}
+
+@keyframes chart-action-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (forced-colors: active) {
+  .chart-action-button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
 }
 
 .chart-action-button:focus-visible {

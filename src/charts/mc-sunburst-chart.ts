@@ -3,6 +3,7 @@ import type {
   ChartMargin,
   ChartRenderContext,
   HierarchyNode,
+  SunburstChartLayerItems,
   SunburstFocusMode,
   SunburstLabelOrientation,
   SunburstSortOrder
@@ -22,7 +23,10 @@ import {
  * `<mc-sunburst-chart>` Orchestrator Web Component.
  * Wires the pure `computeSunburstChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCSunburstChart extends MCBaseChart<HierarchyNode> {
+export class MCSunburstChart extends MCBaseChart<
+  HierarchyNode,
+  SunburstChartLayerItems
+> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'corner-radius',

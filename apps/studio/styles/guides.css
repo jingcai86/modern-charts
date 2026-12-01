@@ -282,3 +282,190 @@
 .auto-size-example[open] summary {
   margin-bottom: 8px;
 }
+
+/* ============================================================================
+   LAYERS GUIDE — LEFT-RAIL VERTICAL TABS
+   ============================================================================ */
+.layers-guide-layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.layers-sidebar {
+  position: sticky;
+  inset-block-start: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px 10px;
+  box-shadow: var(--card-shadow);
+  min-inline-size: 0;
+}
+
+.layers-vtablist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.layers-vtab-group-label {
+  padding: 6px 12px 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.layers-vtab-group-label--spaced {
+  margin-block-start: 10px;
+  padding-block-start: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.layers-vtab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  padding: 9px 12px 9px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.layers-vtab:hover {
+  color: var(--text-main);
+  background: var(--bg-elevated);
+}
+
+.layers-vtab:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.layers-vtab[aria-selected="true"] {
+  color: var(--text-main);
+  background: var(--pill-purple-bg);
+}
+
+/* Shape indicator via border (not color/box-shadow alone) for forced-colors support */
+.layers-vtab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  border-inline-start: 3px solid var(--pill-purple-fg);
+}
+
+.layers-tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+@media (max-width: 900px) {
+  .layers-guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .layers-sidebar {
+    position: static;
+    padding: 4px 6px 0;
+    border-radius: 12px;
+  }
+
+  .layers-vtablist {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .layers-vtablist::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .layers-vtab-group-label {
+    display: none;
+  }
+
+  .layers-vtab {
+    flex: none;
+    inline-size: auto;
+    border-radius: 8px 8px 0 0;
+    padding: 9px 14px 11px;
+  }
+
+  .layers-vtab[aria-selected="true"] {
+    background: transparent;
+  }
+
+  .layers-vtab[aria-selected="true"]::before {
+    inset: auto 0 0;
+    border-inline-start: 0;
+    border-block-end: 3px solid var(--pill-purple-fg);
+  }
+}
+
+.layers-key-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.layers-key-chip {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg-code);
+  color: var(--pill-cyan-fg);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.layers-key-chip--optional {
+  background: var(--pill-purple-bg);
+  color: var(--pill-purple-fg);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+.layers-note-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.layers-note-list code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-code);
+  color: var(--pill-cyan-fg);
+  border: 1px solid var(--border-subtle);
+}

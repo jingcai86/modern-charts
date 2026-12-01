@@ -17,10 +17,14 @@ export function renderD3Guide(
   introCard.innerHTML = `
     <h2 class="panel-title">Direct Access to D3 via <code>ctx.d3</code></h2>
     <p class="guide-prose">
-      <code>modern-charts</code> is built directly on top of <strong>D3 v7</strong> and hands you the live
-      <code>d3</code> namespace on every custom layer's render context (<code>ctx.d3</code>), along with
-      the chart's already-computed <code>ctx.xScale</code>, <code>ctx.yScale</code>, <code>ctx.colorScale</code>,
+      <code>modern-charts</code> bundles <strong>D3 v7 (<code>d3 ^7.9.0</code>)</strong> — see the
+      <a href="https://d3js.org/api" target="_blank" rel="noopener noreferrer">official D3 API Reference</a> —
+      and exposes a curated chart-focused <code>ctx.d3</code> namespace on every custom layer and built-in layer extension
+      (selections, shapes &amp; curves, scales, hierarchies, statistics/arrays, and <code>d3.format</code>), alongside
+      the chart’s computed <code>ctx.xScale</code>, <code>ctx.yScale</code>, <code>ctx.colorScale</code>,
       <code>ctx.layerGroup</code>, and tooltip helpers (<code>ctx.showTooltip</code> / <code>ctx.hideTooltip</code>).
+      If a custom layer needs additional D3 modules such as <code>d3-geo</code> or <code>d3-force</code>, call
+      <code>registerChartD3(d3)</code> with the full <code>d3</code> package.
       Edit the live <code>chart.config</code> editors below to watch the D3 overlays recompute immediately from your updated data.
     </p>
   `;

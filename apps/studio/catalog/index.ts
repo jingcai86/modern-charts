@@ -20,8 +20,8 @@ export * from './types';
 export * from './shared-attributes';
 
 export const CHART_CATALOG: ChartCatalogEntry[] = [
-  LINE_CHART_ENTRY,
   BAR_CHART_ENTRY,
+  LINE_CHART_ENTRY,
   PIE_CHART_ENTRY,
   HEATMAP_CHART_ENTRY,
   RADAR_CHART_ENTRY,

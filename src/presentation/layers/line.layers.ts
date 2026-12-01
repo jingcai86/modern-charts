@@ -1,8 +1,9 @@
+import { recordLayerItem } from '../../core/chart-layers';
 import { formatDisplayValue } from '../../core/format';
 import { renderLegendLayer } from '../../core/scale-manager';
 import { resolveChartPointAnchor } from '../../core/tooltip-anchor';
 import type { ChartRenderContext, LineSeries } from '../../core/types';
-import type { LineChartModel } from '../../models/line.model';
+import type { ComputedLinePointModel, LineChartModel } from '../../models/line.model';
 import {
   renderLineAreaItem,
   renderLinePathItem,
@@ -30,7 +31,10 @@ export function renderLineAreasLayer(
   }
   model.series.forEach((s) => {
     const areaPath = renderLineAreaItem(s, ctx, defs);
-    if (areaPath) ctx.layerGroup.appendChild(areaPath);
+    if (areaPath) {
+      ctx.layerGroup.appendChild(areaPath);
+      recordLayerItem(ctx, s, areaPath, ctx.layerGroup);
+    }
   });
 }
 
@@ -44,7 +48,10 @@ export function renderLinesLayer(
 ): void {
   model.series.forEach((s) => {
     const linePath = renderLinePathItem(s, ctx, defs);
-    if (linePath) ctx.layerGroup.appendChild(linePath);
+    if (linePath) {
+      ctx.layerGroup.appendChild(linePath);
+      recordLayerItem(ctx, s, linePath, ctx.layerGroup);
+    }
   });
 }
 
@@ -60,6 +67,7 @@ export function renderLinePointsLayer(
       if (pt.defined === false || pt.radius <= 0) return;
       const circle = renderLinePointItem(pt, ctx);
       ctx.layerGroup.appendChild(circle);
+      recordLayerItem(ctx, pt, circle, ctx.layerGroup);
     });
   });
 }
@@ -77,7 +85,7 @@ export function renderLinePointLabelsLayer(
   model.series.forEach((s) => {
     s.points.forEach((pt) => {
       if (pt.defined === false) return;
-      ctx.renderLabel(ctx.layerGroup, {
+      const label = ctx.renderLabel(ctx.layerGroup, {
         id: `point-label-${s.id}-${pt.pointIndex}`,
         text: pt.raw.label !== undefined ? pt.label : ctx.i18n.formatNumber(pt.yValue, { useGrouping: false }),
         x: pt.px,
@@ -97,6 +105,7 @@ export function renderLinePointLabelsLayer(
           isUnderThreshold: pt.threshold.isUnderThreshold
         }
       });
+      recordLayerItem(ctx, pt, label, ctx.layerGroup);
     });
   });
 }
@@ -254,6 +263,22 @@ export function renderLineSlicesLayer(
     });
 
     ctx.layerGroup.appendChild(sliceRect);
+    const sliceModelPoints = model.series
+      .map((s) => s.points[idx])
+      .filter((p): p is ComputedLinePointModel => Boolean(p));
+    recordLayerItem(
+      ctx,
+      {
+        index: idx,
+        xValue: pt.xValue,
+        px: pt.px,
+        left: sliceLeft,
+        width: sliceWidth,
+        points: sliceModelPoints
+      },
+      sliceRect,
+      ctx.layerGroup
+    );
   });
 }
 

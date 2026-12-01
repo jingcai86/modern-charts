@@ -7,6 +7,7 @@ import {
 import type {
   ChartRenderContext,
   ScaleConfig,
+  ScatterChartLayerItems,
   ScatterSeries,
   ScatterSymbolType
 } from '../core/types';
@@ -25,7 +26,10 @@ import {
  * `<mc-scatter-chart>` Orchestrator Web Component.
  * Wires the pure `computeScatterChartModel` Model Layer with the dumb presentation layers.
  */
-export class MCScatterChart extends MCBaseChart<ScatterSeries[]> {
+export class MCScatterChart extends MCBaseChart<
+  ScatterSeries[],
+  ScatterChartLayerItems
+> {
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'min-node-size',

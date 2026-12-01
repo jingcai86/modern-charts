@@ -1,84 +1,318 @@
 import { getGlobalPalette } from '../state/theme';
-import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
-import { createLiveConfigEditor } from './shared';
+import type {
+  ChartEventPayload,
+  MCBaseChart,
+  ThemeModePreference
+} from '../../../src/index';
+import {
+  createEventPayloadCard,
+  createEventsOverviewCard,
+  createSpecialEventsApiCard,
+  createStandardEventsApiCard,
+  createTargetCategoriesCard
+} from './events-reference';
+import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
+import { createCodeBlock, createLiveConfigEditor } from './shared';
 
-export function renderEventsGuide(
-  container: HTMLElement,
+function createEventLogger(
+  logEl: HTMLElement,
+  clearBtn: HTMLButtonElement
+): (name: string, summary: string) => void {
+  const entries: string[] = [];
+
+  clearBtn.addEventListener('click', () => {
+    entries.length = 0;
+    logEl.removeAttribute('translate');
+    logEl.textContent = 'Log cleared. Interact with the chart to record events...';
+  });
+
+  return (name: string, summary: string) => {
+    const ts = new Date().toLocaleTimeString([], {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    entries.unshift(`[${ts}] ${name} — ${summary}`);
+    if (entries.length > 25) entries.pop();
+    logEl.setAttribute('translate', 'no');
+    logEl.textContent = entries.join('\n');
+  };
+}
+
+function summarizeEventData(data: any): string {
+  if (data === undefined) return 'undefined';
+  return JSON.stringify(
+    data.label ?? data.id ?? data.category ?? data.value ?? data.text ?? 'ok'
+  );
+}
+
+/**
+ * Use Case 1: Wiring events declaratively via `chart.config` (`on*` shorthands + `config.events`).
+ */
+function createConfigEventsPlaygroundCard(
   themeMode: ThemeModePreference
-): MCBaseChart<any>[] {
-  const mounted: MCBaseChart<any>[] = [];
-
-  // Intro & Event Taxonomy
-  const intro = document.createElement('section');
-  intro.className = 'panel-card guide-section';
-  intro.innerHTML = `
-    <h2 class="panel-title">Chart Events &amp; Interaction Lifecycle</h2>
-    <p class="guide-prose">
-      Every <code>modern-charts</code> Web Component dispatches standard, composed DOM <code>CustomEvent</code>s
-      (<code>bubbles: true, composed: true</code>) that cross Shadow DOM boundaries cleanly so you can listen via
-      <code>chart.addEventListener(...)</code> in Vanilla JS, React, Vue, Angular, or Svelte.
-    </p>
-    <div class="guide-table-wrap">
-      <table class="guide-table">
-        <thead>
-          <tr>
-            <th>Event Name</th>
-            <th>Emitting Target</th>
-            <th><code>event.detail</code> Payload</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>mc-tooltip-show</code> / <code>mc-tooltip-hide</code></td>
-            <td>Data items, labels with full-text tooltips, marker annotations</td>
-            <td><code>TooltipPayload</code> (<code>chartType</code>, <code>seriesId</code>, <code>category</code>, <code>value</code>, <code>datum</code>, <code>positionMode</code>, <code>source</code>, <code>clientX</code>, <code>clientY</code>)</td>
-          </tr>
-          <tr>
-            <td><code>mc-legend-tooltip-show</code> / <code>mc-legend-tooltip-hide</code></td>
-            <td>Legend entries (series &amp; marker legends)</td>
-            <td><code>TooltipPayload&lt;LegendItem&gt;</code> (<code>title</code>, <code>seriesId</code>, <code>color</code>, <code>datum</code>)</td>
-          </tr>
-          <tr>
-            <td><code>mc-aria-focus</code></td>
-            <td>Keyboard-focused chart items (<code>Tab</code> / Arrow keys)</td>
-            <td><code>{ item, label, description, chartType }</code></td>
-          </tr>
-          <tr>
-            <td><code>mc-item-activate</code></td>
-            <td>Keyboard activation (<code>Enter</code> / <code>Space</code>) on focused item</td>
-            <td><code>{ item, label, chartType }</code></td>
-          </tr>
-          <tr>
-            <td><code>mc-zoom</code></td>
-            <td>Pan/zoom viewport (<code>wheel</code>, drag, or <code>+</code>/<code>−</code>/<code>Reset</code> controls)</td>
-            <td><code>{ k, x, y }</code></td>
-          </tr>
-          <tr>
-            <td><code>mc-layer-rendered</code></td>
-            <td>Each layer mounted during render or AI progressive streaming</td>
-            <td><code>{ layerName, index, total, chartType }</code></td>
-          </tr>
-          <tr>
-            <td><code>mc-event</code> / <code>mc-&lt;type&gt;</code> / <code>mc-&lt;target&gt;-&lt;type&gt;</code></td>
-            <td>Unified Event System (#49): items, axes, legends, markers, titles, and empty canvas (<code>data: undefined</code>)</td>
-            <td><code>ChartEventPayload</code> (<code>type</code>, <code>target</code>, <code>category</code>, <code>data</code>, <code>element</code>, <code>chartX</code>, <code>chartY</code>)</td>
-          </tr>
-        </tbody>
-      </table>
+): { card: HTMLElement; chart: MCBaseChart<any> } {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Wiring Events in <code>chart.config</code> (<code>on*</code> &amp; <code>config.events</code>)</h2>
+        <p class="guide-prose" style="margin:4px 0 0;">
+          Attach camelCase handlers directly inside <code>chart.config</code> — either top-level (such as <code>onClick</code>, <code>onKeyDown</code>)
+          or scoped by category under <code>config.events</code> (<code>item</code>, <code>axis</code>, <code>legend</code>, <code>canvas</code>).
+          Hover bars, click bars/axes/legends/background, or Tab-focus a bar and press a key.
+        </p>
+      </div>
+      <div class="guide-controls-row">
+        <button type="button" id="btn-clear-config-event-log">Clear Log</button>
+      </div>
+    </div>
+    <div class="guide-example-grid">
+      <div class="guide-chart-stage" id="guide-events-config-chart"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
+        <div class="inspector-box" style="flex:1;min-height:240px;max-height:360px;overflow-y:auto;">
+          <p class="inspector-title">Event Stream (via <code>chart.config</code>):</p>
+          <div id="guide-events-config-log" class="inspector-readout" style="display:flex;flex-direction:column;gap:6px;white-space:pre-wrap;overflow-wrap:anywhere;">
+            Interact with the chart on the left to trigger config.events handlers...
+          </div>
+        </div>
+      </div>
     </div>
   `;
-  container.appendChild(intro);
 
-  // Example 1: Live Event-Log Demo + Live Editable Config
+  const bar = document.createElement('mc-bar-chart') as MCBaseChart<any>;
+  section.querySelector('#guide-events-config-chart')!.appendChild(bar);
+
+  const pushLog = createEventLogger(
+    section.querySelector('#guide-events-config-log') as HTMLElement,
+    section.querySelector('#btn-clear-config-event-log') as HTMLButtonElement
+  );
+
+  bar.setConfig({
+    title: 'Quarterly Revenue (config.events)',
+    autoSize: true,
+    themeMode,
+    palette: getGlobalPalette(),
+    indexBy: 'quarter',
+    keys: ['Cloud', 'Edge'],
+    borderRadius: 6,
+    isInteractive: true,
+    isFocusable: true,
+    margin: { top: 44, right: 32, bottom: 72, left: 52 },
+    data: [
+      { quarter: 'Q1', Cloud: 120, Edge: 85 },
+      { quarter: 'Q2', Cloud: 165, Edge: 110 },
+      { quarter: 'Q3', Cloud: 148, Edge: 132 },
+      { quarter: 'Q4', Cloud: 210, Edge: 158 }
+    ],
+    onKeyDown: (ev: ChartEventPayload) => {
+      const key = (ev.nativeEvent as KeyboardEvent).key;
+      pushLog('config.onKeyDown', `key="${key}" target="${ev.target}"`);
+    },
+    events: {
+      item: {
+        onClick: (ev) =>
+          pushLog('events.item.onClick', `target="${ev.target}" data=${summarizeEventData(ev.data)}`),
+        onMouseEnter: (ev) =>
+          pushLog('events.item.onMouseEnter', `target="${ev.target}" data=${summarizeEventData(ev.data)}`),
+        onPointerUp: (ev) =>
+          pushLog('events.item.onPointerUp', `target="${ev.target}" chart=(${Math.round(ev.chartX)}, ${Math.round(ev.chartY)})`),
+        onFocus: (ev) =>
+          pushLog('events.item.onFocus', `target="${ev.target}" data=${summarizeEventData(ev.data)}`)
+      },
+      axis: {
+        onClick: (ev) =>
+          pushLog('events.axis.onClick', `axis="${ev.data?.axis}" part="${ev.data?.part}" label=${JSON.stringify(ev.data?.label ?? '')}`)
+      },
+      legend: {
+        onClick: (ev) =>
+          pushLog('events.legend.onClick', `legend="${ev.data?.label ?? ''}"`)
+      },
+      canvas: {
+        onClick: () =>
+          pushLog('events.canvas.onClick', 'empty plot background (data=undefined)')
+      }
+    }
+  });
+
+  section.append(
+    createCodeBlock(
+      `import { registerBarChart } from 'modern-charts/bar';
+
+await registerBarChart();
+
+const chart = document.querySelector('mc-bar-chart');
+chart.config = {
+  title: 'Quarterly Revenue (config.events)',
+  indexBy: 'quarter',
+  keys: ['Cloud', 'Edge'],
+  data: [
+    { quarter: 'Q1', Cloud: 120, Edge: 85 },
+    { quarter: 'Q2', Cloud: 165, Edge: 110 },
+    { quarter: 'Q3', Cloud: 148, Edge: 132 },
+    { quarter: 'Q4', Cloud: 210, Edge: 158 }
+  ],
+  // Top-level shorthand fires for any target
+  onKeyDown: (ev) => console.log('key:', ev.nativeEvent.key, ev.target),
+  // Scoped category handlers
+  events: {
+    item: {
+      onClick: (ev) => console.log('item click:', ev.target, ev.data),
+      onMouseEnter: (ev) => console.log('item enter:', ev.data),
+      onPointerUp: (ev) => console.log('item pointerup:', ev.chartX, ev.chartY),
+      onFocus: (ev) => console.log('item focus:', ev.data)
+    },
+    axis: {
+      onClick: (ev) => console.log('axis click:', ev.data.axis, ev.data.label)
+    },
+    legend: {
+      onClick: (ev) => console.log('legend click:', ev.data.label)
+    },
+    canvas: {
+      onClick: () => console.log('canvas click (data is undefined)')
+    }
+  }
+};`,
+      'Declarative chart.config Wiring (Powers the Live Chart Above)'
+    )
+  );
+
+  return { card: section, chart: bar };
+}
+
+/**
+ * Use Case 2: Wiring events imperatively via `chart.on()` with target scoping & unsubscribe.
+ */
+function createOnApiPlaygroundCard(
+  themeMode: ThemeModePreference
+): { card: HTMLElement; chart: MCBaseChart<any> } {
+  const section = document.createElement('section');
+  section.className = 'panel-card guide-section';
+  section.innerHTML = `
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Wiring Events with <code>chart.on()</code></h2>
+        <p class="guide-prose" style="margin:4px 0 0;">
+          Pass an event pattern (<code>'pieSlice:click'</code>, <code>'legend:click'</code>, or <code>'canvas:click'</code>) and a handler.
+          <code>chart.on()</code> returns an unsubscribe function so you can detach listeners cleanly.
+        </p>
+      </div>
+      <div class="guide-controls-row">
+        <button type="button" id="btn-toggle-on-slice-click" class="btn-primary">Unsubscribe pieSlice:click</button>
+        <button type="button" id="btn-clear-on-event-log">Clear Log</button>
+      </div>
+    </div>
+    <div class="guide-example-grid">
+      <div class="guide-chart-stage" id="guide-events-on-chart"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
+        <div class="inspector-box" style="flex:1;min-height:240px;max-height:360px;overflow-y:auto;">
+          <p class="inspector-title">Event Stream (via <code>chart.on()</code>):</p>
+          <div id="guide-events-on-log" class="inspector-readout" style="display:flex;flex-direction:column;gap:6px;white-space:pre-wrap;overflow-wrap:anywhere;">
+            Click a slice, a legend item, or the empty background...
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const pie = document.createElement('mc-pie-chart') as MCBaseChart<any>;
+  section.querySelector('#guide-events-on-chart')!.appendChild(pie);
+
+  const pushLog = createEventLogger(
+    section.querySelector('#guide-events-on-log') as HTMLElement,
+    section.querySelector('#btn-clear-on-event-log') as HTMLButtonElement
+  );
+  const toggleBtn = section.querySelector('#btn-toggle-on-slice-click') as HTMLButtonElement;
+
+  pie.setConfig({
+    title: 'Traffic Share (chart.on)',
+    autoSize: true,
+    themeMode,
+    palette: getGlobalPalette(),
+    innerRadius: 0.55,
+    enableArcLabels: true,
+    enableArcLinkLabels: true,
+    isInteractive: true,
+    isFocusable: true,
+    data: [
+      { id: 'Direct', value: 42 },
+      { id: 'Organic', value: 28 },
+      { id: 'Referral', value: 18 },
+      { id: 'Social', value: 12 }
+    ]
+  });
+
+  const subscribeSliceClick = () =>
+    pie.on('pieSlice:click', (ev) => {
+      pushLog('pieSlice:click', `${ev.data?.label ?? ev.data?.id} (${ev.data?.value})`);
+    });
+
+  let offSliceClick: (() => void) | null = subscribeSliceClick();
+  toggleBtn.addEventListener('click', () => {
+    if (offSliceClick) {
+      offSliceClick();
+      offSliceClick = null;
+      toggleBtn.textContent = 'Re-subscribe pieSlice:click';
+      toggleBtn.classList.remove('btn-primary');
+      pushLog('offSliceClick()', 'pieSlice:click unsubscribed');
+    } else {
+      offSliceClick = subscribeSliceClick();
+      toggleBtn.textContent = 'Unsubscribe pieSlice:click';
+      toggleBtn.classList.add('btn-primary');
+      pushLog('chart.on()', 'pieSlice:click subscribed');
+    }
+  });
+
+  pie.on('legend:click', (ev) => {
+    pushLog('legend:click', `${ev.data?.label ?? ''}`);
+  });
+  pie.on('canvas:click', () => {
+    pushLog('canvas:click', 'background (data: undefined)');
+  });
+
+  section.append(
+    createCodeBlock(
+      `const chart = document.querySelector('mc-pie-chart');
+
+const offSliceClick = chart.on('pieSlice:click', (ev) => {
+  console.log('Slice:', ev.data.label, ev.data.value);
+});
+
+chart.on('legend:click', (ev) => {
+  console.log('Legend:', ev.data.label);
+});
+
+chart.on('canvas:click', () => {
+  console.log('Background clicked');
+});
+
+// Remove a listener when done
+offSliceClick();`,
+      'chart.on() Wiring'
+    )
+  );
+
+  return { card: section, chart: pie };
+}
+
+/**
+ * Use Case 3: Wiring composed DOM `CustomEvent`s via `chart.addEventListener()`.
+ */
+function createDomEventsPlaygroundCard(
+  themeMode: ThemeModePreference
+): { card: HTMLElement; chart: MCBaseChart<any> } {
   const ex1 = document.createElement('section');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Live Interactive Event Log &amp; Editable Chart Config</h2>
+        <h2 class="panel-title">Wiring Events with <code>addEventListener()</code> (DOM &amp; <code>mc-*</code> Events)</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Hover bars, click axis labels or empty canvas, hover legends or the SLA marker, press <strong>Tab + Enter</strong>,
-          or edit <code>data</code>, <code>markers</code>, <code>view</code>, and <code>isInteractive</code> in the live config editor below.
+          Listen for standard composed DOM <code>CustomEvent</code>s directly on the element (or any ancestor, since all events set
+          <code>bubbles: true, composed: true</code>). Hover bars or legends, click or double-click targets, zoom, press <strong>Tab + Enter</strong>,
+          or edit <code>chart.config</code> live below.
         </p>
       </div>
       <div class="guide-controls-row">
@@ -89,43 +323,23 @@ export function renderEventsGuide(
       <div class="guide-chart-stage" id="guide-events-chart-1"></div>
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
         <div class="inspector-box" style="flex:1;min-height:240px;max-height:360px;overflow-y:auto;">
-          <div class="inspector-title">Event Stream (newest first):</div>
+          <p class="inspector-title">Event Stream (via <code>addEventListener()</code>):</p>
           <div id="guide-events-log-list" class="inspector-readout" style="display:flex;flex-direction:column;gap:6px;white-space:pre-wrap;overflow-wrap:anywhere;">
-            Interact with the chart on the left to record events...
+            Interact with the chart on the left to record DOM CustomEvents...
           </div>
         </div>
       </div>
     </div>
     <div id="guide-events-code-1" style="margin-top:14px;"></div>
   `;
-  container.appendChild(ex1);
 
   const bar = document.createElement('mc-bar-chart') as MCBaseChart<any>;
   ex1.querySelector('#guide-events-chart-1')!.appendChild(bar);
-  mounted.push(bar);
 
-  const logList = ex1.querySelector('#guide-events-log-list') as HTMLElement;
-  const clearBtn = ex1.querySelector('#btn-clear-event-log') as HTMLButtonElement;
-  const entries: string[] = [];
-
-  const pushLog = (name: string, summary: string) => {
-    const ts = new Date().toLocaleTimeString([], {
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    });
-    entries.unshift(`[${ts}] ${name} — ${summary}`);
-    if (entries.length > 25) entries.pop();
-    logList.setAttribute('translate', 'no');
-    logList.textContent = entries.join('\n');
-  };
-
-  clearBtn.addEventListener('click', () => {
-    entries.length = 0;
-    logList.removeAttribute('translate');
-    logList.textContent = 'Log cleared. Interact with the chart to record events...';
-  });
+  const pushLog = createEventLogger(
+    ex1.querySelector('#guide-events-log-list') as HTMLElement,
+    ex1.querySelector('#btn-clear-event-log') as HTMLButtonElement
+  );
 
   bar.addEventListener('mc-tooltip-show', (e: Event) => {
     const d = (e as CustomEvent).detail ?? {};
@@ -162,14 +376,16 @@ export function renderEventsGuide(
   });
   bar.addEventListener('mc-event', (e: Event) => {
     const d = (e as CustomEvent).detail ?? {};
-    if (d.type === 'click') {
+    if (
+      d.type === 'click' ||
+      d.type === 'dblclick' ||
+      d.type === 'contextmenu' ||
+      d.type === 'pointerup' ||
+      d.type === 'keydown'
+    ) {
       pushLog(
-        `mc-event (click)`,
-        `target="${d.target}" category="${d.category}" data=${
-          d.data === undefined
-            ? 'undefined'
-            : JSON.stringify(d.data.id ?? d.data.label ?? d.data.value ?? 'ok')
-        }`
+        `mc-event (${d.type})`,
+        `target="${d.target}" category="${d.category}" data=${summarizeEventData(d.data)}`
       );
     }
   });
@@ -219,6 +435,114 @@ export function renderEventsGuide(
     onConfigChange: applyEventsCfg
   });
   ex1.querySelector('#guide-events-code-1')!.appendChild(editor1.element);
+
+  ex1.append(
+    createCodeBlock(
+      `import { registerBarChart } from 'modern-charts/bar';
+
+await registerBarChart({ features: { zoom: true, selection: true, csvExport: true } });
+
+const chart = document.querySelector('mc-bar-chart');
+
+// Chart lifecycle & feature CustomEvents
+chart.addEventListener('mc-tooltip-show', (e) => {
+  const { seriesId, category, formattedValue, source } = e.detail;
+  console.log('tooltip:', seriesId, category, formattedValue, source);
+});
+chart.addEventListener('mc-tooltip-hide', () => console.log('tooltip hidden'));
+chart.addEventListener('mc-legend-tooltip-show', (e) => console.log('legend:', e.detail.title));
+chart.addEventListener('mc-aria-focus', (e) => console.log('focus:', e.detail.label));
+chart.addEventListener('mc-item-activate', (e) => console.log('activate:', e.detail.label));
+chart.addEventListener('mc-zoom', (e) => console.log('zoom:', e.detail));
+chart.addEventListener('mc-selection-change', (e) => console.log('selected:', e.detail.selectedIds));
+chart.addEventListener('mc-state-change', (e) => console.log('state:', e.detail.state));
+chart.addEventListener('mc-export', (e) => console.log('csv export:', e.detail.filename));
+
+// Mirrored standard unified events on the DOM host
+chart.addEventListener('mc-item-click', (e) => console.log('item click:', e.detail.data));
+chart.addEventListener('mc-event', (e) => {
+  if (e.detail.type === 'click' || e.detail.type === 'pointerup') {
+    console.log(e.detail.type, e.detail.target, e.detail.data);
+  }
+});`,
+      'DOM addEventListener() Wiring (Powers the Live Chart Above)'
+    )
+  );
+
+  return { card: ex1, chart: bar };
+}
+
+export function renderEventsGuide(
+  container: HTMLElement,
+  themeMode: ThemeModePreference
+): MCBaseChart<any>[] {
+  const configPlayground = createConfigEventsPlaygroundCard(themeMode);
+  const onPlayground = createOnApiPlaygroundCard(themeMode);
+  const domPlayground = createDomEventsPlaygroundCard(themeMode);
+  const mounted: MCBaseChart<any>[] = [
+    configPlayground.chart,
+    onPlayground.chart,
+    domPlayground.chart
+  ];
+
+  const tabSpecs: GuideTabSpec[] = [
+    {
+      id: 'overview',
+      group: 'reference',
+      label: 'Overview',
+      cards: [
+        createEventsOverviewCard(),
+        createEventPayloadCard()
+      ]
+    },
+    {
+      id: 'standard-api',
+      group: 'reference',
+      label: 'Standard Events',
+      cards: [
+        createStandardEventsApiCard(),
+        createTargetCategoriesCard()
+      ]
+    },
+    {
+      id: 'special-api',
+      group: 'reference',
+      label: 'Chart & Feature Events',
+      cards: [
+        createSpecialEventsApiCard()
+      ]
+    },
+    {
+      id: 'config-events',
+      group: 'use-cases',
+      label: 'Wire in config',
+      cards: [
+        configPlayground.card
+      ]
+    },
+    {
+      id: 'on-api',
+      group: 'use-cases',
+      label: 'Wire with chart.on()',
+      cards: [
+        onPlayground.card
+      ]
+    },
+    {
+      id: 'dom-events',
+      group: 'use-cases',
+      label: 'Wire with addEventListener',
+      cards: [
+        domPlayground.card
+      ]
+    }
+  ];
+
+  appendGuideTabs(container, {
+    name: 'Events',
+    tabs: tabSpecs,
+    legacyIds: { playground: 'dom-events', wiring: 'config-events' }
+  });
 
   return mounted;
 }

@@ -1,4 +1,5 @@
 import { buildScatterSymbolPath } from '../presentation/items/scatter.item';
+import { recordLayerItem } from './chart-layers';
 import { physicalTextAnchor } from './i18n';
 import { renderMarkerAnnotation } from './marker-annotation';
 import type {
@@ -421,5 +422,6 @@ export function renderMarkersLayer(ctx: ChartRenderContext<any>): void {
     }
 
     ctx.layerGroup.appendChild(itemG);
+    recordLayerItem(ctx, marker, itemG, ctx.layerGroup);
   });
 }

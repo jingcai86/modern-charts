@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { physicalTextAnchor } from '../../core/i18n';
 import { renderLegendLayer } from '../../core/scale-manager';
 import { allocateUniqueSvgId } from '../../core/threshold-clip';
@@ -111,6 +112,7 @@ export function renderSankeyLinksLayer(
     (group, link, { initial, motion }) => {
       const path = renderSankeyLinkItem(link, ctx, defs, initial);
       group.replaceChildren(path);
+      recordLayerItem(ctx, link, path, group);
       const candidate = defs?.lastElementChild;
       const gradient = candidate?.id === link.gradientId ? candidate : undefined;
       const { sx, sy, tx, ty, width, curveness, isVertical } = link;
@@ -155,6 +157,7 @@ export function renderSankeyNodesLayer(
     (group, node, { initial, motion }) => {
       const mark = renderSankeyNodeItem(node, ctx, initial);
       group.replaceChildren(mark);
+      recordLayerItem(ctx, node, mark, group);
       const target = nodeFrame(node);
       const prior = nodeFrames.get(group);
       nodeFrames.set(group, target);
@@ -226,6 +229,7 @@ export function renderSankeyLabelsLayer(
         value: node.value
       }
     });
+    recordLayerItem(ctx, node, label, ctx.layerGroup);
     const moving = movingNodes.get(node);
     if (!label || !moving) return;
     const transform = label.getAttribute('transform') ?? '';

@@ -25,7 +25,6 @@ import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import {
   renderChartActionButton,
-  renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -68,32 +67,63 @@ export function renderChartDetailPage(
         )}
       </div>
       <div class="chart-display-actions">
-        ${renderChartActionButton({
-          id: 'btn-detail-randomize-data',
-          label: 'Randomize Data',
-          tooltip: 'Replace the chart data with randomized values',
-          icon: '🎲',
-          primary: true
-        })}
-        ${renderResetDefaultButton('btn-reset-config')}
-        ${renderChartActionButton({
-          id: 'btn-detail-ai-stream',
-          label: 'Stream AI Layers',
-          tooltip: 'Stream HTML layers for AI',
-          primary: true,
-          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 12h16m-6-6 6 6-6 6"/>
-          </svg>`
-        })}
-        ${renderChartActionButton({
-          id: 'btn-copy-ai-context',
-          label: 'Copy AI Context',
-          tooltip: 'Copy this chart’s AI context to the clipboard',
-          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 12h8m-8 4h8"/>
-            <rect x="9" y="3" width="6" height="4" rx="1"/>
-          </svg>`
-        })}
+        <div class="chart-action-group" role="group" aria-label="AI actions">
+          ${renderChartActionButton({
+            id: 'btn-detail-ai-stream',
+            label: 'Stream AI Layers',
+            tooltip: 'Stream HTML layers for AI',
+            primary: true,
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h16m-6-6 6 6-6 6"/>
+            </svg>`
+          })}
+          ${renderChartActionButton({
+            id: 'btn-copy-ai-context',
+            label: 'Copy AI Context',
+            tooltip: 'Copy this chart’s AI context to the clipboard',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 12h8m-8 4h8"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+            </svg>`
+          })}
+        </div>
+        <div class="chart-action-group" role="group" aria-label="Chart state and export actions">
+          ${renderChartActionButton({
+            id: 'btn-detail-toggle-loading',
+            label: 'Toggle loading state',
+            tooltip: 'Toggle loading state overlay',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-6.22-8.56"/>
+            </svg>`
+          })}
+          ${renderChartActionButton({
+            id: 'btn-detail-toggle-empty',
+            label: 'Toggle empty state',
+            tooltip: 'Toggle empty state overlay',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 13l2-7h14l2 7"/>
+              <path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5l-2 3h-4l-2-3H3z"/>
+            </svg>`
+          })}
+          ${renderChartActionButton({
+            id: 'btn-detail-toggle-selectable',
+            label: 'Toggle selectable items',
+            tooltip: 'Toggle selectable items',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <path d="m8.5 12.5 2.5 2.5 5-5.5"/>
+            </svg>`
+          })}
+          ${renderChartActionButton({
+            id: 'btn-detail-download-csv',
+            label: 'Download CSV',
+            tooltip: 'Download chart data as CSV',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>`
+          })}
+        </div>
       </div>
       <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
     </div>
@@ -273,18 +303,148 @@ export function renderChartDetailPage(
   wireChartEvents(chartEl);
 
   let activeStream: symbol | undefined;
+  let stashedData: any;
+
+  function emptyDataForChart(chartId: string): any {
+    if (chartId === 'sankey') return { nodes: [], links: [] };
+    if (chartId === 'treemap' || chartId === 'sunburst') {
+      return { name: 'Root', children: [] };
+    }
+    return [];
+  }
+
+  function isSelectionEnabledInConfig(cfg: ChartConfig<any>): boolean {
+    if (typeof cfg.selection === 'boolean') return cfg.selection;
+    if (typeof cfg.selection === 'object' && cfg.selection?.enabled !== undefined) {
+      return Boolean(cfg.selection.enabled);
+    }
+    return Boolean(cfg.selectable);
+  }
+
+  function getQuickActionsState() {
+    const loading = Boolean(config.loading || chartEl.loading);
+    const empty = !loading && chartEl.chartState === 'empty';
+    const selectable = isSelectionEnabledInConfig(config);
+    return {
+      loading,
+      empty,
+      selectable,
+      chartStateEnabled: Boolean(features.chartState),
+      selectionEnabled: Boolean(features.selection),
+      csvExportEnabled: Boolean(features.csvExport)
+    };
+  }
+
+  const loadingBtn = chartCard.querySelector(
+    '#btn-detail-toggle-loading'
+  ) as HTMLButtonElement;
+  const emptyBtn = chartCard.querySelector(
+    '#btn-detail-toggle-empty'
+  ) as HTMLButtonElement;
+  const selectableBtn = chartCard.querySelector(
+    '#btn-detail-toggle-selectable'
+  ) as HTMLButtonElement;
+  const csvBtn = chartCard.querySelector(
+    '#btn-detail-download-csv'
+  ) as HTMLButtonElement;
+  const loadingTooltip = chartCard.querySelector(
+    '#btn-detail-toggle-loading-tooltip'
+  ) as HTMLElement | null;
+  const emptyTooltip = chartCard.querySelector(
+    '#btn-detail-toggle-empty-tooltip'
+  ) as HTMLElement | null;
+  const selectableTooltip = chartCard.querySelector(
+    '#btn-detail-toggle-selectable-tooltip'
+  ) as HTMLElement | null;
+  const csvTooltip = chartCard.querySelector(
+    '#btn-detail-download-csv-tooltip'
+  ) as HTMLElement | null;
+  loadingBtn.dataset.quickAction = 'loading';
+  emptyBtn.dataset.quickAction = 'empty';
+  selectableBtn.dataset.quickAction = 'selectable';
+  csvBtn.dataset.quickAction = 'download-csv';
+  loadingBtn.setAttribute('aria-pressed', 'false');
+  emptyBtn.setAttribute('aria-pressed', 'false');
+  selectableBtn.setAttribute('aria-pressed', 'false');
+
+  function syncQuickActions(): void {
+    const state = getQuickActionsState();
+    const loadingText = state.chartStateEnabled
+      ? (state.loading ? 'Exit loading state' : 'Toggle loading state overlay')
+      : 'Enable "Loading & empty overlay" in Optional Features to preview loading state';
+    loadingBtn.disabled = !state.chartStateEnabled;
+    loadingBtn.setAttribute('aria-pressed', String(state.chartStateEnabled && state.loading));
+    loadingBtn.title = loadingText;
+    if (loadingTooltip) loadingTooltip.textContent = loadingText;
+
+    const emptyText = state.chartStateEnabled
+      ? (state.empty ? 'Restore chart data' : 'Toggle empty state overlay')
+      : 'Enable "Loading & empty overlay" in Optional Features to preview empty state';
+    emptyBtn.disabled = !state.chartStateEnabled;
+    emptyBtn.setAttribute('aria-pressed', String(state.chartStateEnabled && state.empty));
+    emptyBtn.title = emptyText;
+    if (emptyTooltip) emptyTooltip.textContent = emptyText;
+
+    const selectableText = state.selectionEnabled
+      ? (state.selectable ? 'Disable selectable items' : 'Enable selectable items')
+      : 'Enable "Item selection" in Optional Features to toggle selectable items';
+    selectableBtn.disabled = !state.selectionEnabled;
+    selectableBtn.setAttribute('aria-pressed', String(state.selectionEnabled && state.selectable));
+    selectableBtn.title = selectableText;
+    if (selectableTooltip) selectableTooltip.textContent = selectableText;
+
+    const csvText = state.csvExportEnabled
+      ? 'Download chart data as CSV'
+      : 'Enable "CSV export" in Optional Features to download CSV';
+    csvBtn.disabled = !state.csvExportEnabled;
+    csvBtn.title = csvText;
+    if (csvTooltip) csvTooltip.textContent = csvText;
+  }
+
   function updateFeatures(next: BootstrapFeatures): void {
     const changed = Object.entries(next).some(([feature, enabled]) =>
       features[feature as keyof BootstrapFeatures] !== enabled
     );
     if (!changed) return;
+    const disabledChartState = features.chartState && !next.chartState;
+    const disabledSelection = features.selection && !next.selection;
     features = next;
     setStoredChartFeatures(entry.id, features);
     void configureChartFeatures({ features });
+    let needsConfigSync = false;
+    if (disabledChartState) {
+      if (config.loading || chartEl.loading) {
+        delete config.loading;
+        chartEl.removeAttribute('loading');
+        needsConfigSync = true;
+      }
+      if (stashedData !== undefined) {
+        config.data = stashedData;
+        stashedData = undefined;
+        needsConfigSync = true;
+      }
+    }
+    if (disabledSelection && isSelectionEnabledInConfig(config)) {
+      chartEl.clearSelection();
+      if (typeof config.selection === 'object' && config.selection !== null) {
+        config.selection = { ...config.selection, enabled: false };
+      } else {
+        delete config.selection;
+      }
+      delete config.selectable;
+      needsConfigSync = true;
+    }
+    if (needsConfigSync) {
+      applyConfigUpdate(config, 'controls');
+      attrPanel.syncAllControls();
+      return;
+    }
+    syncQuickActions();
   }
 
   function resetDefaultConfig(): void {
     activeStream = undefined;
+    stashedData = undefined;
     updateFeatures(STUDIO_BOOTSTRAP_OPTIONS.features);
     const fresh = resetChartConfig(entry);
     Object.keys(config).forEach((key) => delete config[key as keyof ChartConfig]);
@@ -300,10 +460,81 @@ export function renderChartDetailPage(
     allAttributes,
     onConfigChanged: () => applyConfigUpdate(config, 'controls'),
     onResetDefault: resetDefaultConfig,
+    onRandomize: () => {
+      const baseData = stashedData !== undefined ? stashedData : config.data;
+      stashedData = undefined;
+      delete config.loading;
+      chartEl.removeAttribute('loading');
+      config.data = generateRandomDataForChart(entry.id, baseData);
+      applyConfigUpdate(config, 'randomize');
+    },
     onClearSelection: () => {
       chartEl.clearSelection();
     }
   });
+
+  loadingBtn.addEventListener('click', () => {
+    if (loadingBtn.disabled || !features.chartState) return;
+    const isLoading = Boolean(config.loading || chartEl.loading);
+    if (isLoading) {
+      delete config.loading;
+      chartEl.removeAttribute('loading');
+    } else {
+      if (stashedData !== undefined) {
+        config.data = stashedData;
+        stashedData = undefined;
+      }
+      config.loading = true;
+    }
+    applyConfigUpdate(config, 'controls');
+  });
+
+  emptyBtn.addEventListener('click', () => {
+    if (emptyBtn.disabled || !features.chartState) return;
+    const isEmpty = !config.loading && !chartEl.loading && chartEl.chartState === 'empty';
+    if (isEmpty) {
+      config.data = stashedData !== undefined
+        ? stashedData
+        : entry.createDefaultConfig('light').data;
+      stashedData = undefined;
+      delete config.loading;
+      chartEl.removeAttribute('loading');
+    } else {
+      if (stashedData === undefined && chartEl.chartState !== 'empty') {
+        stashedData = config.data;
+      }
+      delete config.loading;
+      chartEl.removeAttribute('loading');
+      config.data = emptyDataForChart(entry.id);
+    }
+    applyConfigUpdate(config, 'controls');
+  });
+
+  selectableBtn.addEventListener('click', () => {
+    if (selectableBtn.disabled || !features.selection) return;
+    const next = !isSelectionEnabledInConfig(config);
+    if (typeof config.selection === 'object' && config.selection !== null) {
+      config.selection = { ...config.selection, enabled: next };
+    } else {
+      config.selection = { enabled: next };
+    }
+    delete config.selectable;
+    if (!next) {
+      chartEl.clearSelection();
+    }
+    applyConfigUpdate(config, 'controls');
+    attrPanel.syncAllControls();
+  });
+
+  csvBtn.addEventListener('click', () => {
+    if (csvBtn.disabled || !features.csvExport) return;
+    void configureChartFeatures({ features }).then(() => {
+      if (!features.csvExport || !chartEl.isConnected) return;
+      chartEl.exportCsv();
+    });
+  });
+
+  syncQuickActions();
 
   // Bottom Card: Two-Way HTML & chart.config Code Editor
   const editorPanel = createCodeEditorPanel({
@@ -318,6 +549,9 @@ export function renderChartDetailPage(
       Object.keys(config).forEach((k) => delete (config as any)[k]);
       Object.assign(config, nextCfg);
       applyConfigUpdate(config, 'html-editor');
+      if (chartEl.chartState !== 'empty') {
+        stashedData = undefined;
+      }
     },
     onLayersChanged: (layers) => {
       activeStream = undefined;
@@ -341,8 +575,7 @@ export function renderChartDetailPage(
       wireChartEvents(chartEl);
     } else {
       // An explicit empty array hides every layer. An omitted list restores the defaults.
-      const restoreLayers = nextCfg.layers === undefined && chartEl.config.layers !== undefined;
-      chartEl.setConfig(restoreLayers ? { ...nextCfg, layers: defaultLayers } : nextCfg);
+      chartEl.setConfig(nextCfg);
     }
 
     if (source !== 'html-editor') {
@@ -352,14 +585,8 @@ export function renderChartDetailPage(
     if (source !== 'controls') {
       attrPanel.syncAllControls();
     }
+    syncQuickActions();
   }
-
-  // Chart display actions
-  chartCard.querySelector('#btn-detail-randomize-data')!.addEventListener('click', () => {
-    config.data = generateRandomDataForChart(entry.id, config.data);
-    applyConfigUpdate(config, 'randomize');
-  });
-  chartCard.querySelector('#btn-reset-config')!.addEventListener('click', resetDefaultConfig);
 
   const copyAiContextBtn = chartCard.querySelector(
     '#btn-copy-ai-context'

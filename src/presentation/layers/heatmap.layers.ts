@@ -1,4 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
+import { recordLayerItem } from '../../core/chart-layers';
 import { renderUnifiedLegendLayer } from '../../core/legend-engine';
 import { parseColorToRgb } from '../../core/theme';
 import type { ChartRenderContext, HeatmapRow } from '../../core/types';
@@ -56,9 +57,12 @@ export function renderHeatmapCellsLayer(
     (cell) => JSON.stringify([cell.rowId, cell.colId]),
     ctx.animationConfig,
     (group, cell, { initial, motion }) => {
-      const previous = group.lastElementChild as SVGElement | null;
+      const previous =
+        group.querySelector<SVGElement>('[data-item-component="mc-heatmap-cell"]') ??
+        (group.lastElementChild as SVGElement | null);
       const mark = renderHeatmapCellItem(cell, initial ? ctx : updateContext);
       renderRectangularItem(group, mark, cell, motion);
+      recordLayerItem(ctx, cell, mark, group);
       if (motion && previous) tweenFill(previous, mark, motion);
     },
     retractRectangularItem
@@ -100,6 +104,7 @@ export function renderHeatmapCellLabelsLayer(
       }
     });
     bindRectangularItemLabel(cell, label);
+    recordLayerItem(ctx, cell, label, ctx.layerGroup);
   });
 }
 
