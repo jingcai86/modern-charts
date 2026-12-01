@@ -145,9 +145,12 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(panels[1].hasAttribute('hidden')).toBe(false);
 
-    // Reference links exist in Locale, Timezone, and Direction tabs
+    // Reference tables and links exist in Locale, Timezone, and Direction tabs
     expect(panels[1].querySelector('a[href*="developer.mozilla.org"][href*="NumberFormat"]')).toBeTruthy();
+    expect(panels[1].querySelectorAll('table.guide-table tbody tr').length).toBeGreaterThanOrEqual(10);
     expect(panels[2].querySelector('a[href*="iana.org/time-zones"]')).toBeTruthy();
+    expect(panels[2].querySelectorAll('table.guide-table tbody tr').length).toBeGreaterThanOrEqual(10);
     expect(panels[3].querySelector('a[href*="w3.org/International/questions/qa-html-dir"]')).toBeTruthy();
+    expect(panels[3].querySelectorAll('table.guide-table tbody tr')).toHaveLength(2);
   });
 });
