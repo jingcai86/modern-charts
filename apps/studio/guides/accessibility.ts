@@ -1,14 +1,20 @@
 import { getGlobalPalette } from '../state/theme';
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
+import { createScreenReaderTabCards } from './accessibility-screen-reader';
+import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import { createLiveConfigEditor } from './shared';
 
-export function renderAccessibilityGuide(
-  container: HTMLElement,
-  themeMode: ThemeModePreference
-): MCBaseChart<any>[] {
-  const mounted: MCBaseChart<any>[] = [];
+const SAMPLE_DATA = [
+  { quarter: 'Q1', Cloud: 142, Edge: 88 },
+  { quarter: 'Q2', Cloud: 176, Edge: 112 },
+  { quarter: 'Q3', Cloud: 198, Edge: 126 },
+  { quarter: 'Q4', Cloud: 244, Edge: 158 }
+];
 
-  // Intro: W3C ARIA, Accessibility & Static Charts Overview
+const barAriaLabelFn = (item: any) =>
+  `${item.seriesId} revenue in ${item.category}: $${item.value}M (${item.index + 1} of ${item.total})`;
+
+function createOverviewCard(): HTMLElement {
   const intro = document.createElement('section');
   intro.className = 'panel-card guide-section';
   intro.innerHTML = `
@@ -34,28 +40,101 @@ export function renderAccessibilityGuide(
       </div>
     </div>
   `;
-  container.appendChild(intro);
+  return intro;
+}
 
-  // Example 1: Live Keyboard Focus, Screen-Reader Announcement & Data-Table Fallback Preview
-  const ex1 = document.createElement('section');
-  ex1.className = 'panel-card guide-section';
-  ex1.innerHTML = `
+function createKeyboardShortcutsCard(): HTMLElement {
+  const card = document.createElement('section');
+  card.className = 'panel-card guide-section';
+  card.innerHTML = `
+    <h2 class="panel-title">Keyboard Shortcuts &amp; Motion Reference</h2>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>Key / Option</th>
+            <th>Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Tab</code> / <code>Shift + Tab</code></td><td>Moves focus through chart items, legends, and labels with full-text tooltips when <code>isInteractive</code> and <code>isFocusable</code> are enabled.</td></tr>
+          <tr><td><code>ArrowRight</code> / <code>ArrowDown</code> / <code>ArrowLeft</code> / <code>ArrowUp</code></td><td>Navigates sequentially between rendered chart data items, showing an item-anchored tooltip and polite live announcement.</td></tr>
+          <tr><td><code>Home</code> / <code>End</code></td><td>Jumps directly to the first or last focusable item in the chart.</td></tr>
+          <tr><td><code>Enter</code> / <code>Space</code></td><td>Activates the focused item, emitting <code>mc-item-activate</code> and synthesizing a click.</td></tr>
+          <tr><td><code>Escape</code></td><td>Dismisses the active keyboard-focused tooltip cleanly.</td></tr>
+          <tr><td><code>prefers-reduced-motion: reduce</code></td><td>Automatically disables entry animations and CSS layer reveal transitions (can also be set explicitly via <code>animate: false</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  return card;
+}
+
+function createOptionMatrixCard(): HTMLElement {
+  const card = document.createElement('section');
+  card.className = 'panel-card guide-section';
+  card.innerHTML = `
+    <h2 class="panel-title">Option Matrix (<code>isInteractive</code> × <code>isFocusable</code>)</h2>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>Configuration</th>
+            <th><code>&lt;mc-tooltip&gt;</code> &amp; Hover</th>
+            <th>Keyboard Focus &amp; <code>tabindex</code></th>
+            <th>Chart SVG ARIA</th>
+            <th>Best Use Case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>isInteractive: true, isFocusable: true</code> <em>(default)</em></td>
+            <td>Enabled</td>
+            <td>Enabled (Tab + Arrow/Home/End)</td>
+            <td><code>role="img"</code> + focusable items + data table</td>
+            <td>Standard interactive web dashboards</td>
+          </tr>
+          <tr>
+            <td><code>isInteractive: true, isFocusable: false</code></td>
+            <td>Enabled</td>
+            <td>Disabled (0 <code>tabindex</code>)</td>
+            <td><code>role="img"</code> + semantic item labels</td>
+            <td>Mouse-only interactive widgets inside dense tab orders</td>
+          </tr>
+          <tr>
+            <td><code>isInteractive: false</code> <em>(overrides <code>isFocusable</code>)</em></td>
+            <td>Not mounted, 0 listeners</td>
+            <td>Disabled (0 <code>tabindex</code>)</td>
+            <td><code>role="img"</code> + <code>aria-label</code> only (item roles removed)</td>
+            <td>Thumbnails, print/PDF exports, email/report snapshots</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  return card;
+}
+
+function createKeyboardNavigationCard(
+  themeMode: ThemeModePreference,
+  mounted: MCBaseChart<any>[]
+): HTMLElement {
+  const card = document.createElement('section');
+  card.className = 'panel-card guide-section';
+  card.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 1: Keyboard Navigation, Live Screen-Reader Output &amp; Data-Table Fallback</h2>
+        <h2 class="panel-title">Keyboard Navigation &amp; Reduced Motion</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Click inside the chart and press <strong>Tab</strong> + <strong>Arrow</strong> keys — or edit <code>aria</code>,
-          <code>ariaLabel</code>, <code>isFocusable</code>, <code>animate</code>, and <code>data</code> directly in the live config editor.
+          Click inside the chart and press <strong>Tab</strong>, <strong>Arrow</strong> keys, <strong>Home</strong>/<strong>End</strong>,
+          <strong>Enter</strong>/<strong>Space</strong>, or <strong>Escape</strong> — or toggle <code>isFocusable</code> and
+          reduced motion directly in the controls or live config editor.
         </p>
       </div>
       <div class="guide-controls-row" style="flex-wrap:wrap;gap:12px;">
         <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="a11y-focusable-chk" checked />
           <code>isFocusable</code>
-        </label>
-        <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="a11y-table-chk" checked />
-          <code>aria.includeDataTable</code>
         </label>
         <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="a11y-reduced-chk" />
@@ -70,88 +149,44 @@ export function renderAccessibilityGuide(
     </div>
 
     <div class="inspector-box" style="margin-top:12px;">
-      <div class="inspector-title">Screen-Reader Live Region (<code>role="status" aria-live="polite"</code>):</div>
-      <div class="inspector-readout" id="a11y-live-preview">
-        Press Tab onto the bars above to see live screen-reader announcements...
+      <div class="inspector-title">Keyboard Focus &amp; Activation Events:</div>
+      <div class="inspector-readout" id="a11y-keyboard-preview">
+        Press Tab onto the bars above, then use ArrowRight / ArrowLeft, Home / End, Enter, or Escape...
       </div>
     </div>
-
-    <details style="margin-top:10px;border:1px solid var(--border-subtle);border-radius:10px;padding:10px 14px;background:var(--bg-code);">
-      <summary style="cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--pill-cyan-fg);">
-        Inspect Generated Accessible HTML Data Table Fallback (<code>.mc-aria-table-container</code>)
-      </summary>
-      <div id="a11y-table-preview" style="margin-top:10px;overflow-x:auto;font-size:0.82rem;"></div>
-    </details>
   `;
-  container.appendChild(ex1);
 
   const bar = document.createElement('mc-bar-chart') as MCBaseChart<any>;
-  ex1.querySelector('#guide-a11y-chart-1')!.appendChild(bar);
+  card.querySelector('#guide-a11y-chart-1')!.appendChild(bar);
   mounted.push(bar);
 
-  const chkA11yFocusable = ex1.querySelector('#a11y-focusable-chk') as HTMLInputElement;
-  const chkTable = ex1.querySelector('#a11y-table-chk') as HTMLInputElement;
-  const chkReduced = ex1.querySelector('#a11y-reduced-chk') as HTMLInputElement;
-  const livePreview = ex1.querySelector('#a11y-live-preview') as HTMLElement;
-  const tablePreview = ex1.querySelector('#a11y-table-preview') as HTMLElement;
-  const code1 = ex1.querySelector('#guide-a11y-code-1') as HTMLElement;
-
-  const sampleData = [
-    { quarter: 'Q1', Cloud: 142, Edge: 88 },
-    { quarter: 'Q2', Cloud: 176, Edge: 112 },
-    { quarter: 'Q3', Cloud: 198, Edge: 126 },
-    { quarter: 'Q4', Cloud: 244, Edge: 158 }
-  ];
-
-  const barAriaLabelFn = (item: any) =>
-    `${item.seriesId} revenue in ${item.category}: $${item.value}M (${item.index + 1} of ${item.total})`;
+  const chkFocusable = card.querySelector('#a11y-focusable-chk') as HTMLInputElement;
+  const chkReduced = card.querySelector('#a11y-reduced-chk') as HTMLInputElement;
+  const kbPreview = card.querySelector('#a11y-keyboard-preview') as HTMLElement;
+  const codeHost = card.querySelector('#guide-a11y-code-1') as HTMLElement;
 
   bar.addEventListener('mc-aria-focus', (e: Event) => {
     const d = (e as CustomEvent).detail ?? {};
-    livePreview.setAttribute('translate', 'no');
-    livePreview.textContent = `Announced: "${d.label}${
-      d.description ? `. ${d.description}` : ''
-    }" (tabindex="0", role="graphics-symbol")`;
+    kbPreview.setAttribute('translate', 'no');
+    kbPreview.textContent = `Focused: "${d.label}" (tabindex="0", role="graphics-symbol")`;
   });
 
   bar.addEventListener('mc-item-activate', (e: Event) => {
     const d = (e as CustomEvent).detail ?? {};
-    livePreview.setAttribute('translate', 'no');
-    livePreview.textContent = `Activated via keyboard: "${d.label}"`;
+    kbPreview.setAttribute('translate', 'no');
+    kbPreview.textContent = `Activated via keyboard (Enter / Space): "${d.label}"`;
   });
 
-  const buildA11yConfig = () => ({
-    title: 'Quarterly Revenue (Keyboard & Screen-Reader Ready)',
+  const buildConfig = () => ({
+    title: 'Quarterly Revenue (Keyboard Navigation Ready)',
     ariaLabel: 'Quarterly Cloud and Edge revenue comparison',
-    isFocusable: chkA11yFocusable.checked,
+    isFocusable: chkFocusable.checked,
     animate: !chkReduced.checked,
     barAriaLabel: barAriaLabelFn,
-    aria: {
-      description:
-        'Grouped bar chart comparing Cloud and Edge revenue from Q1 to Q4.',
-      includeDataTable: chkTable.checked,
-      announceOnFocus: true
-    },
-    data: sampleData
+    data: SAMPLE_DATA
   });
 
-  const syncDataTablePreview = () => {
-    const generatedTable = bar.shadowRoot?.querySelector(
-      '.mc-aria-table-container table'
-    );
-    if (generatedTable) {
-      const sampleTable = generatedTable.cloneNode(true) as HTMLTableElement;
-      sampleTable.setAttribute('translate', 'no');
-      tablePreview.replaceChildren(sampleTable);
-    } else {
-      const p = document.createElement('p');
-      p.style.cssText = 'color:var(--text-muted);margin:0;';
-      p.textContent = 'Data table fallback disabled (aria.includeDataTable: false).';
-      tablePreview.replaceChildren(p);
-    }
-  };
-
-  const applyA11yConfig = (cfg: Record<string, any>) => {
+  const applyConfig = (cfg: Record<string, any>) => {
     bar.setConfig({
       autoSize: true,
       themeMode,
@@ -163,57 +198,57 @@ export function renderAccessibilityGuide(
       layers: ['grid', 'axes', 'bars', 'labels', 'legends'],
       ...cfg
     });
-    syncDataTablePreview();
   };
 
-  const initialA11yCfg = buildA11yConfig();
-  applyA11yConfig(initialA11yCfg);
+  const initialCfg = buildConfig();
+  applyConfig(initialCfg);
 
-  const editor1 = createLiveConfigEditor({
-    title: 'W3C ARIA, Keyboard Focus & Data-Table Config (Live)',
-    initialConfig: initialA11yCfg,
-    hint: 'Edit ariaLabel, isFocusable, animate, aria.includeDataTable, or data — the generated table updates live.',
+  const editor = createLiveConfigEditor({
+    title: 'Keyboard Navigation & Motion Config (Live)',
+    initialConfig: initialCfg,
+    hint: 'Edit isFocusable, animate, ariaLabel, or data to test keyboard navigation and reduced motion live.',
     onConfigChange: (nextCfg) => {
       if (typeof nextCfg.isFocusable === 'boolean') {
-        chkA11yFocusable.checked = nextCfg.isFocusable;
+        chkFocusable.checked = nextCfg.isFocusable;
       }
       if (typeof nextCfg.animate === 'boolean') {
         chkReduced.checked = !nextCfg.animate;
       }
-      if (typeof nextCfg.aria?.includeDataTable === 'boolean') {
-        chkTable.checked = nextCfg.aria.includeDataTable;
-      }
-      applyA11yConfig(nextCfg);
+      applyConfig(nextCfg);
     },
     onReset: () => {
-      chkA11yFocusable.checked = true;
-      chkTable.checked = true;
+      chkFocusable.checked = true;
       chkReduced.checked = false;
-      const resetCfg = buildA11yConfig();
-      applyA11yConfig(resetCfg);
-      editor1.syncConfig(resetCfg);
+      const resetCfg = buildConfig();
+      applyConfig(resetCfg);
+      editor.syncConfig(resetCfg);
     }
   });
-  code1.appendChild(editor1.element);
+  codeHost.appendChild(editor.element);
 
-  const updateA11yFromControls = () => {
-    const nextCfg = buildA11yConfig();
-    applyA11yConfig(nextCfg);
-    editor1.syncConfig(nextCfg);
+  const updateFromControls = () => {
+    const nextCfg = buildConfig();
+    applyConfig(nextCfg);
+    editor.syncConfig(nextCfg);
   };
 
-  chkA11yFocusable.addEventListener('change', updateA11yFromControls);
-  chkTable.addEventListener('change', updateA11yFromControls);
-  chkReduced.addEventListener('change', updateA11yFromControls);
+  chkFocusable.addEventListener('change', updateFromControls);
+  chkReduced.addEventListener('change', updateFromControls);
 
-  // Example 2: Static Charts (isInteractive vs isFocusable) — Live Interactive Demo
+  return card;
+}
+
+function createStaticFocusCard(
+  themeMode: ThemeModePreference,
+  mounted: MCBaseChart<any>[]
+): { card: HTMLElement; sync: () => void } {
   const staticSection = document.createElement('section');
   staticSection.className = 'panel-card guide-section';
   staticSection.id = 'static-charts';
   staticSection.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 2: Static Charts (<code>isInteractive</code> vs. <code>isFocusable</code>)</h2>
+        <h2 class="panel-title">Static Charts (<code>isInteractive</code> vs. <code>isFocusable</code>)</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Use <code>isInteractive: false</code> for thumbnails, print/PDF exports, or dense dashboards.
           Toggle presets or edit <code>isInteractive</code>, <code>isFocusable</code>, and <code>ariaLabel</code> directly in the live config editor below.
@@ -243,24 +278,15 @@ export function renderAccessibilityGuide(
       <div id="guide-static-code"></div>
     </div>
   `;
-  container.appendChild(staticSection);
 
   const staticChart = document.createElement('mc-bar-chart') as MCBaseChart<any>;
   staticSection.querySelector('#guide-static-chart')!.appendChild(staticChart);
   mounted.push(staticChart);
 
-  const chkInteractive = staticSection.querySelector(
-    '#chk-is-interactive'
-  ) as HTMLInputElement;
-  const chkStaticFocusable = staticSection.querySelector(
-    '#chk-is-focusable'
-  ) as HTMLInputElement;
-  const domBadge = staticSection.querySelector(
-    '#static-dom-badge'
-  ) as HTMLElement;
-  const staticCodeHost = staticSection.querySelector(
-    '#guide-static-code'
-  ) as HTMLElement;
+  const chkInteractive = staticSection.querySelector('#chk-is-interactive') as HTMLInputElement;
+  const chkStaticFocusable = staticSection.querySelector('#chk-is-focusable') as HTMLInputElement;
+  const domBadge = staticSection.querySelector('#static-dom-badge') as HTMLElement;
+  const staticCodeHost = staticSection.querySelector('#guide-static-code') as HTMLElement;
   const presetBtns = Array.from(
     staticSection.querySelectorAll<HTMLButtonElement>('[data-mode-preset]')
   );
@@ -287,10 +313,8 @@ export function renderAccessibilityGuide(
     const sr = staticChart.shadowRoot;
     const tooltipCount = sr?.querySelectorAll('mc-tooltip').length ?? 0;
     const tabindexCount = sr?.querySelectorAll('[tabindex]').length ?? 0;
-    const svgRole =
-      sr?.querySelector('.mc-chart-svg')?.getAttribute('role') ?? 'img';
-    const itemRoles =
-      sr?.querySelectorAll('.mc-aria-item[role]').length ?? 0;
+    const svgRole = sr?.querySelector('.mc-chart-svg')?.getAttribute('role') ?? 'img';
+    const itemRoles = sr?.querySelectorAll('.mc-aria-item[role]').length ?? 0;
 
     domBadge.textContent = `Shadow DOM → <mc-tooltip>: ${tooltipCount} | [tabindex]: ${tabindexCount} | item ARIA roles: ${itemRoles} | svg role="${svgRole}"`;
   };
@@ -304,7 +328,7 @@ export function renderAccessibilityGuide(
     ariaLabel: 'Quarterly Cloud and Edge revenue chart',
     isInteractive: interactiveVal,
     isFocusable: focusableVal,
-    data: sampleData
+    data: SAMPLE_DATA
   });
 
   const applyStaticConfig = (cfg: Record<string, any>) => {
@@ -384,67 +408,60 @@ export function renderAccessibilityGuide(
     updateStaticFromControls();
   });
 
-  // Section 3: Option Matrix & Keyboard Reference Tables
-  const refSection = document.createElement('section');
-  refSection.className = 'panel-card guide-section';
-  refSection.innerHTML = `
-    <h2 class="panel-title">Option Matrix (<code>isInteractive</code> × <code>isFocusable</code>) &amp; Keyboard Shortcuts</h2>
-    <div class="guide-table-wrap">
-      <table class="guide-table">
-        <thead>
-          <tr>
-            <th>Configuration</th>
-            <th><code>&lt;mc-tooltip&gt;</code> &amp; Hover</th>
-            <th>Keyboard Focus &amp; <code>tabindex</code></th>
-            <th>Chart SVG ARIA</th>
-            <th>Best Use Case</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>isInteractive: true, isFocusable: true</code> <em>(default)</em></td>
-            <td>Enabled</td>
-            <td>Enabled (Tab + Arrow/Home/End)</td>
-            <td><code>role="img"</code> + focusable items + data table</td>
-            <td>Standard interactive web dashboards</td>
-          </tr>
-          <tr>
-            <td><code>isInteractive: true, isFocusable: false</code></td>
-            <td>Enabled</td>
-            <td>Disabled (0 <code>tabindex</code>)</td>
-            <td><code>role="img"</code> + semantic item labels</td>
-            <td>Mouse-only interactive widgets inside dense tab orders</td>
-          </tr>
-          <tr>
-            <td><code>isInteractive: false</code> <em>(overrides <code>isFocusable</code>)</em></td>
-            <td>Not mounted, 0 listeners</td>
-            <td>Disabled (0 <code>tabindex</code>)</td>
-            <td><code>role="img"</code> + <code>aria-label</code> only (item roles removed)</td>
-            <td>Thumbnails, print/PDF exports, email/report snapshots</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="guide-table-wrap">
-      <table class="guide-table">
-        <thead>
-          <tr>
-            <th>Key / Option</th>
-            <th>Behavior</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Tab</code> / <code>Shift + Tab</code></td><td>Moves focus through chart items, legends, and labels with full-text tooltips when <code>isInteractive</code> and <code>isFocusable</code> are enabled.</td></tr>
-          <tr><td><code>ArrowRight</code> / <code>ArrowDown</code> / <code>ArrowLeft</code> / <code>ArrowUp</code></td><td>Navigates sequentially between rendered chart data items, showing an item-anchored tooltip and polite live announcement.</td></tr>
-          <tr><td><code>Home</code> / <code>End</code></td><td>Jumps directly to the first or last focusable item in the chart.</td></tr>
-          <tr><td><code>Enter</code> / <code>Space</code></td><td>Activates the focused item, emitting <code>mc-item-activate</code> and synthesizing a click.</td></tr>
-          <tr><td><code>Escape</code></td><td>Dismisses the active keyboard-focused tooltip cleanly.</td></tr>
-          <tr><td><code>prefers-reduced-motion: reduce</code></td><td>Automatically disables entry animations and CSS layer reveal transitions (can also be set explicitly via <code>animate: false</code>).</td></tr>
-        </tbody>
-      </table>
-    </div>
-  `;
-  container.appendChild(refSection);
+  return { card: staticSection, sync: syncStaticDomBadge };
+}
 
+export function renderAccessibilityGuide(
+  container: HTMLElement,
+  themeMode: ThemeModePreference
+): MCBaseChart<any>[] {
+  const mounted: MCBaseChart<any>[] = [];
+  const screenReaderTab = createScreenReaderTabCards(themeMode, mounted);
+  const staticFocusTab = createStaticFocusCard(themeMode, mounted);
+
+  const tabSpecs: readonly GuideTabSpec[] = [
+    {
+      id: 'overview',
+      group: 'reference',
+      label: 'Overview',
+      cards: [
+        createOverviewCard(),
+        createOptionMatrixCard(),
+        createKeyboardShortcutsCard()
+      ]
+    },
+    {
+      id: 'keyboard',
+      group: 'use-cases',
+      label: 'Keyboard Navigation',
+      cards: [
+        createKeyboardNavigationCard(themeMode, mounted),
+        createKeyboardShortcutsCard()
+      ]
+    },
+    {
+      id: 'screen-reader',
+      group: 'use-cases',
+      label: 'Screen Reader',
+      cards: screenReaderTab.cards
+    },
+    {
+      id: 'static-focus',
+      group: 'use-cases',
+      label: 'Static & Focus Modes',
+      cards: [
+        staticFocusTab.card,
+        createOptionMatrixCard()
+      ]
+    }
+  ];
+
+  appendGuideTabs(container, {
+    name: 'Accessibility',
+    tabs: tabSpecs,
+    legacyIds: {}
+  });
+  screenReaderTab.sync();
+  staticFocusTab.sync();
   return mounted;
 }
