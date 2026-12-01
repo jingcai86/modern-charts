@@ -2,6 +2,7 @@ import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { appendBrandThemeExample } from './themes-brand';
 import { appendColorGenerator } from './themes-color-generator';
 import { appendGradientGenerator } from './themes-gradients';
+import { appendHeatmapColorsExample } from './themes-heatmap';
 import { appendPaletteComparison } from './themes-palettes';
 
 export function renderThemesGuide(
@@ -23,6 +24,7 @@ export function renderThemesGuide(
   const colorChart = appendColorGenerator(container, themeMode);
   const gradientChart = appendGradientGenerator(container, themeMode);
   const brandChart = appendBrandThemeExample(container);
+  const heatmapChart = appendHeatmapColorsExample(container, themeMode);
 
   // Theme Token Table
   const tokenCard = document.createElement('section');
@@ -48,5 +50,5 @@ export function renderThemesGuide(
   `;
   container.appendChild(tokenCard);
 
-  return [...paletteCharts, colorChart, gradientChart, brandChart];
+  return [...paletteCharts, colorChart, gradientChart, brandChart, heatmapChart];
 }
