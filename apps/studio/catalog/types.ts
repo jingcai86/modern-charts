@@ -37,6 +37,8 @@ export interface ChartAttributeSpec {
   max?: number;
   step?: number;
   options?: { label: string; value: string }[];
+  /** Show an existing config value even when it falls outside the suggested select options. */
+  showConfiguredOption?: boolean;
   visibleWhen?: (config: ChartConfig<any>) => boolean;
 }
 

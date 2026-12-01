@@ -206,18 +206,13 @@ export const HEATMAP_CHART_ENTRY: ChartCatalogEntry = {
       category: 'Chart-Specific',
       control: 'select',
       options: [
-        { label: 'theme (active palette)', value: 'theme' },
-        { label: 'viridis', value: 'viridis' },
-        { label: 'plasma', value: 'plasma' },
-        { label: 'inferno', value: 'inferno' },
-        { label: 'magma', value: 'magma' },
-        { label: 'turbo', value: 'turbo' },
-        { label: 'ylGnBu', value: 'ylGnBu' },
-        { label: 'rdYlBu', value: 'rdYlBu' },
-        { label: 'cool', value: 'cool' },
-        { label: 'warm', value: 'warm' }
+        { label: 'Active palette', value: 'theme' },
+        { label: 'Viridis', value: 'viridis' },
+        { label: 'Magma', value: 'magma' },
+        { label: 'Red–Yellow–Blue', value: 'rdYlBu' }
       ],
-      description: 'Sequential color ramp (follows active theme palette by default, or fixed D3 scheme).',
+      showConfiguredOption: true,
+      description: 'Uses the active palette by default. Set colorScheme in the config to use another named ramp.',
       defaultValue: 'theme'
     },
     {

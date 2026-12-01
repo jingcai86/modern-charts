@@ -116,20 +116,31 @@ export function createAttributeControl(
       select.appendChild(optionEl);
     });
 
-    select.addEventListener('change', () => {
-      setAttributeValue(spec, select.value);
-    });
-
     const discreteTicks = isHeatmap && spec.configPath === 'legend.labelPlacement'
       ? select.querySelector<HTMLOptionElement>('option[value="ticks"]')
       : null;
+    let configuredOption: HTMLOptionElement | undefined;
     const syncSelection = () => {
-      const v = String(getAttributeValue(spec));
+      const configuredValue = getAttributeValue(spec);
+      const v = String(configuredValue);
+      if (configuredOption && configuredOption.value !== v) {
+        configuredOption.remove();
+        configuredOption = undefined;
+      }
+      if (spec.showConfiguredOption && typeof configuredValue === 'string' && v &&
+          !configuredOption && !spec.options?.some((option) => option.value === v)) {
+        configuredOption = new Option(v, v);
+        select.add(configuredOption);
+      }
       if (discreteTicks) discreteTicks.disabled = getByPath(config, 'legend.type') !== 'discrete';
       select.value = discreteTicks?.disabled && v === 'ticks' ? String(spec.defaultValue) : v;
     };
+    select.addEventListener('change', () => {
+      setAttributeValue(spec, select.value);
+      if (spec.showConfiguredOption) syncSelection();
+    });
     controlSyncCallbacks.set(spec.configPath, syncSelection);
-    if (discreteTicks) syncSelection();
+    if (discreteTicks || spec.showConfiguredOption) syncSelection();
 
     controlCell.appendChild(select);
   } else if (spec.control === 'color') {
