@@ -26,7 +26,8 @@ export function createLayerPicker(
     'detail-layer-picker',
     {
       title: 'Active Layers',
-      tooltip: 'Choose which built-in layers the chart draws. Your choices update the generated markup.'
+      tooltip: 'Choose which built-in layers the chart draws. Your choices update the generated markup.',
+      guide: { id: 'custom-layers', label: 'Layers guide' }
     },
     defaultLayers.map(value => ({ value })),
     changeLayer

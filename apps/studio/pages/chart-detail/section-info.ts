@@ -237,6 +237,7 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
     const popover = container.querySelector<HTMLElement>(`#${CSS.escape(targetId)}`);
     if (!popover) return;
     const picker = trigger.parentElement instanceof HTMLDetailsElement ? trigger.parentElement : null;
+    const hideDelay = popover.querySelector('a[href]') ? 200 : 100;
 
     let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -270,7 +271,10 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
 
     const scheduleHideInfo = () => {
       clearHideTimer();
-      hideTimer = setTimeout(hideInfoImmediate, 100);
+      hideTimer = setTimeout(() => {
+        hideTimer = null;
+        if (!popover.contains(popover.ownerDocument.activeElement)) hideInfoImmediate();
+      }, hideDelay);
     };
 
     trigger.addEventListener('mouseenter', showInfo);
@@ -293,5 +297,14 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
 
     popover.addEventListener('mouseenter', clearHideTimer);
     popover.addEventListener('mouseleave', scheduleHideInfo);
+    popover.addEventListener('focusin', clearHideTimer);
+    popover.addEventListener('focusout', scheduleHideInfo);
+    popover.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        trigger.focus();
+        hideInfoImmediate();
+      }
+    });
   });
 }

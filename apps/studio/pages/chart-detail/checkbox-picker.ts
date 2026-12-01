@@ -1,3 +1,5 @@
+import type { GuideId } from '../../guides/types';
+
 const documentsWithPickerDismissal = new WeakSet<Document>();
 
 function wirePickerDismissal(ownerDocument: Document): void {
@@ -14,7 +16,11 @@ function wirePickerDismissal(ownerDocument: Document): void {
 
 export function createCheckboxPicker<T extends string>(
   id: string,
-  { title, tooltip: tooltipText }: { title: string; tooltip: string },
+  { title, tooltip: tooltipText, guide }: {
+    title: string;
+    tooltip: string;
+    guide: { id: GuideId; label: string };
+  },
   choices: readonly { value: T; label?: string }[],
   onChange: (value: T, checked: boolean) => void
 ) {
@@ -27,12 +33,19 @@ export function createCheckboxPicker<T extends string>(
   trigger.className = 'checkbox-picker-trigger';
   const tooltip = document.createElement('div');
   tooltip.id = `${id}-tooltip`;
-  tooltip.className = 'section-info-popover chart-action-tooltip';
+  tooltip.className = 'section-info-popover chart-action-tooltip picker-help';
   tooltip.setAttribute('popover', 'hint');
-  tooltip.setAttribute('role', 'tooltip');
-  tooltip.textContent = tooltipText;
+  tooltip.setAttribute('role', 'group');
+  tooltip.setAttribute('aria-labelledby', trigger.id);
+  const description = document.createElement('p');
+  description.id = `${tooltip.id}-description`;
+  description.textContent = tooltipText;
+  const link = document.createElement('a');
+  link.href = `#/guide/${guide.id}`;
+  link.textContent = guide.label;
+  tooltip.append(description, link);
   trigger.dataset.infoTarget = tooltip.id;
-  trigger.setAttribute('aria-describedby', tooltip.id);
+  trigger.setAttribute('aria-describedby', description.id);
 
   const chevron = document.createElement('span');
   chevron.setAttribute('aria-hidden', 'true');

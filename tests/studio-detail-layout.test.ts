@@ -213,39 +213,56 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     }
   });
 
-  it('shows picker help immediately and keeps it out of open menus', () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    renderChartDetailPage(root, CHART_CATALOG.find((entry) => entry.id === 'bar')!);
+  it('keeps picker guide links available on focus and clears help when a menu opens', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const root = document.createElement('div');
+      document.body.appendChild(root);
+      renderChartDetailPage(root, CHART_CATALOG.find((entry) => entry.id === 'bar')!);
+      const pickers = root.querySelectorAll<HTMLDetailsElement>('.markup-pickers details');
+      const guideUrls = ['#/guide/custom-layers', '#/guide/bootstrapping'];
+      expect(pickers).toHaveLength(guideUrls.length);
 
-    const pickers = root.querySelectorAll<HTMLDetailsElement>('.markup-pickers details');
-    expect(pickers).toHaveLength(2);
-    for (const picker of pickers) {
-      const trigger = picker.querySelector('summary')!;
-      const tooltip = picker.nextElementSibling!;
-      const option = picker.querySelector('input')!;
-      expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.id);
-      expect(tooltip.getAttribute('role')).toBe('tooltip');
-      expect(tooltip.classList.contains('is-open')).toBe(false);
+      for (const [index, picker] of pickers.entries()) {
+        const trigger = picker.querySelector('summary')!;
+        const tooltip = picker.nextElementSibling!;
+        const guideLink = tooltip.querySelector('a')!;
+        const option = picker.querySelector('input')!;
+        expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.querySelector('p')!.id);
+        expect(guideLink.getAttribute('href')).toBe(guideUrls[index]);
+        expect(tooltip.classList.contains('is-open')).toBe(false);
 
-      trigger.dispatchEvent(new MouseEvent('mouseenter'));
-      expect(tooltip.classList.contains('is-open')).toBe(true);
-      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      expect(tooltip.classList.contains('is-open')).toBe(false);
+        trigger.dispatchEvent(new MouseEvent('mouseenter'));
+        expect(tooltip.classList.contains('is-open')).toBe(true);
+        trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(tooltip.classList.contains('is-open')).toBe(false);
 
-      trigger.focus();
-      expect(tooltip.classList.contains('is-open')).toBe(true);
-      trigger.click();
-      expect(tooltip.classList.contains('is-open')).toBe(false);
-      picker.open = true;
-      trigger.dispatchEvent(new MouseEvent('mouseenter'));
-      expect(tooltip.classList.contains('is-open')).toBe(false);
+        trigger.focus();
+        expect(tooltip.classList.contains('is-open')).toBe(true);
+        guideLink.focus();
+        tooltip.dispatchEvent(new MouseEvent('mouseleave'));
+        vi.advanceTimersByTime(250);
+        expect(document.activeElement).toBe(guideLink);
+        expect(tooltip.classList.contains('is-open')).toBe(true);
+        guideLink.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(document.activeElement).toBe(trigger);
+        expect(tooltip.classList.contains('is-open')).toBe(false);
 
-      option.focus();
-      option.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      expect(picker.open).toBe(false);
-      expect(document.activeElement).toBe(trigger);
-      expect(tooltip.classList.contains('is-open')).toBe(false);
+        trigger.dispatchEvent(new MouseEvent('mouseenter'));
+        trigger.click();
+        expect(tooltip.classList.contains('is-open')).toBe(false);
+        picker.open = true;
+        trigger.dispatchEvent(new MouseEvent('mouseenter'));
+        expect(tooltip.classList.contains('is-open')).toBe(false);
+
+        option.focus();
+        option.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(picker.open).toBe(false);
+        expect(document.activeElement).toBe(trigger);
+        expect(tooltip.classList.contains('is-open')).toBe(false);
+      }
+    } finally {
+      vi.useRealTimers();
     }
   });
 

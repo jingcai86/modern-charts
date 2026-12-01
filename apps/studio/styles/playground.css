@@ -276,6 +276,15 @@
   padding: 6px 9px;
 }
 
+.picker-help p {
+  margin: 0 0 4px;
+}
+
+.picker-help a {
+  color: var(--pill-cyan-fg);
+  text-decoration: underline;
+}
+
 #btn-copy-ai-context[data-copied] {
   border-color: rgba(16, 185, 129, 0.55);
   color: var(--chip-active-fg);

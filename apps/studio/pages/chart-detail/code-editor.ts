@@ -91,7 +91,8 @@ export function createCodeEditorPanel(opts: {
     'detail-feature-picker',
     {
       title: 'Optional Features',
-      tooltip: 'Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.'
+      tooltip: 'Choose features such as zoom, CSV export, and item selection. Your choices update the chart and its registration code.',
+      guide: { id: 'bootstrapping', label: 'Feature Bootstrapping & Lazy Loading guide' }
     },
     FEATURE_CHOICES,
     (feature, checked) => onFeaturesChanged({ ...features, [feature]: checked })
