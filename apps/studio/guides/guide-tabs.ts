@@ -8,7 +8,8 @@ export interface GuideTabSpec {
 }
 
 interface GuideTabsOptions {
-  name: 'Layers' | 'Events';
+  name: 'Layers' | 'Events' | 'Accessibility' | 'Internationalization';
+  id?: string;
   tabs: readonly GuideTabSpec[];
   legacyIds: Record<string, string>;
 }
@@ -38,8 +39,8 @@ function resizeChartsIn(container: ParentNode): void {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(trigger);
 }
 
-export function appendGuideTabs(container: HTMLElement, { name, tabs, legacyIds }: GuideTabsOptions): void {
-  const guideId = name.toLowerCase();
+export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacyIds }: GuideTabsOptions): void {
+  const guideId = id ?? name.toLowerCase();
   const storageKey = `modern-charts-studio-${guideId}-guide-tab`;
   const activeTabId = readStoredTab(storageKey, tabs, legacyIds);
 

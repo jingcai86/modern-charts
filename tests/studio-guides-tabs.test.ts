@@ -1,0 +1,136 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { registerModernCharts } from '../src/index';
+import { renderAccessibilityGuide } from '../apps/studio/guides/accessibility';
+import { renderBootstrappingGuide } from '../apps/studio/guides/bootstrapping';
+import { renderI18nGuide } from '../apps/studio/guides/i18n';
+
+describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical tabs', () => {
+  let host: HTMLDivElement;
+
+  beforeEach(() => {
+    registerModernCharts({
+      features: { chartState: true, tooltip: true }
+    });
+    localStorage.clear();
+    host = document.createElement('div');
+    document.body.appendChild(host);
+  });
+
+  afterEach(() => {
+    host.remove();
+    localStorage.clear();
+  });
+
+  it('escapes <mc-tooltip> in the Bootstrapping feature matrix so the Unified Tooltips description and guide link render', () => {
+    renderBootstrappingGuide(host, 'dark');
+
+    const rows = Array.from(host.querySelectorAll('.guide-table tbody tr'));
+    const tooltipRow = rows.find((row) =>
+      row.textContent?.includes('Unified Built-In Tooltips')
+    );
+
+    expect(tooltipRow).toBeTruthy();
+    expect(tooltipRow?.querySelector('mc-tooltip')).toBeNull();
+    expect(tooltipRow?.textContent).toContain('<mc-tooltip>');
+    expect(tooltipRow?.textContent).toContain('slot="tooltip"');
+
+    const guideLink = tooltipRow?.querySelector<HTMLAnchorElement>(
+      'a[href="#/guide/tooltips"][data-guide-link="tooltips"]'
+    );
+    expect(guideLink).toBeTruthy();
+    expect(guideLink?.textContent).toContain('Unified Tooltips');
+  });
+
+  it('organizes the Accessibility guide into left-rail vertical tabs with a Screen Reader walkthrough GIF and reduced-motion poster', () => {
+    renderAccessibilityGuide(host, 'dark');
+
+    const tablist = host.querySelector('#guide-accessibility-tablist');
+    expect(tablist?.getAttribute('role')).toBe('tablist');
+    expect(tablist?.getAttribute('aria-orientation')).toBe('vertical');
+
+    const tabs = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('#guide-accessibility-tablist [role="tab"]')
+    );
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'Overview',
+      'Keyboard Navigation',
+      'Screen Reader',
+      'Static & Focus Modes'
+    ]);
+
+    const panels = Array.from(
+      host.querySelectorAll<HTMLElement>('#guide-accessibility-tabpanels [role="tabpanel"]')
+    );
+    expect(panels).toHaveLength(4);
+    expect(panels[0].hasAttribute('hidden')).toBe(false);
+    expect(panels[1].getAttribute('hidden')).toBe('until-found');
+    expect(panels[2].getAttribute('hidden')).toBe('until-found');
+    expect(panels[3].getAttribute('hidden')).toBe('until-found');
+
+    // Switch to Screen Reader tab
+    tabs[2].click();
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+    expect(panels[2].hasAttribute('hidden')).toBe(false);
+    expect(panels[0].getAttribute('hidden')).toBe('until-found');
+
+    const gifImg = panels[2].querySelector<HTMLImageElement>('picture img');
+    const reducedMotionSource = panels[2].querySelector<HTMLSourceElement>(
+      'picture source[media="(prefers-reduced-motion: reduce)"]'
+    );
+    expect(gifImg?.getAttribute('src')).toContain('accessibility-screen-reader.gif');
+    expect(reducedMotionSource?.getAttribute('srcset')).toContain('accessibility-screen-reader-poster.png');
+
+    // Keyboard ArrowDown from Screen Reader tab moves focus and selects Static & Focus Modes
+    tabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(tabs[3].getAttribute('aria-selected')).toBe('true');
+    expect(panels[3].hasAttribute('hidden')).toBe(false);
+  });
+
+  it('organizes the Internationalization guide into Overview, Locale, Timezone, Direction (RTL), and Messages tabs', () => {
+    renderI18nGuide(host, 'dark');
+
+    const tablist = host.querySelector('#guide-i18n-tablist');
+    expect(tablist?.getAttribute('role')).toBe('tablist');
+    expect(tablist?.getAttribute('aria-orientation')).toBe('vertical');
+
+    const tabs = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('#guide-i18n-tablist [role="tab"]')
+    );
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'Overview',
+      'Locale',
+      'Timezone',
+      'Direction (RTL)',
+      'Messages'
+    ]);
+
+    const panels = Array.from(
+      host.querySelectorAll<HTMLElement>('#guide-i18n-tabpanels [role="tabpanel"]')
+    );
+    expect(panels).toHaveLength(5);
+
+    // Switch to Messages tab and exercise Loading / Empty state presets
+    tabs[4].click();
+    expect(tabs[4].getAttribute('aria-selected')).toBe('true');
+    expect(panels[4].hasAttribute('hidden')).toBe(false);
+
+    const presetButtons = Array.from(
+      panels[4].querySelectorAll<HTMLButtonElement>('.guide-controls-row button')
+    );
+    const loadingBtn = presetButtons.find((btn) => btn.textContent === 'Loading State');
+    const emptyBtn = presetButtons.find((btn) => btn.textContent === 'Empty State');
+    expect(loadingBtn).toBeTruthy();
+    expect(emptyBtn).toBeTruthy();
+
+    loadingBtn!.click();
+    expect(panels[4].querySelector('.inspector-readout')?.textContent).toContain('Wird geladen');
+
+    emptyBtn!.click();
+    expect(panels[4].querySelector('.inspector-readout')?.textContent).toContain('Keine Daten');
+
+    // Find-in-page beforematch on a hidden panel switches to that tab
+    panels[1].dispatchEvent(new Event('beforematch'));
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(panels[1].hasAttribute('hidden')).toBe(false);
+  });
+});

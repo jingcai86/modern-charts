@@ -4,6 +4,7 @@ import type { MCBaseChart } from '../../../src/core/base-chart';
 import { configureChartFeatures } from '../../../src/core/features';
 import type { ThemeModePreference } from '../../../src/core/types';
 import { formatBootstrap, parseBootstrap } from '../utils/bootstrap-code';
+import { escapeHtml } from '../utils/html';
 import { createCodeBlock, createLiveCodeEditor } from './shared';
 
 export { createFeatureGuideBootstrap } from './bootstrap-code';
@@ -79,7 +80,7 @@ function createFeatureMatrixSection(): HTMLElement {
         <td><code>${item.optionKey}</code></td>
         <td><code>${item.defaultValue}</code></td>
         <td>
-          ${item.description}
+          ${escapeHtml(item.description)}
           See <a href="${item.guideHref}" data-guide-link="${item.guideKey}">${item.guideTitle}</a>.
         </td>
       </tr>`
