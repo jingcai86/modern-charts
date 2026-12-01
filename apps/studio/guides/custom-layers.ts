@@ -407,7 +407,7 @@ export function renderCustomLayersGuide(
       label: 'Overview',
       cards: [
         createPipelineConceptCard(),
-        createBuiltInLayerKeysCard()
+        createRuntimeLayerControlCard()
       ]
     },
     {
@@ -415,8 +415,8 @@ export function renderCustomLayersGuide(
       group: 'reference',
       label: 'API Reference',
       cards: [
-        createContextApiReferenceCard(),
-        createRuntimeLayerControlCard()
+        createBuiltInLayerKeysCard(),
+        createContextApiReferenceCard()
       ]
     },
     {

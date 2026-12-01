@@ -249,6 +249,9 @@ export function createCodeEditorPanel(opts: {
         applyHtmlAttributeToConfig(nextCfg, attrName, attrVal, allAttributes);
       }
     }
+    if ('loading' in lastSyncedTagAttrs && !('loading' in currentTagAttrs)) {
+      delete nextCfg.loading;
+    }
     if (nextCfg.layers !== undefined && !Array.isArray(nextCfg.layers)) {
       showEditorError('layers must be an array');
       return;

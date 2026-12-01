@@ -22,6 +22,8 @@ import { appendLayerExtensionExample } from '../apps/studio/guides/custom-layers
 import { renderCustomLayersGuide } from '../apps/studio/guides/custom-layers';
 import { GUIDES_CATALOG } from '../apps/studio/guides/types';
 import { createLayerPicker } from '../apps/studio/pages/chart-detail/layer-picker';
+import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
+import { CHART_CATALOG } from '../apps/studio/catalog';
 import { loadGuideCallbackCompiler } from '../apps/studio/guides/callback-runtime';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -744,8 +746,14 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     // No nested accordions inside tabs
     expect(container.querySelectorAll('details').length).toBe(0);
 
-    // Overview tab contains the pipeline overview and Built-in Layer Keys table (all 10 charts)
+    // Overview tab contains the pipeline overview and runtime inspection/mutation controls
     const overviewText = panels[0].textContent ?? '';
+    expect(overviewText).toContain('How the Layer Pipeline Works');
+    expect(overviewText).toContain('chart.getActiveLayers()');
+    expect(overviewText).not.toContain('Context API Reference');
+
+    // API Reference tab contains Built-in Layer Keys (all 10 charts) and Context API tables
+    const apiText = panels[1].textContent ?? '';
     for (const tag of [
       'mc-bar-chart',
       'mc-line-chart',
@@ -758,19 +766,14 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
       'mc-treemap-chart',
       'mc-sunburst-chart'
     ]) {
-      expect(overviewText).toContain(tag);
+      expect(apiText).toContain(tag);
     }
     for (const key of ['outerLabels', 'arcLinkLabels', 'pointLabels', 'valueArc', 'trendline', 'tiles']) {
-      expect(overviewText).toContain(key);
+      expect(apiText).toContain(key);
     }
-    expect(overviewText).not.toContain('Context API Reference');
-
-    // API Reference tab contains Context API tables and runtime controls
-    const apiText = panels[1].textContent ?? '';
     expect(apiText).toContain('Context API Reference');
     expect(apiText).toContain('ctx.layerName');
     expect(apiText).toContain('ctx.items');
-    expect(apiText).toContain('chart.getActiveLayers()');
 
     // Switching tabs with click & ArrowDown updates aria-selected and reveals the selected panel
     tabs[1].click();
@@ -868,5 +871,155 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     );
     const scatterLabels = Array.from(scatterPicker.element.querySelectorAll('label code')).map((el) => el.textContent);
     expect(scatterLabels.some((text) => text?.endsWith('*'))).toBe(false);
+  });
+
+  it('replaces Attributes & Config scope filter buttons with Loading, Empty, and Download CSV actions gated by Optional Features', async () => {
+    const barEntry = CHART_CATALOG.find((c) => c.id === 'bar')!;
+    const root = document.createElement('div');
+    document.body.append(root);
+    const chart = renderChartDetailPage(root, barEntry);
+    await configureChartFeatures({
+      features: { chartState: true, csvExport: true, zoom: true, selection: true, tooltip: true }
+    });
+
+    // Old scope filter buttons are removed
+    expect(root.querySelector('.attributes-scope-filter')).toBeNull();
+    expect(root.querySelector('.attr-scope-filter-button')).toBeNull();
+
+    // Chart header actions are divided into 2 bordered groups: [AI/Copy], [Loading/Empty/Selectable/CSV]
+    const actionGroups = Array.from(
+      root.querySelectorAll<HTMLElement>('.chart-display-actions .chart-action-group')
+    );
+    expect(actionGroups.map((g) => g.querySelectorAll('button').length)).toEqual([2, 4]);
+    expect(root.querySelector('#btn-reset-config')).toBeNull();
+
+    // Randomize & Reset live in Attributes & Config
+    const attrsHeader = root.querySelector<HTMLElement>('.attributes-header-actions')!;
+    const randomizeBtn = attrsHeader.querySelector<HTMLButtonElement>('#btn-detail-randomize-data')!;
+    const resetAttrsBtn = attrsHeader.querySelector<HTMLButtonElement>('#btn-reset-default-attrs')!;
+    expect(randomizeBtn).not.toBeNull();
+    expect(resetAttrsBtn).not.toBeNull();
+
+    const loadingBtn = root.querySelector<HTMLButtonElement>('#btn-detail-toggle-loading')!;
+    const emptyBtn = root.querySelector<HTMLButtonElement>('#btn-detail-toggle-empty')!;
+    const selectableBtn = root.querySelector<HTMLButtonElement>('#btn-detail-toggle-selectable')!;
+    const csvBtn = root.querySelector<HTMLButtonElement>('#btn-detail-download-csv')!;
+    expect(loadingBtn).not.toBeNull();
+    expect(emptyBtn).not.toBeNull();
+    expect(selectableBtn).not.toBeNull();
+    expect(csvBtn).not.toBeNull();
+    expect(loadingBtn.disabled).toBe(false);
+    expect(emptyBtn.disabled).toBe(false);
+    expect(selectableBtn.disabled).toBe(false);
+    expect(csvBtn.disabled).toBe(false);
+
+    // Toggle loading state on and off
+    loadingBtn.click();
+    expect(chart.chartState).toBe('loading');
+    expect(loadingBtn.getAttribute('aria-pressed')).toBe('true');
+    loadingBtn.click();
+    expect(chart.chartState).toBe('ready');
+    expect(loadingBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Toggle empty state on and off (restores data)
+    emptyBtn.click();
+    expect(chart.chartState).toBe('empty');
+    expect(emptyBtn.getAttribute('aria-pressed')).toBe('true');
+    emptyBtn.click();
+    expect(chart.chartState).toBe('ready');
+    expect(emptyBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Toggle selectable on and off
+    expect(selectableBtn.getAttribute('aria-pressed')).toBe('false');
+    selectableBtn.click();
+    expect(selectableBtn.getAttribute('aria-pressed')).toBe('true');
+    expect((chart.config.selection as any)?.enabled).toBe(true);
+    selectableBtn.click();
+    expect(selectableBtn.getAttribute('aria-pressed')).toBe('false');
+    expect((chart.config.selection as any)?.enabled).toBe(false);
+
+    // Download CSV fires mc-export when CSV export is enabled
+    let exportCount = 0;
+    chart.addEventListener('mc-export', (e) => {
+      e.preventDefault();
+      exportCount++;
+    });
+    csvBtn.click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(exportCount).toBe(1);
+
+    // Unchecking Loading & empty overlay disables Loading & Empty buttons and blocks toggling
+    const chartStateCheckbox = root.querySelector<HTMLInputElement>(
+      '.feature-picker input[value="chartState"]'
+    )!;
+    loadingBtn.click();
+    expect(chart.chartState).toBe('loading');
+    chartStateCheckbox.checked = false;
+    chartStateCheckbox.dispatchEvent(new Event('change'));
+    expect(loadingBtn.disabled).toBe(true);
+    expect(emptyBtn.disabled).toBe(true);
+    expect(chart.chartState).toBe('ready');
+    loadingBtn.click();
+    emptyBtn.click();
+    expect(chart.chartState).toBe('ready');
+
+    // Unchecking Item selection disables Selectable button and turns selection off
+    const selectionCheckbox = root.querySelector<HTMLInputElement>(
+      '.feature-picker input[value="selection"]'
+    )!;
+    selectableBtn.click();
+    expect(selectableBtn.getAttribute('aria-pressed')).toBe('true');
+    selectionCheckbox.checked = false;
+    selectionCheckbox.dispatchEvent(new Event('change'));
+    expect(selectableBtn.disabled).toBe(true);
+    expect(selectableBtn.getAttribute('aria-pressed')).toBe('false');
+    selectableBtn.click();
+    expect((chart.config.selection as any)?.enabled).toBe(false);
+
+    // Unchecking CSV export disables Download CSV button and blocks export
+    const csvCheckbox = root.querySelector<HTMLInputElement>(
+      '.feature-picker input[value="csvExport"]'
+    )!;
+    csvCheckbox.checked = false;
+    csvCheckbox.dispatchEvent(new Event('change'));
+    expect(csvBtn.disabled).toBe(true);
+    csvBtn.click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(exportCount).toBe(1);
+
+    // Re-enabling restores all controls
+    chartStateCheckbox.checked = true;
+    chartStateCheckbox.dispatchEvent(new Event('change'));
+    selectionCheckbox.checked = true;
+    selectionCheckbox.dispatchEvent(new Event('change'));
+    csvCheckbox.checked = true;
+    csvCheckbox.dispatchEvent(new Event('change'));
+    expect(loadingBtn.disabled).toBe(false);
+    expect(emptyBtn.disabled).toBe(false);
+    expect(selectableBtn.disabled).toBe(false);
+    expect(csvBtn.disabled).toBe(false);
+
+    // Editing loading="true" on the HTML tag in Web Component HTML Markup triggers loading state
+    const htmlEditor = root.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
+    const originalMarkup = htmlEditor.value;
+    htmlEditor.value = originalMarkup.replace(
+      'is-focusable="true"',
+      'is-focusable="true"\n  loading="true"'
+    );
+    htmlEditor.dispatchEvent(new Event('input'));
+    expect(chart.chartState).toBe('loading');
+    expect(loadingBtn.getAttribute('aria-pressed')).toBe('true');
+    htmlEditor.value = originalMarkup;
+    htmlEditor.dispatchEvent(new Event('input'));
+    expect(chart.chartState).toBe('ready');
+    expect(loadingBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Randomize button in Attributes & Config randomizes chart data only (leaving attributes unchanged)
+    const beforeData = JSON.stringify(chart.config.data);
+    const beforePalette = chart.config.palette;
+    randomizeBtn.click();
+    expect(JSON.stringify(chart.config.data)).not.toBe(beforeData);
+    expect(chart.config.palette).toBe(beforePalette);
+    resetAttrsBtn.click();
   });
 });

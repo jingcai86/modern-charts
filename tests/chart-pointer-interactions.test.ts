@@ -2,11 +2,13 @@ import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import {
   MCLineChart,
   MCBarChart,
+  MCPieChart,
   MCScatterChart,
   MCTooltipElement,
   registerModernCharts,
   type ChartEventPayload
 } from '../src/index';
+import { baseChartStyles } from '../src/core/chart-styles';
 import { SAMPLE_BAR_DATA, SAMPLE_LINE_DATA, SAMPLE_SCATTER_DATA } from '../apps/studio/sample-data';
 
 beforeAll(async () => {
@@ -217,5 +219,27 @@ describe('Chart pointer interactions', () => {
       })
     );
     expect(captureCalls).toBe(1);
+  });
+
+  it('keeps pie/donut arcLabels non-blocking (pointer-events: none) so hovering sector text preserves arc tooltips', () => {
+    const pie = document.createElement('mc-pie-chart') as MCPieChart;
+    document.body.appendChild(pie);
+    pie.config = {
+      width: 480,
+      height: 320,
+      innerRadius: 0.55,
+      enableArcLabels: true,
+      data: [
+        { id: 'Cloud', value: 45 },
+        { id: 'Edge', value: 30 },
+        { id: 'OnPrem', value: 25 }
+      ]
+    };
+
+    const arcLabelsLayer = pie.shadowRoot?.querySelector('.mc-layer--arcLabels');
+    expect(arcLabelsLayer?.getAttribute('pointer-events')).toBe('none');
+    const arcLabel = arcLabelsLayer?.querySelector('.mc-label--arc');
+    expect(arcLabel).not.toBeNull();
+    expect(baseChartStyles).toContain('.mc-layer--arcLabels');
   });
 });

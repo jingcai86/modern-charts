@@ -517,6 +517,7 @@ export abstract class MCBaseChart<
 
   public setConfig(nextConfig: ChartConfig<TData, TLayers>): void {
     const prevConfigLayers = this._config.layers;
+    const prevConfigLoading = this._config.loading;
     this._config = nextConfig ? { ...nextConfig } : {};
     if (this._config.data !== undefined) {
       this._data = this._config.data;
@@ -553,6 +554,8 @@ export abstract class MCBaseChart<
       if (this._config.loading !== undefined) {
         if (this._config.loading) this.setAttribute('loading', '');
         else this.removeAttribute('loading');
+      } else if (prevConfigLoading) {
+        this.removeAttribute('loading');
       }
       this.#syncInternalSubComponentsFromConfig();
     } finally {

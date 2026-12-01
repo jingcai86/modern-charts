@@ -247,42 +247,14 @@
   cursor: pointer;
 }
 
-/* Attribute scopes: compact filters and plain section headings. */
-.attributes-scope-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex-shrink: 0;
-  min-inline-size: 0;
-}
-.attr-scope-filter-button[data-scope="specific"],
+/* Attribute group headings. */
 .attr-scope-group[data-scope="specific"] {
   --attr-scope-bg: var(--pill-purple-bg);
   --attr-scope-fg: var(--pill-purple-fg);
 }
-.attr-scope-filter-button[data-scope="common"],
 .attr-scope-group[data-scope="common"] {
   --attr-scope-bg: var(--pill-cyan-bg);
   --attr-scope-fg: var(--pill-cyan-fg);
-}
-.attr-scope-filter-button {
-  max-inline-size: 100%;
-  padding: 5px 9px;
-  font-size: 0.76rem;
-  color: var(--attr-scope-fg, var(--text-main));
-  background: var(--bg-code);
-  overflow-wrap: anywhere;
-}
-.attr-scope-filter-button:hover {
-  border-color: var(--attr-scope-fg, var(--border-focus));
-}
-.attr-scope-filter-button[aria-pressed="true"] {
-  background: var(--attr-scope-bg, var(--bg-elevated));
-  border-color: var(--attr-scope-fg, var(--border-focus));
-}
-.attr-scope-filter-button:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
 }
 .attributes-accordion-list {
   gap: 14px;
@@ -333,15 +305,4 @@
 .attr-category-accordion[hidden],
 .attr-row[hidden] {
   display: none;
-}
-@media (max-width: 560px) {
-  .attr-scope-filter-button {
-    flex: 1 1 auto;
-  }
-}
-@media (forced-colors: active) {
-  .attr-scope-filter-button[aria-pressed="true"] {
-    outline: 2px solid Highlight;
-    outline-offset: -3px;
-  }
 }

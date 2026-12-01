@@ -120,6 +120,8 @@ export const baseChartStyles = `
         .mc-layer--labels *,
         .mc-layer--outerLabels,
         .mc-layer--outerLabels *,
+        .mc-layer--arcLabels,
+        .mc-layer--arcLabels *,
         .mc-layer--pointLabels,
         .mc-layer--pointLabels *,
         .mc-layer--grid,

@@ -144,6 +144,7 @@ export function renderPieArcLabelsLayer(
   ctx: ChartRenderContext<PieDatum[]>
 ): void {
   if (!model.enableArcLabels) return;
+  ctx.layerGroup.setAttribute('pointer-events', 'none');
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
 
