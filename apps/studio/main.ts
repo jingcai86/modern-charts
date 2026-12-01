@@ -233,12 +233,19 @@ function handleRoute(): void {
   const guideMatch = hash.match(/^#\/guides?(?:\/([a-z0-9-]+))?$/i);
   if (guideMatch) {
     disposeOverviewPage(root);
-    const requested = (guideMatch[1] ?? 'custom-layers').toLowerCase() as GuideId;
+    const rawRequested = (guideMatch[1] ?? 'layers').toLowerCase();
+    const requested = (
+      rawRequested === 'custom-layers' ? 'layers' : rawRequested
+    ) as GuideId;
+    if (rawRequested === 'custom-layers') {
+      window.history.replaceState(null, '', '#/guide/layers');
+    }
     const found = GUIDES_CATALOG.find((g) => g.id === requested);
-    const resolvedId: GuideId = found ? found.id : 'custom-layers';
+    const resolvedId: GuideId = found ? found.id : 'layers';
+    const currentHash = window.location.hash || hash;
     activeDetailEntry = null;
     activeOverviewCharts = [];
-    void loadGuidePage(root, resolvedId, hash);
+    void loadGuidePage(root, resolvedId, currentHash);
     syncTopNavActiveState(`guide:${resolvedId}`, true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;

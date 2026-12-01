@@ -5,64 +5,181 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
-import { appendLayerExtensionExample } from './custom-layers-extension';
+import {
+  createLayerExtensionApiDetailsContent,
+  createLayerExtensionCopyableContent,
+  createLayerExtensionLiveContent
+} from './custom-layers-extension';
+import {
+  createBuiltInLayerKeysTableContent,
+  createCustomOverlayModesContent,
+  createDeclarativeHtmlReferenceContent,
+  createExtensionContextReferenceContent,
+  createPipelineConceptContent,
+  createRenderContextReferenceContent,
+  createReplacementTradeoffsContent,
+  createRuntimeLayerControlContent
+} from './custom-layers-reference';
 import { appendLayerReplacementExample } from './custom-layers-replacement';
 import { appendHtmlLayerExample } from './custom-layers-stream';
 import { createLiveConfigEditor } from './shared';
 
-export function renderCustomLayersGuide(
-  container: HTMLElement,
+type LayersGuideTabId =
+  | 'overview'
+  | 'extend'
+  | 'replace'
+  | 'overlays'
+  | 'html-stream'
+  | 'reference';
+
+interface AccordionItemSpec {
+  title: string;
+  subtitle?: string;
+  open?: boolean;
+  content: HTMLElement;
+}
+
+interface LayersTabSpec {
+  id: LayersGuideTabId;
+  label: string;
+  intro: string;
+  items: AccordionItemSpec[];
+}
+
+const LAYERS_TAB_STORAGE_KEY = 'modern-charts-studio-layers-guide-tab';
+const VALID_LAYERS_TAB_IDS: readonly LayersGuideTabId[] = [
+  'overview',
+  'extend',
+  'replace',
+  'overlays',
+  'html-stream',
+  'reference'
+];
+
+let exclusiveDetailsFallbackInstalled = false;
+
+function ensureExclusiveDetailsFallback(): void {
+  if (
+    exclusiveDetailsFallbackInstalled ||
+    typeof HTMLDetailsElement === 'undefined' ||
+    Object.hasOwn(HTMLDetailsElement.prototype, 'name')
+  ) {
+    return;
+  }
+  exclusiveDetailsFallbackInstalled = true;
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const target = event.target;
+      if (
+        !(target instanceof HTMLDetailsElement) ||
+        !target.open ||
+        !target.hasAttribute('name')
+      ) {
+        return;
+      }
+      const groupName = target.getAttribute('name');
+      if (!groupName) return;
+      const selector = `details[name="${CSS.escape(groupName)}"]`;
+      for (const other of document.querySelectorAll<HTMLDetailsElement>(selector)) {
+        if (other !== target) other.open = false;
+      }
+    },
+    { capture: true }
+  );
+}
+
+function readStoredLayersTab(): LayersGuideTabId {
+  try {
+    const saved = localStorage.getItem(LAYERS_TAB_STORAGE_KEY) as LayersGuideTabId | null;
+    if (saved && VALID_LAYERS_TAB_IDS.includes(saved)) return saved;
+  } catch {
+    // Use default tab when storage is unavailable
+  }
+  return 'overview';
+}
+
+function writeStoredLayersTab(tabId: LayersGuideTabId): void {
+  try {
+    localStorage.setItem(LAYERS_TAB_STORAGE_KEY, tabId);
+  } catch {
+    // Ignore storage failures in restricted contexts
+  }
+}
+
+function resizeChartsIn(container: ParentNode): void {
+  const trigger = () => {
+    for (const el of container.querySelectorAll<MCBaseChart<any>>(
+      'mc-bar-chart, mc-line-chart, mc-pie-chart, mc-scatter-chart, mc-heatmap-chart, mc-radar-chart, mc-gauge-chart, mc-sankey-chart, mc-treemap-chart, mc-sunburst-chart'
+    )) {
+      if (typeof el.resize === 'function') {
+        el.resize();
+      }
+    }
+  };
+  trigger();
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(trigger);
+  }
+}
+
+function createAccordionGroup(
+  tabId: LayersGuideTabId,
+  items: readonly AccordionItemSpec[]
+): HTMLElement {
+  const group = document.createElement('div');
+  group.className = 'layers-accordion';
+  const groupName = `layers-accordion-${tabId}`;
+
+  items.forEach((item, index) => {
+    const details = document.createElement('details');
+    details.className = 'layers-accordion-item';
+    details.setAttribute('name', groupName);
+    if (item.open ?? index === 0) {
+      details.open = true;
+    }
+
+    const summary = document.createElement('summary');
+    summary.className = 'layers-accordion-summary';
+
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'layers-accordion-title';
+    titleSpan.textContent = item.title;
+    summary.append(titleSpan);
+
+    if (item.subtitle) {
+      const subSpan = document.createElement('span');
+      subSpan.className = 'layers-accordion-subtitle';
+      subSpan.textContent = item.subtitle;
+      summary.append(subSpan);
+    }
+
+    details.append(summary, item.content);
+    details.addEventListener('toggle', () => {
+      if (details.open) {
+        resizeChartsIn(details);
+      }
+    });
+    group.append(details);
+  });
+
+  return group;
+}
+
+function createOrderOverlayContent(
   themeMode: ThemeModePreference
-): MCBaseChart<any>[] {
-  const mounted: MCBaseChart<any>[] = [];
-
-  const introCard = document.createElement('section');
-  introCard.className = 'panel-card guide-section';
-  introCard.innerHTML = `
-    <h2 class="panel-title">How the Layer Pipeline Works</h2>
-    <p class="guide-prose">
-      Layers are the core of each chart's drawing. The chart paints them back to front, so later layers appear over earlier ones.
-    </p>
-    <p class="guide-prose">
-      Every chart starts with its own default layers. Set <code>chart.config.layers</code> to choose, reorder, or replace them.
-      You can supply an entirely custom layer list and still use the chart's data, layout, and scales.
-    </p>
-    <div class="guide-pillars-grid">
-      <div class="guide-pillar-card">
-        <h3>Built-in layers</h3>
-        <p>Use names such as <code>'grid'</code>, <code>'axes'</code>, and <code>'bars'</code> to draw the grid, axes, and bars, or pass <code>layerExtensions</code> to decorate a named built-in layer in place. Call <code>chart.getActiveLayers()</code> to inspect the current order.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>Custom renderers</h3>
-        <p>Put a renderer function or a <code>{ name, render }</code> object in the layer list. The renderer can return SVG or add elements to <code>ctx.layerGroup</code>.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>Declarative HTML</h3>
-        <p>Use <code>&lt;mc-chart-layer&gt;</code> for built-in layers and <code>&lt;mc-custom-layer&gt;</code> for your own SVG, labels, or renderer.</p>
-      </div>
-    </div>
-    <p class="guide-prose">
-      The callback can also read <code>ctx.data</code> and compute positions at runtime. HTML uses the same scales for the coordinates you declare.
-    </p>
-  `;
-  container.appendChild(introCard);
-  mounted.push(...appendLayerReplacementExample(container, themeMode));
-  mounted.push(appendLayerExtensionExample(container, themeMode));
-
-  // Control layer order with a peak callout and reference band.
-  const ex1 = document.createElement('section');
-  ex1.className = 'panel-card guide-section';
-  ex1.innerHTML = `
+): { content: HTMLElement; chart: MCBaseChart<any> } {
+  const wrap = document.createElement('div');
+  wrap.className = 'layers-accordion-body';
+  wrap.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 3: Control Layer Order</h2>
-        <p class="guide-prose" style="margin:4px 0 0;">
-          Put a named custom layer before or after a built-in layer in <code>chart.config.layers</code> to control what draws on top.
+        <p class="guide-prose" style="margin:0;">
+          Put a named custom layer before or after a built-in key in <code>chart.config.layers</code> to control what draws on top.
           Use the position buttons to move the reference band and peak callout above or behind the line.
         </p>
-        <p class="guide-prose" style="margin:4px 0 0;">
-          The layer reads <code>ctx.data</code> to find the series mean and peak. It positions the band and peak with <code>ctx.xScale</code> and <code>ctx.yScale</code>
-          and draws the peak label with <code>ctx.renderLabel()</code>. Edit the values to see both annotations update.
+        <p class="guide-prose" style="margin:6px 0 0;">
+          The callback reads <code>ctx.data</code> to find the series mean and peak, positions both with <code>ctx.xScale</code> / <code>ctx.yScale</code>, and renders the callout with <code>ctx.renderLabel()</code>.
         </p>
       </div>
       <div class="guide-controls-row">
@@ -76,7 +193,6 @@ export function renderCustomLayersGuide(
       <div id="guide-custom-layer-code-1"></div>
     </div>
   `;
-  container.appendChild(ex1);
 
   const lineData = [
     {
@@ -111,7 +227,6 @@ export function renderCustomLayersGuide(
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 
-      // Shaded +/- 12% band around the mean
       const bandTop = ctx.yScale(avg * 1.12);
       const bandBot = ctx.yScale(avg * 0.88);
       const band = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -124,7 +239,6 @@ export function renderCustomLayersGuide(
       band.setAttribute('pointer-events', 'none');
       g.appendChild(band);
 
-      // Dashed mean line
       const avgLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       avgLine.setAttribute('x1', '0');
       avgLine.setAttribute('x2', String(ctx.innerWidth));
@@ -147,7 +261,6 @@ export function renderCustomLayersGuide(
         color: '#818cf8'
       });
 
-      // Highlight halo around peak datum
       const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       halo.setAttribute('cx', String(peakX));
       halo.setAttribute('cy', String(peakY));
@@ -177,115 +290,89 @@ export function renderCustomLayersGuide(
   };
 
   const chart1 = document.createElement('mc-line-chart') as MCBaseChart<any>;
-  ex1.querySelector('#guide-custom-layer-chart-1')!.appendChild(chart1);
-  mounted.push(chart1);
+  wrap.querySelector('#guide-custom-layer-chart-1')!.appendChild(chart1);
 
-  let customLayerPlacement: 'front' | 'back' | 'hidden' = 'front';
-  const buildChart1Config = () => ({
+  let customPosition: 'front' | 'back' | 'hidden' = 'front';
+  const buildLayers1 = (pos: 'front' | 'back' | 'hidden') => {
+    if (pos === 'hidden') return ['grid', 'axes', 'areas', 'lines', 'points', 'slices'];
+    if (pos === 'back') return ['grid', 'axes', peakAndMeanLayer, 'areas', 'lines', 'points', 'slices'];
+    return ['grid', 'axes', 'areas', 'lines', 'points', peakAndMeanLayer, 'slices'];
+  };
+
+  let currentCfg1: Record<string, any> = {
     data: lineData,
-    title: 'Weekly API Traffic with Custom Layer',
+    title: 'Weekly Traffic + Custom Peak/Mean Layer',
     palette: getGlobalPalette(),
-    enableArea: true,
-    areaOpacity: 0.14,
     curve: 'monotoneX',
-    yScale: { type: 'linear', min: 0, max: 115 },
-    layers: ['grid', 'axes', 'areas', 'lines', 'points', peakAndMeanLayer, 'legends']
-  });
-  let activeConfig: Record<string, any> = buildChart1Config();
-  let activeCustomLayer = peakAndMeanLayer;
-  const isPeakAndMeanLayer = (layer: unknown): boolean =>
-    !!layer && typeof layer === 'object' && 'name' in layer && layer.name === peakAndMeanLayer.name;
+    enableArea: true,
+    areaOpacity: 0.16,
+    yScale: { type: 'linear', min: 20, max: 110 },
+    layers: buildLayers1('front')
+  };
 
   const applyChart1Config = (cfg: Record<string, any>) => {
-    activeConfig = cfg;
-    if (Array.isArray(cfg.layers)) {
-      const editedLayer = cfg.layers.find(isPeakAndMeanLayer);
-      if (typeof editedLayer?.render === 'function') activeCustomLayer = editedLayer;
-    }
+    currentCfg1 = cfg;
     chart1.setConfig({
       autoSize: true,
       themeMode,
-      margin: { top: 44, right: 28, bottom: 60, left: 52 },
+      margin: { top: 44, right: 24, bottom: 48, left: 50 },
       ...cfg
     });
   };
-
-  applyChart1Config(activeConfig);
-
-  const btnFront = ex1.querySelector('#btn-layer-pos-front') as HTMLButtonElement;
-  const btnBack = ex1.querySelector('#btn-layer-pos-back') as HTMLButtonElement;
-  const btnToggle = ex1.querySelector('#btn-layer-toggle') as HTMLButtonElement;
-
-  const syncButtons = () => {
-    btnFront.classList.toggle('btn-primary', customLayerPlacement === 'front');
-    btnBack.classList.toggle('btn-primary', customLayerPlacement === 'back');
-    btnToggle.textContent =
-      customLayerPlacement === 'hidden' ? 'Show Custom Layer' : 'Hide Custom Layer';
-  };
+  applyChart1Config(currentCfg1);
 
   const editor1 = createLiveConfigEditor({
-    title: 'Named Custom Layer Config (Live)',
-    initialConfig: activeConfig,
+    title: 'Custom Layer Config (Live — Edit data or reorder layers[])',
+    initialConfig: currentCfg1,
     layerRegistry: { 'peak-and-mean': peakAndMeanLayer },
-    hint: 'Edit data values, yScale, or reorder { "name": "peak-and-mean" } inside layers[].',
+    hint: 'Edit data y-values, curve, or move the peak-and-mean layer in layers[] to see live updates.',
     onConfigChange: (nextCfg) => {
       applyChart1Config(nextCfg);
-    },
-    onReset: () => {
-      customLayerPlacement = 'front';
-      syncButtons();
-      const resetCfg = buildChart1Config();
-      applyChart1Config(resetCfg);
-      editor1.syncConfig(resetCfg);
     }
   });
-  ex1.querySelector('#guide-custom-layer-code-1')!.appendChild(editor1.element);
+  wrap.querySelector('#guide-custom-layer-code-1')!.appendChild(editor1.element);
 
-  const placeCustomLayer = (placement: typeof customLayerPlacement) => {
-    const currentLayers = Array.isArray(activeConfig.layers)
-      ? activeConfig.layers
-      : buildChart1Config().layers;
-    const layers = currentLayers.filter((layer) => !isPeakAndMeanLayer(layer));
-    if (placement === 'back') {
-      layers.splice(layers.indexOf('grid') + 1, 0, activeCustomLayer);
-    } else if (placement === 'front') {
-      const legendIndex = layers.indexOf('legends');
-      layers.splice(legendIndex < 0 ? layers.length : legendIndex, 0, activeCustomLayer);
-    }
-    customLayerPlacement = placement;
-    syncButtons();
-    const nextCfg = { ...activeConfig, layers };
-    applyChart1Config(nextCfg);
-    editor1.syncConfig(nextCfg);
+  const btnFront = wrap.querySelector<HTMLButtonElement>('#btn-layer-pos-front')!;
+  const btnBack = wrap.querySelector<HTMLButtonElement>('#btn-layer-pos-back')!;
+  const btnToggle = wrap.querySelector<HTMLButtonElement>('#btn-layer-toggle')!;
+
+  const syncButtons = () => {
+    btnFront.className = customPosition === 'front' ? 'btn-primary' : '';
+    btnBack.className = customPosition === 'back' ? 'btn-primary' : '';
+    btnToggle.textContent = customPosition === 'hidden' ? 'Show Custom Layer' : 'Hide Custom Layer';
   };
-  btnFront.addEventListener('click', () => placeCustomLayer('front'));
-  btnBack.addEventListener('click', () => placeCustomLayer('back'));
+
+  const updateOrder1 = (pos: 'front' | 'back' | 'hidden') => {
+    customPosition = pos;
+    const nextCfg = { ...currentCfg1, layers: buildLayers1(pos) };
+    applyChart1Config(nextCfg);
+    editor1.syncConfig(nextCfg, { resetBaseline: false });
+    syncButtons();
+  };
+
+  btnFront.addEventListener('click', () => updateOrder1('front'));
+  btnBack.addEventListener('click', () => updateOrder1('back'));
   btnToggle.addEventListener('click', () => {
-    placeCustomLayer(customLayerPlacement === 'hidden' ? 'front' : 'hidden');
+    updateOrder1(customPosition === 'hidden' ? 'front' : 'hidden');
   });
 
-  // Add an overlay using calculated threshold matches.
-  const ex2 = document.createElement('section');
-  ex2.className = 'panel-card guide-section';
-  ex2.innerHTML = `
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title">Example 4: Add a Data-Driven Overlay</h2>
-        <p class="guide-prose" style="margin:4px 0 0;">
-          Put a custom layer after the built-in marks in <code>chart.config.layers</code>. Use the chart’s calculated positions to draw annotations based on the current data and layout.
-        </p>
-        <p class="guide-prose" style="margin:4px 0 0;">
-          This overlay reads <code>ctx.thresholds.matchedItems</code> for each match’s <code>px</code>, <code>py</code>, <code>width</code>, and <code>value</code>.
-          It uses those details to label bars below the SLA threshold. Edit <code>markers[0].value</code> or <code>Uptime</code> to change which badges appear.
-        </p>
-      </div>
-    </div>
+  return { content: wrap, chart: chart1 };
+}
+
+function createThresholdOverlayContent(
+  themeMode: ThemeModePreference
+): { content: HTMLElement; chart: MCBaseChart<any> } {
+  const wrap = document.createElement('div');
+  wrap.className = 'layers-accordion-body';
+  wrap.innerHTML = `
+    <p class="guide-prose">
+      When a chart configures <code>markers</code> with a threshold <code>condition</code>, any custom layer placed after <code>'bars'</code> can read <code>ctx.thresholds.matchedItems</code> to draw floating alerts directly above every matched bar.
+    </p>
     <div class="guide-example-grid">
       <div class="guide-chart-stage" id="guide-custom-layer-chart-2"></div>
       <div id="guide-custom-layer-code-2"></div>
     </div>
   `;
-  container.appendChild(ex2);
 
   const barData = [
     { region: 'US-East', Uptime: 99.9 },
@@ -321,8 +408,7 @@ export function renderCustomLayersGuide(
   };
 
   const chart2 = document.createElement('mc-bar-chart') as MCBaseChart<any>;
-  ex2.querySelector('#guide-custom-layer-chart-2')!.appendChild(chart2);
-  mounted.push(chart2);
+  wrap.querySelector('#guide-custom-layer-chart-2')!.appendChild(chart2);
 
   const initialCfg2 = {
     data: barData,
@@ -366,37 +452,279 @@ export function renderCustomLayersGuide(
       applyChart2Config(nextCfg);
     }
   });
-  ex2.querySelector('#guide-custom-layer-code-2')!.appendChild(editor2.element);
+  wrap.querySelector('#guide-custom-layer-code-2')!.appendChild(editor2.element);
 
-  mounted.push(appendHtmlLayerExample(container, themeMode));
+  return { content: wrap, chart: chart2 };
+}
 
-  // Context Reference Table
-  const refCard = document.createElement('section');
-  refCard.className = 'panel-card guide-section';
-  refCard.innerHTML = `
-    <h2 class="panel-title">ChartRenderContext Reference</h2>
-    <div class="guide-table-wrap">
-      <table class="guide-table">
-        <thead>
-          <tr><th>Property</th><th>Type</th><th>Description</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>ctx.data</code></td><td><code>TData</code></td><td>Current dataset bound to the chart.</td></tr>
-          <tr><td><code>ctx.xScale</code> / <code>ctx.yScale</code></td><td>D3 Scale</td><td>Computed X/Y scales mapping domain values to inner canvas pixels.</td></tr>
-          <tr><td><code>ctx.colorScale</code></td><td><code>(key) =&gt; string</code></td><td>Active ordinal color scale derived from the chart's theme/palette.</td></tr>
-          <tr><td><code>ctx.innerWidth</code> / <code>ctx.innerHeight</code></td><td><code>number</code></td><td>Drawable plot area dimensions inside chart margins.</td></tr>
-          <tr><td><code>ctx.d3</code></td><td><code>typeof d3</code></td><td>Bundled D3 namespace for selections, generators, and stats.</td></tr>
-          <tr><td><code>ctx.layerGroup</code></td><td><code>SVGGElement</code></td><td>Dedicated SVG <code>&lt;g&gt;</code> container for the custom or extended built-in layer.</td></tr>
-          <tr><td><code>ctx.layerName</code></td><td><code>string</code></td><td>Built-in layer extensions only: name of the built-in layer being extended (for example <code>'bars'</code>).</td></tr>
-          <tr><td><code>ctx.items</code></td><td><code>readonly RenderedLayerItem[]</code></td><td>Built-in layer extensions only: active computed items paired with their rendered SVG <code>mark</code>, wrapper <code>group</code>, and <code>index</code>.</td></tr>
-          <tr><td><code>ctx.renderLabel()</code> / <code>ctx.measureText()</code></td><td>Function</td><td>Pretext-powered zero-reflow text measurement and SVG/HTML label rendering.</td></tr>
-          <tr><td><code>ctx.thresholds</code></td><td><code>ThresholdContextInfo</code></td><td>Resolved markers and matched items with pixel positions.</td></tr>
-          <tr><td><code>ctx.showTooltip()</code> / <code>ctx.hideTooltip()</code></td><td>Function</td><td>Show/hide the chart's styled floating tooltip at pointer coordinates.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  `;
-  container.appendChild(refCard);
+export function renderCustomLayersGuide(
+  container: HTMLElement,
+  themeMode: ThemeModePreference
+): MCBaseChart<any>[] {
+  ensureExclusiveDetailsFallback();
+  const mounted: MCBaseChart<any>[] = [];
+
+  // Build live example content for each concept tab
+  const extendLive = createLayerExtensionLiveContent(themeMode);
+  mounted.push(extendLive.chart);
+
+  const replaceHost = document.createElement('div');
+  replaceHost.className = 'layers-accordion-body';
+  mounted.push(...appendLayerReplacementExample(replaceHost, themeMode));
+
+  const orderOverlay = createOrderOverlayContent(themeMode);
+  mounted.push(orderOverlay.chart);
+
+  const thresholdOverlay = createThresholdOverlayContent(themeMode);
+  mounted.push(thresholdOverlay.chart);
+
+  const htmlStreamHost = document.createElement('div');
+  htmlStreamHost.className = 'layers-accordion-body';
+  mounted.push(appendHtmlLayerExample(htmlStreamHost, themeMode));
+
+  const tabSpecs: LayersTabSpec[] = [
+    {
+      id: 'overview',
+      label: 'Overview & Keys',
+      intro:
+        'Start here to see how the back-to-front layer pipeline works and browse every built-in layer key across all 10 charts. Expand one section at a time below.',
+      items: [
+        {
+          title: 'How the Layer Pipeline Works',
+          subtitle: 'Extend vs. replace vs. overlay vs. HTML',
+          open: true,
+          content: createPipelineConceptContent()
+        },
+        {
+          title: 'Built-in Layer Keys by Chart',
+          subtitle: 'All 10 charts in default paint order + ctx.items types',
+          content: createBuiltInLayerKeysTableContent()
+        },
+        {
+          title: 'Inspecting & Mutating Active Layers at Runtime',
+          subtitle: 'defaultLayers, getActiveLayers(), appendLayer(), removeLayer()',
+          content: createRuntimeLayerControlContent()
+        }
+      ]
+    },
+    {
+      id: 'extend',
+      label: 'Extend Layers',
+      intro:
+        'Use <code>config.layerExtensions</code> or <code>chart.extendLayer()</code> to augment a named built-in layer with typed computed items and marks while keeping keyed transitions, tooltips, keyboard focus, and selection.',
+      items: [
+        {
+          title: 'Live Example: Outline Bars at or Above 75',
+          subtitle: 'Interactive preview + live config editor',
+          open: true,
+          content: extendLive.content
+        },
+        {
+          title: 'Complete Copyable Example (HTML + ESM)',
+          subtitle: 'Standalone <mc-bar-chart> module snippet',
+          content: createLayerExtensionCopyableContent()
+        },
+        {
+          title: 'Extension APIs, Chaining & Lifecycle Details',
+          subtitle: 'Array chaining, extendLayer(), <mc-chart-layer>.extension, mark vs. group',
+          content: createLayerExtensionApiDetailsContent()
+        }
+      ]
+    },
+    {
+      id: 'replace',
+      label: 'Replace Layers',
+      intro:
+        'Swap a built-in layer key for your own JavaScript renderer or <code>&lt;mc-custom-layer&gt;</code> when you want to draw that entire layer from scratch.',
+      items: [
+        {
+          title: 'Live Example: Replace the Grid (JavaScript vs. Declarative HTML)',
+          subtitle: 'Side-by-side comparison using shared plot scales',
+          open: true,
+          content: replaceHost
+        },
+        {
+          title: 'Replacement Rules & Trade-offs',
+          subtitle: 'When replacing fits vs. when layerExtensions is safer',
+          content: createReplacementTradeoffsContent()
+        }
+      ]
+    },
+    {
+      id: 'overlays',
+      label: 'Custom Overlays',
+      intro:
+        'Insert standalone custom layers before or after built-in keys for chart-level annotations like reference bands, peak callouts, and threshold alerts.',
+      items: [
+        {
+          title: 'Control Layer Z-Order: Reference Band & Peak Callout',
+          subtitle: 'Move a custom layer above, behind, or out of the stack',
+          open: true,
+          content: orderOverlay.content
+        },
+        {
+          title: 'Threshold-Aware Overlay: SLA Breach Badges',
+          subtitle: 'Read ctx.thresholds.matchedItems above built-in bars',
+          content: thresholdOverlay.content
+        },
+        {
+          title: 'Custom Layer Return Modes & Relative Ordering',
+          subtitle: 'layerGroup mutation, SVGElement return, order="before:|after:"',
+          content: createCustomOverlayModesContent()
+        }
+      ]
+    },
+    {
+      id: 'html-stream',
+      label: 'HTML & Streaming',
+      intro:
+        'Compose layers declaratively with <code>&lt;mc-chart-layer&gt;</code> and <code>&lt;mc-custom-layer&gt;</code>, or stream layer fragments progressively as they arrive.',
+      items: [
+        {
+          title: 'Live Example: Stream Layers from HTML',
+          subtitle: 'Append complete layer fragments into a mounted chart',
+          open: true,
+          content: htmlStreamHost
+        },
+        {
+          title: 'Declarative Coordinate Attributes & chart.streamLayers()',
+          subtitle: 'data-x, data-y, percentages, <mc-label>, programmatic streaming',
+          content: createDeclarativeHtmlReferenceContent()
+        }
+      ]
+    },
+    {
+      id: 'reference',
+      label: 'Context API',
+      intro:
+        'Complete reference of properties and helper methods passed to custom layer renderers and built-in layer extension callbacks.',
+      items: [
+        {
+          title: 'ChartRenderContext Reference',
+          subtitle: 'Scales, dimensions, theme, i18n, D3, labels, events, tooltips',
+          open: true,
+          content: createRenderContextReferenceContent()
+        },
+        {
+          title: 'BuiltInLayerExtensionContext & RenderedLayerItem Reference',
+          subtitle: 'ctx.layerName, ctx.items, item, mark, group, index',
+          content: createExtensionContextReferenceContent()
+        }
+      ]
+    }
+  ];
+
+  const shell = document.createElement('section');
+  shell.className = 'layers-guide-shell';
+  shell.setAttribute('aria-label', 'Layers documentation');
+
+  const tablist = document.createElement('div');
+  tablist.className = 'overview-tablist';
+  tablist.id = 'guide-layers-tablist';
+  tablist.setAttribute('role', 'tablist');
+  tablist.setAttribute('focusgroup', 'tablist nomemory');
+  tablist.setAttribute('aria-label', 'Layers guide topics');
+
+  const tabpanels = document.createElement('div');
+  tabpanels.className = 'overview-tabpanels';
+  tabpanels.id = 'guide-layers-tabpanels';
+
+  let activeTabId = readStoredLayersTab();
+
+  interface MountedLayersTab {
+    spec: LayersTabSpec;
+    btn: HTMLButtonElement;
+    panel: HTMLElement;
+  }
+  const tabEntries = new Map<LayersGuideTabId, MountedLayersTab>();
+
+  for (const spec of tabSpecs) {
+    const isSelected = spec.id === activeTabId;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = `layers-tab-${spec.id}`;
+    btn.className = 'overview-tab';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(isSelected));
+    btn.tabIndex = isSelected ? 0 : -1;
+    btn.toggleAttribute('focusgroupstart', isSelected);
+    btn.dataset.layersTab = spec.id;
+    btn.textContent = spec.label;
+    tablist.append(btn);
+
+    // Keep zero padding/margin/border on [role="tabpanel"] so hidden="until-found" leaves no empty strip.
+    const panel = document.createElement('div');
+    panel.className = 'overview-tabpanel';
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', btn.id);
+    if (!isSelected) {
+      panel.setAttribute('hidden', 'until-found');
+    }
+
+    const body = document.createElement('div');
+    body.className = 'layers-tab-body';
+
+    const intro = document.createElement('p');
+    intro.className = 'layers-tab-intro';
+    intro.innerHTML = spec.intro;
+
+    const accordion = createAccordionGroup(spec.id, spec.items);
+    body.append(intro, accordion);
+    panel.append(body);
+    tabpanels.append(panel);
+
+    tabEntries.set(spec.id, { spec, btn, panel });
+  }
+
+  const selectTab = (nextId: LayersGuideTabId) => {
+    if (!tabEntries.has(nextId)) return;
+    activeTabId = nextId;
+    writeStoredLayersTab(nextId);
+    for (const [id, entry] of tabEntries.entries()) {
+      const selected = id === nextId;
+      entry.btn.setAttribute('aria-selected', String(selected));
+      entry.btn.tabIndex = selected ? 0 : -1;
+      entry.btn.toggleAttribute('focusgroupstart', selected);
+      if (selected) {
+        entry.panel.removeAttribute('hidden');
+      } else {
+        entry.panel.setAttribute('hidden', 'until-found');
+      }
+    }
+    const active = tabEntries.get(nextId)!;
+    active.btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    resizeChartsIn(active.panel);
+  };
+
+  const orderedEntries = Array.from(tabEntries.values());
+  orderedEntries.forEach((entry, idx) => {
+    entry.btn.addEventListener('click', () => selectTab(entry.spec.id));
+    entry.btn.addEventListener('keydown', (e) => {
+      let targetIdx: number | null = null;
+      if (e.key === 'ArrowRight') {
+        targetIdx = (idx + 1) % orderedEntries.length;
+      } else if (e.key === 'ArrowLeft') {
+        targetIdx = (idx - 1 + orderedEntries.length) % orderedEntries.length;
+      } else if (e.key === 'Home') {
+        targetIdx = 0;
+      } else if (e.key === 'End') {
+        targetIdx = orderedEntries.length - 1;
+      }
+      if (targetIdx !== null) {
+        e.preventDefault();
+        const target = orderedEntries[targetIdx];
+        target.btn.focus();
+        selectTab(target.spec.id);
+      }
+    });
+    entry.panel.addEventListener('beforematch', () => {
+      selectTab(entry.spec.id);
+    });
+  });
+
+  shell.append(tablist, tabpanels);
+  container.append(shell);
 
   return mounted;
 }

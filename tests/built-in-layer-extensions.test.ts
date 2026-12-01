@@ -19,6 +19,8 @@ import {
   type MCTreemapChart
 } from '../src/index';
 import { appendLayerExtensionExample } from '../apps/studio/guides/custom-layers-extension';
+import { renderCustomLayersGuide } from '../apps/studio/guides/custom-layers';
+import { GUIDES_CATALOG } from '../apps/studio/guides/types';
 import { loadGuideCallbackCompiler } from '../apps/studio/guides/callback-runtime';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -704,5 +706,76 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(barMark(chart, 'Q4').getAttribute('stroke-width')).toBe('3');
     // Built-in ARIA attributes remain intact
     expect(barMark(chart, 'Q3').getAttribute('tabindex')).toBe('0');
+  });
+
+  it('registers the Layers guide under id "layers" with 6 concept tabs, exclusive expandable sections, and all 10 charts in the built-in keys table', () => {
+    expect(GUIDES_CATALOG.some((g) => g.id === 'layers')).toBe(true);
+    expect(GUIDES_CATALOG.some((g) => (g.id as string) === 'custom-layers')).toBe(false);
+
+    localStorage.removeItem('modern-charts-studio-layers-guide-tab');
+    const container = document.createElement('div');
+    document.body.append(container);
+    const mounted = renderCustomLayersGuide(container, 'light');
+    expect(mounted.length).toBeGreaterThanOrEqual(6);
+
+    const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(container.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    expect(tabs.map((t) => t.dataset.layersTab)).toEqual([
+      'overview',
+      'extend',
+      'replace',
+      'overlays',
+      'html-stream',
+      'reference'
+    ]);
+    expect(panels.length).toBe(6);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(panels[0].hidden).toBe(false);
+    expect(panels[1].getAttribute('hidden')).toBe('until-found');
+
+    // Exclusive accordion sections inside each tab (no headings inside <summary>)
+    const overviewAccordions = Array.from(
+      panels[0].querySelectorAll<HTMLDetailsElement>('details.layers-accordion-item')
+    );
+    expect(overviewAccordions.length).toBe(3);
+    expect(overviewAccordions.every((d) => d.getAttribute('name') === 'layers-accordion-overview')).toBe(true);
+    expect(overviewAccordions[0].open).toBe(true);
+    expect(overviewAccordions[1].open).toBe(false);
+    expect(container.querySelectorAll('summary h1, summary h2, summary h3, summary h4').length).toBe(0);
+
+    // Built-in Layer Keys table captures all 10 chart tags and key layer names
+    const keysTable = container.querySelector<HTMLTableElement>(
+      'table.layers-table'
+    )!;
+    const keysText = keysTable.textContent ?? '';
+    for (const tag of [
+      'mc-bar-chart',
+      'mc-line-chart',
+      'mc-pie-chart',
+      'mc-scatter-chart',
+      'mc-heatmap-chart',
+      'mc-radar-chart',
+      'mc-gauge-chart',
+      'mc-sankey-chart',
+      'mc-treemap-chart',
+      'mc-sunburst-chart'
+    ]) {
+      expect(keysText).toContain(tag);
+    }
+    for (const key of ['outerLabels', 'arcLinkLabels', 'pointLabels', 'valueArc', 'trendline', 'tiles']) {
+      expect(keysText).toContain(key);
+    }
+
+    // Switching tabs updates aria-selected and reveals the selected panel
+    tabs[1].click();
+    expect(tabs[0].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(panels[1].hidden).toBe(false);
+    expect(panels[0].getAttribute('hidden')).toBe('until-found');
+
+    // Find-in-page beforematch switches to matching panel
+    panels[5].dispatchEvent(new Event('beforematch', { bubbles: true }));
+    expect(tabs[5].getAttribute('aria-selected')).toBe('true');
+    expect(panels[5].hidden).toBe(false);
   });
 });
