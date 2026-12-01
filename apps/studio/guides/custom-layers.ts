@@ -5,6 +5,7 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
+import { appendLayerReplacementExample } from './custom-layers-replacement';
 import { appendHtmlLayerExample } from './custom-layers-stream';
 import { createLiveConfigEditor } from './shared';
 
@@ -39,8 +40,12 @@ export function renderCustomLayersGuide(
         <p>Use <code>&lt;mc-chart-layer&gt;</code> for built-in layers and <code>&lt;mc-custom-layer&gt;</code> for your own SVG, labels, or renderer.</p>
       </div>
     </div>
+    <p class="guide-prose">
+      The callback can also read <code>ctx.data</code> and compute positions at runtime. HTML uses the same scales for the coordinates you declare.
+    </p>
   `;
   container.appendChild(introCard);
+  mounted.push(...appendLayerReplacementExample(container, themeMode));
 
   // Live Example 1: Peak Callout & Average Band Custom Layer on <mc-line-chart>
   const ex1 = document.createElement('section');

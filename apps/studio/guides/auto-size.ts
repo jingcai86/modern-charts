@@ -349,7 +349,7 @@ export function renderAutoSizeGuide(
     </div>
     <p class="guide-prose">
       <a href="https://github.com/jingcai86/modern-charts/wiki/AutoSize">AutoSize reference</a>
-      · <a href="#/guide/custom-layers">Custom layers guide</a>
+      · <a href="#/guide/custom-layers">Layers guide</a>
     </p>
   `;
 

@@ -44,6 +44,7 @@ describe('Studio overview navigation', () => {
       'Data & Interaction', 'Optional Features', 'Accessibility & Localization', 'Resources'
     ]);
     expect(groups.filter((group) => group.open)).toEqual(groups.slice(0, 4));
+    expect(groups[0].querySelector('a.overview-guide-card')?.getAttribute('href')).toBe('#/guide/custom-layers');
 
     groups[4].querySelector('summary')!.click();
     expect(groups.filter((group) => group.open)).toEqual(groups.slice(0, 5));

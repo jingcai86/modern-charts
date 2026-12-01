@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { getChartFeatures, registerModernCharts } from '../src/index';
+import { getChartFeatures, registerModernCharts, type MCBaseChart } from '../src/index';
 import {
   GUIDES_CATALOG,
   renderGuidePage,
@@ -281,7 +281,7 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
     expect(gaugeChart.shadowRoot?.querySelector('defs pattern')).not.toBeNull();
   });
 
-  it('validates live CSS editors and preserves custom layer reordering in Custom Layers guide', () => {
+  it('validates live CSS editors and preserves custom layer reordering in the Layers guide', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
 
@@ -297,9 +297,9 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
     cssEditor.dispatchEvent(new Event('input', { bubbles: true }));
     expect(cssEditor.getAttribute('aria-invalid')).toBe('false');
 
-    // Reordering named custom layer in Custom Layers guide
+    // Reordering a named custom layer in the Layers guide
     const layerCharts = renderGuidePage(root, 'custom-layers', 'dark');
-    const lineChart = layerCharts[0];
+    const lineChart = layerCharts.find((chart) => chart.localName === 'mc-line-chart')!;
     const layerEditor = root.querySelector<HTMLTextAreaElement>(
       'textarea.guide-code-editor'
     )!;
@@ -321,12 +321,34 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
     expect(customLayerG!.textContent).toContain('Peak: 110K (Mon)');
   });
 
+  it('replaces the built-in grid with matching callback and HTML layer geometry', () => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const charts = renderGuidePage(root, 'custom-layers', 'dark');
+    const callbackChart = charts.find((chart) => chart.id === 'guide-grid-callback')!;
+    const htmlChart = charts.find((chart) => chart.id === 'guide-grid-markup')!;
+    const getGridLines = (chart: MCBaseChart<any>) => Array.from(
+      chart.shadowRoot!.querySelectorAll('[data-layer-name="custom-grid"] line'),
+      (line) => ['x1', 'y1', 'x2', 'y2'].map((attribute) => Number(line.getAttribute(attribute)))
+    );
+
+    expect(callbackChart.data).toEqual(htmlChart.data);
+    expect(callbackChart.getActiveLayers()).toEqual(['custom-grid', 'axes', 'bars']);
+    expect(htmlChart.getActiveLayers()).toEqual(callbackChart.getActiveLayers());
+    const callbackLines = getGridLines(callbackChart);
+    expect(callbackLines).toHaveLength(3);
+    expect(callbackLines[0][2]).toBeGreaterThan(0);
+    expect(callbackLines[0][1]).toBeGreaterThan(callbackLines[1][1]);
+    expect(getGridLines(htmlChart)).toEqual(callbackLines);
+  });
+
   it('streams built-in and custom HTML layers onto the same chart and can replay them', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const root = document.createElement('div');
       document.body.appendChild(root);
-      const [, , chart] = renderGuidePage(root, 'custom-layers', 'dark');
+      const chart = renderGuidePage(root, 'custom-layers', 'dark')
+        .find((mounted) => mounted.id === 'html-stream-chart')!;
       const streamButton = root.querySelector<HTMLButtonElement>('#stream-html-layers')!;
       const layerNames = () => Array.from(
         chart.shadowRoot!.querySelectorAll('[data-layer-name]'),
@@ -362,7 +384,8 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
   it('applies SVG renderer edits on request and restores the original renderer on reset', async () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
-    const [chart] = renderGuidePage(root, 'custom-layers', 'dark');
+    const chart = renderGuidePage(root, 'custom-layers', 'dark')
+      .find((mounted) => mounted.localName === 'mc-line-chart')!;
     const editor = root.querySelector<HTMLTextAreaElement>('#guide-custom-layer-code-1 textarea')!;
     const bandFill = () => chart.shadowRoot
       ?.querySelector('[data-layer-name="peak-and-mean"] rect')

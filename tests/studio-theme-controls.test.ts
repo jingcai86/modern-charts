@@ -123,6 +123,9 @@ describe('Studio Color and Theme controls', () => {
     expect(Array.from(menu.querySelectorAll('details[open] > summary'), (summary) => summary.textContent)).toEqual([
       'Integrations & Extensions', 'Colors, Patterns & Gradients', 'Labels & Layout', 'Data & Interaction'
     ]);
+    const firstGuide = menu.querySelector('.nav-dropdown-group-links a');
+    expect(firstGuide?.getAttribute('href')).toBe('#/guide/custom-layers');
+    expect(firstGuide?.textContent).toBe('🧩 Layers');
     route('#/guide/themes');
     expect(themes.getAttribute('aria-current')).toBe('page');
     expect(appearanceGroup.open).toBe(true);

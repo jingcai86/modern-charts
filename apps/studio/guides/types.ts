@@ -30,11 +30,11 @@ export interface GuideMeta {
 export const GUIDES_CATALOG: GuideMeta[] = [
   {
     id: 'custom-layers',
-    title: 'Layers & Streaming',
-    shortLabel: 'Layers & Streaming',
+    title: 'Layers',
+    shortLabel: 'Layers',
     icon: '🧩',
     summary:
-      'Customize the drawing order, replace built-in layers with your own renderers, and stream HTML layers into a live chart.'
+      'Control what a chart draws and in what order. Replace built-in layers with your own JavaScript renderers or declarative HTML. In HTML, each layer is a named element that a server or AI tool can stream independently. The live chart draws the elements as they arrive.'
   },
   {
     id: 'themes',
@@ -234,7 +234,7 @@ export function wireGuideGroupPersistence(
 }
 
 const GUIDE_GROUP_ORDER = [
-  ['integrations', 'Integrations & Extensions', ['ssr', 'd3', 'custom-layers']],
+  ['integrations', 'Integrations & Extensions', ['custom-layers', 'ssr', 'd3']],
   ['colors-patterns-and-gradients', 'Colors, Patterns & Gradients', ['themes', 'patterns']],
   ['labels-and-layout', 'Labels & Layout', ['auto-size', 'custom-labels', 'truncation']],
   ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'chart-state', 'tooltips', 'events']],
