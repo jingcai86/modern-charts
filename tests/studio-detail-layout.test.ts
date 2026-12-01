@@ -2,7 +2,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { registerModernCharts } from '../src/index';
 import { CHART_CATALOG } from '../apps/studio/catalog';
 import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
-import { extractChartConfigBlock, parseConfigObjectLiteral } from '../apps/studio/utils/code-sync';
+import { getOrInitChartConfig, setStoredChartConfig } from '../apps/studio/state/config-store';
+import { extractChartConfigBlock, formatConfigAssignment, parseConfigObjectLiteral } from '../apps/studio/utils/code-sync';
 
 describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () => {
   beforeAll(() => {
@@ -121,6 +122,78 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     } finally {
       vi.restoreAllMocks();
       vi.useRealTimers();
+    }
+  });
+
+  it('syncs the markup layer picker while preserving layer order and custom renderers', () => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const entry = CHART_CATALOG.find(chart => chart.id === 'bar')!;
+    const previous = getOrInitChartConfig(entry);
+    const defaults = entry.createDefaultConfig('light');
+    const annotation = { name: 'annotation', render: () => undefined };
+    const overlay = () => undefined;
+    const layers = ['legends', annotation, 'bars', overlay, 'axes'];
+    setStoredChartConfig(entry.id, { ...defaults, layers });
+
+    try {
+      const chart = renderChartDetailPage(root, entry);
+      const markup = root.querySelector('.detail-bottom-grid')!.firstElementChild!;
+      const picker = markup.querySelector<HTMLDetailsElement>('.layer-picker')!;
+      const editor = markup.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
+      const option = (name: string) => picker.querySelector<HTMLInputElement>(`input[value="${name}"]`)!;
+      const readCode = () => parseConfigObjectLiteral(extractChartConfigBlock(editor.value)!);
+      const editCode = (source: string) => {
+        editor.value = source;
+        editor.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+
+      expect(root.querySelector('.detail-studio-grid .layer-picker, #detail-layer-chips')).toBeNull();
+      expect(option('bars').checked).toBe(true);
+      expect(option('grid').checked).toBe(false);
+      picker.open = true;
+      option('bars').focus();
+      option('bars').click();
+      option('axes').click();
+      expect(chart.getActiveLayers()).toEqual(['legends', 'annotation', 'overlay']);
+      expect(chart.config.layers?.[1]).toBe(annotation);
+      expect(chart.config.layers?.[2]).toBe(overlay);
+      expect(readCode().layers).toEqual(['legends', { name: 'annotation', render: '[Function]' }, '[Function]']);
+      expect(picker.open).toBe(true);
+      expect(document.activeElement).toBe(option('bars'));
+
+      option('bars').click();
+      option('axes').click();
+      expect(chart.config.layers).toEqual(layers);
+      expect(chart.getActiveLayers()).toEqual(['legends', 'annotation', 'bars', 'overlay', 'axes']);
+      option('bars').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(picker.open).toBe(false);
+      expect(document.activeElement).toBe(picker.querySelector('summary'));
+
+      editCode(formatConfigAssignment({ ...defaults, layers: ['grid', 'bars'] }));
+      expect(option('grid').checked).toBe(true);
+      expect(option('axes').checked).toBe(false);
+      expect(chart.getActiveLayers()).toEqual(['grid', 'bars']);
+
+      const unfinished = 'chart.config = { layers: [';
+      editCode(unfinished);
+      expect(picker.querySelector('fieldset')!.disabled).toBe(true);
+      expect(editor.value).toBe(unfinished);
+      expect(chart.getActiveLayers()).toEqual(['grid', 'bars']);
+
+      editCode("chart.config = { layers: 'bars' }");
+      expect(picker.querySelector('fieldset')!.disabled).toBe(true);
+      expect(chart.getActiveLayers()).toEqual(['grid', 'bars']);
+
+      editCode(formatConfigAssignment({ ...defaults, layers: [] }));
+      expect(picker.querySelector('fieldset')!.disabled).toBe(false);
+      expect(chart.getActiveLayers()).toEqual([]);
+      expect(option('bars').checked).toBe(false);
+      editCode(formatConfigAssignment(defaults));
+      expect(chart.getActiveLayers()).toEqual(chart.defaultLayers);
+      expect(option('bars').checked).toBe(true);
+    } finally {
+      setStoredChartConfig(entry.id, previous);
     }
   });
 

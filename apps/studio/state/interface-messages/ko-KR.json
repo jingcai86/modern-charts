@@ -32,7 +32,7 @@
   "Accessibility, W3C ARIA & Static Charts ({{0}} & {{1}})": "접근성, W3C 아리아 및 정적 차트({{0}} 및 {{1}})",
   "Accessible name applied to the chart SVG figure.": "차트 SVG 그림에 적용 가능한 이름.",
   "Activates the focused item, emitting {{0}} and synthesizing a click.": "집중된 항목을 활성화하여 {{0}}를 내보내고 클릭을 합성합니다.",
-  "Active Layers:": "활성 레이어:",
+  "Active Layers": "활성 레이어",
   "Active ordinal color scale derived from the chart's theme/palette.": "차트의 테마/팔레트에서 파생된 활성 서수 색상 척도.",
   "Adjacency (1-hop neighbors)": "인접성(1홉 이웃)",
   "Alert Warning SVG Icon (<foreignObject>)": "경고 경고 SVG 아이콘(<foreignObject>)",

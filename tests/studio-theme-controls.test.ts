@@ -185,9 +185,11 @@ describe('Studio Color and Theme controls', () => {
     expect(detailChart().config.palette).toBe('antd');
     const labelsControl = document.querySelector<HTMLInputElement>('[data-config-path="enableLabels"] input')!;
     expect(labelsControl.checked).toBe(false);
-    const axesChip = Array.from(document.querySelectorAll<HTMLButtonElement>('#detail-layer-chips button'))
-      .find((chip) => chip.textContent?.endsWith('axes'))!;
-    axesChip.click();
+    const layerPicker = document.querySelector<HTMLDetailsElement>('.layer-picker')!;
+    const axesOption = layerPicker.querySelector<HTMLInputElement>('input[value="axes"]')!;
+    layerPicker.open = true;
+    axesOption.click();
+    expect(axesOption.checked).toBe(false);
     expect(detailChart().getActiveLayers()).not.toContain('axes');
     document.querySelector<HTMLButtonElement>('#btn-reset-default-attrs')!.click();
 
@@ -197,6 +199,7 @@ describe('Studio Color and Theme controls', () => {
     expect(detailChart().config.title).toBe(defaultTitle);
     expect(detailChart().config.data).toEqual(defaultData);
     expect(detailChart().getActiveLayers()).toContain('axes');
+    expect(axesOption.checked).toBe(true);
     expect(labelsControl.checked).toBe(true);
     const resetCode = document.querySelector<HTMLTextAreaElement>('#detail-html-preview')!.value;
     const resetConfig = parseConfigObjectLiteral(extractChartConfigBlock(resetCode)!);

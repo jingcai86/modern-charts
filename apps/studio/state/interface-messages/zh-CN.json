@@ -32,7 +32,7 @@
   "Accessibility, W3C ARIA & Static Charts ({{0}} & {{1}})": "可访问性、W3C aria 和静态图表 ({{0}} & {{1}})",
   "Accessible name applied to the chart SVG figure.": "可访问的名称应用于图表 SVG 图。",
   "Activates the focused item, emitting {{0}} and synthesizing a click.": "激活聚焦项目，发出 {{0}} 并合成点击。",
-  "Active Layers:": "启用的图层：",
+  "Active Layers": "启用的图层",
   "Active ordinal color scale derived from the chart's theme/palette.": "源自图表的主题/调色板的活动顺序色标。",
   "Adjacency (1-hop neighbors)": "邻接（1 跳邻居）",
   "Alert Warning SVG Icon (<foreignObject>)": "警报警告 SVG 图标 (<foreignObject>)",

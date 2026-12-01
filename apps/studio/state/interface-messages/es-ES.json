@@ -32,7 +32,7 @@
   "Accessibility, W3C ARIA & Static Charts ({{0}} & {{1}})": "Accesibilidad, ARIA W3C y gráficos estáticos ({{0}} y {{1}})",
   "Accessible name applied to the chart SVG figure.": "Nombre accesible aplicado a la figura SVG del gráfico.",
   "Activates the focused item, emitting {{0}} and synthesizing a click.": "Activa el elemento enfocado, emitiendo {{0}} y sintetizando un clic.",
-  "Active Layers:": "Capas activas:",
+  "Active Layers": "Capas activas",
   "Active ordinal color scale derived from the chart's theme/palette.": "Escala de color ordinal activa derivada del tema/paleta del gráfico.",
   "Adjacency (1-hop neighbors)": "Adyacencia (vecinos de 1 salto)",
   "Alert Warning SVG Icon (<foreignObject>)": "Alerta alerta icono SVG (<foreignObject>)",

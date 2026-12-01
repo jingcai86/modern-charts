@@ -1,7 +1,8 @@
-import type { ChartConfig } from '../../../../src/index';
+import type { ChartConfig, LayerInput } from '../../../../src/index';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../../catalog';
 import { escapeHtml } from '../../utils/html';
 import { getGlobalThemeMode, STUDIO_PALETTES } from '../../state/theme';
+import { createLayerPicker } from './layer-picker';
 import {
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
@@ -27,13 +28,17 @@ export function createCodeEditorPanel(opts: {
   entry: ChartCatalogEntry;
   config: ChartConfig<any>;
   allAttributes: ChartAttributeSpec[];
+  defaultLayers: readonly string[];
   onMarkupEdited: (nextConfig: ChartConfig<any>) => void;
+  onLayersChanged: (layers: LayerInput<any>[]) => void;
 }): CodeEditorPanelHandle {
   const {
     entry,
     config,
     allAttributes,
-    onMarkupEdited
+    defaultLayers,
+    onMarkupEdited,
+    onLayersChanged
   } = opts;
 
   const editorCard = document.createElement('section');
@@ -66,7 +71,24 @@ export function createCodeEditorPanel(opts: {
   const editorHelperDesc = editorCard.querySelector(
     '#editor-helper-desc'
   ) as HTMLElement;
+  const layerPicker = createLayerPicker(defaultLayers, onLayersChanged);
+  editorCard.querySelector('.panel-header')!.append(layerPicker.element);
   let lastSyncedTagAttrs: Record<string, string> = {};
+
+  function clearConfigError(): void {
+    editorHelperDesc.textContent = '';
+    editorHelperDesc.hidden = true;
+    layerPicker.setDisabled(false);
+  }
+
+  function showConfigError(message: string): void {
+    const detail = document.createElement('span');
+    detail.setAttribute('translate', 'no');
+    detail.textContent = message;
+    editorHelperDesc.replaceChildren('Waiting for valid chart.config: ', detail);
+    editorHelperDesc.hidden = false;
+    layerPicker.setDisabled(true);
+  }
 
   const syncFromConfig = (nextCfg: ChartConfig<any>): void => {
     // Include Studio's generated colors so the snippet works as a standalone example.
@@ -80,8 +102,8 @@ export function createCodeEditorPanel(opts: {
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
-    editorHelperDesc.textContent = '';
-    editorHelperDesc.hidden = true;
+    layerPicker.sync(nextCfg.layers);
+    clearConfigError();
   };
 
   syncFromConfig(config);
@@ -89,34 +111,29 @@ export function createCodeEditorPanel(opts: {
   htmlPreviewBox.addEventListener('input', () => {
     const rawMarkup = htmlPreviewBox.value;
     const configBlock = extractChartConfigBlock(rawMarkup);
+    if (configBlock === null && /\bchart\.config\s*=/.test(rawMarkup)) {
+      showConfigError('Expected a complete config object');
+      return;
+    }
     const currentTagAttrs = extractTagAttributes(rawMarkup, entry.tagName);
 
     let nextCfg: ChartConfig<any> = { ...config };
 
     if (configBlock !== null) {
       try {
-        const parsedRaw = parseConfigObjectLiteral(configBlock);
-        if (parsedRaw && typeof parsedRaw === 'object' && !Array.isArray(parsedRaw)) {
-          nextCfg = restoreSerializedFunctions(parsedRaw, config);
-          // Treat the generated array as inherited unless the user edits its colors.
-          if (
-            config.palette === 'neutral' &&
-            !config.colors?.length &&
-            Array.isArray(nextCfg.colors) &&
-            nextCfg.colors.length === STUDIO_PALETTES.neutral.length &&
-            nextCfg.colors.every((color, index) => color === STUDIO_PALETTES.neutral[index])
-          ) {
-            delete nextCfg.colors;
-          }
-          editorHelperDesc.textContent = '';
-          editorHelperDesc.hidden = true;
+        nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock), config);
+        // Treat the generated array as inherited unless the user edits its colors.
+        if (
+          config.palette === 'neutral' &&
+          !config.colors?.length &&
+          Array.isArray(nextCfg.colors) &&
+          nextCfg.colors.length === STUDIO_PALETTES.neutral.length &&
+          nextCfg.colors.every((color, index) => color === STUDIO_PALETTES.neutral[index])
+        ) {
+          delete nextCfg.colors;
         }
       } catch (err: any) {
-        const detail = document.createElement('span');
-        detail.setAttribute('translate', 'no');
-        detail.textContent = err?.message ?? 'Syntax error';
-        editorHelperDesc.replaceChildren('Waiting for valid chart.config: ', detail);
-        editorHelperDesc.hidden = false;
+        showConfigError(err?.message ?? 'Syntax error');
         return;
       }
     }
@@ -127,7 +144,13 @@ export function createCodeEditorPanel(opts: {
         applyHtmlAttributeToConfig(nextCfg, attrName, attrVal, allAttributes);
       }
     }
+    if (nextCfg.layers !== undefined && !Array.isArray(nextCfg.layers)) {
+      showConfigError('layers must be an array');
+      return;
+    }
     lastSyncedTagAttrs = currentTagAttrs;
+    layerPicker.sync(nextCfg.layers);
+    clearConfigError();
     onMarkupEdited(nextCfg);
   });
 

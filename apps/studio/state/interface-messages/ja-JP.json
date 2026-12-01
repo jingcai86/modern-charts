@@ -32,7 +32,7 @@
   "Accessibility, W3C ARIA & Static Charts ({{0}} & {{1}})": "アクセシビリティ、W3C ARIA & 静的チャート ({{0}} & {{1}})",
   "Accessible name applied to the chart SVG figure.": "チャート SVG フィギュアに適用可能な名前。",
   "Activates the focused item, emitting {{0}} and synthesizing a click.": "{{0}} を発し、クリックを合成して、フォーカスされたアイテムをアクティブにします。",
-  "Active Layers:": "表示中のレイヤー：",
+  "Active Layers": "表示中のレイヤー",
   "Active ordinal color scale derived from the chart's theme/palette.": "チャートのテーマ/パレットから派生したアクティブな序数のカラー スケール。",
   "Adjacency (1-hop neighbors)": "隣接 (1 ホップ ネイバー)",
   "Alert Warning SVG Icon (<foreignObject>)": "アラート警告 SVG アイコン (<foreignObject>)",

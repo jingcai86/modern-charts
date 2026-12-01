@@ -32,7 +32,7 @@
   "Accessibility, W3C ARIA & Static Charts ({{0}} & {{1}})": "إمكانية الوصول، W3C Aria & Static Charts ({{0}} & {{1}})",
   "Accessible name applied to the chart SVG figure.": "الاسم الذي يمكن الوصول إليه مطبق على شكل SVG على الرسم البياني.",
   "Activates the focused item, emitting {{0}} and synthesizing a click.": "ينشط العنصر المركّز، ويصدر {{0}} وتوليف نقرة.",
-  "Active Layers:": "الطبقات النشطة:",
+  "Active Layers": "الطبقات النشطة",
   "Active ordinal color scale derived from the chart's theme/palette.": "مقياس ألوان ترتيبي نشط مشتق من موضوع / لوحة الرسم البياني.",
   "Adjacency (1-hop neighbors)": "متجاورة (1-الجيران)",
   "Alert Warning SVG Icon (<foreignObject>)": "تنبيه تحذير أيقونة SVG (<foreignObject>)",

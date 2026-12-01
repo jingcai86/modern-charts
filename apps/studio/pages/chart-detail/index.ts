@@ -27,7 +27,7 @@ import {
 
 /**
  * Renders the Dedicated Chart Playground View (`#/chart/:id`), coordinating:
- * 1. Live chart stage, layer toggle chips, and AI progressive layer streamer
+ * 1. Live chart stage and progressive layer streamer
  * 2. Collapsible right-hand Attribute & Config Control Panel
  * 3. Bottom row: two-way Web Component HTML & chart.config Editor (left) + Live Unified Event Inspector (right)
  */
@@ -86,8 +86,6 @@ export function renderChartDetailPage(
       </button>
     </div>
 
-    <div class="layer-chips" id="detail-layer-chips"></div>
-
     <div class="detail-chart-stage" id="detail-chart-stage"></div>
   `;
 
@@ -103,6 +101,7 @@ export function renderChartDetailPage(
     return chart;
   }
   let chartEl = mountChart(config);
+  const defaultLayers = chartEl.defaultLayers;
 
   // Bottom-Right Card: Live Unified Event Inspector (beside Web Component HTML Markup)
   const inspectorCard = document.createElement('section');
@@ -261,39 +260,6 @@ export function renderChartDetailPage(
   }
   wireChartEvents(chartEl);
 
-  // Layer Toggle Chips
-  const layerChipsContainer = chartCard.querySelector(
-    '#detail-layer-chips'
-  ) as HTMLElement;
-  let activeLayerNames = [
-    ...((config.layers as string[] | undefined) ?? entry.defaultLayers)
-  ];
-
-  function renderLayerChips(): void {
-    layerChipsContainer.innerHTML = `<span style="font-size:0.76rem;color:var(--text-muted);margin-right:4px;">Active Layers:</span>`;
-    entry.defaultLayers.forEach((layerName) => {
-      const isOn = activeLayerNames.includes(layerName);
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = `layer-chip ${isOn ? 'active' : ''}`;
-      chip.textContent = `${isOn ? '✓ ' : '+ '}${layerName}`;
-      chip.addEventListener('click', () => {
-        if (activeLayerNames.includes(layerName)) {
-          activeLayerNames = activeLayerNames.filter((l) => l !== layerName);
-        } else {
-          activeLayerNames = entry.defaultLayers.filter(
-            (l) => activeLayerNames.includes(l) || l === layerName
-          );
-        }
-        config.layers = [...activeLayerNames];
-        applyConfigUpdate(config, 'controls');
-        renderLayerChips();
-      });
-      layerChipsContainer.appendChild(chip);
-    });
-  }
-  renderLayerChips();
-
   let activeStream: symbol | undefined;
   function resetDefaultConfig(): void {
     activeStream = undefined;
@@ -321,10 +287,17 @@ export function renderChartDetailPage(
     entry,
     config,
     allAttributes,
+    defaultLayers,
     onMarkupEdited: (nextCfg) => {
+      activeStream = undefined;
       Object.keys(config).forEach((k) => delete (config as any)[k]);
       Object.assign(config, nextCfg);
       applyConfigUpdate(config, 'html-editor');
+    },
+    onLayersChanged: (layers) => {
+      activeStream = undefined;
+      config.layers = layers;
+      applyConfigUpdate(config, 'controls');
     }
   });
 
@@ -338,7 +311,9 @@ export function renderChartDetailPage(
       chartEl = mountChart(nextCfg);
       wireChartEvents(chartEl);
     } else {
-      chartEl.setConfig(nextCfg);
+      // An explicit empty array hides every layer. An omitted list restores the defaults.
+      const restoreLayers = nextCfg.layers === undefined && chartEl.config.layers !== undefined;
+      chartEl.setConfig(restoreLayers ? { ...nextCfg, layers: defaultLayers } : nextCfg);
     }
 
     if (source !== 'html-editor') {
@@ -347,14 +322,6 @@ export function renderChartDetailPage(
 
     if (source !== 'controls') {
       attrPanel.syncAllControls();
-      if (Array.isArray(nextCfg.layers)) {
-        activeLayerNames = nextCfg.layers.filter(
-          (l): l is string => typeof l === 'string'
-        );
-      } else {
-        activeLayerNames = [...entry.defaultLayers];
-      }
-      renderLayerChips();
     }
   }
 
@@ -408,17 +375,12 @@ export function renderChartDetailPage(
       if (activeStream) return;
       const stream = Symbol();
       activeStream = stream;
-      activeLayerNames = [];
-      renderLayerChips();
 
-      for (let i = 0; i < entry.defaultLayers.length; i++) {
+      for (let i = 0; i < defaultLayers.length; i++) {
         if (activeStream !== stream || !root.contains(chartEl)) return;
-        const nextSlice = entry.defaultLayers.slice(0, i + 1);
-        activeLayerNames = [...nextSlice];
-        config.layers = [...nextSlice];
+        config.layers = defaultLayers.slice(0, i + 1);
         chartEl.setConfig(config);
         editorPanel.syncFromConfig(config);
-        renderLayerChips();
         await new Promise((r) => setTimeout(r, 240));
       }
       if (activeStream === stream) activeStream = undefined;
