@@ -67,7 +67,15 @@ export function renderChartDetailPage(
           escapeHtml(entry.summary)
         )}
       </div>
-      <div class="chart-animation-actions">
+      <div class="chart-display-actions">
+        ${renderChartActionButton({
+          id: 'btn-detail-randomize-data',
+          label: 'Randomize Data',
+          tooltip: 'Replace the chart data with randomized values',
+          icon: '🎲',
+          primary: true
+        })}
+        ${renderResetDefaultButton('btn-reset-config')}
         ${renderChartActionButton({
           id: 'btn-detail-ai-stream',
           label: 'Stream AI Layers',
@@ -96,16 +104,6 @@ export function renderChartDetailPage(
             <rect x="9" y="3" width="6" height="4" rx="1"/>
           </svg>`
         })}
-      </div>
-      <div class="chart-data-actions">
-        ${renderChartActionButton({
-          id: 'btn-detail-randomize-data',
-          label: 'Randomize Data',
-          tooltip: 'Replace the chart data with randomized values',
-          icon: '🎲',
-          primary: true
-        })}
-        ${renderResetDefaultButton('btn-reset-config')}
       </div>
       <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
     </div>

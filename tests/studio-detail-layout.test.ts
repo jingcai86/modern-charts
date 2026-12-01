@@ -37,14 +37,14 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
 
     const displayCard = topGrid!.firstElementChild!;
     const header = displayCard.querySelector('.panel-header')!;
-    const animationActions = header.querySelector('.chart-animation-actions')!;
-    expect(Array.from(animationActions.querySelectorAll('button'), (button) => button.id)).toEqual([
+    const actions = header.querySelector('.chart-display-actions')!;
+    expect(Array.from(actions.querySelectorAll('button'), (button) => button.id)).toEqual([
+      'btn-detail-randomize-data',
+      'btn-reset-config',
       'btn-detail-ai-stream',
       'btn-detail-replay-anim',
       'btn-copy-ai-context'
     ]);
-    const actions = header.querySelector('.chart-data-actions')!;
-    expect(animationActions.nextElementSibling).toBe(actions);
     const randomize = actions.querySelector<HTMLButtonElement>('#btn-detail-randomize-data')!;
     const reset = actions.querySelector<HTMLButtonElement>('#btn-reset-config')!;
     const pickers = bottomGrid!.children[0].querySelector('.markup-pickers')!;
