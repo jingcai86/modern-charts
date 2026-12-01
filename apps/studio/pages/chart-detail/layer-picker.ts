@@ -44,9 +44,13 @@ function buildLayerChoices(
 
 function resolveImplicitLayers(
   defaultLayers: readonly string[],
-  options: { chartId?: string; hasMarkers?: boolean; hasOuterLabels?: boolean }
+  options: { chartId?: string; hasMarkers?: boolean; hasOuterLabels?: boolean; hasLegend?: boolean }
 ): string[] {
   const next = [...defaultLayers];
+  if (options.hasLegend === false) {
+    const legendIdx = next.indexOf('legends');
+    if (legendIdx >= 0) next.splice(legendIdx, 1);
+  }
   if (options.chartId === 'bar' && options.hasOuterLabels && !next.includes('outerLabels')) {
     const labelsIdx = next.indexOf('labels');
     if (labelsIdx >= 0) next.splice(labelsIdx + 1, 0, 'outerLabels');
@@ -105,12 +109,16 @@ export function createLayerPicker(
     ...picker,
     sync(
       layers?: readonly LayerInput<any>[],
-      options: { hasMarkers?: boolean; hasOuterLabels?: boolean } | boolean = {}
+      options: { hasMarkers?: boolean; hasOuterLabels?: boolean; hasLegend?: boolean } | boolean = {}
     ) {
       const normalized =
         typeof options === 'boolean' ? { hasMarkers: options } : options;
-      const next =
+      const base =
         layers ?? resolveImplicitLayers(defaultLayers, { chartId, ...normalized });
+      const next =
+        normalized.hasLegend === false && base.includes('legends')
+          ? base.filter((layer) => layer !== 'legends')
+          : base;
       if (next !== selectedLayers) {
         selectedLayers = next;
         layerOrder = [...next];
