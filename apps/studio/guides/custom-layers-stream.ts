@@ -77,13 +77,14 @@ export function appendHtmlLayerExample(
   section.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 3: Stream Layers from HTML</h2>
+        <h2 class="panel-title">Example 5: Stream Layers from HTML</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Start with a direct <code>&lt;mc-chart-layer&gt;</code> child and leave <code>chart.config.layers</code> unset.
           Append complete, trusted layer elements as they arrive from a server or AI tool. The mounted chart draws them in child order.
         </p>
         <p class="guide-prose" style="margin:4px 0 0;">
           The preview starts with all layers visible. Click Stream HTML Layers to replay their arrival from a template.
+          The replay starts with the grid, then adds the axes, bars, and sales target.
           When the layer list is already available in JavaScript, call <code>chart.streamLayers(layers, 300)</code> to reveal it one layer at a time.
         </p>
       </div>

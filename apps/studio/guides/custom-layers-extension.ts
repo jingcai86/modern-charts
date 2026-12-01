@@ -100,10 +100,10 @@ export function appendLayerExtensionExample(
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   section.innerHTML = `
-    <h2 class="panel-title">Extend a Built-in Layer</h2>
-    <p class="guide-prose">Subclass <code>MCBarChart</code> and wrap the <code>bars</code> renderer. The example calls the original renderer first, then uses the computed values in <code>ctx.state.model.bars</code> to outline bars that reach 75.</p>
+    <h2 class="panel-title">Example 2: Extend a Built-in Layer</h2>
+    <p class="guide-prose">Subclass <code>MCBarChart</code> and override <code>getLayerRenderers()</code>. Call the original <code>bars</code> renderer, then use <code>ctx.state.model.bars</code> to outline bars at or above 75.</p>
     <p class="guide-prose">The outline is applied to the existing SVG marks in <code>ctx.layerGroup</code>. The bars still handle tooltips, keyboard focus, and data transitions through the original renderer.</p>
-    <p class="guide-prose">To draw a separate annotation, add a custom layer after <code>bars</code> in <code>chart.config.layers</code>. The threshold example below shows this pattern.</p>
+    <p class="guide-prose">To draw a separate annotation, add a custom layer after <code>bars</code> in <code>chart.config.layers</code>. Example 4 shows this pattern.</p>
     <div class="guide-example-grid">
       <div class="guide-chart-stage"></div>
     </div>

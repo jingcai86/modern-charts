@@ -49,17 +49,20 @@ export function renderCustomLayersGuide(
   mounted.push(...appendLayerReplacementExample(container, themeMode));
   mounted.push(appendLayerExtensionExample(container, themeMode));
 
-  // Live Example 1: Peak Callout & Average Band Custom Layer on <mc-line-chart>
+  // Control layer order with a peak callout and reference band.
   const ex1 = document.createElement('section');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 1: Custom Peak Callout &amp; Average Reference Band</h2>
+        <h2 class="panel-title">Example 3: Control Layer Order</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          A custom layer function computes the series mean and peak point directly from <code>ctx.data</code>,
-          positions elements with <code>ctx.xScale</code> / <code>ctx.yScale</code>, and renders a Pretext-measured callout via <code>ctx.renderLabel()</code>.
-          Edit <code>data</code> values or reorder <code>layers</code> in the live editor to watch the peak &amp; mean recalculate immediately.
+          Put a named custom layer before or after a built-in layer in <code>chart.config.layers</code> to control what draws on top.
+          Use the position buttons to move the reference band and peak callout above or behind the line.
+        </p>
+        <p class="guide-prose" style="margin:4px 0 0;">
+          The layer reads <code>ctx.data</code> to find the series mean and peak. It positions the band and peak with <code>ctx.xScale</code> and <code>ctx.yScale</code>
+          and draws the peak label with <code>ctx.renderLabel()</code>. Edit the values to see both annotations update.
         </p>
       </div>
       <div class="guide-controls-row">
@@ -261,17 +264,19 @@ export function renderCustomLayersGuide(
     placeCustomLayer(customLayerPlacement === 'hidden' ? 'front' : 'hidden');
   });
 
-  // Live Example 2: Threshold-Aware Custom Layer
+  // Add an overlay using calculated threshold matches.
   const ex2 = document.createElement('section');
   ex2.className = 'panel-card guide-section';
   ex2.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 2: Reading Threshold Matches Inside a Custom Layer</h2>
+        <h2 class="panel-title">Example 4: Add a Data-Driven Overlay</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Custom layers receive <code>ctx.thresholds.matchedItems</code> with each matched bar's pixel coordinates
-          (<code>px</code>, <code>py</code>, <code>width</code>, <code>value</code>), letting you attach custom warning badges automatically.
-          Edit <code>markers[0].value</code> or regional <code>Uptime</code> numbers in the editor to see badges move live.
+          Put a custom layer after the built-in marks in <code>chart.config.layers</code>. Use the chart’s calculated positions to draw annotations based on the current data and layout.
+        </p>
+        <p class="guide-prose" style="margin:4px 0 0;">
+          This overlay reads <code>ctx.thresholds.matchedItems</code> for each match’s <code>px</code>, <code>py</code>, <code>width</code>, and <code>value</code>.
+          It uses those details to label bars below the SLA threshold. Edit <code>markers[0].value</code> or <code>Uptime</code> to change which badges appear.
         </p>
       </div>
     </div>

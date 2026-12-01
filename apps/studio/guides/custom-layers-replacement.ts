@@ -96,8 +96,8 @@ export function appendLayerReplacementExample(
   section.className = 'panel-card guide-section';
   const columnStyle = 'display: grid; grid-template-rows: subgrid; grid-row: span 3; min-inline-size: 0;';
   section.innerHTML = `
-    <h2 class="panel-title">Replace a Built-in Layer with JavaScript or HTML</h2>
-    <p class="guide-prose">Both charts replace the default grid with three dashed lines. The callback and the HTML use the same data values and scale with the plot.</p>
+    <h2 class="panel-title">Example 1: Replace a Built-in Layer</h2>
+    <p class="guide-prose">Put a custom renderer in the built-in layer’s position in <code>chart.config.layers</code>, or place <code>&lt;mc-custom-layer&gt;</code> in that position among the HTML layer children. Both charts replace the grid with dashed lines at 25, 50, and 75 using the same plot scales.</p>
     <div class="guide-pillars-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));">
       <div style="${columnStyle}">
         <header>
