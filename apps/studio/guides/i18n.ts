@@ -437,7 +437,7 @@ export function renderI18nGuide(
       id: 'messages',
       group: 'use-cases',
       label: 'Messages',
-      cards: [messages.card, createMessagesReferenceCard()]
+      cards: [createMessagesReferenceCard(), messages.card]
     }
   ];
 
