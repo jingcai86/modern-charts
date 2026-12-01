@@ -233,9 +233,19 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
       );
       expect(infoButtons, entry.id).toHaveLength(4);
       expect(infoPopovers, entry.id).toHaveLength(4);
-      const reset = root.querySelector('.attributes-section-header #btn-reset-default-attrs');
-      expect(reset?.textContent?.trim(), entry.id).toBe('Reset Default');
-      expect(reset?.nextElementSibling?.id, entry.id).toBe('attr-search-input');
+      const reset = root.querySelector<HTMLButtonElement>(
+        '.attributes-header-actions #btn-reset-default-attrs'
+      )!;
+      const resetTooltip = reset.nextElementSibling!;
+      expect(reset.textContent?.trim(), entry.id).toBe('↺');
+      expect(reset.getAttribute('aria-label'), entry.id).toBe('Reset Default');
+      expect(reset.getAttribute('aria-describedby'), entry.id).toBe(resetTooltip.id);
+      expect(resetTooltip.textContent?.trim(), entry.id).toBe('Restore default chart settings and sample data');
+      expect(resetTooltip.nextElementSibling?.id, entry.id).toBe('attr-search-input');
+      reset.focus();
+      expect(resetTooltip.classList.contains('is-open'), entry.id).toBe(true);
+      reset.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(resetTooltip.classList.contains('is-open'), entry.id).toBe(false);
       expect(root.querySelector('#btn-expand-all-attrs, #btn-collapse-all-attrs'), entry.id).toBeNull();
 
       expect(infoPopovers[0].textContent).toContain(entry.summary);

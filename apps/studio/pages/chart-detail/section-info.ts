@@ -209,6 +209,15 @@ export function renderChartActionButton({
   `;
 }
 
+export function renderResetDefaultButton(id: string): string {
+  return renderChartActionButton({
+    id,
+    label: 'Reset Default',
+    tooltip: 'Restore default chart settings and sample data',
+    icon: '↺'
+  });
+}
+
 /**
  * Wires instant hover and focus tooltips and their dismissal behavior.
  */

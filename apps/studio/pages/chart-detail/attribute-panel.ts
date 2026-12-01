@@ -12,6 +12,7 @@ import { studioInterfaceText } from '../../state/interface-language';
 import { escapeHtml } from '../../utils/html';
 import { getByPath, setByPath } from '../../utils/object-path';
 import {
+  renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -91,7 +92,7 @@ export function createAttributePanel(opts: {
         )}
       </div>
       <div class="attributes-header-actions">
-        <button type="button" id="btn-reset-default-attrs">Reset Default</button>
+        ${renderResetDefaultButton('btn-reset-default-attrs')}
         <input
           type="text"
           id="attr-search-input"

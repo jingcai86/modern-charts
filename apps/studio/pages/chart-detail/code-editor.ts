@@ -7,6 +7,7 @@ import { createCheckboxPicker } from './checkbox-picker';
 import { createLayerPicker } from './layer-picker';
 import {
   renderChartActionButton,
+  renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -80,12 +81,7 @@ export function createCodeEditorPanel(opts: {
           icon: '🎲',
           primary: true
         })}
-        ${renderChartActionButton({
-          id: 'btn-reset-config',
-          label: 'Reset Default',
-          tooltip: 'Restore default chart settings and sample data',
-          icon: '↺'
-        })}
+        ${renderResetDefaultButton('btn-reset-config')}
       </div>
     </div>
 

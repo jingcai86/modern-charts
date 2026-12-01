@@ -485,11 +485,6 @@
   min-inline-size: 0;
 }
 
-.attributes-header-actions button {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
 .attr-search-input {
   flex: 1 1 0;
   min-inline-size: min(7rem, 50%);
