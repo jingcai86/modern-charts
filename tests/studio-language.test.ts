@@ -168,7 +168,7 @@ it('updates mounted chart language and direction across overview, detail, and gu
   expect(overview.shadowRoot?.querySelector('.mc-chart-svg')?.getAttribute('lang')).toBe('ar-EG');
   expect(localStorage.getItem(STUDIO_LANGUAGE_STORAGE_KEY)).toBe('ar-EG');
   await vi.waitFor(() => {
-    expect(languageSelect.selectedOptions[0].text).toBe('العربية');
+    expect(languageSelect.options[languageSelect.selectedIndex].text).toBe('العربية');
     expect(document.documentElement.dir).toBe('rtl');
   });
 
@@ -197,7 +197,7 @@ it('updates mounted chart language and direction across overview, detail, and gu
   expect(languageSelect.value).toBe('fr-FR');
   expect(document.querySelector('.global-controls #global-language-select')).toBe(languageSelect);
   await vi.waitFor(() => {
-    expect(languageSelect.selectedOptions[0].text).toBe('Français');
+    expect(languageSelect.options[languageSelect.selectedIndex].text).toBe('Français');
     expect(document.querySelector('label[for="global-palette-select"]')?.textContent).toBe('Couleur :');
     expect(document.querySelector('label[for="global-appearance-select"]')?.textContent).toBe('Thème :');
     expect(document.querySelector('#nav-resources-label')?.textContent).toBe('Ressources');
