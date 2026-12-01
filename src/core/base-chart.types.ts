@@ -1,0 +1,266 @@
+import type { GaugePointerType } from '../charts/mc-gauge-chart.types';
+import type { LineCrosshairType, LineStrokeStyle } from '../charts/mc-line-chart.types';
+import type { PieRoseType } from '../charts/mc-pie-chart.types';
+import type { RadarBlendMode } from '../charts/mc-radar-chart.types';
+import type { SankeyAlign, SankeyFocusMode } from '../charts/mc-sankey-chart.types';
+import type {
+  ScatterPoint,
+  ScatterSeries,
+  ScatterSymbolType
+} from '../charts/mc-scatter-chart.types';
+import type {
+  SunburstFocusMode,
+  SunburstLabelOrientation,
+  SunburstSortOrder
+} from '../charts/mc-sunburst-chart.types';
+import type { TreemapColorBy, TreemapTileMethod } from '../charts/mc-treemap-chart.types';
+import type { TooltipConfig, TooltipPositionMode } from '../components/mc-tooltip.types';
+import type { BarOuterLabelConfig } from '../presentation/layers/bar.layers.types';
+import type { AnimationConfig, MotionPresetName } from './animation-engine.types';
+import type { AriaConfig, AriaItemLabelAccessor } from './aria-engine.types';
+import type { LayerInput } from './chart-layers.types';
+import type { ChartMargin } from './chart-layout.types';
+import type { ViewConfig } from './chart-view-controller.types';
+import type { CsvExportOptions } from './csv-export.types';
+import type { ChartEventHandler, ChartEventsConfig } from './event-engine.types';
+import type { ChartI18nConfig } from './i18n';
+import type {
+  CustomLabelRenderer,
+  LabelRenderMode,
+  LabelStyleOverride
+} from './label-engine.types';
+import type { LabelOverflowConfig, LabelOverflowStrategy } from './label-overflow-config.types';
+import type { LegendConfig } from './legend-engine.types';
+import type { MarkerConfig } from './marker-engine.types';
+import type { FillRule, SvgFillDef } from './pattern-engine.types';
+import type { ScaleAxisConfig, ScaleConfig } from './scales/axis.types';
+import type {
+  SelectionChangeDetail,
+  SelectionConfig,
+  SelectionMode
+} from './selection-engine.types';
+import type { ChartGradientConfig, GradientDirection } from './theme-gradients.types';
+import type { ChartPaletteName, ChartTheme, ThemeModePreference } from './theme.types';
+
+/**
+ * Single unified Nivo-style chart configuration object (`chart.config = { ... }`).
+ * Underneath, the chart maps this single config onto its composable sub-components:
+ * `<mc-theme-layer>`, `<mc-scale-layer>`, `<mc-view-layer>`, `<mc-animation-layer>`,
+ * `<mc-aria-layer>`, `<mc-marker-layer>`, `<mc-label>`, and the `layers` rendering pipeline.
+ */
+export interface ChartConfig<TData = any> {
+  /** Locale, time zone, text direction, and UI messages for this chart. */
+  i18n?: ChartI18nConfig;
+  data?: TData;
+  width?: number;
+  height?: number;
+  autoSize?: boolean;
+  margin?: Partial<ChartMargin>;
+  title?: string;
+
+  // Shared <mc-chart-state> loading & empty overlay config
+  loading?: boolean;
+  loadingText?: string;
+  emptyText?: string;
+
+  // Nivo-style layers list (built-in layer names or custom layer functions)
+  layers?: LayerInput<TData>[];
+
+  // Theme layer config
+  theme?: Partial<ChartTheme>;
+  themeMode?: ThemeModePreference;
+  palette?: ChartPaletteName;
+  colors?: string[];
+  /**
+   * Auto-generates directional SVG linear gradients from the chart's theme palette,
+   * custom `colors[]`, or a single seed color — automatically adapting to vertical vs.
+   * horizontal layouts and flipping gradient direction for negative values (`value < 0`).
+   */
+  gradient?: boolean | GradientDirection | ChartGradientConfig;
+
+  // Scale layer config (Nivo-style xScale, yScale, scales, colorScheme)
+  xScale?: Partial<ScaleAxisConfig>;
+  yScale?: Partial<ScaleAxisConfig>;
+  scales?: Partial<ScaleConfig>;
+  colorScheme?: string;
+
+  // ECharts-style View / Roam / Zoom layer config
+  view?: Partial<ViewConfig>;
+
+  // Interactive Item Selection config (Issue #124)
+  selection?: boolean | SelectionConfig;
+  /** Shorthand for `selection.enabled` (default `false`). */
+  selectable?: boolean;
+  /** Shorthand for `selection.mode` (`'single' | 'multiple'`, default `'single'`). */
+  selectionMode?: SelectionMode;
+  /** Shorthand for `selection.onChange`. */
+  onSelectionChange?: (detail: SelectionChangeDetail) => void;
+
+  // Customizable CSV Data Export config (Issue #125)
+  csvExport?: CsvExportOptions<TData>;
+  export?: CsvExportOptions<TData>;
+
+  // Nivo-style Animation layer config (animate + motionConfig + animation)
+  animate?: boolean;
+  motionConfig?: MotionPresetName | Partial<AnimationConfig>;
+  animation?: Partial<AnimationConfig>;
+
+  // Marker & Threshold layer config (Nivo markers + ECharts markLine/markArea + conditional threshold styling)
+  markers?: MarkerConfig[];
+
+  // Shared SVG <defs> pattern & gradient registry + fill match rules (Issue #15)
+  defs?: SvgFillDef[];
+  fill?: FillRule[];
+
+  // Universal <mc-label> & <mc-truncate> overflow config
+  label?: Partial<LabelStyleOverride> | Partial<LabelStyleOverride>[];
+  labelMode?: LabelRenderMode;
+  labelRenderer?: CustomLabelRenderer;
+  labelOverflow?: LabelOverflowStrategy | LabelOverflowConfig;
+  enableLabels?: boolean;
+
+  // Unified <mc-tooltip> config (one singleton <mc-tooltip> per chart)
+  tooltip?: boolean | TooltipConfig<any>;
+  /** Convenience shorthand for `tooltip.position` (`'item' | 'follow'`), also reflected by the `tooltip-position` HTML attribute. */
+  tooltipPosition?: TooltipPositionMode;
+
+  // Unified SVG <mc-legend> config (shared across categorical charts)
+  legend?: boolean | LegendConfig;
+
+  // Unified Event System config (global & scoped handlers on item, axis, legend, marker, title, label, canvas)
+  events?: ChartEventsConfig;
+  onClick?: ChartEventHandler<any>;
+  onDoubleClick?: ChartEventHandler<any>;
+  onContextMenu?: ChartEventHandler<any>;
+  onFocus?: ChartEventHandler<any>;
+  onBlur?: ChartEventHandler<any>;
+  onMouseOver?: ChartEventHandler<any>;
+  onMouseOut?: ChartEventHandler<any>;
+  onMouseEnter?: ChartEventHandler<any>;
+  onMouseLeave?: ChartEventHandler<any>;
+  onMouseMove?: ChartEventHandler<any>;
+  onPointerDown?: ChartEventHandler<any>;
+  onPointerUp?: ChartEventHandler<any>;
+  onKeyDown?: ChartEventHandler<any>;
+
+  // Universal <mc-aria-layer> config + interactivity / focus switches
+  role?: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  ariaDescribedBy?: string;
+  /**
+   * Master interactivity switch (default `true`).
+   * When `false`, renders a fully static chart: no `<mc-tooltip>` mounted,
+   * no hover/active styles or pointer cursors, no pointer/keyboard listeners or events,
+   * no `tabindex` (overrides `isFocusable`), and keeps `role="img"` + `aria-label` on the SVG.
+   */
+  isInteractive?: boolean;
+  /**
+   * Controls keyboard focusability when `isInteractive` is `true` (default `true`).
+   * Use `isInteractive: true, isFocusable: false` for mouse-only interactive charts.
+   */
+  isFocusable?: boolean;
+  barAriaLabel?: AriaItemLabelAccessor;
+  pointAriaLabel?: AriaItemLabelAccessor;
+  arcAriaLabel?: AriaItemLabelAccessor;
+  cellAriaLabel?: AriaItemLabelAccessor;
+  nodeAriaLabel?: AriaItemLabelAccessor;
+  linkAriaLabel?: AriaItemLabelAccessor;
+  aria?: Partial<AriaConfig>;
+
+  // Chart-specific options
+  keys?: string[];
+  padding?: number;
+  innerPadding?: number;
+  barMaxWidth?: number;
+  barMinHeight?: number;
+  reverse?: boolean;
+  indexBy?: string;
+  groupMode?: 'grouped' | 'stacked';
+  layout?: 'vertical' | 'horizontal';
+  outerLabels?: boolean | BarOuterLabelConfig;
+  curve?: string;
+  enableArea?: boolean;
+  areaOpacity?: number;
+  lineWidth?: number;
+  pointSize?: number;
+  enablePointLabels?: boolean;
+  enableSlices?: boolean;
+  stacked?: boolean;
+  connectNulls?: boolean;
+  areaBaselineValue?: number;
+  pointBorderWidth?: number;
+  lineStyle?: LineStrokeStyle;
+  crosshairType?: LineCrosshairType;
+  innerRadius?: number;
+  padAngle?: number;
+  cornerRadius?: number;
+  centerLabel?: string;
+  cellShape?: 'rect' | 'circle';
+  cellPadding?: number;
+  borderRadius?: number;
+  gridShape?: 'circular' | 'linear';
+  gridLevels?: number;
+  maxValue?: number;
+  startAngle?: number;
+  endAngle?: number;
+  roseType?: PieRoseType;
+  activeOuterRadiusOffset?: number;
+  minAngle?: number;
+  enableArcLabels?: boolean;
+  enableArcLinkLabels?: boolean;
+  arcLinkLabelsSkipAngle?: number;
+  arcLinkLabelsDiagonalLength?: number;
+  arcLinkLabelsStraightLength?: number;
+  gridLabelOffset?: number;
+  fillOpacity?: number;
+  enableDots?: boolean;
+  enableDotLabels?: boolean;
+  dotSize?: number;
+  dotBorderWidth?: number;
+  blendMode?: RadarBlendMode;
+  splitArea?: boolean;
+  enableTrendline?: boolean;
+  interactiveDrilldown?: boolean;
+  sort?: SunburstSortOrder;
+  inheritColorFromParent?: boolean;
+  focusMode?: SankeyFocusMode | SunburstFocusMode;
+  labelOrientation?: SunburstLabelOrientation;
+  minArcAngleForLabel?: number;
+  nodeWidth?: number;
+  nodePadding?: number;
+  align?: SankeyAlign;
+  curveness?: number;
+  linkOpacity?: number;
+  xInnerPadding?: number;
+  yInnerPadding?: number;
+  sizeVariation?: number;
+  emptyColor?: string;
+  forceSquare?: boolean;
+  minNodeSize?: number;
+  maxNodeSize?: number;
+  symbol?:
+    | ScatterSymbolType
+    | ((point: ScatterPoint, series: ScatterSeries) => ScatterSymbolType);
+  symbolRotate?: number;
+  useMesh?: boolean;
+  clip?: boolean;
+  jitter?: number;
+  tile?: TreemapTileMethod;
+  tilePadding?: number;
+  leavesOnly?: boolean;
+  parentLabelHeight?: number;
+  orientLabel?: boolean;
+  colorBy?: TreemapColorBy;
+  nodeOpacity?: number;
+  xTitle?: string;
+  yTitle?: string;
+  min?: number;
+  max?: number;
+  unit?: string;
+  splitNumber?: number;
+  minorSplitNumber?: number;
+  pointerType?: GaugePointerType;
+  pointerLength?: number;
+  pointerWidth?: number;
+}

@@ -1,3 +1,4 @@
+import { createChartViewSlider, type ChartViewSlider } from './chart-view-slider';
 import type { ChartDimensions, ViewConfig } from './types';
 import { registerZoomControllerFactory } from './features';
 
@@ -124,27 +125,7 @@ export class ChartViewController {
     const clamp = (value: number, lo: number, hi: number): number =>
       Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), value));
 
-    let sliderWindowEl: HTMLDivElement | null = null;
-    let sliderEl: HTMLDivElement | null = null;
-    let leftHandleEl: HTMLButtonElement | null = null;
-    let rightHandleEl: HTMLButtonElement | null = null;
-
-    const syncSliderDom = (startPct: number, endPct: number): void => {
-      if (!sliderWindowEl || !sliderEl) return;
-      const s = clamp(startPct, 0, 95);
-      const e = clamp(endPct, s + 5, 100);
-      sliderWindowEl.style.left = `${s}%`;
-      sliderWindowEl.style.width = `${e - s}%`;
-      sliderEl.setAttribute('data-start', String(Math.round(s)));
-      sliderEl.setAttribute('data-end', String(Math.round(e)));
-    };
-
-    const syncSliderDisabledState = (): void => {
-      if (!sliderEl) return;
-      sliderEl.setAttribute('aria-disabled', String(!this.#zoomable));
-      if (leftHandleEl) leftHandleEl.disabled = !this.#zoomable;
-      if (rightHandleEl) rightHandleEl.disabled = !this.#zoomable;
-    };
+    let slider: ChartViewSlider | null = null;
 
     const applyTransform = (nextK: number, nextX: number, nextY: number): void => {
       const k = clamp(nextK, getMinK(), getMaxK());
@@ -173,7 +154,7 @@ export class ChartViewController {
         100 - spanPct
       );
       const endPct = clamp(startPct + spanPct, startPct + 5, 100);
-      syncSliderDom(startPct, endPct);
+      slider?.setRange(startPct, endPct);
 
       this.host.dispatchEvent(
         new CustomEvent('mc-zoom', {
@@ -200,86 +181,13 @@ export class ChartViewController {
       applyTransform(nextK, nextX, nextY);
     };
 
-    let sliderDragMode: 'window' | 'start' | 'end' | null = null;
-
     if (viewConfig.slider && container) {
-      sliderEl = document.createElement('div');
-      sliderEl.className = 'mc-view-slider';
-      sliderEl.setAttribute('part', 'datazoom-slider');
-      sliderEl.setAttribute('role', 'group');
-      sliderEl.setAttribute('aria-label', 'Chart data zoom range slider');
-      sliderEl.style.cssText =
-        'height:18px;border-radius:6px;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.3);z-index:5;user-select:none;touch-action:none;';
-
-      sliderWindowEl = document.createElement('div');
-      sliderWindowEl.className = 'mc-view-slider-window';
-      sliderWindowEl.style.cssText =
-        'position:absolute;top:0;bottom:0;left:0%;width:100%;background:rgba(56,189,248,0.24);border-left:3px solid #0284c7;border-right:3px solid #0284c7;border-radius:4px;cursor:grab;box-sizing:border-box;';
-
-      const leftHandle = document.createElement('button');
-      leftHandle.type = 'button';
-      leftHandle.className = 'mc-view-slider-handle mc-view-slider-handle--start';
-      leftHandle.setAttribute('data-handle', 'start');
-      leftHandle.setAttribute('aria-label', 'Zoom range start');
-      leftHandle.style.cssText =
-        'position:absolute;left:-5px;top:2px;bottom:2px;width:8px;padding:0;border:none;border-radius:3px;background:#0284c7;cursor:ew-resize;';
-      leftHandleEl = leftHandle;
-
-      const rightHandle = document.createElement('button');
-      rightHandle.type = 'button';
-      rightHandle.className = 'mc-view-slider-handle mc-view-slider-handle--end';
-      rightHandle.setAttribute('data-handle', 'end');
-      rightHandle.setAttribute('aria-label', 'Zoom range end');
-      rightHandle.style.cssText =
-        'position:absolute;right:-5px;top:2px;bottom:2px;width:8px;padding:0;border:none;border-radius:3px;background:#0284c7;cursor:ew-resize;';
-      rightHandleEl = rightHandle;
-
-      sliderWindowEl.append(leftHandle, rightHandle);
-      sliderEl.appendChild(sliderWindowEl);
-      container.appendChild(sliderEl);
-      syncSliderDisabledState();
-
-      let dragStartX = 0;
-      let origStart = viewConfig.start ?? 0;
-      let origEnd = viewConfig.end ?? 100;
-
-      sliderEl.addEventListener('pointerdown', (e: PointerEvent) => {
-        if (!this.#zoomable) return;
-        const target = e.target as HTMLElement;
-        const handle = target.getAttribute('data-handle');
-        sliderDragMode =
-          handle === 'start'
-            ? 'start'
-            : handle === 'end'
-            ? 'end'
-            : 'window';
-        dragStartX = e.clientX;
-        origStart = Number(sliderEl?.getAttribute('data-start') ?? 0);
-        origEnd = Number(sliderEl?.getAttribute('data-end') ?? 100);
-        sliderEl?.setPointerCapture?.(e.pointerId);
-        e.stopPropagation();
-      });
-
-      sliderEl.addEventListener('pointermove', (e: PointerEvent) => {
-        if (!this.#zoomable || !sliderDragMode || !sliderEl) return;
-        const trackW = Math.max(40, sliderEl.clientWidth || dims.innerWidth);
-        const deltaPct = ((e.clientX - dragStartX) / trackW) * 100;
-        if (sliderDragMode === 'start') {
-          applyPercentRange(clamp(origStart + deltaPct, 0, origEnd - 5), origEnd);
-        } else if (sliderDragMode === 'end') {
-          applyPercentRange(origStart, clamp(origEnd + deltaPct, origStart + 5, 100));
-        } else {
-          const span = origEnd - origStart;
-          const nextS = clamp(origStart + deltaPct, 0, 100 - span);
-          applyPercentRange(nextS, nextS + span);
-        }
-      });
-
-      const endSliderDrag = () => {
-        sliderDragMode = null;
-      };
-      sliderEl.addEventListener('pointerup', endSliderDrag);
-      sliderEl.addEventListener('pointercancel', endSliderDrag);
+      slider = createChartViewSlider(
+        container,
+        dims.innerWidth,
+        () => this.#zoomable,
+        applyPercentRange
+      );
     }
 
     const scaleBy = (
@@ -465,9 +373,8 @@ export class ChartViewController {
       },
       setZoomable: (nextZoomable: boolean) => {
         viewConfig.zoomable = nextZoomable;
-        syncSliderDisabledState();
+        slider?.setEnabled(nextZoomable);
         if (!nextZoomable) {
-          sliderDragMode = null;
           if (isBrushing) {
             brushRectEl?.remove();
             brushRectEl = null;
@@ -483,7 +390,7 @@ export class ChartViewController {
         svg.removeEventListener('pointermove', onPointerMove);
         svg.removeEventListener('pointerup', onPointerEnd);
         svg.removeEventListener('pointercancel', onPointerEnd);
-        sliderEl?.remove();
+        slider?.remove();
         brushRectEl?.remove();
       }
     };
@@ -506,7 +413,7 @@ export class ChartViewController {
     } else {
       this.#transform = { k: 1, x: 0, y: 0 };
       viewportGroup.removeAttribute('transform');
-      syncSliderDom(0, 100);
+      slider?.setRange(0, 100);
       this.onZoomChange(false);
     }
   }

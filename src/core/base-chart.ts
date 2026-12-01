@@ -1,30 +1,61 @@
-import { HTMLElementBase, lazyTemplate } from './dom';
+import type {
+  MCAnimationLayer,
+  MCAriaLayer,
+  MCScaleLayer,
+  MCThemeLayer,
+  MCViewLayer
+} from '../components/layers/mc-layers';
+import type { MCChartStateElement } from '../components/mc-chart-state';
+import type { MCMarkerLayer } from '../components/mc-marker';
+import {
+  normalizeTooltipPosition,
+  type MCTooltipElement
+} from '../components/mc-tooltip';
+import { AnimationEngine } from './animation-engine';
+import { AriaEngine } from './aria-engine';
+import {
+  resolveChartAnimationConfig,
+  resolveChartAriaConfig,
+  resolveChartLegendConfig,
+  resolveChartScaleConfig,
+  resolveChartTooltipConfig,
+  resolveChartViewConfig
+} from './chart-config';
+import { resolveElementAnchor } from './tooltip-anchor';
+import { resolveChartLayers, type ResolvedChartLayer } from './chart-layers';
+import { resolveChartDimensions, resolveChartMargin } from './chart-layout';
+import { attachChartShadow } from './chart-shadow';
+import {
+  getChartSubComponents,
+  syncChartSubComponents
+} from './chart-subcomponents';
+import {
+  resolveChartGradientConfig,
+  resolveChartLabelOverrides,
+  resolveChartMarkersConfig,
+  resolveChartPatternDefsAndRules,
+  resolveChartTheme
+} from './chart-visual-config';
 import { getChartD3 } from './d3-context';
-import {
-  AnimationEngine,
-  createDefaultAnimationConfig,
-  resolveMotionConfig
-} from './animation-engine';
-import { AriaEngine, createDefaultAriaConfig } from './aria-engine';
+import { HTMLElementBase } from './dom';
 import { EventEngine } from './event-engine';
-import { LabelEngine } from './label-engine';
-import { createChartI18n, subscribeI18n } from './i18n';
-import type { ChartI18n } from './i18n';
 import {
-  normalizeOverflowInput,
-  normalizeOverflowStrategy
-} from './label-truncate';
-import { createDefaultLegendConfig } from './legend-engine';
+  createZoomController,
+  getCsvExporter,
+  getSelectionEngine,
+  isChartFeatureEnabled,
+  subscribeChartFeatures,
+  type SelectableItemEntry,
+  type SelectionHostAdapter,
+  type ZoomViewControllerLike
+} from './features';
+import { createChartI18n, subscribeI18n, type ChartI18n } from './i18n';
+import { LabelEngine } from './label-engine';
+import { normalizeOverflowStrategy } from './label-truncate';
 import { MarkerEngine } from './marker-engine';
 import { PatternEngine } from './pattern-engine';
 import { createDefaultScaleConfig } from './scale-manager';
-import {
-  createDefaultTheme,
-  createOrdinalColorScale,
-  generateGradientPalette,
-  resolvePaletteColors
-} from './theme';
-import { resolveElementAnchor } from './tooltip-anchor';
+import { createOrdinalColorScale } from './theme';
 import type {
   AnimationConfig,
   AriaConfig,
@@ -38,7 +69,6 @@ import type {
   ChartFeaturesConfig,
   ChartGradientConfig,
   ChartMargin,
-  ChartPaletteName,
   ChartRenderContext,
   ChartStateChangeDetail,
   ChartStateKind,
@@ -48,17 +78,14 @@ import type {
   CustomLabelRenderer,
   FillMatchContext,
   FillRule,
-  GradientDirection,
   ItemAnimationSpec,
   LabelDescriptor,
   LabelOverflowConfig,
   LabelOverflowStrategy,
   LabelStyleOverride,
   LayerInput,
-  LegendConfig,
   LegendItem,
   MarkerConfig,
-  MotionPresetName,
   ResolvedLegendConfig,
   ResolvedSelectionConfig,
   ScaleConfig,
@@ -71,100 +98,12 @@ import type {
   TooltipConfig,
   TooltipInput,
   TooltipPayload,
+  TooltipTarget,
   TooltipPositionMode,
   ViewConfig
 } from './types';
-import {
-  MCAnimationLayer,
-  MCAriaLayer,
-  MCScaleLayer,
-  MCThemeLayer,
-  MCViewLayer
-} from '../components/layers/mc-layers';
-import { MCLabelElement } from '../components/mc-label';
-import { MCTruncateElement } from '../components/mc-truncate';
-import { MCLegendElement } from '../components/mc-legend';
-import {
-  normalizeTooltipPosition,
-  type MCTooltipElement
-} from '../components/mc-tooltip';
-import { MCDefElement } from '../components/mc-def';
-import type { MCChartStateElement } from '../components/mc-chart-state';
-import { MCMarkerElement, MCMarkerLayer } from '../components/mc-marker';
-import { resolveChartLayers, type ResolvedChartLayer } from './chart-layers';
-import { resolveChartDimensions, resolveChartMargin } from './chart-layout';
-import { baseChartStyles } from './chart-styles';
-import {
-  createZoomController,
-  getCsvExporter,
-  getSelectionEngine,
-  isChartFeatureEnabled,
-  subscribeChartFeatures,
-  type SelectableItemEntry,
-  type SelectionHostAdapter,
-  type ZoomViewControllerLike
-} from './features';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-const getBaseChartTemplate = lazyTemplate(`
-  <div class="mc-chart-container" part="container">
-    <svg class="mc-chart-svg" part="svg" role="img" xmlns="http://www.w3.org/2000/svg" aria-labelledby="mc-svg-title" aria-describedby="mc-svg-desc">
-      <title id="mc-svg-title">Interactive Chart</title>
-      <desc id="mc-svg-desc">Data visualization rendered by modern-charts web component</desc>
-      <defs class="mc-chart-defs"></defs>
-      <g class="mc-chart-viewport">
-        <g class="mc-chart-root"></g>
-      </g>
-    </svg>
-    <div class="mc-view-controls" part="controls zoom-controls" hidden>
-      <button type="button" class="mc-view-btn" part="zoom-button zoom-in" data-zoom="in" aria-label="Zoom in"><slot name="zoom-in-icon">+</slot></button>
-      <button type="button" class="mc-view-btn" part="zoom-button zoom-out" data-zoom="out" aria-label="Zoom out"><slot name="zoom-out-icon">−</slot></button>
-      <button type="button" class="mc-view-btn" part="zoom-button zoom-reset" data-zoom="reset" aria-label="Reset zoom" title="Reset">
-        <slot name="zoom-reset-icon">
-          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
-            <path d="M12.5 5.5A5 5 0 1 0 13 9m-.5-7v3.5H9" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </slot>
-      </button>
-      <slot name="zoom-controls-extra"></slot>
-    </div>
-    <mc-chart-state
-      class="mc-chart-state"
-      part="state-host"
-      exportparts="state, state-indicator, state-message"
-      hidden
-    >
-      <slot name="loading" slot="loading"></slot>
-      <slot name="empty" slot="empty"></slot>
-    </mc-chart-state>
-    <slot name="tooltip" class="mc-tooltip-slot"></slot>
-    <div class="mc-aria-live visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
-    <div class="mc-aria-table-container visually-hidden"></div>
-    <div class="mc-internal-subcomponents" hidden>
-      <mc-theme-layer data-internal></mc-theme-layer>
-      <mc-scale-layer data-internal></mc-scale-layer>
-      <mc-view-layer data-internal zoomable="false" pannable="false"></mc-view-layer>
-      <mc-animation-layer data-internal></mc-animation-layer>
-      <mc-aria-layer data-internal></mc-aria-layer>
-      <mc-marker-layer data-internal></mc-marker-layer>
-    </div>
-    <slot class="mc-config-slot" style="display:none"></slot>
-  </div>
-`);
-
-let sharedChartSheet: CSSStyleSheet | null = null;
-function getBaseChartStyleSheet(): CSSStyleSheet | null {
-  if (sharedChartSheet) return sharedChartSheet;
-  if (
-    typeof CSSStyleSheet !== 'undefined' &&
-    'replaceSync' in CSSStyleSheet.prototype
-  ) {
-    sharedChartSheet = new CSSStyleSheet();
-    sharedChartSheet.replaceSync(baseChartStyles);
-  }
-  return sharedChartSheet;
-}
 
 export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   static get baseObservedAttributes(): string[] {
@@ -214,8 +153,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   #unsubscribeFeatures?: () => void;
   #lastI18n?: ChartI18n;
   #tooltipMoveHandler: ((e: MouseEvent) => void) | null = null;
-  #itemTooltipVisible = false;
-  #legendTooltipVisible = false;
+  #tooltipVisible = { item: false, legend: false };
   #activeItemTooltipPayload: TooltipPayload | null = null;
 
   protected labelEngine = new LabelEngine();
@@ -266,12 +204,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
       this.setAttribute('role', 'figure');
     }
 
-    const shadow = this.attachShadow({ mode: 'open' });
-    const sheet = getBaseChartStyleSheet();
-    if (sheet && 'adoptedStyleSheets' in shadow) {
-      shadow.adoptedStyleSheets = [sheet];
-    }
-    shadow.append(getBaseChartTemplate().content.cloneNode(true));
+    attachChartShadow(this);
     this.addEventListener('mc-click', (e: Event) => {
       this.#handleUnifiedClickForSelection((e as CustomEvent).detail);
     });
@@ -407,6 +340,12 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   set isFocusable(val: boolean) {
     this._config.isFocusable = Boolean(val);
     if (this._isConnected) {
+      this.render();
+    }
+  }
+
+  #renderIfConnected(): void {
+    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
       this.render();
     }
   }
@@ -590,9 +529,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     } finally {
       this.#suppressAttributeRender = prevSuppress;
     }
-    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
-      this.render();
-    }
+    this.#renderIfConnected();
   }
 
   /**
@@ -607,140 +544,15 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     ariaLayer: MCAriaLayer | null;
     markerLayer: MCMarkerLayer | null;
   } {
-    const internalRoot = this.shadowRoot?.querySelector(
-      '.mc-internal-subcomponents'
-    );
-    return {
-      themeLayer:
-        (this.querySelector('mc-theme-layer') as MCThemeLayer | null) ??
-        (internalRoot?.querySelector('mc-theme-layer') as MCThemeLayer | null) ??
-        null,
-      scaleLayer:
-        (this.querySelector('mc-scale-layer') as MCScaleLayer | null) ??
-        (internalRoot?.querySelector('mc-scale-layer') as MCScaleLayer | null) ??
-        null,
-      viewLayer:
-        (this.querySelector('mc-view-layer') as MCViewLayer | null) ??
-        (internalRoot?.querySelector('mc-view-layer') as MCViewLayer | null) ??
-        null,
-      animationLayer:
-        (this.querySelector(
-          'mc-animation-layer, mc-animation'
-        ) as MCAnimationLayer | null) ??
-        (internalRoot?.querySelector(
-          'mc-animation-layer'
-        ) as MCAnimationLayer | null) ??
-        null,
-      ariaLayer:
-        (this.querySelector('mc-aria-layer, mc-aria') as MCAriaLayer | null) ??
-        (internalRoot?.querySelector('mc-aria-layer') as MCAriaLayer | null) ??
-        null,
-      markerLayer:
-        (this.querySelector('mc-marker-layer') as MCMarkerLayer | null) ??
-        (internalRoot?.querySelector(
-          'mc-marker-layer'
-        ) as MCMarkerLayer | null) ??
-        null
-    };
+    return getChartSubComponents(this);
   }
 
   #syncInternalSubComponentsFromConfig(): void {
-    const subs = this.getSubComponents();
-    const cfg = this._config;
-
-    if (
-      subs.themeLayer &&
-      typeof subs.themeLayer.applyFromConfig === 'function'
-    ) {
-      subs.themeLayer.applyFromConfig({
-        ...(cfg.theme ?? {}),
-        ...(cfg.themeMode ? { mode: cfg.themeMode } : {}),
-        ...(cfg.palette ? { palette: cfg.palette } : {}),
-        ...(cfg.colors ? { colors: cfg.colors } : {}),
-        ...(cfg.labelMode === 'svg' || cfg.labelMode === 'foreignObject'
-          ? { labelRenderMode: cfg.labelMode }
-          : {})
-      });
-    }
-
-    if (
-      subs.scaleLayer &&
-      typeof subs.scaleLayer.applyFromConfig === 'function'
-    ) {
-      const isInternal = subs.scaleLayer.hasAttribute('data-internal');
-      const def = this.getDefaultScaleConfig();
-      const xExplicit = { ...(cfg.scales?.x ?? {}), ...(cfg.xScale ?? {}) };
-      const yExplicit = { ...(cfg.scales?.y ?? {}), ...(cfg.yScale ?? {}) };
-      if (
-        isInternal ||
-        Object.keys(xExplicit).length > 0 ||
-        Object.keys(yExplicit).length > 0 ||
-        cfg.scales?.color !== undefined ||
-        cfg.colorScheme !== undefined
-      ) {
-        subs.scaleLayer.applyFromConfig({
-          x: (isInternal ? { ...def.x, ...xExplicit } : xExplicit) as any,
-          y: (isInternal ? { ...def.y, ...yExplicit } : yExplicit) as any,
-          color: {
-            ...(cfg.scales?.color ?? {}),
-            ...(cfg.colorScheme ? { scheme: cfg.colorScheme } : {})
-          }
-        });
-      }
-    }
-
-    if (
-      subs.viewLayer &&
-      cfg.view &&
-      typeof subs.viewLayer.applyFromConfig === 'function'
-    ) {
-      subs.viewLayer.applyFromConfig(cfg.view);
-    }
-
-    if (
-      subs.animationLayer &&
-      typeof subs.animationLayer.applyFromConfig === 'function' &&
-      (cfg.animate !== undefined ||
-        cfg.motionConfig !== undefined ||
-        cfg.animation !== undefined)
-    ) {
-      const resolvedAnim = resolveMotionConfig(
-        cfg.animate,
-        cfg.motionConfig,
-        cfg.animation
-      );
-      subs.animationLayer.applyFromConfig(resolvedAnim);
-    }
-
-    if (
-      subs.ariaLayer &&
-      typeof subs.ariaLayer.applyFromConfig === 'function' &&
-      (cfg.aria !== undefined ||
-        cfg.role !== undefined ||
-        cfg.ariaLabel !== undefined ||
-        cfg.ariaLabelledBy !== undefined ||
-        cfg.ariaDescribedBy !== undefined ||
-        cfg.isFocusable !== undefined)
-    ) {
-      subs.ariaLayer.applyFromConfig({
-        ...(cfg.aria ?? {}),
-        ...(cfg.role ? { role: cfg.role } : {}),
-        ...(cfg.ariaLabel ? { label: cfg.ariaLabel } : {}),
-        ...(cfg.ariaLabelledBy ? { labelledBy: cfg.ariaLabelledBy } : {}),
-        ...(cfg.ariaDescribedBy ? { describedBy: cfg.ariaDescribedBy } : {}),
-        ...(cfg.isFocusable !== undefined
-          ? { isFocusable: cfg.isFocusable }
-          : {})
-      });
-    }
-
-    if (
-      subs.markerLayer &&
-      typeof subs.markerLayer.applyFromConfig === 'function' &&
-      cfg.markers !== undefined
-    ) {
-      subs.markerLayer.applyFromConfig(cfg.markers);
-    }
+    syncChartSubComponents(
+      this.getSubComponents(),
+      this._config,
+      () => this.getDefaultScaleConfig()
+    );
   }
 
   protected getOption<K extends keyof ChartConfig<TData>>(
@@ -785,9 +597,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     this._customMarkers = val ? [...val] : [];
     this._config.markers = this._customMarkers;
     this.#syncInternalSubComponentsFromConfig();
-    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
-      this.render();
-    }
+    this.#renderIfConnected();
   }
 
   get autoSize(): boolean {
@@ -871,9 +681,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     this._customTheme = val;
     this._config.theme = val ?? undefined;
     this.#syncInternalSubComponentsFromConfig();
-    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
-      this.render();
-    }
+    this.#renderIfConnected();
   }
 
   get scaleConfig(): Partial<ScaleConfig> | null {
@@ -883,9 +691,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     this._customScaleConfig = val;
     this._config.scales = val ?? undefined;
     this.#syncInternalSubComponentsFromConfig();
-    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
-      this.render();
-    }
+    this.#renderIfConnected();
   }
 
   get viewConfig(): Partial<ViewConfig> | null {
@@ -895,9 +701,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     this._customViewConfig = val;
     this._config.view = val ?? undefined;
     this.#syncInternalSubComponentsFromConfig();
-    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
-      this.render();
-    }
+    this.#renderIfConnected();
   }
 
   public isFeatureEnabled(feature: keyof ChartFeaturesConfig): boolean {
@@ -1265,9 +1069,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     this._customAnimationConfig = val;
     this._config.animation = val ?? undefined;
     this.#syncInternalSubComponentsFromConfig();
-    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
-      this.render();
-    }
+    this.#renderIfConnected();
   }
 
   get ariaConfig(): Partial<AriaConfig> | null {
@@ -1277,9 +1079,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     this._customAriaConfig = val;
     this._config.aria = val ?? undefined;
     this.#syncInternalSubComponentsFromConfig();
-    if (this._isConnected && !this.hasAttribute('data-defer-initial-render')) {
-      this.render();
-    }
+    this.#renderIfConnected();
   }
 
   public replayAnimation(): void {
@@ -1392,118 +1192,17 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   }
 
   public resolveTheme(): ChartTheme {
-    const modeAttr =
-      this._config.themeMode ||
-      this._config.theme?.mode ||
-      (this.getAttribute('theme-mode') as 'light' | 'dark' | 'system') ||
-      'light';
-    const paletteAttr =
-      this._config.palette ||
-      this._config.theme?.palette ||
-      (this.getAttribute('palette') as ChartPaletteName) ||
-      'shadcn';
-    let theme = createDefaultTheme(modeAttr, paletteAttr);
-
-    const { themeLayer } = this.getSubComponents();
-    const lightDomThemeLayer = this.querySelector(
-      'mc-theme-layer'
-    ) as MCThemeLayer | null;
-
-    if (lightDomThemeLayer && typeof lightDomThemeLayer.getTheme === 'function') {
-      theme = lightDomThemeLayer.getTheme(modeAttr);
-    } else if (themeLayer && typeof themeLayer.getTheme === 'function') {
-      theme = themeLayer.getTheme(modeAttr);
-    }
-
-    if (
-      (this._config.palette || this.hasAttribute('palette')) &&
-      !lightDomThemeLayer?.hasAttribute('palette')
-    ) {
-      const p =
-        this._config.palette ||
-        (this.getAttribute('palette') as ChartPaletteName);
-      const pTheme = createDefaultTheme(theme.mode, p);
-      theme.palette = p;
-      theme.colors = pTheme.colors;
-    }
-
-    if (this._config.colors && this._config.colors.length > 0) {
-      theme.colors = this._config.colors;
-    }
-
-    const gradCfg = this.resolveGradientConfig();
-    if (gradCfg?.colors) {
-      theme.colors = Array.isArray(gradCfg.colors)
-        ? gradCfg.colors.length > 0
-          ? [...gradCfg.colors]
-          : theme.colors
-        : resolvePaletteColors(gradCfg.colors, gradCfg.count);
-    } else if (
-      gradCfg?.count &&
-      !(this._config.colors && this._config.colors.length > 0)
-    ) {
-      theme.colors = resolvePaletteColors(theme.palette, gradCfg.count);
-    }
-
-    if (this._config.labelMode) {
-      theme.labelRenderMode = this._config.labelMode as 'svg' | 'foreignObject';
-    } else if (this.hasAttribute('label-mode')) {
-      theme.labelRenderMode = this.getAttribute('label-mode') as
-        | 'svg'
-        | 'foreignObject';
-    }
-
-    if (this._config.theme) {
-      theme = { ...theme, ...this._config.theme };
-    }
-    if (this._customTheme) {
-      theme = { ...theme, ...this._customTheme };
-    }
-
-    return theme;
+    return resolveChartTheme(this, this._config, () => this._customTheme);
   }
 
   public resolveScaleConfig(): ScaleConfig {
-    let config = this.getDefaultScaleConfig();
-
-    if (this._config.xScale) {
-      config.x = { ...config.x, ...this._config.xScale };
-    }
-    if (this._config.yScale) {
-      config.y = { ...config.y, ...this._config.yScale };
-    }
-    if (this._config.scales) {
-      config = {
-        ...config,
-        ...this._config.scales,
-        x: { ...config.x, ...(this._config.scales.x ?? {}) },
-        y: { ...config.y, ...(this._config.scales.y ?? {}) }
-      };
-    }
-    if (this._config.colorScheme) {
-      config.color = {
-        ...(config.color ?? {}),
-        scheme: this._config.colorScheme
-      };
-    }
-
-    const scaleLayers = Array.from(
-      this.querySelectorAll('mc-scale-layer')
-    ) as MCScaleLayer[];
-    for (const layerEl of scaleLayers) {
-      if (typeof layerEl.applyToConfig === 'function') {
-        config = layerEl.applyToConfig(config);
-      }
-    }
-    if (this._customScaleConfig) {
-      config = {
-        ...config,
-        ...this._customScaleConfig,
-        x: { ...config.x, ...(this._customScaleConfig.x ?? {}) },
-        y: { ...config.y, ...(this._customScaleConfig.y ?? {}) }
-      };
-    }
-    return config;
+    const defaults = this.getDefaultScaleConfig();
+    return resolveChartScaleConfig(
+      this,
+      this._config,
+      defaults,
+      () => this._customScaleConfig
+    );
   }
 
   public resolveIsInteractive(): boolean {
@@ -1517,242 +1216,36 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   }
 
   public resolveViewConfig(): ViewConfig {
-    let config: ViewConfig = {
-      enabled: false,
-      zoomable: false,
-      pannable: false,
-      brush: false,
-      slider: false,
-      start: 0,
-      end: 100,
-      minZoom: 0.5,
-      maxZoom: 8,
-      direction: 'xy',
-      showControls: false,
-      initialZoom: 1,
-      initialPanX: 0,
-      initialPanY: 0
-    };
-    if (!this.resolveIsInteractive()) {
-      return config;
-    }
-    if (this._config.view) {
-      const zoomable = this._config.view.zoomable ?? true;
-      const pannable = this._config.view.pannable ?? true;
-      const brush = Boolean(this._config.view.brush);
-      const slider = Boolean(this._config.view.slider);
-      const showControls =
-        this._config.view.showControls ??
-        (this._config.view.enabled !== false);
-      config = {
-        ...config,
-        enabled:
-          this._config.view.enabled ?? (zoomable || pannable || brush || slider),
-        zoomable,
-        pannable,
-        brush,
-        slider,
-        showControls,
-        ...this._config.view
-      };
-    }
-    const viewLayerEl = this.querySelector(
-      'mc-view-layer'
-    ) as MCViewLayer | null;
-    if (viewLayerEl && typeof viewLayerEl.getViewConfig === 'function') {
-      config = viewLayerEl.getViewConfig();
-    }
-    if (this._customViewConfig) {
-      config = { ...config, ...this._customViewConfig };
-    }
-    return config;
+    return resolveChartViewConfig(this, this._config, () =>
+      this._customViewConfig
+    );
   }
 
   public resolveAnimationConfig(): AnimationConfig {
-    const attrAnimate = this.hasAttribute('animate')
-      ? this.getAttribute('animate') !== 'false'
-      : undefined;
-    const attrMotion = this.getAttribute('motion-config') as
-      | MotionPresetName
-      | null;
-
-    let config = resolveMotionConfig(
-      this._config.animate ?? attrAnimate,
-      this._config.motionConfig ?? attrMotion ?? createDefaultAnimationConfig(),
-      this._config.animation
+    return resolveChartAnimationConfig(this, this._config, () =>
+      this._customAnimationConfig
     );
-
-    const animLayerEl = this.querySelector(
-      'mc-animation-layer, mc-animation'
-    ) as MCAnimationLayer | null;
-    if (animLayerEl && typeof animLayerEl.getAnimationConfig === 'function') {
-      config = animLayerEl.getAnimationConfig();
-    }
-    if (this._customAnimationConfig) {
-      config = { ...config, ...this._customAnimationConfig };
-    }
-    return config;
   }
 
   public resolveAriaConfig(): AriaConfig {
-    let config = createDefaultAriaConfig();
-
-    if (this._config.role) config.role = this._config.role;
-    if (this._config.ariaLabel) config.label = this._config.ariaLabel;
-    if (this._config.ariaLabelledBy)
-      config.labelledBy = this._config.ariaLabelledBy;
-    if (this._config.ariaDescribedBy)
-      config.describedBy = this._config.ariaDescribedBy;
-    if (this._config.isFocusable !== undefined) {
-      config.isFocusable = this._config.isFocusable;
-    } else if (this.hasAttribute('is-focusable')) {
-      config.isFocusable = this.getAttribute('is-focusable') !== 'false';
-    }
-    if (this.hasAttribute('aria-label')) {
-      config.label = this.getAttribute('aria-label') || config.label;
-    }
-
-    if (this._config.aria) {
-      config = { ...config, ...this._config.aria };
-    }
-
-    const ariaLayerEl = this.querySelector(
-      'mc-aria-layer, mc-aria'
-    ) as MCAriaLayer | null;
-    if (ariaLayerEl && typeof ariaLayerEl.getAriaConfig === 'function') {
-      const fromEl = ariaLayerEl.getAriaConfig();
-      config = {
-        ...config,
-        ...fromEl,
-        label: fromEl.label ?? config.label,
-        itemLabel: fromEl.itemLabel ?? config.itemLabel,
-        itemDescription: fromEl.itemDescription ?? config.itemDescription
-      };
-    }
-
-    if (this._customAriaConfig) {
-      config = { ...config, ...this._customAriaConfig };
-    }
-
-    // Master switch: static charts (isInteractive = false) are never focusable
-    if (!this.resolveIsInteractive()) {
-      config.isFocusable = false;
-    }
-
-    return config;
+    return resolveChartAriaConfig(this, this._config, () =>
+      this._customAriaConfig
+    );
   }
 
   public resolveGradientConfig(): ChartGradientConfig | null {
-    const raw = this._config.gradient;
-    if (raw === false) return null;
-    if (raw === true) {
-      return { enabled: true, direction: 'auto', reverseOnNegative: true };
-    }
-    if (typeof raw === 'string') {
-      return {
-        enabled: true,
-        direction: raw as GradientDirection,
-        reverseOnNegative: true
-      };
-    }
-    if (raw && typeof raw === 'object') {
-      if (raw.enabled === false) return null;
-      return {
-        enabled: true,
-        direction: 'auto',
-        reverseOnNegative: true,
-        ...raw
-      };
-    }
-
-    const attr = this.getAttribute('gradient');
-    if (attr === null || attr === 'false' || attr === '0') return null;
-    const trimmed = attr.trim();
-    if (trimmed === '' || trimmed === 'true' || trimmed === '1') {
-      return { enabled: true, direction: 'auto', reverseOnNegative: true };
-    }
-    const asNum = Number(trimmed);
-    return {
-      enabled: true,
-      direction: Number.isFinite(asNum) ? asNum : (trimmed as GradientDirection),
-      reverseOnNegative: true
-    };
+    return resolveChartGradientConfig(this, this._config);
   }
 
   public resolvePatternDefsAndRules(theme?: ChartTheme): {
     defs: SvgFillDef[];
     fill: FillRule[];
   } {
-    const defs: SvgFillDef[] = Array.isArray(this._config.defs)
-      ? [...this._config.defs]
-      : [];
-    const fill: FillRule[] = Array.isArray(this._config.fill)
-      ? [...this._config.fill]
-      : [];
-
-    const defEls = Array.from(this.children).filter(
-      (el) => el.tagName.toLowerCase() === 'mc-def'
-    ) as MCDefElement[];
-
-    for (const el of defEls) {
-      const def = typeof el.toFillDef === 'function' ? el.toFillDef() : null;
-      if (def) defs.push(def);
-      const rule = typeof el.toFillRule === 'function' ? el.toFillRule() : null;
-      if (rule) fill.push(rule);
-    }
-
-    const gradCfg = this.resolveGradientConfig();
-    if (gradCfg) {
-      const layout: 'vertical' | 'horizontal' =
-        this._config.layout === 'horizontal' ||
-        this.getAttribute('layout') === 'horizontal'
-          ? 'horizontal'
-          : 'vertical';
-      const activeColors =
-        gradCfg.colors ?? (theme ?? this.resolveTheme()).colors;
-      const generated = generateGradientPalette(activeColors, {
-        ...gradCfg,
-        direction: gradCfg.direction ?? 'auto',
-        layout,
-        idPrefix: gradCfg.idPrefix ?? 'mc-auto-grad'
-      });
-      defs.push(...generated.defs);
-      fill.push(...generated.fill);
-    }
-
-    return { defs, fill };
+    return resolveChartPatternDefsAndRules(this, this._config, theme);
   }
 
   public resolveMarkersConfig(): MarkerConfig[] {
-    const markers: MarkerConfig[] = [];
-
-    if (this._customMarkers) {
-      markers.push(...this._customMarkers);
-    } else if (this._config.markers) {
-      markers.push(...this._config.markers);
-    }
-
-    // Collect from <mc-marker-layer> child elements
-    const markerLayers = Array.from(
-      this.querySelectorAll('mc-marker-layer')
-    ) as MCMarkerLayer[];
-    for (const layerEl of markerLayers) {
-      if (typeof layerEl.getMarkers === 'function') {
-        markers.push(...layerEl.getMarkers());
-      }
-    }
-
-    // Also collect any direct <mc-marker> children not nested inside an <mc-marker-layer>
-    const directMarkers = Array.from(this.children).filter(
-      (el) => el.tagName.toLowerCase() === 'mc-marker'
-    ) as MCMarkerElement[];
-    for (const markerEl of directMarkers) {
-      if (typeof markerEl.toMarkerConfig === 'function') {
-        markers.push(markerEl.toMarkerConfig());
-      }
-    }
-
-    return markers;
+    return resolveChartMarkersConfig(this, this._config, this._customMarkers);
   }
 
   /**
@@ -1817,97 +1310,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
   }
 
   public resolveLabelOverrides(): LabelStyleOverride[] {
-    const overrides: LabelStyleOverride[] = [];
-
-    const rawLabelOverflow =
-      this._config.labelOverflow ??
-      normalizeOverflowStrategy(this.getAttribute('label-overflow'));
-    if (rawLabelOverflow !== undefined) {
-      const ov = normalizeOverflowInput(rawLabelOverflow);
-      if (Object.keys(ov).length > 0) {
-        overrides.push({
-          target: 'all',
-          overflow: ov,
-          ...(ov.maxWidth !== undefined ? { maxWidth: ov.maxWidth } : {}),
-          ...(ov.maxChars !== undefined ? { maxChars: ov.maxChars } : {}),
-          ...(ov.maxLines !== undefined ? { maxLines: ov.maxLines } : {}),
-          ...(ov.ellipsis !== undefined ? { ellipsis: ov.ellipsis } : {}),
-          ...(ov.maxRotation !== undefined
-            ? { maxRotation: ov.maxRotation }
-            : {}),
-          ...(ov.enableTooltip !== undefined
-            ? { enableTooltip: ov.enableTooltip }
-            : {}),
-          ...(ov.tooltip !== undefined ? { tooltip: ov.tooltip } : {})
-        });
-      }
-    }
-
-    if (this._config.label) {
-      const list = Array.isArray(this._config.label)
-        ? this._config.label
-        : [this._config.label];
-      for (const item of list) {
-        overrides.push({
-          target: item.target ?? 'all',
-          ...item
-        });
-      }
-    }
-
-    const declarativeEls = Array.from(this.children).filter((el) => {
-      const tag = el.tagName.toLowerCase();
-      return tag === 'mc-label' || tag === 'mc-truncate';
-    });
-
-    for (const el of declarativeEls) {
-      const tag = el.tagName.toLowerCase();
-      if (tag === 'mc-truncate') {
-        const truncEl = el as MCTruncateElement;
-        if (typeof truncEl.toStyleOverride === 'function') {
-          overrides.push(truncEl.toStyleOverride());
-        } else {
-          const strat = normalizeOverflowStrategy(el.getAttribute('strategy'));
-          overrides.push({
-            target: (el.getAttribute('for') as any) || 'all',
-            overflow: strat ? { strategy: strat } : undefined,
-            maxWidth: el.hasAttribute('max-width')
-              ? Number(el.getAttribute('max-width'))
-              : undefined,
-            maxChars: el.hasAttribute('max-chars')
-              ? Number(el.getAttribute('max-chars'))
-              : undefined,
-            maxRotation: el.hasAttribute('max-rotation')
-              ? Number(el.getAttribute('max-rotation'))
-              : undefined,
-            enableTooltip: el.hasAttribute('enable-tooltip')
-              ? el.getAttribute('enable-tooltip') !== 'false'
-              : undefined
-          });
-        }
-        continue;
-      }
-
-      const labelEl = el as MCLabelElement;
-      if (typeof labelEl.toStyleOverride === 'function') {
-        overrides.push(labelEl.toStyleOverride());
-      } else {
-        overrides.push({
-          target: (el.getAttribute('for') as any) || 'all',
-          renderMode: (el.getAttribute('mode') as any) || undefined,
-          maxWidth: el.hasAttribute('max-width')
-            ? Number(el.getAttribute('max-width'))
-            : undefined,
-          maxChars: el.hasAttribute('max-chars')
-            ? Number(el.getAttribute('max-chars'))
-            : undefined,
-          color: el.getAttribute('color') || undefined,
-          background: el.getAttribute('bg-color') || undefined
-        });
-      }
-    }
-
-    return overrides;
+    return resolveChartLabelOverrides(this, this._config);
   }
 
   protected getResolvedLayerSequence(): ResolvedChartLayer<TData>[] {
@@ -2066,12 +1469,12 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     const isLoading = this.loading;
     const hasData = this.hasPlottableData(this._data);
 
-    if (isLoading) {
+    if (isLoading || this._data === null || !hasData) {
       this.cancelTransitions(this._data === null || !hasData);
       this.hideTooltip();
       this.hideLegendTooltip();
       if (controlsEl) controlsEl.hidden = true;
-      if (this._data === null || !hasData) {
+      if (!isLoading || this._data === null || !hasData) {
         rootGroup.replaceChildren();
         this.#retainedItemGroups = undefined;
         if (defs) defs.replaceChildren();
@@ -2079,22 +1482,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
         if (ariaTableContainer) ariaTableContainer.replaceChildren();
         this.#setCustomState('rendered', false);
       }
-      this.#applyChartState('loading', theme);
-      return;
-    }
-
-    if (this._data === null || !hasData) {
-      this.cancelTransitions(true);
-      this.hideTooltip();
-      this.hideLegendTooltip();
-      if (controlsEl) controlsEl.hidden = true;
-      rootGroup.replaceChildren();
-      this.#retainedItemGroups = undefined;
-      if (defs) defs.replaceChildren();
-      this._decoratedAriaItems = [];
-      if (ariaTableContainer) ariaTableContainer.replaceChildren();
-      this.#setCustomState('rendered', false);
-      this.#applyChartState('empty', theme);
+      this.#applyChartState(isLoading ? 'loading' : 'empty', theme);
       return;
     }
 
@@ -2185,7 +1573,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
           {
             onItemFocus: (focusedItem, label, description, element) =>
               this.#handleAriaItemFocus(focusedItem, label, description, element),
-            onItemBlur: () => this.#handleAriaItemBlur(),
+            onItemBlur: () => this.#hideKeyboardTooltip(),
             onItemActivate: (activatedItem, label, el) =>
               this.#handleAriaItemActivate(activatedItem, label, el),
             onItemEscape: () => {
@@ -2458,16 +1846,6 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     }
   }
 
-  #handleAriaItemBlur(): void {
-    const tooltip = this.getTooltipElement();
-    if (
-      this.#activeItemTooltipPayload?.source === 'keyboard' ||
-      (tooltip && tooltip.activeSource === 'keyboard')
-    ) {
-      this.hideTooltip();
-    }
-  }
-
   #finalizeSelectionAfterRender(
     svg: SVGSVGElement,
     containerEl: HTMLDivElement | null,
@@ -2536,38 +1914,17 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
    * with any declarative `<mc-legend>` child placed inside the chart.
    */
   public resolveLegendConfig(): ResolvedLegendConfig {
-    const raw = this._config.legend;
-    const declLegend = this.querySelector(
-      ':scope > mc-legend'
-    ) as MCLegendElement | null;
+    return resolveChartLegendConfig(this, this._config);
+  }
 
-    if (!declLegend || typeof declLegend.toLegendConfig !== 'function') {
-      return createDefaultLegendConfig(raw);
-    }
-
-    const declCfg = declLegend.toLegendConfig();
-    const baseObj: LegendConfig =
-      typeof raw === 'boolean' ? { enabled: raw } : { ...(raw ?? {}) };
-
-    const mergedTooltip =
-      declCfg.tooltip !== undefined
-        ? typeof declCfg.tooltip === 'object' &&
-          typeof baseObj.tooltip === 'object'
-          ? { ...baseObj.tooltip, ...declCfg.tooltip }
-          : declCfg.tooltip
-        : baseObj.tooltip;
-
-    const mergedPadding =
-      typeof declCfg.padding === 'object' && typeof baseObj.padding === 'object'
-        ? { ...baseObj.padding, ...declCfg.padding }
-        : declCfg.padding ?? baseObj.padding;
-
-    return createDefaultLegendConfig({
-      ...baseObj,
-      ...declCfg,
-      padding: mergedPadding,
-      tooltip: mergedTooltip
-    });
+  /**
+   * Resolves active unified tooltip configuration by merging `chart.config.tooltip`
+   * with any declarative `<mc-tooltip>` child placed inside the chart.
+   */
+  public resolveTooltipConfig(): TooltipConfig {
+    return resolveChartTooltipConfig(this, this._config, () =>
+      this.getDefaultTooltipPosition()
+    );
   }
 
   /**
@@ -2575,16 +1932,29 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
    * chart (separate from the chart data item tooltip), or `null` when static
    * (`isInteractive = false`) or when `features.tooltip` is `false`.
    */
+
+
   public getLegendTooltipElement(): MCTooltipElement | null {
+    return this.#getInternalTooltip('.mc-legend-tooltip');
+  }
+
+  /**
+   * Returns the single internal `<mc-tooltip>` Web Component instance owned by
+   * this chart (one per chart for performance), or `null` when static
+   * (`isInteractive = false`) or when `features.tooltip` is `false`.
+   */
+
+
+  public getTooltipElement(): MCTooltipElement | null {
+    return this.#getInternalTooltip('.mc-tooltip');
+  }
+
+  #getInternalTooltip(selector: string): MCTooltipElement | null {
     if (!this.resolveIsInteractive() || !isChartFeatureEnabled('tooltip')) {
       return null;
     }
     this.#syncInteractiveTooltips(true);
-    return (
-      (this.shadowRoot?.querySelector(
-        '.mc-legend-tooltip'
-      ) as MCTooltipElement | null) ?? null
-    );
+    return this.shadowRoot?.querySelector<MCTooltipElement>(selector) ?? null;
   }
 
   public showLegendTooltip(
@@ -2593,10 +1963,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     clientY: number,
     theme?: ChartTheme
   ): void {
-    if (!this.resolveIsInteractive()) return;
-    const container = this.shadowRoot?.querySelector(
-      '.mc-chart-container'
-    ) as HTMLDivElement | null;
+    const container = this.#getInteractiveContainer();
     if (!container) return;
 
     const legendConfig = this.resolveLegendConfig();
@@ -2605,179 +1972,13 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
       return;
     }
 
-    const payload: TooltipPayload<LegendItem> =
-      typeof content === 'string'
-        ? {
-            chartType: this.chartType,
-            target: 'legend',
-            defaultHtml: content,
-            data: this._data,
-            clientX,
-            clientY
-          }
-        : {
-            ...content,
-            chartType: this.chartType,
-            target: content.target ?? 'legend',
-            data: this._data,
-            clientX,
-            clientY
-          };
-
-    const legendTooltipConfig: TooltipConfig<LegendItem> = {
+    const payload = this.#createTooltipPayload('legend', content, clientX, clientY);
+    const config: TooltipConfig<LegendItem> = {
       offsetX: 10,
       offsetY: -36,
       ...legendConfig.tooltip
     };
-    const source = payload.source ?? 'pointer';
-    const requestedMode =
-      source === 'keyboard'
-        ? 'item'
-        : normalizeTooltipPosition(legendTooltipConfig.position) ??
-          payload.positionMode ??
-          'follow';
-    const resolvedMode: TooltipPositionMode =
-      requestedMode === 'item' && payload.anchor ? 'item' : 'follow';
-    payload.positionMode = resolvedMode;
-    payload.source = source;
-
-    const activeTheme = theme ?? this.resolveTheme();
-    const rect = container.getBoundingClientRect();
-    const i18n = this.resolveI18n();
-    const tooltip = this.getLegendTooltipElement();
-
-    if (tooltip && typeof tooltip.show === 'function') {
-      const shown = tooltip.show(
-        payload,
-        activeTheme,
-        rect,
-        legendTooltipConfig,
-        i18n
-      );
-      if (!shown) {
-        this.#legendTooltipVisible = false;
-        return;
-      }
-    } else if (typeof legendTooltipConfig.formatter === 'function') {
-      const formatted = legendTooltipConfig.formatter(payload);
-      if (formatted === null) {
-        this.hideLegendTooltip();
-        return;
-      }
-      if (typeof formatted === 'string') {
-        payload.defaultHtml = formatted;
-      }
-    }
-
-    for (const slotted of this.#getSlottedTooltips()) {
-      if (typeof (slotted as any).show === 'function') {
-        const res = (slotted as any).show(
-          payload,
-          activeTheme,
-          rect,
-          legendTooltipConfig,
-          i18n
-        );
-        if (res === false) {
-          this.#legendTooltipVisible = false;
-          return;
-        }
-      }
-    }
-
-    this.#legendTooltipVisible = true;
-    this.dispatchEvent(
-      new CustomEvent('mc-legend-tooltip-show', {
-        bubbles: true,
-        composed: true,
-        detail: payload
-      })
-    );
-  }
-
-  public hideLegendTooltip(): void {
-    const tooltip = this.getLegendTooltipElement();
-    let wasVisible = this.#legendTooltipVisible;
-    if (tooltip) {
-      wasVisible = wasVisible || !tooltip.hidden;
-      if (typeof tooltip.hide === 'function') {
-        tooltip.hide();
-      } else {
-        tooltip.hidden = true;
-      }
-    }
-    for (const slotted of this.#getSlottedTooltips()) {
-      if (typeof (slotted as any).hide === 'function') {
-        (slotted as any).hide('legend');
-      }
-    }
-    this.#legendTooltipVisible = false;
-    if (wasVisible) {
-      this.dispatchEvent(
-        new CustomEvent('mc-legend-tooltip-hide', {
-          bubbles: true,
-          composed: true,
-          detail: { target: 'legend', chartType: this.chartType }
-        })
-      );
-    }
-  }
-
-  /**
-   * Resolves active unified tooltip configuration by merging `chart.config.tooltip`
-   * with any declarative `<mc-tooltip>` child placed inside the chart.
-   */
-  public resolveTooltipConfig(): TooltipConfig {
-    const raw = this._config.tooltip;
-    let base: TooltipConfig =
-      typeof raw === 'boolean' ? { enabled: raw } : { ...(raw ?? {}) };
-
-    const attrPosition = normalizeTooltipPosition(
-      this.getAttribute('tooltip-position')
-    );
-    const shorthandPosition = normalizeTooltipPosition(
-      this._config.tooltipPosition
-    );
-    const configPosition = normalizeTooltipPosition(base.position);
-
-    const declTooltip = this.querySelector(
-      ':scope > mc-tooltip'
-    ) as MCTooltipElement | null;
-    if (declTooltip && typeof declTooltip.toTooltipConfig === 'function') {
-      base = {
-        ...base,
-        ...declTooltip.toTooltipConfig()
-      };
-    }
-
-    const declPosition = normalizeTooltipPosition(base.position);
-    base.position =
-      declPosition ??
-      configPosition ??
-      shorthandPosition ??
-      attrPosition ??
-      this.getDefaultTooltipPosition();
-
-    if (base.enabled === undefined) {
-      base.enabled = true;
-    }
-    return base;
-  }
-
-  /**
-   * Returns the single internal `<mc-tooltip>` Web Component instance owned by
-   * this chart (one per chart for performance), or `null` when static
-   * (`isInteractive = false`) or when `features.tooltip` is `false`.
-   */
-  public getTooltipElement(): MCTooltipElement | null {
-    if (!this.resolveIsInteractive() || !isChartFeatureEnabled('tooltip')) {
-      return null;
-    }
-    this.#syncInteractiveTooltips(true);
-    return (
-      (this.shadowRoot?.querySelector('.mc-tooltip') as MCTooltipElement | null) ??
-      null
-    );
+    this.#showTooltipForTarget('legend', payload, config, container, theme);
   }
 
   public showTooltip(
@@ -2787,74 +1988,73 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     theme?: ChartTheme,
     overrideConfig?: TooltipConfig<any>
   ): void {
-    if (!this.resolveIsInteractive()) return;
-    const container = this.shadowRoot?.querySelector(
-      '.mc-chart-container'
-    ) as HTMLDivElement | null;
+    const container = this.#getInteractiveContainer();
     if (!container) return;
 
     const baseConfig = this.resolveTooltipConfig();
-    const tooltipConfig: TooltipConfig<any> = overrideConfig
-      ? { ...baseConfig, ...overrideConfig }
-      : baseConfig;
-    if (tooltipConfig.enabled === false) {
+    const config = overrideConfig ? { ...baseConfig, ...overrideConfig } : baseConfig;
+    if (config.enabled === false) {
       this.hideTooltip();
       return;
     }
 
-    const payload: TooltipPayload =
-      typeof content === 'string'
-        ? {
-            chartType: this.chartType,
-            target: 'item',
-            defaultHtml: content,
-            data: this._data,
-            clientX,
-            clientY
-          }
-        : {
-            ...content,
-            chartType: this.chartType,
-            target: content.target ?? 'item',
-            data: this._data,
-            clientX,
-            clientY
-          };
+    const payload = this.#createTooltipPayload('item', content, clientX, clientY);
+    this.#showTooltipForTarget('item', payload, config, container, theme);
+  }
 
+  #getInteractiveContainer(): HTMLDivElement | null {
+    if (!this.resolveIsInteractive()) return null;
+    return this.shadowRoot?.querySelector<HTMLDivElement>('.mc-chart-container') ?? null;
+  }
+
+  #createTooltipPayload<TDatum>(
+    target: TooltipTarget,
+    content: TooltipInput<TDatum>,
+    clientX: number,
+    clientY: number
+  ): TooltipPayload<TDatum> {
+    const isHtml = typeof content === 'string';
+    return {
+      ...(isHtml ? undefined : content),
+      chartType: this.chartType,
+      target: isHtml ? target : content.target ?? target,
+      ...(isHtml ? { defaultHtml: content } : undefined),
+      data: this._data,
+      clientX,
+      clientY
+    };
+  }
+
+  #showTooltipForTarget(
+    target: TooltipTarget,
+    payload: TooltipPayload,
+    config: TooltipConfig,
+    container: HTMLDivElement,
+    theme?: ChartTheme
+  ): void {
     const source = payload.source ?? 'pointer';
     const requestedMode =
       source === 'keyboard'
         ? 'item'
-        : normalizeTooltipPosition(tooltipConfig.position) ??
-          payload.positionMode ??
-          'follow';
-    const resolvedMode: TooltipPositionMode =
-      requestedMode === 'item' && payload.anchor ? 'item' : 'follow';
-    payload.positionMode = resolvedMode;
+        : normalizeTooltipPosition(config.position) ?? payload.positionMode ?? 'follow';
+    payload.positionMode = requestedMode === 'item' && payload.anchor ? 'item' : 'follow';
     payload.source = source;
 
     const activeTheme = theme ?? this.resolveTheme();
     const rect = container.getBoundingClientRect();
     const i18n = this.resolveI18n();
-    const tooltip = this.getTooltipElement();
+    const tooltip = this.#getTooltipForTarget(target);
 
     if (tooltip && typeof tooltip.show === 'function') {
-      const shown = tooltip.show(
-        payload,
-        activeTheme,
-        rect,
-        tooltipConfig,
-        i18n
-      );
-      if (!shown) {
-        this.#itemTooltipVisible = false;
-        this.#activeItemTooltipPayload = null;
+      if (!tooltip.show(payload, activeTheme, rect, config, i18n)) {
+        this.#setActiveTooltip(target, null);
         return;
       }
-    } else if (typeof tooltipConfig.formatter === 'function') {
-      const formatted = tooltipConfig.formatter(payload);
+    } else if (typeof config.formatter === 'function') {
+      const formatted = config.formatter(payload);
       if (formatted === null) {
-        this.hideTooltip();
+        if (target === 'legend') this.hideLegendTooltip();
+        else this.hideTooltip();
         return;
       }
       if (typeof formatted === 'string') {
@@ -2864,58 +2064,73 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
 
     for (const slotted of this.#getSlottedTooltips()) {
       if (typeof (slotted as any).show === 'function') {
-        const res = (slotted as any).show(
-          payload,
-          activeTheme,
-          rect,
-          tooltipConfig,
-          i18n
-        );
-        if (res === false) {
-          this.#itemTooltipVisible = false;
-          this.#activeItemTooltipPayload = null;
+        const result = (slotted as any).show(payload, activeTheme, rect, config, i18n);
+        if (result === false) {
+          this.#setActiveTooltip(target, null);
           return;
         }
       }
     }
 
-    this.#itemTooltipVisible = true;
-    this.#activeItemTooltipPayload = payload;
-    this.dispatchEvent(
-      new CustomEvent('mc-tooltip-show', {
-        bubbles: true,
-        composed: true,
-        detail: payload
-      })
-    );
+    this.#setActiveTooltip(target, payload);
+    this.dispatchEvent(new CustomEvent(
+      target === 'legend' ? 'mc-legend-tooltip-show' : 'mc-tooltip-show',
+      { bubbles: true, composed: true, detail: payload }
+    ));
+  }
+
+  #setActiveTooltip(target: TooltipTarget, payload: TooltipPayload | null): void {
+    this.#tooltipVisible[target] = payload !== null;
+    if (target === 'item') this.#activeItemTooltipPayload = payload;
+  }
+
+  #getTooltipForTarget(target: TooltipTarget): MCTooltipElement | null {
+    return target === 'legend'
+      ? this.getLegendTooltipElement()
+      : this.getTooltipElement();
+  }
+
+  public hideLegendTooltip(): void {
+    this.#hideTooltipForTarget('legend');
   }
 
   public hideTooltip(): void {
-    const tooltip = this.getTooltipElement();
-    let wasVisible = this.#itemTooltipVisible;
+    this.#hideTooltipForTarget('item');
+  }
+
+  #hideTooltipForTarget(target: TooltipTarget): void {
+    const tooltip = this.#getTooltipForTarget(target);
+    let wasVisible = this.#tooltipVisible[target];
     if (tooltip) {
       wasVisible = wasVisible || !tooltip.hidden;
-      if (typeof tooltip.hide === 'function') {
-        tooltip.hide();
-      } else {
-        tooltip.hidden = true;
-      }
+      if (typeof tooltip.hide === 'function') tooltip.hide();
+      else tooltip.hidden = true;
     }
     for (const slotted of this.#getSlottedTooltips()) {
       if (typeof (slotted as any).hide === 'function') {
-        (slotted as any).hide('item');
+        (slotted as any).hide(target);
       }
     }
-    this.#itemTooltipVisible = false;
-    this.#activeItemTooltipPayload = null;
+    this.#setActiveTooltip(target, null);
     if (wasVisible) {
-      this.dispatchEvent(
-        new CustomEvent('mc-tooltip-hide', {
+      this.dispatchEvent(new CustomEvent(
+        target === 'legend' ? 'mc-legend-tooltip-hide' : 'mc-tooltip-hide',
+        {
           bubbles: true,
           composed: true,
-          detail: { target: 'item', chartType: this.chartType }
-        })
-      );
+          detail: { target, chartType: this.chartType }
+        }
+      ));
+    }
+  }
+
+  #hideKeyboardTooltip(): void {
+    const tooltip = this.getTooltipElement();
+    if (
+      this.#activeItemTooltipPayload?.source === 'keyboard' ||
+      (tooltip && tooltip.activeSource === 'keyboard')
+    ) {
+      this.hideTooltip();
     }
   }
 
@@ -2944,8 +2159,8 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     );
 
     if (!isInteractive) {
-      this.#itemTooltipVisible = false;
-      this.#legendTooltipVisible = false;
+      this.#tooltipVisible.item = false;
+      this.#tooltipVisible.legend = false;
       this.#activeItemTooltipPayload = null;
       existingTip?.remove();
       existingLegendTip?.remove();
@@ -2959,33 +2174,35 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
     }
 
     const insertBefore = container.querySelector('.mc-tooltip-slot, .mc-aria-live');
-    if (!existingTip) {
-      const tip = document.createElement('mc-tooltip') as MCTooltipElement;
-      tip.className = 'mc-tooltip';
-      tip.setAttribute('part', 'tooltip-host');
-      tip.setAttribute(
-        'exportparts',
-        'tooltip, container: tooltip-container, header: tooltip-header, body: tooltip-body, row: tooltip-row, swatch: tooltip-swatch, label: tooltip-label, value: tooltip-value, badge: tooltip-badge'
-      );
-      tip.hidden = true;
-      container.insertBefore(tip, insertBefore);
-    } else if (typeof existingTip.sync === 'function') {
-      existingTip.sync();
+    this.#syncTooltipHost(
+      container, insertBefore, existingTip, 'mc-tooltip', 'tooltip-host',
+      'tooltip, container: tooltip-container, header: tooltip-header, body: tooltip-body, row: tooltip-row, swatch: tooltip-swatch, label: tooltip-label, value: tooltip-value, badge: tooltip-badge'
+    );
+    this.#syncTooltipHost(
+      container, insertBefore, existingLegendTip, 'mc-legend-tooltip', 'legend-tooltip-host',
+      'tooltip: legend-tooltip, container: legend-tooltip-container, header: legend-tooltip-header, body: legend-tooltip-body, row: legend-tooltip-row, swatch: legend-tooltip-swatch, label: legend-tooltip-label, value: legend-tooltip-value, badge: legend-tooltip-badge'
+    );
+  }
+
+  #syncTooltipHost(
+    container: HTMLDivElement,
+    insertBefore: Element | null,
+    existing: MCTooltipElement | null,
+    className: string,
+    part: string,
+    exportParts: string
+  ): void {
+    if (existing) {
+      if (typeof existing.sync === 'function') existing.sync();
+      return;
     }
 
-    if (!existingLegendTip) {
-      const legendTip = document.createElement('mc-tooltip') as MCTooltipElement;
-      legendTip.className = 'mc-legend-tooltip';
-      legendTip.setAttribute('part', 'legend-tooltip-host');
-      legendTip.setAttribute(
-        'exportparts',
-        'tooltip: legend-tooltip, container: legend-tooltip-container, header: legend-tooltip-header, body: legend-tooltip-body, row: legend-tooltip-row, swatch: legend-tooltip-swatch, label: legend-tooltip-label, value: legend-tooltip-value, badge: legend-tooltip-badge'
-      );
-      legendTip.hidden = true;
-      container.insertBefore(legendTip, insertBefore);
-    } else if (typeof existingLegendTip.sync === 'function') {
-      existingLegendTip.sync();
-    }
+    const tooltip = document.createElement('mc-tooltip') as MCTooltipElement;
+    tooltip.className = className;
+    tooltip.setAttribute('part', part);
+    tooltip.setAttribute('exportparts', exportParts);
+    tooltip.hidden = true;
+    container.insertBefore(tooltip, insertBefore);
   }
 
   #syncTooltipPointerTracking(isInteractive: boolean): void {
@@ -3025,7 +2242,7 @@ export abstract class MCBaseChart<TData = any> extends HTMLElementBase {
       }
 
       if (
-        this.#itemTooltipVisible &&
+        this.#tooltipVisible.item &&
         this.#activeItemTooltipPayload &&
         this.#activeItemTooltipPayload.positionMode === 'follow' &&
         this.#activeItemTooltipPayload.source !== 'keyboard'
