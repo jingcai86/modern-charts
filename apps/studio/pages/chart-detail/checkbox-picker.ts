@@ -1,3 +1,17 @@
+const documentsWithPickerDismissal = new WeakSet<Document>();
+
+function wirePickerDismissal(ownerDocument: Document): void {
+  if (documentsWithPickerDismissal.has(ownerDocument)) return;
+  documentsWithPickerDismissal.add(ownerDocument);
+
+  ownerDocument.addEventListener('pointerdown', event => {
+    const path = event.composedPath();
+    for (const picker of ownerDocument.querySelectorAll<HTMLDetailsElement>('details.checkbox-picker[open]')) {
+      if (!path.includes(picker)) picker.open = false;
+    }
+  }, { capture: true, passive: true });
+}
+
 export function createCheckboxPicker<T extends string>(
   id: string,
   title: string,
@@ -6,6 +20,7 @@ export function createCheckboxPicker<T extends string>(
 ) {
   const element = document.createElement('details');
   element.className = 'checkbox-picker';
+  wirePickerDismissal(element.ownerDocument);
 
   const trigger = document.createElement('summary');
   trigger.id = `${id}-label`;
@@ -41,7 +56,8 @@ export function createCheckboxPicker<T extends string>(
     }
   });
   element.addEventListener('focusout', event => {
-    if (!(event.relatedTarget instanceof Node) || !element.contains(event.relatedTarget)) {
+    // A label press can blur the previous control before its native click activates the checkbox.
+    if (event.relatedTarget instanceof Node && !element.contains(event.relatedTarget)) {
       element.open = false;
     }
   });

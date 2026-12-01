@@ -345,6 +345,10 @@
   margin: 0;
 }
 
+.checkbox-picker-options:not(:disabled) label:hover {
+  background: var(--bg-card);
+}
+
 .checkbox-picker-options:disabled label {
   cursor: default;
   color: var(--text-muted);

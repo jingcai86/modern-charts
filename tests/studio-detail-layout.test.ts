@@ -156,7 +156,9 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
       expect(option('grid').checked).toBe(false);
       picker.open = true;
       option('bars').focus();
-      option('bars').click();
+      option('bars').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      expect(picker.open).toBe(true);
+      option('bars').closest('label')!.querySelector('code')!.click();
       option('axes').click();
       expect(chart.getActiveLayers()).toEqual(['legends', 'annotation', 'overlay']);
       expect(chart.config.layers?.[1]).toBe(annotation);
@@ -172,6 +174,16 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
       option('bars').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       expect(picker.open).toBe(false);
       expect(document.activeElement).toBe(picker.querySelector('summary'));
+
+      picker.open = true;
+      picker.querySelector('fieldset')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      expect(picker.open).toBe(true);
+      editor.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      expect(picker.open).toBe(false);
+
+      picker.open = true;
+      option('bars').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: editor }));
+      expect(picker.open).toBe(false);
 
       editCode(formatConfigAssignment({ ...defaults, layers: ['grid', 'bars'] }));
       expect(option('grid').checked).toBe(true);
