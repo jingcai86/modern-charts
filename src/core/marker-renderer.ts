@@ -221,6 +221,50 @@ function resolveMarkerLabelPlacement(
   };
 }
 
+function renderMarkerLabel(
+  ctx: ChartRenderContext<any>,
+  parent: SVGGElement,
+  marker: ResolvedMarker,
+  placement: ReturnType<typeof resolveMarkerLabelPlacement>,
+  fallbackColor: string
+): void {
+  const style = marker.labelStyle;
+  const isPoint = marker.type === 'point';
+  const descriptor: LabelDescriptor = {
+    id: `marker-label-${marker.id}`,
+    text: marker.label ?? '',
+    x: placement.x,
+    y: placement.y,
+    type: 'marker',
+    anchor: physicalTextAnchor(placement.anchor, ctx.i18n?.direction ?? 'ltr'),
+    baseline: placement.baseline,
+    fontSize: style?.fontSize ?? Math.max(10, ctx.theme.fontSize - 1),
+    fontWeight: style?.fontWeight ?? 600,
+    fontFamily: style?.fontFamily,
+    color: style?.color ?? fallbackColor,
+    ...(!isPoint && style?.renderMode ? { renderMode: style.renderMode } : {}),
+    ...(style?.background ? { background: style.background } : {}),
+    ...(style?.borderColor ? { borderColor: style.borderColor } : {}),
+    ...(style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : {}),
+    ...(style?.padding ? { padding: style.padding } : {}),
+    ...(!isPoint && style?.maxWidth !== undefined ? { maxWidth: style.maxWidth } : {}),
+    ...(!isPoint && style?.rotation !== undefined ? { rotation: style.rotation } : {}),
+    ...(!isPoint && style?.templateHtml ? { templateHtml: style.templateHtml } : {}),
+    ...(!isPoint && style?.renderer ? { renderer: style.renderer } : {}),
+    icon: style?.icon ?? marker.icon,
+    ...(!isPoint && style?.iconPosition ? { iconPosition: style.iconPosition } : {}),
+    datum: marker
+  };
+  if (typeof style?.formatter === 'function') {
+    descriptor.text = style.formatter(descriptor.text, descriptor);
+  }
+  const label = ctx.renderLabel(parent, descriptor);
+  if (label) {
+    label.setAttribute('pointer-events', 'none');
+    label.style.pointerEvents = 'none';
+  }
+}
+
 /**
  * Renders the built-in `'markers'` layer (both marker areas and marker lines,
  * with labels rendered through `<mc-label>` / `ctx.renderLabel`).
@@ -287,41 +331,7 @@ export function renderMarkersLayer(ctx: ChartRenderContext<any>): void {
           minP,
           maxP
         });
-        const ls = marker.labelStyle;
-        const areaLabelDesc: LabelDescriptor = {
-          id: `marker-label-${marker.id}`,
-          text: marker.label,
-          x: placement.x,
-          y: placement.y,
-          type: 'marker',
-          anchor: physicalTextAnchor(placement.anchor, ctx.i18n?.direction ?? 'ltr'),
-          baseline: placement.baseline,
-          fontSize: ls?.fontSize ?? Math.max(10, ctx.theme.fontSize - 1),
-          fontWeight: ls?.fontWeight ?? 600,
-          fontFamily: ls?.fontFamily,
-          color: ls?.color ?? (marker.stroke || fill),
-          ...(ls?.renderMode ? { renderMode: ls.renderMode } : {}),
-          ...(ls?.background ? { background: ls.background } : {}),
-          ...(ls?.borderColor ? { borderColor: ls.borderColor } : {}),
-          ...(ls?.borderRadius !== undefined ? { borderRadius: ls.borderRadius } : {}),
-          ...(ls?.padding ? { padding: ls.padding } : {}),
-          ...(ls?.maxWidth !== undefined ? { maxWidth: ls.maxWidth } : {}),
-          ...(ls?.rotation !== undefined ? { rotation: ls.rotation } : {}),
-          ...(ls?.templateHtml ? { templateHtml: ls.templateHtml } : {}),
-          ...(ls?.renderer ? { renderer: ls.renderer } : {}),
-          icon: ls?.icon ?? marker.icon,
-          ...(ls?.iconPosition ? { iconPosition: ls.iconPosition } : {}),
-          datum: marker
-        };
-        if (typeof ls?.formatter === 'function') {
-          areaLabelDesc.text = ls.formatter(areaLabelDesc.text, areaLabelDesc);
-        }
-
-        const areaLabel = ctx.renderLabel(itemG, areaLabelDesc);
-        if (areaLabel) {
-          areaLabel.setAttribute('pointer-events', 'none');
-          areaLabel.style.pointerEvents = 'none';
-        }
+        renderMarkerLabel(ctx, itemG, marker, placement, marker.stroke || fill);
       }
 
       renderMarkerAnnotation(marker, ctx, itemG, { minP, maxP });
@@ -345,37 +355,18 @@ export function renderMarkersLayer(ctx: ChartRenderContext<any>): void {
       itemG.appendChild(pathEl);
 
       if (marker.label) {
-        const ls = marker.labelStyle;
-        const ptLabelDesc: LabelDescriptor = {
-          id: `marker-label-${marker.id}`,
-          text: marker.label,
-          x: px + (marker.labelOffsetX ?? 0),
-          y: py - r - (marker.labelPadding ?? 6) + (marker.labelOffsetY ?? 0),
-          type: 'marker',
-          anchor: 'middle',
-          baseline: 'alphabetic',
-          fontSize: ls?.fontSize ?? Math.max(10, ctx.theme.fontSize - 1),
-          fontWeight: ls?.fontWeight ?? 600,
-          fontFamily: ls?.fontFamily,
-          color:
-            ls?.color ?? (ctx.theme.mode === 'dark' ? '#fecdd3' : fill),
-          ...(ls?.background ? { background: ls.background } : {}),
-          ...(ls?.borderColor ? { borderColor: ls.borderColor } : {}),
-          ...(ls?.borderRadius !== undefined
-            ? { borderRadius: ls.borderRadius }
-            : {}),
-          ...(ls?.padding ? { padding: ls.padding } : {}),
-          icon: ls?.icon ?? marker.icon,
-          datum: marker
-        };
-        if (typeof ls?.formatter === 'function') {
-          ptLabelDesc.text = ls.formatter(ptLabelDesc.text, ptLabelDesc);
-        }
-        const ptLabel = ctx.renderLabel(itemG, ptLabelDesc);
-        if (ptLabel) {
-          ptLabel.setAttribute('pointer-events', 'none');
-          ptLabel.style.pointerEvents = 'none';
-        }
+        renderMarkerLabel(
+          ctx,
+          itemG,
+          marker,
+          {
+            x: px + (marker.labelOffsetX ?? 0),
+            y: py - r - (marker.labelPadding ?? 6) + (marker.labelOffsetY ?? 0),
+            anchor: 'middle',
+            baseline: 'alphabetic'
+          },
+          ctx.theme.mode === 'dark' ? '#fecdd3' : fill
+        );
       }
 
       renderMarkerAnnotation(marker, ctx, itemG, {
@@ -417,42 +408,13 @@ export function renderMarkersLayer(ctx: ChartRenderContext<any>): void {
         const placement = resolveMarkerLabelPlacement(marker, ctx, {
           posPx
         });
-        const ls = marker.labelStyle;
-        const lineLabelDesc: LabelDescriptor = {
-          id: `marker-label-${marker.id}`,
-          text: marker.label,
-          x: placement.x,
-          y: placement.y,
-          type: 'marker',
-          anchor: physicalTextAnchor(placement.anchor, ctx.i18n?.direction ?? 'ltr'),
-          baseline: placement.baseline,
-          fontSize: ls?.fontSize ?? Math.max(10, ctx.theme.fontSize - 1),
-          fontWeight: ls?.fontWeight ?? 600,
-          fontFamily: ls?.fontFamily,
-          color:
-            ls?.color ?? (ctx.theme.mode === 'dark' ? '#fecdd3' : stroke),
-          ...(ls?.renderMode ? { renderMode: ls.renderMode } : {}),
-          ...(ls?.background ? { background: ls.background } : {}),
-          ...(ls?.borderColor ? { borderColor: ls.borderColor } : {}),
-          ...(ls?.borderRadius !== undefined ? { borderRadius: ls.borderRadius } : {}),
-          ...(ls?.padding ? { padding: ls.padding } : {}),
-          ...(ls?.maxWidth !== undefined ? { maxWidth: ls.maxWidth } : {}),
-          ...(ls?.rotation !== undefined ? { rotation: ls.rotation } : {}),
-          ...(ls?.templateHtml ? { templateHtml: ls.templateHtml } : {}),
-          ...(ls?.renderer ? { renderer: ls.renderer } : {}),
-          icon: ls?.icon ?? marker.icon,
-          ...(ls?.iconPosition ? { iconPosition: ls.iconPosition } : {}),
-          datum: marker
-        };
-        if (typeof ls?.formatter === 'function') {
-          lineLabelDesc.text = ls.formatter(lineLabelDesc.text, lineLabelDesc);
-        }
-
-        const lineLabel = ctx.renderLabel(itemG, lineLabelDesc);
-        if (lineLabel) {
-          lineLabel.setAttribute('pointer-events', 'none');
-          lineLabel.style.pointerEvents = 'none';
-        }
+        renderMarkerLabel(
+          ctx,
+          itemG,
+          marker,
+          placement,
+          ctx.theme.mode === 'dark' ? '#fecdd3' : stroke
+        );
       }
 
       renderMarkerAnnotation(marker, ctx, itemG, { posPx });

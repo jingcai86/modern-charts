@@ -16,6 +16,13 @@ export function physicalLabelAnchor(
   return (anchor === 'start') === (direction === 'ltr') ? 'left' : 'right';
 }
 
+export function needsForeignObject(descriptor: LabelDescriptor): boolean {
+  return Boolean(descriptor.templateHtml) ||
+    descriptor.icon instanceof HTMLElement ||
+    descriptor.icon instanceof SVGElement ||
+    (typeof descriptor.icon === 'string' && descriptor.icon.trim().startsWith('<'));
+}
+
 function ensureForeignObjectDimensions(
   fo: SVGForeignObjectElement,
   descriptor: LabelDescriptor,
@@ -78,7 +85,7 @@ function createGroupWrapper(
 
   const x = Number.isFinite(descriptor.x) ? descriptor.x : 0;
   const y = Number.isFinite(descriptor.y) ? descriptor.y : 0;
-  const rotation = measured ? measured.appliedRotation : descriptor.rotation ?? 0;
+  const rotation = measured.appliedRotation;
   if (rotation !== 0) {
     g.setAttribute(
       'transform',
@@ -391,14 +398,7 @@ export function renderDefaultLabel(
   theme: ChartTheme,
   context: LabelMarkupContext
 ): SVGGElement {
-  if (
-    descriptor.renderMode === 'foreignObject' ||
-    descriptor.templateHtml ||
-    descriptor.icon instanceof HTMLElement ||
-    descriptor.icon instanceof SVGElement ||
-    (typeof descriptor.icon === 'string' &&
-      descriptor.icon.trim().startsWith('<'))
-  ) {
+  if (descriptor.renderMode === 'foreignObject' || needsForeignObject(descriptor)) {
     return renderForeignObjectLabel(descriptor, measured, theme, context);
   }
   return renderSvgTextLabel(descriptor, measured, theme, context);

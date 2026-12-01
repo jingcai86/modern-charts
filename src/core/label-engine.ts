@@ -3,7 +3,12 @@ import {
   clearCache as clearPretextCache,
   type PreparedTextWithSegments
 } from '@chenglou/pretext';
-import { renderCustomLabel, renderDefaultLabel, type LabelMarkupContext } from './label-markup';
+import {
+  needsForeignObject,
+  renderCustomLabel,
+  renderDefaultLabel,
+  type LabelMarkupContext
+} from './label-markup';
 import { measureLabel } from './label-measure';
 import { decorateRenderedLabel, type LabelTooltipHandlers } from './label-tooltip';
 import {
@@ -24,6 +29,24 @@ import type {
 export type { LabelTooltipHandlers } from './label-tooltip';
 
 ensureCanvasTextMeasurementSupport();
+
+function copyLabelStyle<K extends keyof LabelDescriptor>(
+  descriptor: LabelDescriptor,
+  override: Pick<LabelDescriptor, K>,
+  keys: readonly K[]
+): void {
+  for (const key of keys) {
+    const value = override[key];
+    if (value !== undefined) descriptor[key] = value;
+  }
+}
+
+const overflowStyleKeys = ['maxChars', 'maxLines', 'ellipsis', 'maxRotation'] as const;
+const labelStyleKeys = [
+  'lineHeight', 'fontSize', 'fontWeight', 'fontFamily', 'color', 'background',
+  'borderColor', 'borderRadius', 'padding', 'rotation', 'templateHtml'
+] as const;
+const iconStyleKeys = ['iconPosition', 'iconSize', 'iconGap'] as const;
 
 export class LabelEngine {
   private direction: 'ltr' | 'rtl' = 'ltr';
@@ -104,22 +127,17 @@ export class LabelEngine {
     let matchedOverride: LabelStyleOverride | undefined;
 
     for (const ov of this.overrides) {
-      if (ov.target === 'all' || ov.target === descriptor.type) {
+      const isSpecific = ov.target === descriptor.type;
+      if (ov.target === 'all' || isSpecific) {
         matchedOverride = ov;
         if (ov.renderMode) descriptor.renderMode = ov.renderMode;
         if (ov.maxWidth !== undefined) {
-          if (ov.target === descriptor.type || descriptor.maxWidth === undefined) {
-            descriptor.maxWidth = ov.maxWidth;
-          } else {
-            descriptor.maxWidth = Math.min(descriptor.maxWidth, ov.maxWidth);
-          }
+          descriptor.maxWidth =
+            isSpecific || descriptor.maxWidth === undefined
+              ? ov.maxWidth
+              : Math.min(descriptor.maxWidth, ov.maxWidth);
         }
-        if (ov.maxChars !== undefined) descriptor.maxChars = ov.maxChars;
-        if (ov.maxLines !== undefined) descriptor.maxLines = ov.maxLines;
-        if (ov.ellipsis !== undefined) descriptor.ellipsis = ov.ellipsis;
-        if (ov.maxRotation !== undefined) {
-          descriptor.maxRotation = ov.maxRotation;
-        }
+        copyLabelStyle(descriptor, ov, overflowStyleKeys);
         if (ov.overflow !== undefined) {
           const prevOverflow = normalizeOverflowInput(descriptor.overflow);
           const nextOverflow = normalizeOverflowInput(ov.overflow);
@@ -128,42 +146,28 @@ export class LabelEngine {
             ...nextOverflow
           };
           if (
-            nextOverflow.maxWidth !== undefined &&
-            descriptor.maxWidth !== undefined &&
-            ov.target !== descriptor.type
-          ) {
-            mergedOverflow.maxWidth = Math.min(
-              descriptor.maxWidth,
-              nextOverflow.maxWidth
-            );
-          }
-          if (
             descriptor.enableTooltip === false &&
-            ov.target !== descriptor.type &&
+            !isSpecific &&
             nextOverflow.enableTooltip !== false
           ) {
             mergedOverflow.enableTooltip = false;
           }
-          descriptor.overflow = mergedOverflow;
           if (
             nextOverflow.maxWidth !== undefined &&
-            (ov.target === descriptor.type || descriptor.maxWidth === undefined)
+            descriptor.maxWidth !== undefined &&
+            !isSpecific
           ) {
-            descriptor.maxWidth = nextOverflow.maxWidth;
-          } else if (
-            nextOverflow.maxWidth !== undefined &&
-            descriptor.maxWidth !== undefined
-          ) {
-            descriptor.maxWidth = Math.min(
-              descriptor.maxWidth,
-              nextOverflow.maxWidth
-            );
+            mergedOverflow.maxWidth = Math.min(descriptor.maxWidth, nextOverflow.maxWidth);
+          }
+          descriptor.overflow = mergedOverflow;
+          if (nextOverflow.maxWidth !== undefined) {
+            descriptor.maxWidth = mergedOverflow.maxWidth;
           }
         }
         if (ov.enableTooltip !== undefined) {
           if (
             descriptor.enableTooltip === undefined ||
-            ov.target === descriptor.type ||
+            isSpecific ||
             ov.enableTooltip === false
           ) {
             descriptor.enableTooltip = ov.enableTooltip;
@@ -172,32 +176,16 @@ export class LabelEngine {
         if (ov.tooltip !== undefined) {
           if (
             descriptor.enableTooltip !== false ||
-            ov.target === descriptor.type ||
+            isSpecific ||
             ov.tooltip === false
           ) {
             descriptor.tooltip = ov.tooltip;
           }
         }
-        if (ov.lineHeight !== undefined) descriptor.lineHeight = ov.lineHeight;
-        if (ov.fontSize !== undefined) descriptor.fontSize = ov.fontSize;
-        if (ov.fontWeight !== undefined) descriptor.fontWeight = ov.fontWeight;
-        if (ov.fontFamily !== undefined) descriptor.fontFamily = ov.fontFamily;
-        if (ov.color !== undefined) descriptor.color = ov.color;
-        if (ov.background !== undefined) descriptor.background = ov.background;
-        if (ov.borderColor !== undefined)
-          descriptor.borderColor = ov.borderColor;
-        if (ov.borderRadius !== undefined)
-          descriptor.borderRadius = ov.borderRadius;
-        if (ov.padding !== undefined) descriptor.padding = ov.padding;
-        if (ov.rotation !== undefined) descriptor.rotation = ov.rotation;
-        if (ov.templateHtml !== undefined)
-          descriptor.templateHtml = ov.templateHtml;
+        copyLabelStyle(descriptor, ov, labelStyleKeys);
         if (ov.icon !== undefined && descriptor.icon === undefined)
           descriptor.icon = ov.icon;
-        if (ov.iconPosition !== undefined)
-          descriptor.iconPosition = ov.iconPosition;
-        if (ov.iconSize !== undefined) descriptor.iconSize = ov.iconSize;
-        if (ov.iconGap !== undefined) descriptor.iconGap = ov.iconGap;
+        copyLabelStyle(descriptor, ov, iconStyleKeys);
         if (ov.formatter) {
           if (typeof ov.formatter === 'function') {
             descriptor.text = ov.formatter(descriptor.text, descriptor);
@@ -212,12 +200,9 @@ export class LabelEngine {
     }
 
     if (!descriptor.renderMode) {
-      // If an HTML/SVG icon or templateHtml is attached, default to foreignObject unless explicitly 'svg'
-      if (descriptor.templateHtml || descriptor.icon instanceof HTMLElement || descriptor.icon instanceof SVGElement || (typeof descriptor.icon === 'string' && descriptor.icon.trim().startsWith('<'))) {
-        descriptor.renderMode = 'foreignObject';
-      } else {
-        descriptor.renderMode = theme.labelRenderMode ?? 'svg';
-      }
+      descriptor.renderMode = needsForeignObject(descriptor)
+        ? 'foreignObject'
+        : theme.labelRenderMode ?? 'svg';
     }
     if (!descriptor.color) {
       descriptor.color = theme.textColor;

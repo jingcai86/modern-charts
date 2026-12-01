@@ -26,47 +26,26 @@ export function measureLabel(
   const overflow = resolveLabelOverflowConfig(options);
   const explicitRotation = options.rotation ?? 0;
 
-  if (text.length === 0 && iconExtraWidth === 0) {
-    return {
-      text: '',
-      originalText: '',
-      displayText: '',
-      font,
-      lines: [],
-      lineCount: 0,
-      width: 0,
-      height: 0,
-      naturalWidth: 0,
-      lineHeight,
-      truncated: false,
-      overflowTriggered: false,
-      appliedStrategy: overflow.strategy,
-      appliedRotation: explicitRotation,
-      iconExtraWidth: 0,
-      boxWidth: 0,
-      boxHeight: 0
-    };
-  }
-
   if (text.length === 0) {
+    const hasIcon = iconExtraWidth !== 0;
     return {
       text: '',
       originalText: '',
       displayText: '',
       font,
       lines: [],
-      lineCount: 1,
-      width: iconExtraWidth,
-      height: minIconHeight,
-      naturalWidth: iconExtraWidth,
+      lineCount: hasIcon ? 1 : 0,
+      width: hasIcon ? iconExtraWidth : 0,
+      height: hasIcon ? minIconHeight : 0,
+      naturalWidth: hasIcon ? iconExtraWidth : 0,
       lineHeight,
       truncated: false,
       overflowTriggered: false,
       appliedStrategy: overflow.strategy,
       appliedRotation: explicitRotation,
-      iconExtraWidth,
-      boxWidth: iconExtraWidth + padding.left + padding.right,
-      boxHeight: Math.max(lineHeight, minIconHeight) + padding.top + padding.bottom
+      iconExtraWidth: hasIcon ? iconExtraWidth : 0,
+      boxWidth: hasIcon ? iconExtraWidth + padding.left + padding.right : 0,
+      boxHeight: hasIcon ? Math.max(lineHeight, minIconHeight) + padding.top + padding.bottom : 0
     };
   }
 
