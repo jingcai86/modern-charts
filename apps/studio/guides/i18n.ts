@@ -138,6 +138,109 @@ function createExampleCard(options: ExampleOptions): {
   return { card: section, chart };
 }
 
+function createReferenceCard(
+  title: string,
+  summaryHtml: string,
+  links: ReadonlyArray<{ label: string; href: string; detail: string }>
+): HTMLElement {
+  const card = document.createElement('section');
+  card.className = 'panel-card guide-section';
+  const itemsHtml = links
+    .map(
+      ({ label, href, detail }) =>
+        `<li><a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a> — ${detail}</li>`
+    )
+    .join('');
+  card.innerHTML = `
+    <h2 class="panel-title">${title}</h2>
+    <p class="guide-prose">${summaryHtml}</p>
+    <ul class="layers-note-list">${itemsHtml}</ul>
+  `;
+  return card;
+}
+
+function createLocaleReferenceCard(): HTMLElement {
+  return createReferenceCard(
+    'Available Locales & Number Formatting Options',
+    '<code>i18n.locale</code> accepts any valid <strong>BCP 47</strong> language tag supported by the browser (for example <code>en-US</code>, <code>en-GB</code>, <code>de-DE</code>, <code>fr-FR</code>, <code>ja-JP</code>, <code>en-IN</code>, or <code>ar-EG-u-nu-arab</code>). <code>formatNumber()</code> and <code>formatPercent()</code> accept standard <code>Intl.NumberFormatOptions</code> (<code>style</code>: <code>decimal</code>, <code>percent</code>, <code>currency</code>, <code>unit</code>; <code>currency</code>: any 3-letter ISO 4217 code; <code>notation</code>: <code>standard</code>, <code>compact</code>, <code>scientific</code>, <code>engineering</code>). Run <code>Intl.supportedValuesOf(\'currency\')</code> or <code>Intl.supportedValuesOf(\'unit\')</code> in DevTools to list every value supported by the current browser.',
+    [
+      {
+        label: 'MDN: BCP 47 Locale Identifiers & Extensions',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl#locales_argument',
+        detail: 'How language, script, region, and Unicode extension subtags work in JavaScript.'
+      },
+      {
+        label: 'IANA Language Subtag Registry',
+        href: 'https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry',
+        detail: 'Official complete registry of valid BCP 47 subtags.'
+      },
+      {
+        label: 'MDN: Intl.NumberFormat Options',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat',
+        detail: 'Full option reference for decimal, percent, currency, compact notation, and units.'
+      },
+      {
+        label: 'ISO 4217 Currency Codes',
+        href: 'https://en.wikipedia.org/wiki/ISO_4217#List_of_ISO_4217_currency_codes',
+        detail: 'Complete list of 3-letter currency codes (USD, EUR, GBP, JPY, CNY, INR, BRL, etc.).'
+      },
+      {
+        label: 'MDN: Intl.supportedValuesOf()',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/supportedValuesOf',
+        detail: 'Inspect supported currencies, units, calendars, and timezones at runtime.'
+      }
+    ]
+  );
+}
+
+function createTimezoneReferenceCard(): HTMLElement {
+  return createReferenceCard(
+    'Available Timezones & Date Formatting Options',
+    '<code>i18n.timeZone</code> accepts any <strong>IANA Time Zone Database</strong> identifier (such as <code>UTC</code>, <code>America/Los_Angeles</code>, <code>America/New_York</code>, <code>Europe/Berlin</code>, or <code>Asia/Tokyo</code>) as well as fixed UTC offsets supported by <code>Intl.DateTimeFormat</code> (for example <code>+02:00</code>). Omitting <code>timeZone</code> defaults to the runtime local timezone. Run <code>Intl.supportedValuesOf(\'timeZone\')</code> in DevTools to inspect all identifiers available in the current browser.',
+    [
+      {
+        label: 'IANA Time Zone Database (Official)',
+        href: 'https://www.iana.org/time-zones',
+        detail: 'Authoritative tz database releases and documentation.'
+      },
+      {
+        label: 'List of tz Database Time Zones',
+        href: 'https://en.wikipedia.org/wiki/List_of_tz_database_time_zones',
+        detail: 'Searchable table of every IANA timezone identifier and UTC offset.'
+      },
+      {
+        label: 'MDN: Intl.DateTimeFormat Options',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat',
+        detail: 'Full option reference for dateStyle, timeStyle, timeZone, timeZoneName, and hour12.'
+      }
+    ]
+  );
+}
+
+function createDirectionReferenceCard(): HTMLElement {
+  return createReferenceCard(
+    'Available Directions & RTL Guidelines',
+    '<code>i18n.direction</code> accepts strictly two values: <code>ltr</code> (default, left-to-right) or <code>rtl</code> (right-to-left). Any other value (including <code>auto</code>) throws a <code>RangeError</code>. Setting <code>rtl</code> flips text anchors, legend alignment, and tooltip direction while keeping chart data and scale order intact. For complex bidirectional scripts, compare <code>labelMode: \'svg\'</code> with <code>labelMode: \'foreignObject\'</code>.',
+    [
+      {
+        label: 'W3C: Structural Markup & Right-to-Left Text in HTML',
+        href: 'https://www.w3.org/International/questions/qa-html-dir',
+        detail: 'Best practices for RTL directionality and bidirectional text.'
+      },
+      {
+        label: 'MDN: HTML dir Global Attribute',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir',
+        detail: 'How text direction works on HTML containers and Shadow DOM hosts.'
+      },
+      {
+        label: 'MDN: SVG direction Attribute',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/direction',
+        detail: 'How SVG text elements handle base writing direction and text-anchor.'
+      }
+    ]
+  );
+}
+
 function createOverviewCards(): HTMLElement[] {
   const intro = document.createElement('section');
   intro.className = 'panel-card guide-section';
@@ -412,19 +515,19 @@ export function renderI18nGuide(
       id: 'locale',
       group: 'use-cases',
       label: 'Locale',
-      cards: [numbers.card]
+      cards: [numbers.card, createLocaleReferenceCard()]
     },
     {
       id: 'timezone',
       group: 'use-cases',
       label: 'Timezone',
-      cards: [dates.card]
+      cards: [dates.card, createTimezoneReferenceCard()]
     },
     {
       id: 'direction',
       group: 'use-cases',
       label: 'Direction (RTL)',
-      cards: [direction.card]
+      cards: [direction.card, createDirectionReferenceCard()]
     },
     {
       id: 'messages',
