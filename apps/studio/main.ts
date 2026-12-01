@@ -271,7 +271,7 @@ function handleRoute(): void {
 
 window.addEventListener('hashchange', handleRoute);
 
-// Appearance controls the light/dark surfaces independently of the design-system palette.
+// Theme controls the light/dark surfaces independently of the design-system palette.
 const globalAppearanceSelect = document.getElementById(
   'global-appearance-select'
 ) as HTMLSelectElement | null;

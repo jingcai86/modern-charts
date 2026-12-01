@@ -34,10 +34,8 @@ export function renderThemesGuide(
   const explanation = document.createElement('section');
   explanation.className = 'panel-card guide-section';
   explanation.innerHTML = `
-    <h2 class="panel-title">Theme and Appearance are independent</h2>
-    <p class="guide-prose">The Studio header's <strong>Theme</strong> menu chooses the default chart palette:
-      Shadcn, Material, Bootstrap, Ant Design, or Neutral (generated). <strong>Appearance</strong> chooses System, Light, or Dark for Studio and chart surfaces.
-      Both preferences are saved separately. Use Theme to change chart colors while keeping the current light/dark appearance.</p>
+    <h2 class="panel-title">Color and Theme are independent</h2>
+    <p class="guide-prose">The <strong>Color</strong> menu sets the default chart palette. <strong>Theme</strong> switches Studio and chart surfaces between System, Light, and Dark.</p>
     <p class="guide-prose">The examples below let you override that default with their own palette, custom colors, or gradients.
       Their live editors show the exact chart configuration. Change <code>palette</code> for design-system colors or Neutral grayscale,
       <code>themeMode</code> for appearance, and <code>colors</code> or <code>theme</code> for custom styling.</p>
@@ -56,7 +54,7 @@ export function renderThemesGuide(
     </p>
     <div class="guide-palette-grid" id="guide-palette-picker"></div>
     <div class="guide-controls-row" style="margin-top:4px;">
-      <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Appearance:</span>
+      <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Theme:</span>
       <button type="button" id="btn-theme-mode-system" class="${themeMode === 'system' ? 'btn-primary' : ''}">System</button>
       <button type="button" id="btn-theme-mode-dark" class="${themeMode === 'dark' ? 'btn-primary' : ''}">Dark</button>
       <button type="button" id="btn-theme-mode-light" class="${themeMode === 'light' ? 'btn-primary' : ''}">Light</button>

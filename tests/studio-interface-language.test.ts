@@ -26,6 +26,7 @@ it('collects prose, rich strings, and accessible attributes outside sample conte
     <button aria-label="Show menu" title="Open guide">Documentation</button>
     <img src="" alt="Example diagram">
     <input placeholder="Filter charts">
+    <select aria-label="Theme" data-studio-localize-options><option value="dark">Dark</option></select>
     <select aria-label="Chart type">
       <optgroup label="Cartesian charts"><option>Scatter chart</option></optgroup>
     </select>
@@ -37,8 +38,8 @@ it('collects prose, rich strings, and accessible attributes outside sample conte
   `);
 
   expect(collectStudioCopy(root)).toEqual([
-    richSource, 'Chart type', 'Documentation', 'Example diagram', 'Filter charts', 'Open guide',
-    'Show menu', 'This is explanatory copy.', 'the guide'
+    richSource, 'Chart type', 'Dark', 'Documentation', 'Example diagram', 'Filter charts', 'Open guide',
+    'Show menu', 'Theme', 'This is explanatory copy.', 'the guide'
   ].sort((a, b) => a.localeCompare(b, 'en-US')));
 });
 
@@ -46,6 +47,7 @@ it('switches language in place while keeping example content and inline elements
   const root = mount(`
     <h2>Describe <code>chart.config</code> with <a href="/guide">the guide</a></h2>
     <button title="Open guide" aria-label="Show documentation">Documentation</button>
+    <select data-studio-localize-options><option value="dark">Dark</option></select>
     <select aria-label="Chart type"><option value="scatter">Scatter chart</option></select>
     <section translate="no"><h3>Live example</h3><textarea>const example = 1;</textarea></section>
     <pre><code>const title = 'Sample code';</code></pre>
@@ -59,7 +61,8 @@ it('switches language in place while keeping example content and inline elements
   const guideClick = vi.fn((event: Event) => event.preventDefault());
   link.addEventListener('click', guideClick);
   const button = root.querySelector('button')!;
-  const select = root.querySelector('select')!;
+  const themeSelect = root.querySelector<HTMLSelectElement>('select[data-studio-localize-options]')!;
+  const select = root.querySelector<HTMLSelectElement>('select[aria-label]')!;
   const option = select.options[0];
   const editor = root.querySelector('textarea')!;
   editor.value = 'const pending = 2;';
@@ -71,6 +74,7 @@ it('switches language in place while keeping example content and inline elements
       'Open guide': 'Leitfaden öffnen',
       'Show documentation': 'Dokumentation anzeigen',
       Documentation: 'Dokumentation',
+      Dark: 'Dunkel',
       'Chart type': 'Diagrammtyp',
       'Scatter chart': 'Streudiagramm',
       'Live example': 'Changed example',
@@ -87,6 +91,8 @@ it('switches language in place while keeping example content and inline elements
     expect(button.textContent).toBe('Dokumentation');
     expect(button.title).toBe('Leitfaden öffnen');
     expect(button.getAttribute('aria-label')).toBe('Dokumentation anzeigen');
+    expect(themeSelect.selectedOptions[0].text).toBe('Dunkel');
+    expect(themeSelect.value).toBe('dark');
     expect(select.getAttribute('aria-label')).toBe('Diagrammtyp');
     expect(option.textContent).toBe('Scatter chart');
     expect(select.value).toBe('scatter');
@@ -102,6 +108,8 @@ it('switches language in place while keeping example content and inline elements
     expect(button.textContent).toBe('Documentation');
     expect(button.title).toBe('Open guide');
     expect(button.getAttribute('aria-label')).toBe('Show documentation');
+    expect(themeSelect.selectedOptions[0].text).toBe('Dark');
+    expect(themeSelect.value).toBe('dark');
   } finally {
     apply({});
   }
@@ -210,6 +218,9 @@ it('provides the same Studio phrases and preserves every placeholder in all nine
   expect(sources).toContain('Shared Label Overflow Config (Live)');
   expect(sources).toContain('Example 2: Overflow on Axis and Bar Labels');
   expect(sources).toContain('Full-text tooltip');
+  expect(sources).toContain('Color:');
+  expect(sources).toContain('Color and Theme are independent');
+  expect(sources).toContain('The {{0}} menu sets the default chart palette. {{1}} switches Studio and chart surfaces between System, Light, and Dark.');
   for (const chart of ['Bar', 'Pie', 'Line', 'Heatmap', 'Radar', 'Sunburst', 'Sankey', 'Scatter', 'Treemap', 'Gauge']) {
     const title = `${chart} Live Dataset (Live)`;
     expect(sources).toContain(chart);

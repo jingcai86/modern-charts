@@ -86,7 +86,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-it('provides a default English language control alongside Theme and Appearance', () => {
+it('provides a default English language control alongside Color and Theme', () => {
   const globalControls = document.querySelector('.site-header .global-controls');
   expect(languageSelect.closest('.global-controls')).toBe(globalControls);
   expect(globalControls?.querySelector('#global-palette-select')).not.toBeNull();
@@ -167,6 +167,10 @@ it('updates mounted chart language and direction across overview, detail, and gu
   expect(overview.shadowRoot?.querySelector('.mc-chart-container')?.getAttribute('dir')).toBe('rtl');
   expect(overview.shadowRoot?.querySelector('.mc-chart-svg')?.getAttribute('lang')).toBe('ar-EG');
   expect(localStorage.getItem(STUDIO_LANGUAGE_STORAGE_KEY)).toBe('ar-EG');
+  await vi.waitFor(() => {
+    expect(languageSelect.selectedOptions[0].text).toBe('العربية');
+    expect(document.documentElement.dir).toBe('rtl');
+  });
 
   await route('#/chart/bar');
   const detail = await waitForChart('#detail-chart-stage mc-bar-chart');
@@ -191,16 +195,22 @@ it('updates mounted chart language and direction across overview, detail, and gu
   const guide = await waitForChart('#guide-theme-bar mc-bar-chart');
   expect(guide.resolveI18n()).toMatchObject({ locale: 'fr-FR', direction: 'ltr' });
   expect(languageSelect.value).toBe('fr-FR');
-  expect(languageSelect.selectedOptions[0].text).toBe('French');
   expect(document.querySelector('.global-controls #global-language-select')).toBe(languageSelect);
   await vi.waitFor(() => {
-    expect(document.querySelector('label[for="global-appearance-select"]')?.textContent).toBe('Apparence :');
+    expect(languageSelect.selectedOptions[0].text).toBe('Français');
+    expect(document.querySelector('label[for="global-palette-select"]')?.textContent).toBe('Couleur :');
+    expect(document.querySelector('label[for="global-appearance-select"]')?.textContent).toBe('Thème :');
     expect(document.querySelector('#nav-resources-label')?.textContent).toBe('Ressources');
+    expect(document.querySelector('.guide-section .panel-title')?.textContent).toBe('La couleur et le thème sont indépendants');
   });
   const appearance = document.querySelector<HTMLSelectElement>('#global-appearance-select')!;
-  expect(Array.from(appearance.options, (option) => option.text)).toEqual(['System', 'Dark', 'Light']);
-  expect(document.querySelector('[data-nav-route="guide:themes"]')?.textContent).toBe('🎨 Themes');
-  expect(document.querySelector('#nav-pages-current-label')?.textContent).toBe('🎨 Themes');
+  const palette = document.querySelector<HTMLSelectElement>('#global-palette-select')!;
+  expect(Array.from(appearance.options, (option) => option.text)).toEqual(['Système', 'Sombre', 'Clair']);
+  expect(appearance.value).toBe('system');
+  expect(palette.querySelector('option[value="neutral"]')?.textContent).toBe('Neutre (généré)');
+  expect(palette.querySelector('option[value="antd"]')?.textContent).toBe('Ant Design');
+  expect(document.querySelector('[data-nav-route="guide:themes"]')?.textContent).toBe('🎨 Thèmes');
+  expect(document.querySelector('#nav-pages-current-label')?.textContent).toBe('🎨 Thèmes');
   expect(document.querySelector('#grad-direction-select option[value="vertical"]')?.textContent).toBe('Vertical (0° / 180°)');
 }, 15_000);
 

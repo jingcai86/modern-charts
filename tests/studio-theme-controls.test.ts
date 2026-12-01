@@ -94,7 +94,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Studio Theme and Appearance controls', () => {
+describe('Studio Color and Theme controls', () => {
   it('restores the generated Neutral palette and independent appearance preference', () => {
     expect(paletteSelect.value).toBe('neutral');
     expect(appearanceSelect.value).toBe('dark');
@@ -104,8 +104,8 @@ describe('Studio Theme and Appearance controls', () => {
     expect(neutralColors).toHaveLength(20);
     expect(neutralColors[0]).toBe('#737373');
     expect(new Set(neutralColors)).toEqual(new Set(generateColorPalette('#737373', 32).slice(6, -6)));
-    expect(document.querySelector('label[for="global-palette-select"]')!.textContent).toBe('Theme:');
-    expect(document.querySelector('label[for="global-appearance-select"]')!.textContent).toBe('Appearance:');
+    expect(document.querySelector('label[for="global-palette-select"]')!.textContent).toBe('Color:');
+    expect(document.querySelector('label[for="global-appearance-select"]')!.textContent).toBe('Theme:');
     expect(paletteSelect.compareDocumentPosition(appearanceSelect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(document.querySelector('.global-controls-help')).toBeNull();
     expect(document.querySelector('nav a[href="#/guide/themes"]')).not.toBeNull();

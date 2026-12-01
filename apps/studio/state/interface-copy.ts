@@ -1,7 +1,8 @@
 export type StudioCopyCatalog = Readonly<Record<string, string>>;
 
 const excluded = [
-  'script', 'style', 'svg', 'option', 'optgroup', '[translate="no"]', '.event-inspector-row',
+  'script', 'style', 'svg', '[translate="no"]', '.event-inspector-row',
+  'select:not([data-studio-localize-options]) :is(option, optgroup)',
   '.detail-chart-stage', '.overview-preview-stage', '.guide-chart-stage'
 ].join(', ');
 const literal = 'code, kbd, pre, textarea, title, [data-studio-literal]';

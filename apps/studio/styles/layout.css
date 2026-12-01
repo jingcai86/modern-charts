@@ -17,11 +17,17 @@
   direction: ltr;
 }
 
-:root[dir="rtl"] .site-header :is(.brand-subtitle, .control-group label, .nav-dropdown-panel) {
+:root[dir="rtl"] .site-header :is(
+  .brand-subtitle,
+  .control-group label,
+  .nav-dropdown-panel,
+  #nav-pages-current-label,
+  select[data-studio-localize-options]
+) {
   direction: rtl;
 }
 
-:root[dir="rtl"] :is(pre, select, textarea) {
+:root[dir="rtl"] :is(pre, select:not([data-studio-localize-options]), textarea) {
   direction: ltr;
 }
 
