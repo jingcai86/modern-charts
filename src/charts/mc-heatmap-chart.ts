@@ -92,10 +92,7 @@ export class MCHeatmapChart extends MCBaseChart<HeatmapRow[]> {
       ),
       min: this.getOption('min', 'min', Number.NaN),
       max: this.getOption('max', 'max', Number.NaN),
-      colorScheme:
-        this.getOption('colorScheme', 'color-scheme') ||
-        ctx.scaleConfig.color?.scheme ||
-        'viridis',
+      colorScheme: this.getOption('colorScheme', 'color-scheme') || 'theme',
       colorRampAdjust: this.getOption('colorRampAdjust', 'color-ramp-adjust'),
       cellShape:
         (this.getOption('cellShape', 'cell-shape', 'rect') as

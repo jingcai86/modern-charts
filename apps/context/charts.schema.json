@@ -312,13 +312,9 @@
       "attributes": ["cell-shape", "color-scheme", "color-ramp-adjust", "cell-padding", "border-radius", "enable-labels"],
       "configOptions": {
         "colorScheme": {
-          "enum": [
-            "theme", "viridis", "plasma", "inferno", "magma", "cividis", "turbo",
-            "warm", "cool", "blues", "greens", "oranges", "purples",
-            "ylGnBu", "rdYlBu", "spectral"
-          ],
-          "default": "viridis",
-          "description": "Use the active palette with theme or choose a named ramp. JavaScript chart.config also accepts a (count) => readonly string[] callback. The count comes from legend.steps."
+          "enum": ["theme"],
+          "default": "theme",
+          "description": "Use the active palette. JavaScript chart.config also accepts a (count) => readonly string[] callback. The count comes from legend.steps. Previously saved scheme names resolve to the active palette."
         },
         "colorRampAdjust": {
           "enum": ["start", "end", "both"],
@@ -339,7 +335,7 @@
             "steps": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10, "description": "Requested custom color count and number of discrete blocks. An equal-endpoint discrete color domain uses one color." },
             "min": { "type": "number", "description": "Color domain minimum, inferred from data by default." },
             "max": { "type": "number", "description": "Color domain maximum, inferred from data by default." },
-            "colorScheme": { "type": "string", "description": "A named ramp or theme that takes precedence over the chart's color scheme for both cells and the legend." },
+            "colorScheme": { "enum": ["theme"], "description": "Set to theme to use the active palette for both cells and legend, overriding the chart callback. Omit to inherit the chart ramp. Previously saved scheme names also select the active palette." },
             "width": { "type": "number", "description": "Color bar width in pixels." },
             "height": { "type": "number", "description": "Color bar height in pixels." },
             "borderRadius": { "type": "number", "description": "Corner radius of the bar or blocks, in pixels." },
@@ -358,7 +354,7 @@
           { "id": "Mon", "data": [{ "x": "09:00", "y": 24 }, { "x": "12:00", "y": 78 }] },
           { "id": "Tue", "data": [{ "x": "09:00", "y": 31 }, { "x": "12:00", "y": 92 }] }
         ],
-        "colorScheme": "viridis",
+        "colorScheme": "theme",
         "title": "API Load Matrix"
       }
     },

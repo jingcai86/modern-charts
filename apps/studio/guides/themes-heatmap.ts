@@ -18,6 +18,7 @@ export function appendHeatmapColorsExample(
       the callback in <strong>Web Component HTML Markup</strong>, then select <strong>Run callback edits</strong>.
       The callback receives the color count from <code>legend.steps</code>, which defaults to 10.
     </p>
+    <p class="guide-prose">Older named ramps now use the active palette. To keep a fixed ramp, return its colors from a callback.</p>
     <p class="guide-prose">
       This example returns three colors for five blocks, so Heatmap repeats the first and last colors.
       Extra colors are trimmed. Set <code>colorRampAdjust</code> to <code>'start'</code>, <code>'end'</code>,

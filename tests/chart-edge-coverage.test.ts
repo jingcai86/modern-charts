@@ -328,6 +328,7 @@ describe('Chart data and configuration edge cases', () => {
   it('uses the middle heatmap color and preserves cell geometry for constant input', () => {
     const chart = mountChart<MCHeatmapChart>('mc-heatmap-chart', {
       data: [{ id: 'Region', data: [{ x: 'Morning', y: 7 }, { x: 'Evening', y: 7 }] }],
+      colors: ['#b91c1c'],
       sizeVariation: 0.5,
       cellShape: 'circle'
     });
@@ -336,6 +337,6 @@ describe('Chart data and configuration edge cases', () => {
     expect(cells[0].tagName.toLowerCase()).toBe('circle');
     expect(Number(cells[0].getAttribute('r'))).toBeGreaterThan(0);
     expect(cells[0].getAttribute('r')).toBe(cells[1].getAttribute('r'));
-    expect(cells.map((cell) => cell.getAttribute('fill'))).toEqual(['rgb(38, 130, 142)', 'rgb(38, 130, 142)']);
+    expect(cells.map((cell) => cell.getAttribute('fill'))).toEqual(['rgb(185, 28, 28)', 'rgb(185, 28, 28)']);
   });
 });

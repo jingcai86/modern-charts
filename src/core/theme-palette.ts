@@ -2,7 +2,7 @@ import type { BuiltInPaletteName, ChartPaletteName, ChartRenderContext } from '.
 
 export const DEFAULT_PALETTE: BuiltInPaletteName = 'shadcn';
 
-export const hexList = (csv: string): string[] => csv.split(',').map((c) => `#${c}`);
+const hexList = (csv: string): string[] => csv.split(',').map((c) => `#${c}`);
 
 /**
  * 20-color built-in palettes for four UI design systems:
@@ -206,16 +206,17 @@ export function normalizeRampColors(colors: readonly string[]): string[] {
   });
 }
 
-/** Resolve the opt-in theme scheme to explicit color stops or a ramp based on the primary theme color. */
+/**
+ * Resolves configured color stops or generates a ramp from the active palette.
+ * The optional scheme name is accepted for compatibility and uses the same ramp.
+ */
 export function resolveSequentialColorRamp(
-  ctx: Pick<ChartRenderContext<any>, 'theme' | 'config'>,
-  colorScheme: string = 'viridis'
-): string | readonly string[] {
-  if (colorScheme !== 'theme') return colorScheme;
-
-  const colors = Array.isArray(ctx.config.colors) ? ctx.config.colors : [];
-  const stops = normalizeRampColors(colors);
+  ctx?: Pick<ChartRenderContext<any>, 'theme' | 'config'>,
+  _colorScheme?: string
+): readonly string[] {
+  const colors = ctx?.config.colors;
+  const stops = Array.isArray(colors) ? normalizeRampColors(colors) : [];
   if (stops.length >= 2) return stops;
-  const seedColor = stops[0] ?? ctx.theme.colors[0] ?? PALETTES[DEFAULT_PALETTE][0];
+  const seedColor = stops[0] ?? ctx?.theme.colors[0] ?? PALETTES[DEFAULT_PALETTE][0];
   return generateColorPalette(seedColor, 11).slice(1, 10);
 }

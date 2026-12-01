@@ -165,7 +165,7 @@ export function createAttributePanel(opts: {
 
   function getAttributeValue(spec: ChartAttributeSpec): any {
     if (isHeatmapColorScheme(spec)) {
-      return !config.colorScheme || config.colorScheme === 'theme' ? 'theme' : 'custom';
+      return typeof config.colorScheme === 'function' ? 'custom' : 'theme';
     }
     if (spec.configPath.startsWith('__')) {
       return (vState as any)[spec.configPath] ?? spec.defaultValue;

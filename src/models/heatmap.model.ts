@@ -237,7 +237,7 @@ export function computeHeatmapChartModel(
     : undefined;
   const ramp = callbackColors?.length === 1
     ? [callbackColors[0], callbackColors[0]]
-    : callbackColors ?? resolveSequentialColorRamp(ctx, typeof scheme === 'function' ? 'theme' : scheme);
+    : callbackColors ?? resolveSequentialColorRamp(ctx);
   const seqScale = createSequentialColorScale(ramp, [minVal, maxVal]).clamp(true);
   const bins = discrete
     ? createHeatmapColorBins(minVal, maxVal, count, seqScale, callbackColors)

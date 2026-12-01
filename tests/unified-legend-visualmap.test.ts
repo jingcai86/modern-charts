@@ -78,6 +78,7 @@ describe('Unified <mc-legend> & VisualMap Across All Charts (Issue #73)', () => 
     scatter.config = {
       width: 480,
       height: 280,
+      colors: ['#123456', '#abcdef'],
       data: [
         {
           id: 'Nodes',
@@ -95,6 +96,9 @@ describe('Unified <mc-legend> & VisualMap Across All Charts (Issue #73)', () => 
         '.mc-legend--continuous[data-legend-position="top"]'
       )
     ).not.toBeNull();
+    const gradient = scatter.shadowRoot!.querySelector('linearGradient[id^="mc-legend-continuous-grad"]')!;
+    expect(gradient.querySelector('stop[offset="0%"]')?.getAttribute('stop-color')).toBe('rgb(18, 52, 86)');
+    expect(gradient.querySelector('stop[offset="100%"]')?.getAttribute('stop-color')).toBe('rgb(171, 205, 239)');
     scatter.remove();
   });
 });

@@ -83,7 +83,7 @@ export interface ChartConfig<TData = any> {
   xScale?: Partial<ScaleAxisConfig>;
   yScale?: Partial<ScaleAxisConfig>;
   scales?: Partial<ScaleConfig>;
-  /** Named sequential scheme, `'theme'`, or a Heatmap callback that returns ordered colors. */
+  /** The active theme (`'theme'`) or a Heatmap callback. Legacy strings use the active theme. */
   colorScheme?: string | HeatmapColorRamp;
   /** Where to trim surplus Heatmap callback colors or repeat endpoints. Defaults to `'both'`. */
   colorRampAdjust?: HeatmapColorRampAdjust;
