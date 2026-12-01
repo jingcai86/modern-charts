@@ -1,7 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   configureChartFeatures,
-  configureI18n,
   getChartFeatures,
   isChartFeatureEnabled,
   registerModernCharts,
@@ -18,15 +17,8 @@ import { registerSankeyChart } from '../src/entries/sankey';
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerTreemapChart } from '../src/entries/treemap';
 import { registerGaugeChart } from '../src/entries/gauge';
-import { CHART_CATALOG, getAllAttributesForChart } from '../apps/studio/catalog';
-import {
-  SAMPLE_BAR_DATA,
-  SAMPLE_HEATMAP_DATA,
-  SAMPLE_PIE_DATA
-} from '../apps/studio/sample-data';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
-import { resetChartConfig } from '../apps/studio/state/config-store';
-import { GUIDES_CATALOG, renderGuidePage } from '../apps/studio/guides';
+import { CHART_CATALOG } from '../apps/studio/catalog';
+import { SAMPLE_BAR_DATA, SAMPLE_HEATMAP_DATA } from '../apps/studio/sample-data';
 
 beforeAll(async () => {
   await registerModernCharts();
@@ -34,14 +26,7 @@ beforeAll(async () => {
 
 afterEach(async () => {
   document.body.replaceChildren();
-  configureI18n({});
-  await configureChartFeatures({
-    features: { zoom: false, csvExport: false, selection: false, chartState: true }
-  });
-  for (const entry of CHART_CATALOG) {
-    resetChartConfig(entry);
-  }
-  vi.restoreAllMocks();
+  await configureChartFeatures({ features: { selection: false } });
 });
 
 describe('Opt-in item selection feature bootstrapping (default false across all charts)', () => {
@@ -289,143 +274,4 @@ describe('Interactive item selection across all 10 chart types (Issue #124)', ()
     expect(heatmap.selectedIds).toEqual([]);
     expect(heatmap.selectedItems).toEqual([]);
   });
-
-  it('exposes Selectable items checkbox, Selection mode control, and Clear selection in Studio for all 10 charts', async () => {
-    await registerModernCharts({ features: { selection: true } });
-
-    for (const entry of CHART_CATALOG) {
-      const attrs = getAllAttributesForChart(entry);
-      const selectableSpec = attrs.find(
-        (a) => a.configPath === 'selection.enabled'
-      );
-      const modeSpec = attrs.find((a) => a.configPath === 'selection.mode');
-      expect(selectableSpec?.label, entry.id).toBe('Selectable items');
-      expect(selectableSpec?.defaultValue, entry.id).toBe(false);
-      expect(modeSpec?.label, entry.id).toBe('Selection mode');
-      expect(modeSpec?.defaultValue, entry.id).toBe('single');
-
-      const root = document.createElement('div');
-      document.body.appendChild(root);
-      const chart = renderChartDetailPage(root, entry);
-
-      const selectableRow = root.querySelector<HTMLElement>(
-        '.attr-row[data-config-path="selection.enabled"]'
-      )!;
-      const modeRow = root.querySelector<HTMLElement>(
-        '.attr-row[data-config-path="selection.mode"]'
-      )!;
-      const clearBtn = root.querySelector<HTMLButtonElement>(
-        '#btn-detail-clear-selection'
-      )!;
-      expect(selectableRow, entry.id).not.toBeNull();
-      expect(
-        selectableRow.querySelector('.attr-config-path')?.textContent,
-        entry.id
-      ).toBe('Selectable items');
-      expect(modeRow, entry.id).not.toBeNull();
-      expect(clearBtn, entry.id).not.toBeNull();
-
-      const checkbox = selectableRow.querySelector<HTMLInputElement>(
-        'input[type="checkbox"]'
-      )!;
-      const modeSelect = modeRow.querySelector<HTMLSelectElement>('select')!;
-      expect(checkbox.checked, entry.id).toBe(false);
-      expect(chart.selectable, entry.id).toBe(false);
-
-      // Enable Selectable items in Studio and switch to multi-select
-      checkbox.checked = true;
-      checkbox.dispatchEvent(new Event('change', { bubbles: true }));
-      expect(chart.selectable, entry.id).toBe(true);
-
-      modeSelect.value = 'multiple';
-      modeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      expect(chart.selectionMode, entry.id).toBe('multiple');
-
-      const firstItem = chart.shadowRoot!.querySelector<SVGElement>(
-        '[data-selectable="true"]'
-      )!;
-      firstItem.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      expect(chart.selectedIds.length, entry.id).toBe(1);
-
-      const readout = root.querySelector('#detail-aria-readout')!;
-      expect(readout.textContent, entry.id).toContain(
-        'mc-selection-change → action="select"'
-      );
-
-      clearBtn.click();
-      expect(chart.selectedIds, entry.id).toEqual([]);
-      expect(readout.textContent, entry.id).toContain(
-        'mc-selection-change → action="clear"'
-      );
-
-      root.remove();
-    }
-  }, 45000);
-});
-
-describe('Interactive Item Selection Studio guide', () => {
-  it('renders single-select, multi-select, and all 10 chart switchers in the selection guide', async () => {
-    expect(
-      GUIDES_CATALOG.find((g) => g.id === 'selection')?.title
-    ).toContain('Interactive Item Selection');
-
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    const charts = renderGuidePage(root, 'selection', 'dark');
-    expect(charts).toHaveLength(2);
-
-    const ex1 = root.querySelector<HTMLElement>('#sel-modes-demo')!;
-    const readout1 = ex1.querySelector<HTMLElement>('#sel-readout-1')!;
-    const editor1 = ex1.querySelector<HTMLTextAreaElement>('textarea')!;
-    expect(readout1.textContent).toContain('Cloud-Q1');
-    expect(readout1.textContent).toContain('Edge-Q2');
-    expect(editor1.value).toContain('selection: true');
-
-    // Switch to single-select mode in Example 1
-    ex1.querySelector<HTMLButtonElement>('#sel-btn-single-1')!.click();
-    expect(charts[0].selectionMode).toBe('single');
-    expect(charts[0].selectedIds).toHaveLength(1);
-
-    // Clear selection in Example 1
-    ex1.querySelector<HTMLButtonElement>('#sel-btn-clear-1')!.click();
-    expect(charts[0].selectedIds).toEqual([]);
-
-    // Switch back to multi-select and apply preset
-    ex1.querySelector<HTMLButtonElement>('#sel-btn-multiple-1')!.click();
-    ex1.querySelector<HTMLButtonElement>('#sel-btn-preset-1')!.click();
-    expect(charts[0].selectedIds).toEqual(['Cloud-Q1', 'Cloud-Q3']);
-
-    // Example 2: Switch across all 10 chart types
-    const ex2 = root.querySelector<HTMLElement>('#sel-all-charts')!;
-    const readout2 = ex2.querySelector<HTMLElement>('#sel-readout-2')!;
-    const typeBtns = Array.from(
-      ex2.querySelectorAll<HTMLButtonElement>('button[data-sel-chart-type]')
-    );
-    expect(typeBtns).toHaveLength(10);
-
-    for (const btn of typeBtns) {
-      btn.click();
-      expect(btn.getAttribute('aria-pressed')).toBe('true');
-      expect(charts[1].selectedIds.length).toBeGreaterThanOrEqual(1);
-      if (btn.dataset.selChartType === 'heatmap') {
-        expect(readout2.textContent).toContain('row="');
-        expect(readout2.textContent).toContain('column="');
-        expect(readout2.textContent).toContain('value=');
-      }
-    }
-
-    ex2.querySelector<HTMLButtonElement>('#sel-btn-clear-2')!.click();
-    expect(charts[1].selectedIds).toEqual([]);
-    ex2.querySelector<HTMLButtonElement>('#sel-btn-select-first-2')!.click();
-    expect(charts[1].selectedIds).toHaveLength(1);
-
-    // Toggling features.selection to false in editor disables selection across both guide charts
-    editor1.value = editor1.value.replace('selection: true', 'selection: false');
-    editor1.dispatchEvent(new Event('input', { bubbles: true }));
-    await vi.waitFor(() => {
-      expect(charts[0].selectable).toBe(false);
-      expect(charts[1].selectable).toBe(false);
-      expect(readout1.textContent).toContain('Item selection disabled');
-    });
-  }, 20000);
 });

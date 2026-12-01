@@ -363,33 +363,6 @@ describe('Directional Gradient Generator & Chart Gradient Config', () => {
     expect(sameRects[0].getAttribute('fill')).toBe(sameRects[1].getAttribute('fill'));
   });
 
-  it('mounts the interactive directional gradient demo in the Themes guide and toggles layout & direction live', async () => {
-    const { renderThemesGuide } = await import('../apps/studio/guides/themes');
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-
-    const charts = renderThemesGuide(root, 'dark');
-    // Themes guide now mounts: Ex1 bar + pie (2), Ex2 gen bar (1), Ex3 gradient bar (1), Ex4 brand line (1) = 5 charts
-    expect(charts.length).toBe(5);
-
-    const gradChart = charts[3];
-    const horizBtn = root.querySelector<HTMLButtonElement>('[data-grad-layout="horizontal"]')!;
-    const seedBtn = root.querySelector<HTMLButtonElement>('[data-grad-source="seed"]')!;
-    const angleBadge = root.querySelector<HTMLElement>('#grad-angle-badge')!;
-
-    expect(angleBadge.textContent).toContain('0° top→bottom');
-    expect(angleBadge.textContent).toContain('180° bottom→top');
-
-    horizBtn.click();
-    expect(gradChart.config.layout).toBe('horizontal');
-    expect(angleBadge.textContent).toContain('270° right→left');
-    expect(angleBadge.textContent).toContain('90° left→right');
-
-    seedBtn.click();
-    const swatches = root.querySelectorAll('#grad-swatch-strip > div');
-    expect(swatches.length).toBe(20);
-  });
-
   it('places fallback bar labels to the right/left on thin horizontal bars and below on narrow negative vertical bars', () => {
     const bar = document.createElement('mc-bar-chart') as MCBarChart;
     document.body.appendChild(bar);

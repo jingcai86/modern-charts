@@ -99,7 +99,7 @@ docker compose --profile dev up --build modern-charts-dev      # Hot reload at l
 
 ## Contribute
 
-[Report a bug](https://github.com/jingcai86/modern-charts/issues/new?template=bug_report.yml), [propose a feature](https://github.com/jingcai86/modern-charts/issues/new?template=feature_request.yml), or open a pull request against `main`. Include a reproduction for fixes and tests for behavior changes.
+[Report a bug](https://github.com/jingcai86/modern-charts/issues/new?template=bug_report.yml), [propose a feature](https://github.com/jingcai86/modern-charts/issues/new?template=feature_request.yml), or open a pull request against `main`. Include a reproduction for fixes and tests for changes to library behavior.
 
 Before submitting a pull request, run:
 
