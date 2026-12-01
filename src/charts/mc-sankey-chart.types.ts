@@ -1,6 +1,5 @@
 import type { ChartConfig } from '../core/base-chart.types';
 import type { LegendItem } from '../core/legend-engine.types';
-import type { ResolvedMarker } from '../core/marker-engine.types';
 import type {
   ComputedSankeyLinkModel,
   ComputedSankeyNodeModel
@@ -32,7 +31,6 @@ export interface SankeyChartLayerItems {
   links: ComputedSankeyLinkModel;
   nodes: ComputedSankeyNodeModel;
   labels: ComputedSankeyNodeModel;
-  markers: ResolvedMarker;
   legends: LegendItem;
 }
 

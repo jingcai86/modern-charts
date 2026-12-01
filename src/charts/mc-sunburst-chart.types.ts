@@ -1,6 +1,5 @@
 import type { ChartConfig } from '../core/base-chart.types';
 import type { LegendItem } from '../core/legend-engine.types';
-import type { ResolvedMarker } from '../core/marker-engine.types';
 import type { ComputedSunburstArcModel } from '../models/sunburst.model';
 import type { HierarchyNode } from './hierarchy.types';
 
@@ -22,7 +21,6 @@ export interface SunburstChartLayerItems {
   arcs: ComputedSunburstArcModel;
   labels: ComputedSunburstArcModel;
   center: SunburstCenterLayerItem;
-  markers: ResolvedMarker;
   legends: LegendItem;
 }
 

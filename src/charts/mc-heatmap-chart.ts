@@ -56,6 +56,10 @@ export class MCHeatmapChart extends MCBaseChart<
     return ['axes', 'cells', 'labels', 'legends'];
   }
 
+  protected override get supportsMarkers(): boolean {
+    return true;
+  }
+
   protected override get retainedItemLayer(): string {
     return 'cells';
   }

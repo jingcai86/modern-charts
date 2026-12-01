@@ -26,7 +26,6 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     chart: 'Pie',
     tag: 'mc-pie-chart',
     defaultKeys: ['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'legends'],
-    optionalKeys: [{ key: 'markers', note: 'auto-inserted when markers set' }],
     itemTypes: '<code>arcs</code> / <code>arcLabels</code>: ComputedPieArcModel · <code>arcLinkLabels</code>: PieArcLinkLabelLayerItem · <code>center</code>: PieCenterLayerItem'
   },
   {
@@ -46,35 +45,30 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     chart: 'Radar',
     tag: 'mc-radar-chart',
     defaultKeys: ['grid', 'axes', 'layers', 'dots', 'labels', 'legends'],
-    optionalKeys: [{ key: 'markers', note: 'auto-inserted when markers set' }],
     itemTypes: '<code>layers</code> (polygons): ComputedRadarSeriesModel · <code>dots</code> / <code>labels</code>: ComputedRadarPointModel'
   },
   {
     chart: 'Gauge',
     tag: 'mc-gauge-chart',
     defaultKeys: ['track', 'bands', 'valueArc', 'ticks', 'needle', 'center', 'legends'],
-    optionalKeys: [{ key: 'markers', note: 'auto-inserted when markers set' }],
     itemTypes: '<code>track</code> / <code>valueArc</code> / <code>needle</code>: ComputedGaugeSeriesModel · <code>bands</code>: ComputedGaugeBandModel · <code>ticks</code>: GaugeTickLayerItem'
   },
   {
     chart: 'Sankey',
     tag: 'mc-sankey-chart',
     defaultKeys: ['links', 'nodes', 'labels', 'legends'],
-    optionalKeys: [{ key: 'markers', note: 'auto-inserted when markers set' }],
     itemTypes: '<code>links</code>: ComputedSankeyLinkModel · <code>nodes</code> / <code>labels</code>: ComputedSankeyNodeModel'
   },
   {
     chart: 'Treemap',
     tag: 'mc-treemap-chart',
     defaultKeys: ['tiles', 'labels', 'legends'],
-    optionalKeys: [{ key: 'markers', note: 'auto-inserted when markers set' }],
     itemTypes: '<code>tiles</code> / <code>labels</code>: TreemapTileLayerItem (<code>kind: \'leaf\' | \'parent\'</code>)'
   },
   {
     chart: 'Sunburst',
     tag: 'mc-sunburst-chart',
     defaultKeys: ['arcs', 'labels', 'center', 'legends'],
-    optionalKeys: [{ key: 'markers', note: 'auto-inserted when markers set' }],
     itemTypes: '<code>arcs</code> / <code>labels</code>: ComputedSunburstArcModel · <code>center</code>: SunburstCenterLayerItem'
   }
 ];
@@ -155,7 +149,7 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
     </div>
     <ul class="layers-note-list">
       <li><strong>Shared keys:</strong> Cartesian <code>grid</code> yields <code>CartesianGridLineItem</code>, Cartesian <code>axes</code> yields <code>CartesianAxisTickItem</code>, <code>markers</code> yields <code>ResolvedMarker</code>, and standard <code>legends</code> yields <code>LegendItem</code>.</li>
-      <li><strong>Starred keys (<code>*</code>):</strong> On Bar, <code>outerLabels</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On charts whose defaults omit <code>markers</code>, configuring <code>config.markers</code> auto-inserts <code>markers</code> as a built-in layer so <code>layerExtensions.markers</code> runs automatically.</li>
+      <li><strong>Starred keys (<code>*</code>):</strong> On Bar, <code>outerLabels*</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On Heatmap, <code>markers*</code> is auto-inserted when <code>config.markers</code> / <code>&lt;mc-marker&gt;</code> is configured (for column/row lines, cell pins, and cell thresholds). Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Treemap, Sunburst) do not have a <code>markers</code> layer.</li>
       <li><strong>Radar polygons key:</strong> Radar’s polygon layer key is <code>layers</code> (not <code>polygons</code>), matching Nivo’s naming convention.</li>
     </ul>
   `;
@@ -229,7 +223,7 @@ export function createRuntimeLayerControlCard(): HTMLElement {
       <li><code>chart.defaultLayers</code> — returns the chart’s built-in default layer keys in paint order.</li>
       <li><code>chart.getActiveLayers()</code> — returns the resolved sequence of layer names currently painted (including custom layers and auto-inserted <code>markers</code>).</li>
       <li><code>chart.appendLayer(layer)</code> / <code>chart.removeLayer(name)</code> — add or remove a layer dynamically and re-render.</li>
-      <li><strong>Explicit <code>layers</code> vs. auto-inserted <code>markers</code>:</strong> When you leave <code>config.layers</code> unset, adding <code>config.markers</code> automatically inserts <code>'markers'</code> before <code>'labels'</code> / <code>'legends'</code>. Once you pass an explicit <code>config.layers</code> array, include <code>'markers'</code> wherever you want markers to sit in the stack.</li>
+      <li><strong>Explicit <code>layers</code> vs. auto-inserted <code>markers</code>:</strong> On Heatmap, leaving <code>config.layers</code> unset and adding <code>config.markers</code> automatically inserts <code>'markers'</code> before <code>'labels'</code> / <code>'legends'</code>. Once you pass an explicit <code>config.layers</code> array (on Bar, Line, Scatter, or Heatmap), include <code>'markers'</code> wherever you want markers to sit in the stack.</li>
     </ul>
   `;
   section.append(

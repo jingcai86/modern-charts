@@ -375,7 +375,7 @@ describe('Built-in layer extensions across all 10 charts and all built-in layers
     expect(lineCounts.slices).toBe(3);
     expect(lineCounts.legends).toBe(1);
 
-    // 3. Pie (also verifies auto-inserted markers gets builtIn: true!)
+    // 3. Pie (non-Cartesian: does NOT auto-insert a markers layer even if markers is configured)
     const pieCounts: Record<string, number> = {};
     const pie = document.createElement('mc-pie-chart') as MCPieChart;
     pie.config = {
@@ -398,7 +398,6 @@ describe('Built-in layer extensions across all 10 charts and all built-in layers
           expect(ctx.items[0].item.connector.localName).toBe('polyline');
         },
         center: (ctx) => { pieCounts.center = ctx.items.length; },
-        markers: (ctx) => { pieCounts.markers = ctx.items.length; },
         legends: (ctx) => { pieCounts.legends = ctx.items.length; }
       }
     };
@@ -407,7 +406,7 @@ describe('Built-in layer extensions across all 10 charts and all built-in layers
     expect(pieCounts.arcLabels).toBe(2);
     expect(pieCounts.arcLinkLabels).toBe(2);
     expect(pieCounts.center).toBe(1);
-    expect(pieCounts.markers).toBe(1);
+    expect(pie.shadowRoot!.querySelector('.mc-layer--markers')).toBeNull();
     expect(pieCounts.legends).toBe(2);
 
     // 4. Scatter
@@ -827,23 +826,33 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     });
     expect(barChart.shadowRoot!.querySelectorAll('.mc-label--bar-outer').length).toBe(4);
 
-    // Pie (and other charts omitting markers): markers* defaults to unchecked, checks when markers are configured
-    let pieNext: any[] = [];
+    // Heatmap: markers* defaults to unchecked, checks when markers are configured
+    let heatmapNext: any[] = [];
+    const heatmapPicker = createLayerPicker(
+      ['axes', 'cells', 'labels', 'legends'],
+      (layers) => { heatmapNext = layers; },
+      'heatmap'
+    );
+    heatmapPicker.sync(undefined, false);
+    const heatmapLabels = Array.from(heatmapPicker.element.querySelectorAll('label code')).map((el) => el.textContent);
+    expect(heatmapLabels).toEqual(['axes', 'cells', 'markers*', 'labels', 'legends']);
+    const heatmapMarkersBox = heatmapPicker.element.querySelector<HTMLInputElement>('input[value="markers"]')!;
+    expect(heatmapMarkersBox.checked).toBe(false);
+    heatmapPicker.sync(undefined, true);
+    expect(heatmapMarkersBox.checked).toBe(true);
+    heatmapMarkersBox.checked = false;
+    heatmapMarkersBox.dispatchEvent(new Event('change'));
+    expect(heatmapNext).toEqual(['axes', 'cells', 'labels', 'legends']);
+
+    // Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Treemap, Sunburst) have no markers* entry
     const piePicker = createLayerPicker(
       ['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'legends'],
-      (layers) => { pieNext = layers; },
+      () => {},
       'pie'
     );
-    piePicker.sync(undefined, false);
-    const pieLabels = Array.from(piePicker.element.querySelectorAll('label code')).map((el) => el.textContent);
-    expect(pieLabels).toEqual(['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'markers*', 'legends']);
-    const pieMarkersBox = piePicker.element.querySelector<HTMLInputElement>('input[value="markers"]')!;
-    expect(pieMarkersBox.checked).toBe(false);
     piePicker.sync(undefined, true);
-    expect(pieMarkersBox.checked).toBe(true);
-    pieMarkersBox.checked = false;
-    pieMarkersBox.dispatchEvent(new Event('change'));
-    expect(pieNext).toEqual(['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'legends']);
+    const pieLabels = Array.from(piePicker.element.querySelectorAll('label code')).map((el) => el.textContent);
+    expect(pieLabels).toEqual(['arcs', 'arcLabels', 'arcLinkLabels', 'center', 'legends']);
 
     // Scatter & Line already include markers in defaultLayers (no starred entries)
     const scatterPicker = createLayerPicker(

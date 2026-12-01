@@ -1417,11 +1417,17 @@ export abstract class MCBaseChart<
     return resolveChartLabelOverrides(this, this._config);
   }
 
+  protected get supportsMarkers(): boolean {
+    return this.defaultLayers.includes('markers');
+  }
+
   protected getResolvedLayerSequence(): ResolvedChartLayer<TData>[] {
     return resolveChartLayers(
       this,
       {
-        markers: (ctx) => this.markerEngine.renderMarkersLayer(ctx),
+        ...(this.supportsMarkers
+          ? { markers: (ctx: ChartRenderContext<TData>) => this.markerEngine.renderMarkersLayer(ctx) }
+          : {}),
         ...this.getLayerRenderers()
       },
       Boolean(this._customLayers || this._config.layers)
@@ -1755,7 +1761,11 @@ export abstract class MCBaseChart<
     };
 
     this.prepareContext(ctx);
-    if (ctx.markers.length === 0 && this.resolveMarkersConfig().length > 0) {
+    if (
+      this.supportsMarkers &&
+      ctx.markers.length === 0 &&
+      this.resolveMarkersConfig().length > 0
+    ) {
       this.setupMarkersAndThresholds(ctx);
     }
 

@@ -1,6 +1,5 @@
 import type { ChartConfig } from '../core/base-chart.types';
 import type { LegendItem } from '../core/legend-engine.types';
-import type { ResolvedMarker } from '../core/marker-engine.types';
 import type {
   ComputedGaugeBandModel,
   ComputedGaugeSeriesModel,
@@ -49,7 +48,6 @@ export interface GaugeChartLayerItems {
   ticks: GaugeTickLayerItem;
   needle: ComputedGaugeSeriesModel;
   center: GaugeCenterLayerItem;
-  markers: ResolvedMarker;
   legends: LegendItem;
 }
 

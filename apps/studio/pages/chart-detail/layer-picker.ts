@@ -23,7 +23,7 @@ function buildLayerChoices(
     });
   }
 
-  if (!defaultLayers.includes('markers')) {
+  if (chartId === 'heatmap' && !defaultLayers.includes('markers')) {
     const insertIdx = choices.findIndex(
       (c) => c.value === 'labels' || c.value === 'legends'
     );
@@ -52,7 +52,7 @@ function resolveImplicitLayers(
     if (labelsIdx >= 0) next.splice(labelsIdx + 1, 0, 'outerLabels');
     else next.push('outerLabels');
   }
-  if (options.hasMarkers && !next.includes('markers')) {
+  if (options.chartId === 'heatmap' && options.hasMarkers && !next.includes('markers')) {
     const insertIdx = next.findIndex((l) => l === 'labels' || l === 'legends');
     if (insertIdx >= 0) next.splice(insertIdx, 0, 'markers');
     else next.push('markers');

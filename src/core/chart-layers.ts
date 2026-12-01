@@ -212,6 +212,7 @@ export function resolveChartLayers<TData>(
   }
 
   if (
+    builtInRenderers.markers &&
     chart.resolveMarkersConfig().length > 0 &&
     !sequence.some((s) => s.name === 'markers') &&
     !hasExplicitLayers
