@@ -43,15 +43,15 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
       'btn-detail-replay-anim',
       'btn-copy-ai-context'
     ]);
-    const actions = bottomGrid!.children[0].querySelector('.markup-actions')!;
-    const randomize = actions.querySelector<HTMLButtonElement>('#btn-editor-randomize-data')!;
+    const actions = header.querySelector('.chart-data-actions')!;
+    expect(animationActions.nextElementSibling).toBe(actions);
+    const randomize = actions.querySelector<HTMLButtonElement>('#btn-detail-randomize-data')!;
     const reset = actions.querySelector<HTMLButtonElement>('#btn-reset-config')!;
     const pickers = bottomGrid!.children[0].querySelector('.markup-pickers')!;
     expect(pickers.querySelector('.layer-picker')).not.toBeNull();
     expect(pickers.querySelector('.feature-picker')).not.toBeNull();
-    expect(pickers.nextElementSibling).toBe(actions);
     expect(reset).not.toBeNull();
-    expect(topGrid!.querySelector('#btn-editor-randomize-data, #btn-reset-config')).toBeNull();
+    expect(bottomGrid!.querySelector('#btn-detail-randomize-data, #btn-reset-config')).toBeNull();
 
     // Clicking a heatmap cell populates both Latest Event and Recent Event Stream
     const cell = chartEl.shadowRoot?.querySelector(
@@ -89,6 +89,7 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     reset.click();
     const resetConfig = parseConfigObjectLiteral(extractChartConfigBlock(editor.value)!);
     expect(resetConfig.data).toEqual(initialData);
+    expect(displayCard.querySelector<typeof chartEl>('mc-heatmap-chart')?.data).toEqual(initialData);
   });
 
   it('copies AI Context without mutating button text or shifting layout', async () => {

@@ -226,7 +226,7 @@
   }
 }
 
-.markup-actions,
+.chart-data-actions,
 .markup-pickers,
 .chart-animation-actions {
   display: flex;
@@ -238,7 +238,7 @@
   margin-inline-start: auto;
 }
 
-.markup-actions {
+.chart-data-actions {
   flex-basis: 100%;
 }
 
@@ -247,7 +247,8 @@
   column-gap: 6px;
 }
 
-.chart-animation-actions {
+.chart-animation-actions,
+.chart-data-actions {
   gap: 6px;
 }
 

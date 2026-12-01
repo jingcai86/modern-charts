@@ -6,8 +6,6 @@ import { formatBootstrap, parseMarkupBootstrap, type BootstrapFeatures } from '.
 import { createCheckboxPicker } from './checkbox-picker';
 import { createLayerPicker } from './layer-picker';
 import {
-  renderChartActionButton,
-  renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -45,8 +43,6 @@ export function createCodeEditorPanel(opts: {
   onMarkupEdited: (nextConfig: ChartConfig<any>, features?: BootstrapFeatures) => void;
   onLayersChanged: (layers: LayerInput<any>[]) => void;
   onFeaturesChanged: (features: BootstrapFeatures) => void;
-  onRandomizeData: () => void;
-  onResetDefault: () => void;
 }): CodeEditorPanelHandle {
   const {
     entry,
@@ -55,9 +51,7 @@ export function createCodeEditorPanel(opts: {
     defaultLayers,
     onMarkupEdited,
     onLayersChanged,
-    onFeaturesChanged,
-    onRandomizeData,
-    onResetDefault
+    onFeaturesChanged
   } = opts;
 
   const editorCard = document.createElement('section');
@@ -73,16 +67,6 @@ export function createCodeEditorPanel(opts: {
         )}
       </div>
       <div class="markup-pickers"></div>
-      <div class="markup-actions">
-        ${renderChartActionButton({
-          id: 'btn-editor-randomize-data',
-          label: 'Randomize Data',
-          tooltip: 'Replace the chart data with randomized values',
-          icon: '🎲',
-          primary: true
-        })}
-        ${renderResetDefaultButton('btn-reset-config')}
-      </div>
     </div>
 
     <p style="margin:0;font-size:0.8rem;color:#f87171;" id="editor-helper-desc" hidden></p>
@@ -109,8 +93,6 @@ export function createCodeEditorPanel(opts: {
   );
   featurePicker.element.classList.add('feature-picker');
   editorCard.querySelector('.markup-pickers')!.append(layerPicker.element, featurePicker.element);
-  editorCard.querySelector('#btn-editor-randomize-data')!.addEventListener('click', onRandomizeData);
-  editorCard.querySelector('#btn-reset-config')!.addEventListener('click', onResetDefault);
   let lastSyncedTagAttrs: Record<string, string> = {};
 
   function clearConfigError(): void {

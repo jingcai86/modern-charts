@@ -25,6 +25,7 @@ import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import {
   renderChartActionButton,
+  renderResetDefaultButton,
   renderSectionInfoTooltip,
   wireSectionInfoTooltips
 } from './section-info';
@@ -95,6 +96,16 @@ export function renderChartDetailPage(
             <rect x="9" y="3" width="6" height="4" rx="1"/>
           </svg>`
         })}
+      </div>
+      <div class="chart-data-actions">
+        ${renderChartActionButton({
+          id: 'btn-detail-randomize-data',
+          label: 'Randomize Data',
+          tooltip: 'Replace the chart data with randomized values',
+          icon: '🎲',
+          primary: true
+        })}
+        ${renderResetDefaultButton('btn-reset-config')}
       </div>
       <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
     </div>
@@ -328,12 +339,7 @@ export function renderChartDetailPage(
     onFeaturesChanged: (nextFeatures) => {
       updateFeatures(nextFeatures);
       editorPanel.syncFromConfig(config, features);
-    },
-    onRandomizeData: () => {
-      config.data = generateRandomDataForChart(entry.id, config.data);
-      applyConfigUpdate(config, 'randomize');
-    },
-    onResetDefault: resetDefaultConfig
+    }
   });
 
   function applyConfigUpdate(
@@ -361,6 +367,12 @@ export function renderChartDetailPage(
   }
 
   // Chart display actions
+  chartCard.querySelector('#btn-detail-randomize-data')!.addEventListener('click', () => {
+    config.data = generateRandomDataForChart(entry.id, config.data);
+    applyConfigUpdate(config, 'randomize');
+  });
+  chartCard.querySelector('#btn-reset-config')!.addEventListener('click', resetDefaultConfig);
+
   const copyAiContextBtn = chartCard.querySelector(
     '#btn-copy-ai-context'
   ) as HTMLButtonElement | null;
