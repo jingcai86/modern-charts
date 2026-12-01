@@ -15,9 +15,12 @@ import { generateRandomDataForChart } from '../../sample-data';
 import {
   getChartVirtualState,
   getOrInitChartConfig,
+  getStoredChartFeatures,
   resetChartConfig,
-  setStoredChartConfig
+  setStoredChartConfig,
+  setStoredChartFeatures
 } from '../../state/config-store';
+import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import {
@@ -36,7 +39,8 @@ export function renderChartDetailPage(
   entry: ChartCatalogEntry
 ): MCBaseChart<any> {
   root.replaceChildren();
-  void configureChartFeatures(STUDIO_BOOTSTRAP_OPTIONS);
+  let features = getStoredChartFeatures(entry.id);
+  void configureChartFeatures({ features });
 
   const config = getOrInitChartConfig(entry);
   const vState = getChartVirtualState(entry.id);
@@ -49,7 +53,7 @@ export function renderChartDetailPage(
   const chartCard = document.createElement('div');
   chartCard.className = 'panel-card';
   chartCard.innerHTML = `
-    <div class="panel-header">
+    <div class="panel-header chart-display-header">
       <div class="panel-title-group">
         <h2 class="panel-title">
           <span>${escapeHtml(entry.title)}</span>
@@ -68,22 +72,11 @@ export function renderChartDetailPage(
         <button type="button" id="btn-detail-replay-anim">
           ↻ Replay Animation
         </button>
-      </div>
-    </div>
-
-    <div class="chart-display-actions">
-      <span class="guide-copy-wrap">
         <button type="button" id="btn-copy-ai-context" title="Copy LLM-ready chart context specification">
           🤖 Copy AI Context
         </button>
-        <span class="guide-copy-status" id="copy-ai-context-status" role="status"></span>
-      </span>
-      <button type="button" id="btn-editor-randomize-data" class="btn-primary">
-        🎲 Randomize Data
-      </button>
-      <button type="button" id="btn-reset-config">
-        ↺ Reset Default
-      </button>
+      </div>
+      <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
     </div>
 
     <div class="detail-chart-stage" id="detail-chart-stage"></div>
@@ -261,8 +254,19 @@ export function renderChartDetailPage(
   wireChartEvents(chartEl);
 
   let activeStream: symbol | undefined;
+  function updateFeatures(next: BootstrapFeatures): void {
+    const changed = Object.entries(next).some(([feature, enabled]) =>
+      features[feature as keyof BootstrapFeatures] !== enabled
+    );
+    if (!changed) return;
+    features = next;
+    setStoredChartFeatures(entry.id, features);
+    void configureChartFeatures({ features });
+  }
+
   function resetDefaultConfig(): void {
     activeStream = undefined;
+    updateFeatures(STUDIO_BOOTSTRAP_OPTIONS.features);
     const fresh = resetChartConfig(entry);
     Object.keys(config).forEach((key) => delete config[key as keyof ChartConfig]);
     Object.assign(config, fresh);
@@ -286,10 +290,12 @@ export function renderChartDetailPage(
   const editorPanel = createCodeEditorPanel({
     entry,
     config,
+    features,
     allAttributes,
     defaultLayers,
-    onMarkupEdited: (nextCfg) => {
+    onMarkupEdited: (nextCfg, nextFeatures) => {
       activeStream = undefined;
+      if (nextFeatures) updateFeatures(nextFeatures);
       Object.keys(config).forEach((k) => delete (config as any)[k]);
       Object.assign(config, nextCfg);
       applyConfigUpdate(config, 'html-editor');
@@ -298,7 +304,16 @@ export function renderChartDetailPage(
       activeStream = undefined;
       config.layers = layers;
       applyConfigUpdate(config, 'controls');
-    }
+    },
+    onFeaturesChanged: (nextFeatures) => {
+      updateFeatures(nextFeatures);
+      editorPanel.syncFromConfig(config, features);
+    },
+    onRandomizeData: () => {
+      config.data = generateRandomDataForChart(entry.id, config.data);
+      applyConfigUpdate(config, 'randomize');
+    },
+    onResetDefault: resetDefaultConfig
   });
 
   function applyConfigUpdate(
@@ -317,7 +332,7 @@ export function renderChartDetailPage(
     }
 
     if (source !== 'html-editor') {
-      editorPanel.syncFromConfig(nextCfg);
+      editorPanel.syncFromConfig(nextCfg, features);
     }
 
     if (source !== 'controls') {
@@ -326,17 +341,6 @@ export function renderChartDetailPage(
   }
 
   // Chart display actions
-  chartCard
-    .querySelector('#btn-editor-randomize-data')
-    ?.addEventListener('click', () => {
-      config.data = generateRandomDataForChart(entry.id, config.data);
-      applyConfigUpdate(config, 'randomize');
-    });
-
-  chartCard
-    .querySelector('#btn-reset-config')
-    ?.addEventListener('click', resetDefaultConfig);
-
   const copyAiContextBtn = chartCard.querySelector(
     '#btn-copy-ai-context'
   ) as HTMLButtonElement | null;
@@ -363,7 +367,7 @@ export function renderChartDetailPage(
         if (copyAiContextStatus) {
           copyAiContextStatus.textContent = '';
         }
-      }, 1800);
+      }, 3000);
     } catch {
       window.open(`./charts/${entry.id}.md`, '_blank', 'noopener,noreferrer');
     }

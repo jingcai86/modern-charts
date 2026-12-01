@@ -727,6 +727,7 @@
   "Vue 3 Reactive Integration": "Vue3 反応性統合",
   "W3C ARIA roles, screen-reader labels, Tab/Arrow keyboard navigation, polite live announcements, hidden data-table fallback, reduced-motion, and static charts via isInteractive vs. isFocusable.": "W3C ARIA ロール、スクリーン リーダー ラベル、タブ/矢印キーボード ナビゲーション、礼儀正しいライブアナウンス、非表示のデータ テーブル フォールバック、リデュード モーション、および静的チャートを isInteractive isFocusable経由で表示します。",
   "Waiting for chart interaction...": "グラフの操作を待っています…",
+  "Waiting for valid chart registration:": "有効なグラフ登録を待っています：",
   "Waiting for valid chart.config:": "有効な chart.config を待っています:",
   "Web Component HTML Markup": "Web コンポーネントの HTML",
   "When calculations run": "計算が実行されるとき",

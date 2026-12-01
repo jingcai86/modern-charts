@@ -17,6 +17,7 @@ import {
 } from '../apps/studio/utils/code-sync';
 import { createCodeEditorPanel } from '../apps/studio/pages/chart-detail/code-editor';
 import { CHART_CATALOG } from '../apps/studio/catalog';
+import { STUDIO_BOOTSTRAP_OPTIONS } from '../apps/studio/chart-loader';
 
 function findRunCallbacksButton(editor: HTMLTextAreaElement): HTMLButtonElement | undefined {
   return [...editor.closest('.guide-code-wrap')!.querySelectorAll<HTMLButtonElement>('button')]
@@ -684,12 +685,16 @@ describe('Studio Live-Editable Guide Examples (Issue #62)', () => {
     const panel = createCodeEditorPanel({
       entry: barEntry,
       config: latestCfg,
+      features: STUDIO_BOOTSTRAP_OPTIONS.features,
       allAttributes: barEntry.specificAttributes,
       defaultLayers: barEntry.defaultLayers,
       onMarkupEdited: (next) => {
         latestCfg = next;
       },
-      onLayersChanged: () => {}
+      onLayersChanged: () => {},
+      onFeaturesChanged: () => {},
+      onRandomizeData: () => {},
+      onResetDefault: () => {}
     });
     const ta = panel.element.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
     expect(ta.value).toContain("palette: 'shadcn'");

@@ -40,15 +40,16 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
     const animationActions = header.querySelector('.chart-animation-actions')!;
     expect(Array.from(animationActions.querySelectorAll('button'), (button) => button.id)).toEqual([
       'btn-detail-ai-stream',
-      'btn-detail-replay-anim'
+      'btn-detail-replay-anim',
+      'btn-copy-ai-context'
     ]);
-    const actions = displayCard.querySelector('.chart-display-actions')!;
-    expect(header.nextElementSibling).toBe(actions);
+    const actions = bottomGrid!.children[0].querySelector('.markup-actions')!;
     const randomize = actions.querySelector<HTMLButtonElement>('#btn-editor-randomize-data')!;
     const reset = actions.querySelector<HTMLButtonElement>('#btn-reset-config')!;
-    expect(actions.querySelector('#btn-copy-ai-context')).not.toBeNull();
+    expect(actions.querySelector('.layer-picker')).not.toBeNull();
+    expect(actions.querySelector('.feature-picker')).not.toBeNull();
     expect(reset).not.toBeNull();
-    expect(bottomGrid!.querySelector('#btn-copy-ai-context, #btn-editor-randomize-data, #btn-reset-config')).toBeNull();
+    expect(topGrid!.querySelector('#btn-editor-randomize-data, #btn-reset-config')).toBeNull();
 
     // Clicking a heatmap cell populates both Latest Event and Recent Event Stream
     const cell = chartEl.shadowRoot?.querySelector(
@@ -107,7 +108,7 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
       renderChartDetailPage(root, barEntry);
 
       const copyBtn = root.querySelector<HTMLButtonElement>('#btn-copy-ai-context')!;
-      const statusEl = root.querySelector<HTMLElement>('#copy-ai-context-status')!;
+      const statusEl = root.querySelector<HTMLElement>('.chart-display-header .chart-copy-banner[role="status"]')!;
       const initialLabel = copyBtn.textContent;
 
       copyBtn.click();
@@ -116,7 +117,7 @@ describe('Chart Detail Page Layout — Event Inspector beside HTML Markup', () =
       expect(copyBtn.hasAttribute('data-copied')).toBe(true);
       expect(statusEl.textContent).toBe('✓ Copied AI Context');
 
-      vi.advanceTimersByTime(1800);
+      vi.advanceTimersByTime(3000);
       expect(copyBtn.hasAttribute('data-copied')).toBe(false);
       expect(statusEl.textContent).toBe('');
     } finally {

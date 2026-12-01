@@ -6,6 +6,8 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { SVG_ICON_PRESETS, type ChartCatalogEntry } from '../catalog';
+import { STUDIO_BOOTSTRAP_OPTIONS } from '../chart-loader';
+import type { BootstrapFeatures } from '../utils/bootstrap-code';
 import { getGlobalPalette, getGlobalThemeMode, type StudioPaletteName } from './theme';
 
 export interface ChartVirtualState {
@@ -28,6 +30,7 @@ export interface ChartVirtualState {
 
 // Per-chart active config state so user customizations persist across route changes
 const chartConfigState = new Map<string, ChartConfig<any>>();
+const chartFeatureState = new Map<string, BootstrapFeatures>();
 const chartVirtualState = new Map<string, ChartVirtualState>();
 
 export function getOrInitChartConfig(entry: ChartCatalogEntry): ChartConfig<any> {
@@ -77,6 +80,14 @@ export function setStoredChartConfig(
   config: ChartConfig<any>
 ): void {
   chartConfigState.set(entryId, config);
+}
+
+export function getStoredChartFeatures(entryId: string): BootstrapFeatures {
+  return chartFeatureState.get(entryId) ?? STUDIO_BOOTSTRAP_OPTIONS.features;
+}
+
+export function setStoredChartFeatures(entryId: string, features: BootstrapFeatures): void {
+  chartFeatureState.set(entryId, features);
 }
 
 export function resetChartConfig(entry: ChartCatalogEntry): ChartConfig<any> {

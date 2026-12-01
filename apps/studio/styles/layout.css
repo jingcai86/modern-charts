@@ -344,7 +344,7 @@ select,
 button,
 input[type="text"],
 input[type="number"],
-.layer-picker-trigger,
+.checkbox-picker-trigger,
 .nav-home-btn {
   font: inherit;
   font-size: 0.82rem;

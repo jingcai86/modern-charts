@@ -259,7 +259,7 @@ function handleRoute(): void {
     }
   }
 
-  if (activeGuide) {
+  if (activeGuide || activeDetailEntry) {
     root.replaceChildren();
     void configureChartFeatures(STUDIO_BOOTSTRAP_OPTIONS);
   }

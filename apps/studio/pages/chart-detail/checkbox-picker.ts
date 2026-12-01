@@ -1,0 +1,58 @@
+export function createCheckboxPicker<T extends string>(
+  id: string,
+  title: string,
+  choices: readonly { value: T; label?: string }[],
+  onChange: (value: T, checked: boolean) => void
+) {
+  const element = document.createElement('details');
+  element.className = 'checkbox-picker';
+
+  const trigger = document.createElement('summary');
+  trigger.id = `${id}-label`;
+  trigger.className = 'checkbox-picker-trigger';
+  const chevron = document.createElement('span');
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '▾';
+  trigger.append(title, chevron);
+
+  const options = document.createElement('fieldset');
+  options.className = 'checkbox-picker-options';
+  options.setAttribute('aria-labelledby', trigger.id);
+  const inputs = choices.map(({ value, label }) => {
+    const row = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = value;
+    checkbox.addEventListener('change', () => onChange(value, checkbox.checked));
+    const caption = document.createElement(label ? 'span' : 'code');
+    caption.setAttribute('translate', 'no');
+    caption.textContent = label ?? value;
+    row.append(checkbox, caption);
+    options.append(row);
+    return { value, checkbox };
+  });
+  element.append(trigger, options);
+
+  element.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && element.open) {
+      event.preventDefault();
+      element.open = false;
+      trigger.focus();
+    }
+  });
+  element.addEventListener('focusout', event => {
+    if (!(event.relatedTarget instanceof Node) || !element.contains(event.relatedTarget)) {
+      element.open = false;
+    }
+  });
+
+  return {
+    element,
+    sync(isChecked: (value: T) => boolean) {
+      for (const { value, checkbox } of inputs) checkbox.checked = isChecked(value);
+    },
+    setDisabled(disabled: boolean) {
+      options.disabled = disabled;
+    }
+  };
+}

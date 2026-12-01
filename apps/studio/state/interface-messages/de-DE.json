@@ -727,6 +727,7 @@
   "Vue 3 Reactive Integration": "Vue 3 Reaktive Integration",
   "W3C ARIA roles, screen-reader labels, Tab/Arrow keyboard navigation, polite live announcements, hidden data-table fallback, reduced-motion, and static charts via isInteractive vs. isFocusable.": "W3C ARIA-Rollen, Bildschirm-Reader-Beschriftungen, Tab-/Pfeil-Tastaturnavigation, höfliche Live-Ankündigungen, verborgene Datentabellen-Fallback, Bewegungs- und statische Diagramme über isInteractive vs. isFocusable.",
   "Waiting for chart interaction...": "Warten auf eine Interaktion mit dem Diagramm…",
+  "Waiting for valid chart registration:": "Warte auf eine gültige Diagrammregistrierung:",
   "Waiting for valid chart.config:": "Warten auf gültig chart.config:",
   "Web Component HTML Markup": "HTML-Markup der Webkomponente",
   "When calculations run": "Wenn Berechnungen ausgeführt werden",

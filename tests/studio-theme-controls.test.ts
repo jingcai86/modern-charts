@@ -1,5 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PALETTES, generateColorPalette, getChartFeatures, type MCBaseChart } from '../src/index';
+import { STUDIO_BOOTSTRAP_OPTIONS } from '../apps/studio/chart-loader';
+import { parseMarkupBootstrap } from '../apps/studio/utils/bootstrap-code';
 import { extractChartConfigBlock, formatConfigAssignment, parseConfigObjectLiteral } from '../apps/studio/utils/code-sync';
 
 const paletteKey = 'modern-charts-palette';
@@ -393,6 +395,49 @@ describe('Studio Color and Theme controls', () => {
     await vi.waitFor(() => expect(detailChart()).not.toBeNull(), { timeout: 15_000 });
     expect(getChartFeatures().chartState).toBe(true);
   }, 45_000);
+
+  it('syncs markup feature registration with the chart and restores the selected features on rebuild', async () => {
+    route('#/chart/bar');
+    await vi.waitFor(() => expect(detailChart()).not.toBeNull(), { timeout: 15_000 });
+    const choice = (key: string) => document.querySelector<HTMLInputElement>(`.feature-picker input[value="${key}"]`)!;
+    const editor = () => document.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
+    const defaults = STUDIO_BOOTSTRAP_OPTIONS.features;
+
+    expect(editor().value).toContain("import { registerBarChart } from 'modern-charts/bar'");
+    expect(editor().value).toContain('await registerBarChart({');
+    expect(parseMarkupBootstrap(editor().value, 'bar')).toEqual(defaults);
+    await vi.waitFor(() => expect(detailChart().toCsv()).not.toBe(''));
+
+    choice('zoom').click();
+    choice('csvExport').click();
+    expect(detailChart().zoomable).toBe(false);
+    expect(detailChart().config.view?.zoomable).toBe(true);
+    expect(detailChart().toCsv()).toBe('');
+    expect(parseMarkupBootstrap(editor().value, 'bar')).toEqual({ ...defaults, zoom: false, csvExport: false });
+
+    editor().value = editor().value.replace('selection: true', 'selection: false');
+    editor().dispatchEvent(new Event('input', { bubbles: true }));
+    expect(choice('selection').checked).toBe(false);
+    expect(detailChart().isFeatureEnabled('selection')).toBe(false);
+
+    select(appearanceSelect, 'dark');
+    expect(choice('zoom').checked).toBe(false);
+    expect(choice('csvExport').checked).toBe(false);
+    expect(choice('selection').checked).toBe(false);
+    expect(parseMarkupBootstrap(editor().value, 'bar')).toEqual({
+      ...defaults, zoom: false, csvExport: false, selection: false
+    });
+
+    route('#/');
+    expect(getChartFeatures()).toEqual(defaults);
+    route('#/chart/bar');
+    expect(detailChart().zoomable).toBe(false);
+    document.querySelector<HTMLButtonElement>('#btn-reset-config')!.click();
+    expect(detailChart().zoomable).toBe(true);
+    expect(choice('csvExport').checked).toBe(true);
+    expect(choice('selection').checked).toBe(true);
+    expect(parseMarkupBootstrap(editor().value, 'bar')).toEqual(defaults);
+  }, 15_000);
 
   it('synchronizes palette changes across tabs and keeps OS appearance updates independent', () => {
     localStorage.setItem(paletteKey, 'neutral');

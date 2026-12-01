@@ -511,7 +511,8 @@ export function parseConfigObjectLiteral(
 export function generateWebComponentHtmlSnippet(
   entry: ChartCatalogEntry,
   config: ChartConfig<any>,
-  fallbackThemeMode: ThemeModePreference
+  fallbackThemeMode: ThemeModePreference,
+  bootstrap: string
 ): string {
   const themeMode = config.themeMode ?? fallbackThemeMode;
   const palette = config.palette ?? 'shadcn';
@@ -535,8 +536,7 @@ export function generateWebComponentHtmlSnippet(
     ``,
     `<!-- 2. Or configure everything via a single chart.config object -->`,
     `<script type="module">`,
-    `  import { registerModernCharts } from 'modern-charts';`,
-    `  registerModernCharts();`,
+    ...bootstrap.split('\n').map(line => line ? `  ${line}` : ''),
     ``,
     `  const chart = document.getElementById('my-${entry.id}-chart');`,
     `  chart.config = ${formatConfigAsJsObject(config)
