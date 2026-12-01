@@ -6,6 +6,8 @@ import {
   type MCGaugeChart
 } from '../src/index';
 import type { GaugeChartModel } from '../src/models/gauge.model';
+import { CHART_CATALOG, getAllAttributesForChart } from '../apps/studio/catalog';
+import { GAUGE_CHART_ENTRY } from '../apps/studio/catalog/charts/gauge';
 
 describe('Gauge Chart Enhancements (Issue #73)', () => {
   beforeAll(async () => {
@@ -196,5 +198,29 @@ describe('Gauge Chart Enhancements (Issue #73)', () => {
     gauge.setAttribute('data', '{"value":0}');
     expect(gauge.chartState).toBe('ready');
     expect(root.querySelector('[data-label-id="gauge-value-label"]')?.textContent).toBe('0');
+  });
+
+  it('keeps Studio catalog defaultLayers in sync with all chart components and enables legends on Gauge', () => {
+    for (const entry of CHART_CATALOG) {
+      const el = document.createElement(entry.tagName) as MCGaugeChart;
+      expect(entry.defaultLayers, `${entry.tagName} catalog defaultLayers should match component`).toEqual(
+        el.defaultLayers
+      );
+    }
+
+    const gaugeAttrs = getAllAttributesForChart(GAUGE_CHART_ENTRY);
+    expect(gaugeAttrs.some((a) => a.configPath === 'legend.enabled')).toBe(true);
+    expect(gaugeAttrs.some((a) => a.configPath === 'legend.position')).toBe(true);
+
+    const gauge = document.createElement('mc-gauge-chart') as MCGaugeChart;
+    gauge.config = {
+      ...GAUGE_CHART_ENTRY.createDefaultConfig('dark'),
+      width: 480,
+      height: 360,
+      animate: false
+    };
+    document.body.append(gauge);
+    expect(gauge.shadowRoot?.querySelector('.mc-legend')).not.toBeNull();
+    expect(gauge.shadowRoot?.querySelector('.mc-legend-item[data-legend-id="gauge-value"]')).not.toBeNull();
   });
 });

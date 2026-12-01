@@ -1255,7 +1255,7 @@ interface HierarchyNode {
 - **Tag**: `<mc-gauge-chart>`
 - **Subpath Import**: `import 'modern-charts/gauge';`
 - **Class / Item Exports**: `MCGaugeChart`, `MCArcItem`, `computeGaugeChartModel`, `registerGaugeChart`
-- **Default Layers**: `['track', 'bands', 'valueArc', 'ticks', 'needle', 'center']`
+- **Default Layers**: `['track', 'bands', 'valueArc', 'ticks', 'needle', 'center', 'legends']`
 - **Supports Markers/Thresholds**: Uses `bands` (`GaugeBand[]`) on `GaugeDatum`
 - **Supports Cartesian Scales**: No (radial 270° arc scale)
 
