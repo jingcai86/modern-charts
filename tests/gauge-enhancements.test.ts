@@ -8,6 +8,8 @@ import {
 import type { GaugeChartModel } from '../src/models/gauge.model';
 import { CHART_CATALOG, getAllAttributesForChart } from '../apps/studio/catalog';
 import { GAUGE_CHART_ENTRY } from '../apps/studio/catalog/charts/gauge';
+import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
+import { resetChartConfig } from '../apps/studio/state/config-store';
 
 describe('Gauge Chart Enhancements (Issue #73)', () => {
   beforeAll(async () => {
@@ -222,5 +224,49 @@ describe('Gauge Chart Enhancements (Issue #73)', () => {
     document.body.append(gauge);
     expect(gauge.shadowRoot?.querySelector('.mc-legend')).not.toBeNull();
     expect(gauge.shadowRoot?.querySelector('.mc-legend-item[data-legend-id="gauge-value"]')).not.toBeNull();
+  });
+
+  it('keeps Legend (legend.enabled) and Active Layers (legends) checkboxes in two-way sync on the Gauge detail page', () => {
+    resetChartConfig(GAUGE_CHART_ENTRY);
+    const host = document.createElement('div');
+    document.body.append(host);
+    const chart = renderChartDetailPage(host, GAUGE_CHART_ENTRY);
+
+    const legendEnabledInput = Array.from(
+      host.querySelectorAll<HTMLInputElement>('.attr-row input[type="checkbox"]')
+    ).find((input) => input.closest('.attr-row')?.textContent?.includes('legend.enabled'))!;
+    const layerLegendsInput = host.querySelector<HTMLInputElement>(
+      '.layer-picker input[type="checkbox"][value="legends"]'
+    )!;
+
+    expect(legendEnabledInput).toBeTruthy();
+    expect(layerLegendsInput).toBeTruthy();
+    expect(legendEnabledInput.checked).toBe(true);
+    expect(layerLegendsInput.checked).toBe(true);
+    expect(chart.shadowRoot?.querySelector('.mc-legend')).not.toBeNull();
+
+    // Unchecking legend.enabled in Section 2 hides the legend AND unchecks legends in Section 3
+    legendEnabledInput.checked = false;
+    legendEnabledInput.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(layerLegendsInput.checked).toBe(false);
+    expect(chart.shadowRoot?.querySelector('.mc-legend')).toBeNull();
+
+    // Re-checking legends in Section 3 shows the legend AND re-checks legend.enabled in Section 2
+    layerLegendsInput.checked = true;
+    layerLegendsInput.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(legendEnabledInput.checked).toBe(true);
+    expect(chart.shadowRoot?.querySelector('.mc-legend')).not.toBeNull();
+
+    // Unchecking legends in Section 3 hides the legend AND unchecks legend.enabled in Section 2
+    layerLegendsInput.checked = false;
+    layerLegendsInput.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(legendEnabledInput.checked).toBe(false);
+    expect(chart.shadowRoot?.querySelector('.mc-legend')).toBeNull();
+
+    // Re-checking legend.enabled in Section 2 shows the legend AND re-checks legends in Section 3
+    legendEnabledInput.checked = true;
+    legendEnabledInput.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(layerLegendsInput.checked).toBe(true);
+    expect(chart.shadowRoot?.querySelector('.mc-legend')).not.toBeNull();
   });
 });

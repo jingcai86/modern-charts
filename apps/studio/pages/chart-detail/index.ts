@@ -458,7 +458,21 @@ export function renderChartDetailPage(
     config,
     vState,
     allAttributes,
-    onConfigChanged: () => applyConfigUpdate(config, 'controls'),
+    onConfigChanged: () => {
+      if (Array.isArray(config.layers) && defaultLayers.includes('legends')) {
+        const legendDisabled =
+          config.legend === false ||
+          (typeof config.legend === 'object' && config.legend?.enabled === false);
+        const legendExplicitlyEnabled =
+          typeof config.legend === 'object' && config.legend?.enabled === true;
+        if (legendDisabled && config.layers.includes('legends')) {
+          config.layers = config.layers.filter((layer) => layer !== 'legends');
+        } else if (legendExplicitlyEnabled && !config.layers.includes('legends')) {
+          config.layers = [...config.layers, 'legends'];
+        }
+      }
+      applyConfigUpdate(config, 'controls');
+    },
     onResetDefault: resetDefaultConfig,
     onRandomize: () => {
       const baseData = stashedData !== undefined ? stashedData : config.data;
@@ -556,7 +570,25 @@ export function renderChartDetailPage(
     onLayersChanged: (layers) => {
       activeStream = undefined;
       config.layers = layers;
+      if (defaultLayers.includes('legends')) {
+        const includesLegends = layers.includes('legends');
+        if (includesLegends) {
+          if (config.legend === false) {
+            config.legend = { enabled: true };
+          } else if (typeof config.legend === 'object' && config.legend !== null && config.legend.enabled === false) {
+            config.legend = { ...config.legend, enabled: true };
+          } else if (entry.id === 'gauge' && config.legend === undefined) {
+            config.legend = { enabled: true };
+          }
+        } else {
+          config.legend =
+            typeof config.legend === 'object' && config.legend !== null
+              ? { ...config.legend, enabled: false }
+              : { enabled: false };
+        }
+      }
       applyConfigUpdate(config, 'controls');
+      attrPanel.syncAllControls();
     },
     onFeaturesChanged: (nextFeatures) => {
       updateFeatures(nextFeatures);
