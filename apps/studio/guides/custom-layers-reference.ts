@@ -155,7 +155,7 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
     </div>
     <ul class="layers-note-list">
       <li><strong>Shared keys:</strong> Cartesian <code>grid</code> yields <code>CartesianGridLineItem</code>, Cartesian <code>axes</code> yields <code>CartesianAxisTickItem</code>, <code>markers</code> yields <code>ResolvedMarker</code>, and standard <code>legends</code> yields <code>LegendItem</code>.</li>
-      <li><strong>Starred keys (<code>*</code>):</strong> On Bar, <code>outerLabels</code> is an optional built-in renderer you can include explicitly in <code>layers</code> (otherwise outer labels render inside <code>labels</code>). On charts whose defaults omit <code>markers</code>, configuring <code>config.markers</code> auto-inserts <code>markers</code> as a built-in layer so <code>layerExtensions.markers</code> runs automatically.</li>
+      <li><strong>Starred keys (<code>*</code>):</strong> On Bar, <code>outerLabels</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On charts whose defaults omit <code>markers</code>, configuring <code>config.markers</code> auto-inserts <code>markers</code> as a built-in layer so <code>layerExtensions.markers</code> runs automatically.</li>
       <li><strong>Radar polygons key:</strong> Radar’s polygon layer key is <code>layers</code> (not <code>polygons</code>), matching Nivo’s naming convention.</li>
     </ul>
   `;

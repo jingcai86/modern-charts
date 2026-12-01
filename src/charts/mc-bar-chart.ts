@@ -314,6 +314,14 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
     string,
     (ctx: ChartRenderContext<BarDatum[]>) => void
   > {
+    const hasExplicitLayers = Boolean(
+      this._customLayers ||
+      this._config.layers ||
+      this.hasAttribute('layers') ||
+      Array.from(this.children).some(
+        (el) => el.tagName.toLowerCase() === 'mc-chart-layer'
+      )
+    );
     const hasExplicitOuterLayer = this.layers.some((l) => l === 'outerLabels');
     return {
       grid: (ctx) =>
@@ -337,7 +345,8 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
       },
       labels: (ctx) =>
         renderBarLabelsLayer(ctx.state.model as BarChartModel, ctx, {
-          includeOuterLabels: !hasExplicitOuterLayer
+          includeOuterLabels: !hasExplicitLayers,
+          avoidOuterLabelCollision: !hasExplicitLayers || hasExplicitOuterLayer
         }),
       outerLabels: (ctx) =>
         renderBarOuterLabelsLayer(ctx.state.model as BarChartModel, ctx),

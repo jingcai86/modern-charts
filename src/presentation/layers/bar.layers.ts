@@ -406,9 +406,10 @@ export function renderBarOuterLabelsLayer(
 export function renderBarLabelsLayer(
   model: BarChartModel,
   ctx: ChartRenderContext<BarDatum[]>,
-  options: { includeOuterLabels?: boolean } = {}
+  options: { includeOuterLabels?: boolean; avoidOuterLabelCollision?: boolean } = {}
 ): void {
   const includeOuter = options.includeOuterLabels ?? true;
+  const avoidOuterCollision = options.avoidOuterLabelCollision ?? includeOuter;
 
   if (model.enableLabels) {
     model.bars.forEach((b, idx) => {
@@ -421,9 +422,9 @@ export function renderBarLabelsLayer(
       const fitsInside =
         b.height >= measured.boxHeight + 6 && b.width >= measured.boxWidth + 6;
 
-      // When outer labels are simultaneously enabled, keep inner labels strictly
+      // When outer labels are simultaneously visible, keep inner labels strictly
       // inside fitting bars so tiny bars do not collide with the outer label above/below.
-      if (model.outerLabels.enabled && !fitsInside) {
+      if (avoidOuterCollision && model.outerLabels.enabled && !fitsInside) {
         return;
       }
 

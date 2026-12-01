@@ -785,21 +785,47 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
   });
 
   it('includes starred optional layers in Active Layers dropdown (unchecked by default on Bar and non-marker charts)', () => {
-    // Bar: outerLabels* appears after labels and defaults to unchecked (false)
+    // Bar: outerLabels* appears after labels; unchecked when outerLabels is disabled, checked when enabled
     let barNext: any[] = [];
     const barPicker = createLayerPicker(
       ['grid', 'axes', 'bars', 'markers', 'labels', 'legends'],
       (layers) => { barNext = layers; },
       'bar'
     );
-    barPicker.sync(undefined, false);
+    barPicker.sync(undefined, { hasOuterLabels: false });
     const barLabels = Array.from(barPicker.element.querySelectorAll('label code')).map((el) => el.textContent);
     expect(barLabels).toEqual(['grid', 'axes', 'bars', 'markers', 'labels', 'outerLabels*', 'legends']);
     const outerCheckbox = barPicker.element.querySelector<HTMLInputElement>('input[value="outerLabels"]')!;
     expect(outerCheckbox.checked).toBe(false);
-    outerCheckbox.checked = true;
+    barPicker.sync(undefined, { hasOuterLabels: true });
+    expect(outerCheckbox.checked).toBe(true);
+    outerCheckbox.checked = false;
     outerCheckbox.dispatchEvent(new Event('change'));
-    expect(barNext).toEqual(['grid', 'axes', 'bars', 'markers', 'labels', 'outerLabels', 'legends']);
+    expect(barNext).toEqual(['grid', 'axes', 'bars', 'markers', 'labels', 'legends']);
+
+    // Verify MCBarChart actually hides outer labels when explicit config.layers omits 'outerLabels'
+    const barChart = mountBar({
+      animate: false,
+      outerLabels: { enabled: true },
+      layers: ['grid', 'axes', 'bars', 'markers', 'labels', 'legends']
+    });
+    expect(barChart.shadowRoot!.querySelectorAll('.mc-label--bar-outer').length).toBe(0);
+    barChart.layers = ['grid', 'axes', 'bars', 'markers', 'labels', 'outerLabels', 'legends'];
+    expect(barChart.shadowRoot!.querySelectorAll('.mc-label--bar-outer').length).toBe(4);
+    const barData = barChart.config.data;
+    barChart.setConfig({
+      data: barData,
+      animate: false,
+      outerLabels: { enabled: true },
+      layers: ['grid', 'axes', 'bars', 'markers', 'labels', 'legends']
+    });
+    expect(barChart.shadowRoot!.querySelectorAll('.mc-label--bar-outer').length).toBe(0);
+    barChart.setConfig({
+      data: barData,
+      animate: false,
+      outerLabels: { enabled: true }
+    });
+    expect(barChart.shadowRoot!.querySelectorAll('.mc-label--bar-outer').length).toBe(4);
 
     // Pie (and other charts omitting markers): markers* defaults to unchecked, checks when markers are configured
     let pieNext: any[] = [];

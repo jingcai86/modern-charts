@@ -19,7 +19,7 @@ function buildLayerChoices(
     choices.splice(insertAt, 0, {
       value: 'outerLabels',
       display: 'outerLabels*',
-      title: 'Optional built-in layer (off by default; otherwise outer labels render inside labels)'
+      title: 'Optional built-in layer (rendered inside labels when config.layers is omitted; hidden when omitted from explicit config.layers)'
     });
   }
 
@@ -44,10 +44,15 @@ function buildLayerChoices(
 
 function resolveImplicitLayers(
   defaultLayers: readonly string[],
-  hasMarkers: boolean
+  options: { chartId?: string; hasMarkers?: boolean; hasOuterLabels?: boolean }
 ): string[] {
   const next = [...defaultLayers];
-  if (hasMarkers && !next.includes('markers')) {
+  if (options.chartId === 'bar' && options.hasOuterLabels && !next.includes('outerLabels')) {
+    const labelsIdx = next.indexOf('labels');
+    if (labelsIdx >= 0) next.splice(labelsIdx + 1, 0, 'outerLabels');
+    else next.push('outerLabels');
+  }
+  if (options.hasMarkers && !next.includes('markers')) {
     const insertIdx = next.findIndex((l) => l === 'labels' || l === 'legends');
     if (insertIdx >= 0) next.splice(insertIdx, 0, 'markers');
     else next.push('markers');
@@ -98,8 +103,14 @@ export function createLayerPicker(
 
   return {
     ...picker,
-    sync(layers?: readonly LayerInput<any>[], hasMarkers = false) {
-      const next = layers ?? resolveImplicitLayers(defaultLayers, hasMarkers);
+    sync(
+      layers?: readonly LayerInput<any>[],
+      options: { hasMarkers?: boolean; hasOuterLabels?: boolean } | boolean = {}
+    ) {
+      const normalized =
+        typeof options === 'boolean' ? { hasMarkers: options } : options;
+      const next =
+        layers ?? resolveImplicitLayers(defaultLayers, { chartId, ...normalized });
       if (next !== selectedLayers) {
         selectedLayers = next;
         layerOrder = [...next];

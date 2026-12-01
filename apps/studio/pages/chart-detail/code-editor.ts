@@ -49,6 +49,10 @@ function validateColorRamp(compile: GuideCallbackCompiler): GuideCallbackCompile
   };
 }
 
+function hasOuterLabelsEnabled(cfg: ChartConfig<any>): boolean {
+  return cfg.outerLabels === true || (typeof cfg.outerLabels === 'object' && cfg.outerLabels?.enabled === true);
+}
+
 /**
  * Renders the two-way Web Component HTML Markup and `chart.config` editor.
  */
@@ -168,7 +172,10 @@ export function createCodeEditorPanel(opts: {
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
-    layerPicker.sync(nextCfg.layers, Boolean(nextCfg.markers?.length));
+    layerPicker.sync(nextCfg.layers, {
+      hasMarkers: Boolean(nextCfg.markers?.length),
+      hasOuterLabels: hasOuterLabelsEnabled(nextCfg)
+    });
     featurePicker.sync(feature => features[feature]);
     clearConfigError();
   };
@@ -254,7 +261,10 @@ export function createCodeEditorPanel(opts: {
       return;
     }
     lastSyncedTagAttrs = currentTagAttrs;
-    layerPicker.sync(nextCfg.layers, Boolean(nextCfg.markers?.length));
+    layerPicker.sync(nextCfg.layers, {
+      hasMarkers: Boolean(nextCfg.markers?.length),
+      hasOuterLabels: hasOuterLabelsEnabled(nextCfg)
+    });
     if (nextFeatures) {
       features = nextFeatures;
       featurePicker.sync(feature => features[feature]);

@@ -341,8 +341,7 @@ export function renderChartDetailPage(
       wireChartEvents(chartEl);
     } else {
       // An explicit empty array hides every layer. An omitted list restores the defaults.
-      const restoreLayers = nextCfg.layers === undefined && chartEl.config.layers !== undefined;
-      chartEl.setConfig(restoreLayers ? { ...nextCfg, layers: defaultLayers } : nextCfg);
+      chartEl.setConfig(nextCfg);
     }
 
     if (source !== 'html-editor') {

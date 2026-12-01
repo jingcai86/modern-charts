@@ -516,12 +516,18 @@ export abstract class MCBaseChart<
   }
 
   public setConfig(nextConfig: ChartConfig<TData, TLayers>): void {
+    const prevConfigLayers = this._config.layers;
     this._config = nextConfig ? { ...nextConfig } : {};
     if (this._config.data !== undefined) {
       this._data = this._config.data;
     }
     if (this._config.layers !== undefined) {
       this._customLayers = this._config.layers;
+    } else if (
+      prevConfigLayers !== undefined &&
+      this._customLayers === prevConfigLayers
+    ) {
+      this._customLayers = null;
     }
     if (this._config.markers !== undefined) {
       this._customMarkers = this._config.markers;
