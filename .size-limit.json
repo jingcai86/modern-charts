@@ -2,13 +2,13 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "163 kB"
+    "limit": "167 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "190 kB"
+    "limit": "194 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",
@@ -57,13 +57,13 @@
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
     "path": "dist/heatmap.js",
-    "limit": "114 kB"
+    "limit": "118 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [gzip]",
     "path": "dist/heatmap.js",
     "gzip": true,
-    "limit": "131 kB"
+    "limit": "136 kB"
   },
   {
     "name": "Standalone Radar chart (modern-charts/radar) [brotli]",
@@ -79,13 +79,13 @@
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [brotli]",
     "path": "dist/sunburst.js",
-    "limit": "108 kB"
+    "limit": "119 kB"
   },
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [gzip]",
     "path": "dist/sunburst.js",
     "gzip": true,
-    "limit": "124 kB"
+    "limit": "137 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",
@@ -101,24 +101,24 @@
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [brotli]",
     "path": "dist/scatter.js",
-    "limit": "112 kB"
+    "limit": "116 kB"
   },
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "129 kB"
+    "limit": "133 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
     "path": "dist/treemap.js",
-    "limit": "113 kB"
+    "limit": "115 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
     "path": "dist/treemap.js",
     "gzip": true,
-    "limit": "130 kB"
+    "limit": "133 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
@@ -134,12 +134,12 @@
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [brotli]",
     "path": "dist/webgl.js",
-    "limit": "10 kB"
+    "limit": "12 kB"
   },
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [gzip]",
     "path": "dist/webgl.js",
     "gzip": true,
-    "limit": "12 kB"
+    "limit": "14 kB"
   }
 ]

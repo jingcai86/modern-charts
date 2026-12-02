@@ -16,15 +16,27 @@ import type {
   ComputedScatterNodeModel,
   ScatterChartModel
 } from '../models/scatter.model';
+import type { SunburstChartModel } from '../models/sunburst.model';
 import type {
   ComputedTreemapLeafModel,
   ComputedTreemapParentModel,
   TreemapChartModel
 } from '../models/treemap.model';
 import type {
+  SunburstWebGLCallbacks,
   WebGLChartSurface,
   WebGLViewportTransform
 } from './webgl-renderer.types';
+import {
+  createSunburstProgram,
+  destroySunburstProgram,
+  drawSunburstInstances,
+  mountSunburstInteraction,
+  packSunburstInstances,
+  uploadSunburstBuffers,
+  uploadSunburstFillColors,
+  type SunburstProgramHandles
+} from './webgl-sunburst';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -849,9 +861,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #gl: WebGL2RenderingContext | null = null;
   #scatter: ScatterProgramHandles | null = null;
   #heatmap: HeatmapProgramHandles | null = null;
+  #sunburst: SunburstProgramHandles | null = null;
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
-  #lastMode: 'scatter' | 'heatmap' | 'treemap' | null = null;
+  #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'sunburst' | null = null;
   #lastCount = 0;
   #lastClip = false;
   #lastBlendMode = 'normal';
@@ -893,6 +906,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#contextLost = true;
       this.#scatter = null;
       this.#heatmap = null;
+      this.#sunburst = null;
     };
 
     this.#onContextRestored = () => {
@@ -1033,6 +1047,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#drawScatterActive();
     } else if (this.#lastMode === 'heatmap' || this.#lastMode === 'treemap') {
       this.#drawHeatmapActive();
+    } else if (this.#lastMode === 'sunburst') {
+      this.#drawSunburstActive();
     }
   }
 
@@ -1245,6 +1261,47 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     return true;
   }
 
+  renderSunburstLayer(
+    model: SunburstChartModel,
+    ctx: ChartRenderContext<HierarchyNode>,
+    callbacks?: SunburstWebGLCallbacks
+  ): boolean {
+    if (!this.isAvailable) return false;
+    const gl = this.#gl!;
+    const handles = this.#ensureSunburstProgram(gl);
+    if (!handles) return false;
+
+    const count = model.arcs.length;
+    ctx.layerGroup.replaceChildren();
+
+    this.#lastMode = 'sunburst';
+    this.#lastCount = count;
+    this.#lastClip = false;
+    this.#lastBlendMode = 'normal';
+
+    if (count === 0) {
+      this.#clear();
+      return true;
+    }
+
+    const packed = packSunburstInstances(model, ctx, resolveNormalizedRgba);
+    uploadSunburstBuffers(gl, handles, packed);
+
+    this.#drawSunburstActive();
+    mountSunburstInteraction(model, ctx, {
+      resolvePlotCoords,
+      resolveHighlightAnchor,
+      baseFillColors: packed.fillColors,
+      onFocusFillUpdate: (nextFillColors) => {
+        if (!this.isAvailable || !this.#gl || !this.#sunburst) return;
+        uploadSunburstFillColors(this.#gl, this.#sunburst, nextFillColors);
+        this.#drawSunburstActive();
+      },
+      callbacks
+    });
+    return true;
+  }
+
   destroy(): void {
     if (this.#destroyed) return;
     this.#destroyed = true;
@@ -1273,10 +1330,14 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteVertexArray(this.#heatmap.vao);
         gl.deleteProgram(this.#heatmap.program);
       }
+      if (this.#sunburst) {
+        destroySunburstProgram(gl, this.#sunburst);
+      }
     }
 
     this.#scatter = null;
     this.#heatmap = null;
+    this.#sunburst = null;
     this.#gl = null;
     this.#canvas.remove();
   }
@@ -1675,6 +1736,26 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(h.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastCount);
     gl.bindVertexArray(null);
+  }
+
+  #drawSunburstActive(): void {
+    const gl = this.#gl;
+    const h = this.#sunburst;
+    if (!gl || !h || !this.isAvailable) return;
+    gl.disable(gl.DEPTH_TEST);
+    this.#applyBlendMode(gl, 'normal');
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    drawSunburstInstances(gl, h, this.#dims, this.#transform, this.#lastCount);
+  }
+
+  #ensureSunburstProgram(gl: WebGL2RenderingContext): SunburstProgramHandles | null {
+    this.#sunburst ??= createSunburstProgram(
+      gl,
+      linkProgram,
+      bindInstancedFloatAttr
+    );
+    return this.#sunburst;
   }
 
   #ensureScatterProgram(gl: WebGL2RenderingContext): ScatterProgramHandles | null {
