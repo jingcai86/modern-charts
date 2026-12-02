@@ -29,7 +29,8 @@ import {
   installRendererHarness,
   readRenderedHeatmapCells,
   readRenderedScatterNodes,
-  readRenderedTreemapTiles
+  readRenderedTreemapTiles,
+  readRenderedSunburstArcs
 } from './helpers/renderer-harness';
 
 beforeAll(async () => {
@@ -403,7 +404,7 @@ describe('Unified chart events', () => {
   });
 
   it.each(RENDERER_MODES)(
-    'emits matching unified item and empty-canvas events on scatter, heatmap, and treemap in %s mode',
+    'emits matching unified item and empty-canvas events on scatter, heatmap, treemap, and sunburst in %s mode',
     (renderer) => {
       const harness = installRendererHarness(renderer);
       try {
@@ -510,6 +511,33 @@ describe('Unified chart events', () => {
           `enter:${firstTile.name}`,
           `leave:${firstTile.name}`
         ]);
+
+        const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+        document.body.appendChild(sunburst);
+        sunburst.config = {
+          data: SAMPLE_SUNBURST_DATA,
+          width: 480,
+          height: 360,
+          renderer,
+          interactiveDrilldown: false
+        };
+
+        const sunburstHits: ChartEventPayload[] = [];
+        sunburst.on('click', (ev) => sunburstHits.push(ev));
+        const sunburstArcs = readRenderedSunburstArcs(sunburst, harness);
+        const firstArc = sunburstArcs[0];
+        dispatchPlotPointerEvent(
+          sunburst,
+          renderer,
+          'click',
+          firstArc.cx + firstArc.centroid[0],
+          firstArc.cy + firstArc.centroid[1],
+          sunburst.shadowRoot?.querySelector('.mc-sunburst-arc')
+        );
+        expect(sunburstHits[0].target).toBe('sunburstArc');
+        expect(sunburstHits[0].category).toBe('item');
+        expect(sunburstHits[0].data.name).toBe(firstArc.name);
+        expect(sunburstHits[0].data.depth).toBe(firstArc.depth);
       } finally {
         harness.restore();
       }

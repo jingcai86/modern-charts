@@ -13,6 +13,7 @@ import {
 import { renderSunburstArcItem } from '../items/arc.item';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MAX_WEBGL_SVG_LABELS = 500;
 const displayed = new WeakMap<SVGGElement, SunburstArcGeometry>();
 const moving = new WeakMap<ComputedSunburstArcModel, { frame: SunburstArcGeometry; motion: ItemMotion }>();
 
@@ -50,6 +51,19 @@ export function renderSunburstArcsLayer(
   ctx: ChartRenderContext<HierarchyNode>,
   onDrilldown?: (pathNames: string[]) => void
 ): void {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return;
+  }
+  if (
+    ctx.renderer === 'webgl' &&
+    ctx.webgl?.renderSunburstLayer?.(model, ctx, { onDrilldown })
+  ) {
+    return;
+  }
+
+  ctx.layerGroup.querySelector('.mc-sunburst-webgl-hit')?.remove();
+  ctx.layerGroup.querySelector('.mc-sunburst-webgl-highlight')?.remove();
   const center = `translate(${model.cx}, ${model.cy})`;
   const withoutEntrance = {
     ...ctx,
@@ -92,16 +106,21 @@ export function renderSunburstLabelsLayer(
   if (!model.enableLabels) return;
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
+  g.setAttribute('pointer-events', 'none');
   const minAngle = model.minArcAngleForLabel ?? 8;
   const isTangential = model.labelOrientation === 'tangential';
+  const isWebGL = ctx.renderer === 'webgl';
+  let renderedLabels = 0;
 
-  model.arcs.forEach((arc, idx) => {
+  for (let idx = 0; idx < model.arcs.length; idx++) {
+    if (isWebGL && renderedLabels >= MAX_WEBGL_SVG_LABELS) break;
+    const arc = model.arcs[idx];
     if (
       (arc.sweepAngleDeg ?? 360) < minAngle ||
       arc.arcLength < 24 ||
       arc.ringThickness < 16
     ) {
-      return;
+      continue;
     }
     const label = ctx.renderLabel(g, {
       id: `sunburst-label-${idx}`,
@@ -129,9 +148,10 @@ export function renderSunburstLabelsLayer(
         percentage: Math.round(arc.percentage)
       }
     });
+    if (label) renderedLabels++;
     recordLayerItem(ctx, arc, label, g);
     const transition = moving.get(arc);
-    if (!label || !transition) return;
+    if (!label || !transition) continue;
     const transform = label.getAttribute('transform') ?? '';
     transition.motion(() => {
       const [x, y] = sunburstArcCentroid(transition.frame);
@@ -142,7 +162,7 @@ export function renderSunburstLabelsLayer(
       label.setAttribute('transform', transform);
       label.style.visibility = '';
     });
-  });
+  }
 
   ctx.layerGroup.appendChild(g);
 }
@@ -165,6 +185,7 @@ export function renderSunburstCenterLayer(
   );
   circle.setAttribute('stroke', ctx.theme.axisColor);
   circle.setAttribute('stroke-width', '1.5');
+  circle.setAttribute('pointer-events', 'auto');
 
   if (ctx.isInteractive !== false && model.isDrilledDown && onDrillUp) {
     circle.style.cursor = 'pointer';
@@ -203,6 +224,9 @@ export function renderSunburstCenterLayer(
       total: model.total
     }
   });
+  if (centerLabel && model.isDrilledDown) {
+    centerLabel.setAttribute('pointer-events', 'none');
+  }
 
   ctx.layerGroup.appendChild(g);
   recordLayerItem(
