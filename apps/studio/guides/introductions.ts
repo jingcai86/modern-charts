@@ -33,6 +33,8 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
     'Enable zoom when registering a chart, then try zooming and panning across all ten chart types. Replace the toolbar icons with your own SVG or images and add an action alongside the built-in controls. The examples show how to lock zoom while keeping the current view and reset the viewport when zoom is enabled.',
   'csv-export':
     'Enable CSV export at registration and inspect what each chart type produces from its data. Start with the built-in CSV output, then choose columns, rename headers, format values, and set a filename. The live examples also show how to supply a serializer or export handler for an application-specific download.',
+  'image-export':
+    'Opt in to lazy-loaded chart image export (default false, 0 B when unused) to save any chart as standalone SVG, Retina PNG, JPEG, or WebP. Preview both SVG charts and WebGL2-composited charts live with configurable DPR scaling, backgrounds, custom handlers, and CORS guidance.',
   'selection':
     'Turn on item selection at registration and try single-select and multi-select with a mouse or keyboard. Compare what a selection represents across chart types, from a bar to a heatmap cell. Use selection-change events and selected IDs to keep the chart’s highlights in sync with the rest of your application.',
   'bootstrapping':

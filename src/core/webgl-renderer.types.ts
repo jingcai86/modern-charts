@@ -65,6 +65,8 @@ export interface WebGLChartSurface {
   setTransform(transform: WebGLViewportTransform): void;
   setBrushRect?(rect: WebGLBrushRect | null): void;
   setHighlightState?(state: WebGLHighlightState | null): void;
+  /** Synchronously redraws the active WebGL2 layer (used before canvas image export). */
+  redraw?(): void;
   renderScatterLayer(
     model: ScatterChartModel,
     ctx: ChartRenderContext<any>

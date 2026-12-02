@@ -187,6 +187,7 @@ export function renderWebGLGuide(
     <p class="guide-prose">
       The WebGL2 shader engine (~6.8 kB brotli / ~7.7 kB gzip, zero external dependencies) is <strong>lazy-loaded per chart on demand</strong>—pages that stay in SVG
       never download the WebGL chunk, and environments without WebGL2 (SSR, restricted GPUs, context loss) fall back to SVG automatically.
+      For PNG/SVG snapshots that composite WebGL2 marks beneath SVG chrome, see <a href="#/guide/image-export">🖼️ Chart Image Export</a>.
     </p>
   `;
 

@@ -6,6 +6,7 @@ export type BootstrapFeatures = Required<ChartFeaturesConfig>;
 export const BOOTSTRAP_DEFAULTS: BootstrapFeatures = {
   zoom: false,
   csvExport: false,
+  imageExport: false,
   selection: false,
   chartState: true,
   tooltip: true,

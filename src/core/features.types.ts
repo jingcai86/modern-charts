@@ -10,6 +10,12 @@ export interface ChartFeaturesConfig {
    */
   csvExport?: boolean;
   /**
+   * Enables chart image export (`chart.exportSvg()`, `chart.exportPng()`, `chart.exportImage()`, `chart.toSvgString()`),
+   * including Shadow DOM CSS inlining and hybrid WebGL2 + SVG compositing.
+   * Defaults to `false` and is lazy-loaded only when enabled.
+   */
+  imageExport?: boolean;
+  /**
    * Enables interactive item selection (single-select and multi-select) across all chart types.
    * Defaults to `false` so standalone chart bundles do not download the selection engine unless enabled.
    */
@@ -38,6 +44,8 @@ export interface ChartBootstrapOptions {
   zoom?: boolean;
   /** Shorthand for `features.csvExport` (default `false`). */
   csvExport?: boolean;
+  /** Shorthand for `features.imageExport` (default `false`). */
+  imageExport?: boolean;
   /** Shorthand for `features.selection` (default `false`). */
   selection?: boolean;
   /** Shorthand for `features.chartState` (default `true`). */

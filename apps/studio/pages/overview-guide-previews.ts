@@ -147,6 +147,14 @@ export const GUIDE_PREVIEW_SVGS: Record<GuideId | 'ai-context', string> = {
       <rect x="142" y="24" width="54" height="48" rx="8" fill="#10b981" fill-opacity="0.16" stroke="#34d399" stroke-width="1.6"/>
       <path d="M169 36V56M161 48L169 56L177 48" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
+  'image-export': `
+    <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
+      <rect x="24" y="18" width="104" height="60" rx="8" fill="#6366f1" fill-opacity="0.14" stroke="#818cf8" stroke-width="1.5"/>
+      <circle cx="48" cy="36" r="6" fill="#38bdf8"/>
+      <path d="M36 66L60 44L78 58L94 42L116 66H36Z" fill="#818cf8" fill-opacity="0.45" stroke="#a5b4fc" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="142" y="24" width="54" height="48" rx="8" fill="#10b981" fill-opacity="0.16" stroke="#34d399" stroke-width="1.6"/>
+      <path d="M169 36V56M161 48L169 56L177 48" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
   selection: `
     <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
       <rect x="28" y="42" width="32" height="36" rx="6" fill="#6366f1" fill-opacity="0.28"/>

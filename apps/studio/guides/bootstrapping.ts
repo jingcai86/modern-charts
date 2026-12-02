@@ -58,13 +58,14 @@ const FEATURE_CHUNK_KB = {
   chartState: { downloadKb: 2.3, memoryKb: 9.0 },
   zoom: { downloadKb: 3.4, memoryKb: 10.2 },
   csvExport: { downloadKb: 3.1, memoryKb: 8.5 },
+  imageExport: { downloadKb: 3.9, memoryKb: 10.7 },
   selection: { downloadKb: 2.4, memoryKb: 7.0 },
   webgl: { downloadKb: 26.7, memoryKb: 108.5 }
 } as const;
 
 const FULL_WITH_ALL_FEATURES_KB = {
-  downloadKb: 189.0,
-  memoryKb: 667.4
+  downloadKb: 192.9,
+  memoryKb: 678.1
 } as const;
 
 const BOOTSTRAP_FEATURES: readonly BootstrapFeatureRow[] = [
@@ -87,6 +88,16 @@ const BOOTSTRAP_FEATURES: readonly BootstrapFeatureRow[] = [
     guideHref: '#/guide/csv-export',
     guideKey: 'csv-export',
     guideTitle: '📥 Customizable CSV Data Export'
+  },
+  {
+    label: 'Chart Image Export (SVG, PNG & WebGL2)',
+    optionKey: 'features.imageExport',
+    defaultValue: 'false',
+    description:
+      'Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing.',
+    guideHref: '#/guide/image-export',
+    guideKey: 'image-export',
+    guideTitle: '🖼️ Chart Image Export'
   },
   {
     label: 'Interactive Item Selection',
@@ -172,6 +183,13 @@ const CHUNK_FOOTPRINT_ROWS: readonly ChunkFootprintRow[] = [
     memoryKb: 8.5,
     defaultState: 'false',
     impact: '0 KB downloaded or parsed until features.csvExport is enabled; attaches RFC 4180 serialization on demand.'
+  },
+  {
+    chunk: 'image-export (features.imageExport)',
+    downloadKb: 3.9,
+    memoryKb: 10.7,
+    defaultState: 'false',
+    impact: '0 KB downloaded or parsed until features.imageExport is enabled; lazy-loads SVG serialization and WebGL2 + SVG raster compositing.'
   },
   {
     chunk: 'selection-engine (features.selection)',
@@ -560,6 +578,7 @@ function createBootstrapPlayground(
   const selectedFeatures = () => ({
     zoom: zoom.checked,
     csvExport: csvExport.checked,
+    imageExport: false,
     selection: selection.checked,
     chartState: chartState.checked,
     tooltip: tooltip.checked,

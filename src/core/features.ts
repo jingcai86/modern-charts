@@ -1,4 +1,5 @@
 import type {
+  ActiveChartRenderer,
   AriaItemDescriptor,
   ChartBootstrapOptions,
   ChartConfig,
@@ -6,8 +7,11 @@ import type {
   ChartEventTargetRegistration,
   ChartFeaturesConfig,
   ChartMargin,
+  ChartTheme,
   CsvExportOptions,
   CsvExportPayload,
+  ImageExportOptions,
+  ImageExportPayload,
   ResolvedSelectionConfig,
   SelectedChartItem,
   SelectionMode,
@@ -60,6 +64,34 @@ export interface CsvExporterImplementation {
   download: (csv: string, filename: string, mimeType?: string) => boolean;
 }
 
+export interface ImageExportHostAdapter<TData = any> {
+  readonly host: HTMLElement;
+  readonly shadowRoot: ShadowRoot | null;
+  readonly container: HTMLElement | null;
+  readonly svg: SVGSVGElement | null;
+  readonly webglCanvas: HTMLCanvasElement | null;
+  readonly activeRenderer: ActiveChartRenderer;
+  readonly chartType: string;
+  readonly title?: string;
+  readonly data: TData;
+  readonly dims: ChartDimensions;
+  readonly theme: ChartTheme;
+  readonly i18n?: ChartI18n;
+  readonly redrawWebGL?: () => void;
+}
+
+export interface ImageExporterImplementation {
+  serializeSvg: <TData = any>(
+    adapter: ImageExportHostAdapter<TData>,
+    options?: ImageExportOptions<TData>
+  ) => string;
+  exportChart: <TData = any>(
+    adapter: ImageExportHostAdapter<TData>,
+    options?: ImageExportOptions<TData>
+  ) => Promise<ImageExportPayload<TData>>;
+  download: (payload: ImageExportPayload<any>) => boolean;
+}
+
 export interface SelectableItemEntry {
   id: string;
   element: SVGElement;
@@ -110,6 +142,7 @@ export interface SelectionEngineImplementation {
 const activeFeatures: Required<ChartFeaturesConfig> = {
   zoom: false,
   csvExport: false,
+  imageExport: false,
   selection: false,
   chartState: true,
   tooltip: true,
@@ -118,6 +151,7 @@ const activeFeatures: Required<ChartFeaturesConfig> = {
 
 let zoomControllerFactory: ZoomControllerFactory | null = null;
 let csvExporterImpl: CsvExporterImplementation | null = null;
+let imageExporterImpl: ImageExporterImplementation | null = null;
 let selectionEngineImpl: SelectionEngineImplementation | null = null;
 let chartStateLoad: Promise<void> | undefined;
 let tooltipLoad: Promise<void> | undefined;
@@ -151,6 +185,15 @@ export function registerCsvExporter(impl: CsvExporterImplementation): void {
 export function getCsvExporter(): CsvExporterImplementation | null {
   if (!activeFeatures.csvExport || !csvExporterImpl) return null;
   return csvExporterImpl;
+}
+
+export function registerImageExporter(impl: ImageExporterImplementation): void {
+  imageExporterImpl = impl;
+}
+
+export function getImageExporter(): ImageExporterImplementation | null {
+  if (!activeFeatures.imageExport || !imageExporterImpl) return null;
+  return imageExporterImpl;
 }
 
 export function registerSelectionEngine(
@@ -195,6 +238,8 @@ function extractFeatureFlags(
   const zoom = nested.zoom ?? (options as ChartFeaturesConfig).zoom;
   const csvExport =
     nested.csvExport ?? (options as ChartFeaturesConfig).csvExport;
+  const imageExport =
+    nested.imageExport ?? (options as ChartFeaturesConfig).imageExport;
   const selection =
     nested.selection ?? (options as ChartFeaturesConfig).selection;
   const chartState = nested.chartState ?? asBootstrap.chartState;
@@ -203,6 +248,7 @@ function extractFeatureFlags(
   return {
     ...(zoom !== undefined ? { zoom: Boolean(zoom) } : {}),
     ...(csvExport !== undefined ? { csvExport: Boolean(csvExport) } : {}),
+    ...(imageExport !== undefined ? { imageExport: Boolean(imageExport) } : {}),
     ...(selection !== undefined ? { selection: Boolean(selection) } : {}),
     ...(chartState !== undefined ? { chartState: Boolean(chartState) } : {}),
     ...(tooltip !== undefined ? { tooltip: Boolean(tooltip) } : {}),
@@ -219,6 +265,7 @@ export function configureChartFeatures(
   for (const key of [
     'zoom',
     'csvExport',
+    'imageExport',
     'selection',
     'chartState',
     'tooltip',
@@ -238,6 +285,9 @@ export function configureChartFeatures(
   }
   if (activeFeatures.csvExport && !csvExporterImpl) {
     pendingLoads.push(import('./csv-export').then(notifyFeatureListeners));
+  }
+  if (activeFeatures.imageExport && !imageExporterImpl) {
+    pendingLoads.push(import('./image-export').then(notifyFeatureListeners));
   }
   if (activeFeatures.selection && !selectionEngineImpl) {
     pendingLoads.push(

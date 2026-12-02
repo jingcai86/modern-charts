@@ -1791,6 +1791,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#redrawActive(false);
   }
 
+  redraw(): void {
+    this.#redrawActive(true);
+  }
+
   #redrawActive(syncBox: boolean): void {
     if (!this.isAvailable || !this.#lastMode || this.#lastCount === 0) return;
     if (syncBox) this.#syncCanvasBox();

@@ -47,9 +47,11 @@ import { EventEngine } from './event-engine';
 import {
   createZoomController,
   getCsvExporter,
+  getImageExporter,
   getSelectionEngine,
   isChartFeatureEnabled,
   subscribeChartFeatures,
+  type ImageExportHostAdapter,
   type SelectableItemEntry,
   type SelectionHostAdapter,
   type ZoomViewControllerLike
@@ -93,6 +95,9 @@ import type {
   CustomLabelRenderer,
   FillMatchContext,
   FillRule,
+  ImageExportFormat,
+  ImageExportOptions,
+  ImageExportPayload,
   ItemAnimationSpec,
   LabelDescriptor,
   LabelOverflowConfig,
@@ -878,6 +883,112 @@ export abstract class MCBaseChart<
       this._config,
       this.resolveI18n()
     );
+  }
+
+  public toSvgString(options: ImageExportOptions<TData> = {}): string {
+    const exporter = getImageExporter();
+    if (!exporter) return '';
+    return exporter.serializeSvg<TData>(this.#createImageExportAdapter(), {
+      ...(this._config.imageExport ?? {}),
+      ...options,
+      format: 'svg'
+    });
+  }
+
+  public async exportImage(
+    options: ImageExportOptions<TData> = {}
+  ): Promise<ImageExportPayload<TData>> {
+    const exporter = getImageExporter();
+    const merged: ImageExportOptions<TData> = {
+      ...(this._config.imageExport ?? {}),
+      ...options
+    };
+    const format: ImageExportFormat = merged.format ?? 'png';
+    if (!exporter) {
+      const dims = this.resolveDimensions();
+      return {
+        format,
+        mimeType:
+          format === 'svg'
+            ? 'image/svg+xml;charset=utf-8'
+            : `image/${format}`,
+        filename: '',
+        chartType: this.chartType,
+        renderer: this.#activeRenderer,
+        width: dims.width,
+        height: dims.height,
+        scale: format === 'svg' ? 1 : (merged.scale ?? merged.dpr ?? 2),
+        svg: '',
+        blob: null,
+        dataUrl: '',
+        data: this._data as TData
+      };
+    }
+
+    const payload = await exporter.exportChart<TData>(
+      this.#createImageExportAdapter(),
+      merged
+    );
+    const notCanceled = this.dispatchEvent(
+      new CustomEvent<ImageExportPayload<TData>>('mc-image-export', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        detail: payload
+      })
+    );
+
+    const handler = merged.handler ?? merged.exportHandler ?? merged.onExport;
+    if (typeof handler === 'function') {
+      if (
+        (await handler(payload)) === true &&
+        merged.download === true &&
+        notCanceled
+      ) {
+        exporter.download(payload);
+      }
+    } else if (notCanceled && merged.download !== false) {
+      exporter.download(payload);
+    }
+    return payload;
+  }
+
+  public exportSvg(
+    options: Omit<ImageExportOptions<TData>, 'format'> = {}
+  ): Promise<ImageExportPayload<TData>> {
+    return this.exportImage({ ...options, format: 'svg' });
+  }
+
+  public exportPng(
+    options: Omit<ImageExportOptions<TData>, 'format'> = {}
+  ): Promise<ImageExportPayload<TData>> {
+    return this.exportImage({ ...options, format: 'png' });
+  }
+
+  #createImageExportAdapter(): ImageExportHostAdapter<TData> {
+    const container =
+      this.shadowRoot?.querySelector<HTMLElement>('.mc-chart-container') ??
+      null;
+    const svg =
+      this.shadowRoot?.querySelector<SVGSVGElement>('.mc-chart-svg') ?? null;
+    const webglCanvas =
+      this.shadowRoot?.querySelector<HTMLCanvasElement>('.mc-chart-webgl') ??
+      null;
+    return {
+      host: this,
+      shadowRoot: this.shadowRoot,
+      container,
+      svg,
+      webglCanvas,
+      activeRenderer: this.#activeRenderer,
+      chartType: this.chartType,
+      title: this._config.title,
+      data: this._data as TData,
+      dims: this.resolveDimensions(),
+      theme: this.resolveTheme(),
+      i18n: this.resolveI18n(),
+      redrawWebGL: () => this.#webglSurface?.redraw?.()
+    };
   }
 
   get zoomable(): boolean {
