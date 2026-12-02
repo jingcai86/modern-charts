@@ -4,6 +4,7 @@ import type {
   ChartRenderContext,
   ChartTheme,
   HeatmapRow,
+  HierarchyNode,
   ScatterSeries,
   ScatterSymbolType
 } from './types';
@@ -15,6 +16,11 @@ import type {
   ComputedScatterNodeModel,
   ScatterChartModel
 } from '../models/scatter.model';
+import type {
+  ComputedTreemapLeafModel,
+  ComputedTreemapParentModel,
+  TreemapChartModel
+} from '../models/treemap.model';
 import type {
   WebGLChartSurface,
   WebGLViewportTransform
@@ -598,6 +604,158 @@ function createHeatmapGridPicker(
   };
 }
 
+function buildTreemapTileEventReg(
+  leaf: ComputedTreemapLeafModel
+): ChartEventTargetRegistration {
+  return {
+    target: 'treemapTile',
+    category: 'item',
+    id: leaf.name,
+    data: {
+      id: leaf.name,
+      name: leaf.name,
+      category: leaf.category,
+      value: leaf.value,
+      index: leaf.index,
+      count: leaf.totalLeaves,
+      color: leaf.color,
+      bounds: { x: leaf.x0, y: leaf.y0, width: leaf.width, height: leaf.height }
+    }
+  };
+}
+
+function pointHitsBox(
+  x0: number,
+  y0: number,
+  width: number,
+  height: number,
+  lx: number,
+  ly: number
+): boolean {
+  return lx >= x0 && lx <= x0 + width && ly >= y0 && ly <= y0 + height;
+}
+
+function createTreemapTilePicker(
+  leaves: readonly ComputedTreemapLeafModel[],
+  innerWidth: number,
+  innerHeight: number
+): (lx: number, ly: number) => ComputedTreemapLeafModel | null {
+  const count = leaves.length;
+  if (count === 0) return () => null;
+
+  if (count <= 64) {
+    return (lx: number, ly: number): ComputedTreemapLeafModel | null => {
+      for (let i = count - 1; i >= 0; i--) {
+        const leaf = leaves[i];
+        if (pointHitsBox(leaf.x0, leaf.y0, leaf.width, leaf.height, lx, ly)) {
+          return leaf;
+        }
+      }
+      return null;
+    };
+  }
+
+  const cols = 24;
+  const rows = 24;
+  const cellW = Math.max(1, innerWidth / cols);
+  const cellH = Math.max(1, innerHeight / rows);
+  const buckets = new Array<number[] | undefined>(cols * rows);
+
+  for (let i = 0; i < count; i++) {
+    const leaf = leaves[i];
+    const xStart = Math.max(0, Math.min(cols - 1, Math.floor(leaf.x0 / cellW)));
+    const xEnd = Math.max(
+      0,
+      Math.min(cols - 1, Math.floor((leaf.x0 + leaf.width) / cellW))
+    );
+    const yStart = Math.max(0, Math.min(rows - 1, Math.floor(leaf.y0 / cellH)));
+    const yEnd = Math.max(
+      0,
+      Math.min(rows - 1, Math.floor((leaf.y0 + leaf.height) / cellH))
+    );
+    for (let gy = yStart; gy <= yEnd; gy++) {
+      const rowOffset = gy * cols;
+      for (let gx = xStart; gx <= xEnd; gx++) {
+        const idx = rowOffset + gx;
+        let bucket = buckets[idx];
+        if (!bucket) {
+          bucket = [];
+          buckets[idx] = bucket;
+        }
+        bucket.push(i);
+      }
+    }
+  }
+
+  return (lx: number, ly: number): ComputedTreemapLeafModel | null => {
+    const gx = Math.floor(lx / cellW);
+    const gy = Math.floor(ly / cellH);
+    if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return null;
+    const bucket = buckets[gy * cols + gx];
+    if (!bucket) return null;
+    for (let b = bucket.length - 1; b >= 0; b--) {
+      const leaf = leaves[bucket[b]];
+      if (pointHitsBox(leaf.x0, leaf.y0, leaf.width, leaf.height, lx, ly)) {
+        return leaf;
+      }
+    }
+    return null;
+  };
+}
+
+function findTreemapParentAt(
+  parents: readonly ComputedTreemapParentModel[],
+  lx: number,
+  ly: number
+): ComputedTreemapParentModel | null {
+  for (let i = parents.length - 1; i >= 0; i--) {
+    const parent = parents[i];
+    if (
+      parent.width > 2 &&
+      parent.height > 2 &&
+      pointHitsBox(parent.x0, parent.y0, parent.width, parent.height, lx, ly)
+    ) {
+      return parent;
+    }
+  }
+  return null;
+}
+
+function showTreemapTileTooltip(
+  leaf: ComputedTreemapLeafModel,
+  highlight: SVGElement,
+  e: MouseEvent,
+  ctx: ChartRenderContext<HierarchyNode>
+): void {
+  const fallbackAnchor = {
+    left: ctx.margin.left + leaf.x0,
+    top: ctx.margin.top + leaf.y0,
+    width: leaf.width,
+    height: leaf.height,
+    relative: true
+  };
+  ctx.showTooltip(
+    {
+      title: `${leaf.category} › ${leaf.name}`,
+      label: ctx.i18n.messages.value,
+      category: leaf.category,
+      value: leaf.value,
+      formattedValue: Number.isFinite(leaf.value)
+        ? ctx.i18n.formatNumber(leaf.value, { maximumFractionDigits: 20 })
+        : String(leaf.value),
+      color: leaf.color,
+      anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
+      datum: {
+        name: leaf.name,
+        category: leaf.category,
+        value: leaf.value
+      }
+    },
+    e.clientX,
+    e.clientY
+  );
+}
+
 interface ScatterProgramHandles {
   program: WebGLProgram;
   vao: WebGLVertexArrayObject;
@@ -693,7 +851,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #heatmap: HeatmapProgramHandles | null = null;
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
-  #lastMode: 'scatter' | 'heatmap' | null = null;
+  #lastMode: 'scatter' | 'heatmap' | 'treemap' | null = null;
   #lastCount = 0;
   #lastClip = false;
   #lastBlendMode = 'normal';
@@ -873,7 +1031,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#syncCanvasBox();
     if (this.#lastMode === 'scatter') {
       this.#drawScatterActive();
-    } else if (this.#lastMode === 'heatmap') {
+    } else if (this.#lastMode === 'heatmap' || this.#lastMode === 'treemap') {
       this.#drawHeatmapActive();
     }
   }
@@ -1017,6 +1175,73 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     this.#drawHeatmapActive();
     this.#mountHeatmapInteraction(model, ctx);
+    return true;
+  }
+
+  renderTreemapLayer(
+    model: TreemapChartModel,
+    ctx: ChartRenderContext<HierarchyNode>,
+    callbacks?: { onDrilldown?: (pathNames: string[]) => void }
+  ): boolean {
+    if (!this.isAvailable) return false;
+    const gl = this.#gl!;
+    const handles = this.#ensureHeatmapProgram(gl);
+    if (!handles) return false;
+
+    const leaves = model.leaves.filter(
+      (leaf) => leaf.width > 1 && leaf.height > 1
+    );
+    const count = leaves.length;
+
+    ctx.layerGroup.replaceChildren();
+    ctx.state.renderedLeaves = leaves;
+
+    this.#lastMode = 'treemap';
+    this.#lastCount = count;
+    this.#lastClip = false;
+    this.#lastBlendMode = 'normal';
+
+    if (count === 0) {
+      this.#clear();
+      return true;
+    }
+
+    const rects = new Float32Array(count * 4);
+    const fillColors = new Float32Array(count * 4);
+    const cornerAndShape = new Float32Array(count * 2);
+    const colorCache = new Map<string, NormalizedRgba>();
+
+    for (let i = 0; i < count; i++) {
+      const leaf = leaves[i];
+      const o4 = i * 4;
+      const o2 = i * 2;
+      rects[o4] = leaf.x0;
+      rects[o4 + 1] = leaf.y0;
+      rects[o4 + 2] = leaf.width;
+      rects[o4 + 3] = leaf.height;
+
+      const opacity = leaf.opacity ?? 1;
+      const col = resolveNormalizedRgba(leaf.color, colorCache, opacity);
+      fillColors[o4] = col[0];
+      fillColors[o4 + 1] = col[1];
+      fillColors[o4 + 2] = col[2];
+      fillColors[o4 + 3] = col[3];
+
+      cornerAndShape[o2] = leaf.rx;
+      cornerAndShape[o2 + 1] = 0;
+    }
+
+    gl.bindVertexArray(handles.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, handles.rectVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, rects, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, handles.fillVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, fillColors, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, handles.cornerShapeVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, cornerAndShape, gl.DYNAMIC_DRAW);
+    gl.bindVertexArray(null);
+
+    this.#drawHeatmapActive();
+    this.#mountTreemapInteraction(model, leaves, ctx, callbacks?.onDrilldown);
     return true;
   }
 
@@ -1287,6 +1512,114 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       hitRect.style.cursor = 'default';
       ctx.hideTooltip();
     });
+  }
+
+  #mountTreemapInteraction(
+    model: TreemapChartModel,
+    leaves: readonly ComputedTreemapLeafModel[],
+    ctx: ChartRenderContext<HierarchyNode>,
+    onDrilldown?: (pathNames: string[]) => void
+  ): void {
+    if (ctx.isInteractive === false || leaves.length === 0) return;
+
+    const hitY =
+      model.isDrilledDown && model.breadcrumbHeight > 0
+        ? model.breadcrumbHeight
+        : 0;
+    const hitRect = document.createElementNS(SVG_NS, 'rect');
+    hitRect.setAttribute('class', 'mc-treemap-webgl-hit');
+    hitRect.setAttribute('x', '0');
+    hitRect.setAttribute('y', String(hitY));
+    hitRect.setAttribute('width', String(Math.max(0, ctx.innerWidth)));
+    hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight - hitY)));
+    hitRect.setAttribute('fill', 'transparent');
+
+    const highlight = document.createElementNS(SVG_NS, 'rect');
+    highlight.setAttribute('class', 'mc-treemap-webgl-highlight');
+    highlight.setAttribute('fill', 'none');
+    highlight.setAttribute('stroke', ctx.theme.textColor);
+    highlight.setAttribute('stroke-width', '2');
+    highlight.setAttribute('pointer-events', 'none');
+    highlight.setAttribute('display', 'none');
+
+    ctx.layerGroup.appendChild(hitRect);
+    ctx.layerGroup.appendChild(highlight);
+
+    const pickLeaf = createTreemapTilePicker(
+      leaves,
+      ctx.innerWidth,
+      ctx.innerHeight
+    );
+    const pickFromEvent = (ev: Event): ComputedTreemapLeafModel | null => {
+      if (typeof (ev as MouseEvent).clientX !== 'number') return null;
+      const { x, y } = resolvePlotCoords(ev as MouseEvent, ctx);
+      return pickLeaf(x, y);
+    };
+
+    ctx.registerEventTargetResolver?.(hitRect, (ev) => {
+      const leaf = pickFromEvent(ev);
+      return leaf ? buildTreemapTileEventReg(leaf) : null;
+    });
+
+    let hoveredLeaf: ComputedTreemapLeafModel | null = null;
+    hitRect.addEventListener('mousemove', (e) => {
+      const { x, y } = resolvePlotCoords(e as MouseEvent, ctx);
+      const leaf = pickLeaf(x, y);
+      if (leaf !== hoveredLeaf) {
+        hoveredLeaf = leaf;
+        if (!leaf) {
+          highlight.setAttribute('display', 'none');
+          highlight.removeAttribute('data-active-index');
+        } else {
+          highlight.setAttribute('x', String(leaf.x0));
+          highlight.setAttribute('y', String(leaf.y0));
+          highlight.setAttribute('width', String(leaf.width));
+          highlight.setAttribute('height', String(leaf.height));
+          highlight.setAttribute('rx', String(leaf.rx));
+          highlight.setAttribute('data-active-index', String(leaf.index));
+          highlight.removeAttribute('display');
+          hitRect.style.cursor = 'pointer';
+        }
+      }
+      if (leaf) {
+        showTreemapTileTooltip(leaf, highlight, e as MouseEvent, ctx);
+      } else {
+        const overParent =
+          model.interactiveDrilldown &&
+          Boolean(onDrilldown) &&
+          findTreemapParentAt(model.parents, x, y) !== null;
+        hitRect.style.cursor = overParent ? 'pointer' : 'default';
+        ctx.hideTooltip();
+      }
+    });
+
+    hitRect.addEventListener('mouseleave', () => {
+      hoveredLeaf = null;
+      highlight.setAttribute('display', 'none');
+      highlight.removeAttribute('data-active-index');
+      hitRect.style.cursor = 'default';
+      ctx.hideTooltip();
+    });
+
+    if (model.interactiveDrilldown && onDrilldown) {
+      hitRect.addEventListener('click', (e) => {
+        if (ctx.isSelectionEnabled) return;
+        const { x, y } = resolvePlotCoords(e as MouseEvent, ctx);
+        const leaf = pickLeaf(x, y);
+        if (leaf) {
+          if (leaf.drillPathNames && leaf.drillPathNames.length > 0) {
+            ctx.hideTooltip();
+            onDrilldown(leaf.drillPathNames);
+          }
+          return;
+        }
+        const parent = findTreemapParentAt(model.parents, x, y);
+        if (parent) {
+          ctx.hideTooltip();
+          onDrilldown(parent.pathNames);
+        }
+      });
+    }
   }
 
   #applyBlendMode(gl: WebGL2RenderingContext, blendMode: string): void {

@@ -3,6 +3,7 @@ import type { ChartRenderContext } from './chart-layers.types';
 import type { ChartTheme } from './theme.types';
 import type { HeatmapChartModel } from '../models/heatmap.model';
 import type { ScatterChartModel } from '../models/scatter.model';
+import type { TreemapChartModel } from '../models/treemap.model';
 
 export type ChartRendererMode = 'svg' | 'webgl' | 'auto';
 export type ActiveChartRenderer = 'svg' | 'webgl';
@@ -36,6 +37,11 @@ export interface WebGLChartSurface {
   renderHeatmapLayer(
     model: HeatmapChartModel,
     ctx: ChartRenderContext<any>
+  ): boolean;
+  renderTreemapLayer(
+    model: TreemapChartModel,
+    ctx: ChartRenderContext<any>,
+    callbacks?: { onDrilldown?: (pathNames: string[]) => void }
   ): boolean;
   destroy(): void;
 }

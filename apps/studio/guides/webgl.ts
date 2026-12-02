@@ -21,7 +21,7 @@ const comparisonPoster = new URL(
   import.meta.url
 ).href;
 
-const autoLazySnippet = `import 'modern-charts/scatter'; // or 'modern-charts/heatmap'
+const autoLazySnippet = `import 'modern-charts/scatter'; // or 'modern-charts/heatmap' / 'modern-charts/treemap'
 
 const chart = document.querySelector('mc-scatter-chart');
 chart.config = {
@@ -360,8 +360,8 @@ export function renderWebGLGuide(
     <h2 class="panel-title">1. Automatic Threshold Mode (Recommended)</h2>
     <p class="guide-prose">
       Set <code>renderer: 'auto'</code> in <code>chart.config</code>. Charts below <code>webglThreshold</code> (default <code>2000</code>)
-      stay in pure SVG; once the dataset reaches or exceeds the threshold, <code>&lt;mc-scatter-chart&gt;</code> and
-      <code>&lt;mc-heatmap-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
+      stay in pure SVG; once the dataset reaches or exceeds the threshold, <code>&lt;mc-scatter-chart&gt;</code>,
+      <code>&lt;mc-heatmap-chart&gt;</code>, and <code>&lt;mc-treemap-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
     </p>
   `;
   activateAutoCard.append(
@@ -425,12 +425,17 @@ export function renderWebGLGuide(
             <td>Instanced SDF <code>rect</code> (with <code>borderRadius</code>) &amp; <code>circle</code> cells, <code>sizeVariation</code>, <code>forceSquare</code>, continuous/discrete legends, threshold colors, O(1) band grid picking</td>
           </tr>
           <tr>
+            <th scope="row"><code>&lt;mc-treemap-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced SDF rounded tiles with <code>borderRadius</code> &amp; <code>nodeOpacity</code>, SVG parent frames, visible labels &amp; clickable breadcrumb drilldown, 2D spatial grid picking</td>
+          </tr>
+          <tr>
             <th scope="row"><code>&lt;mc-line-chart&gt;</code>, <code>&lt;mc-bar-chart&gt;</code></th>
             <td>SVG (Planned candidate)</td>
             <td>Currently renders in SVG; good future candidates for high-frequency time series &amp; dense histograms</td>
           </tr>
           <tr>
-            <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
+            <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
             <td>SVG</td>
             <td>Low-to-medium element counts where vector SVG + DOM animations remain optimal</td>
           </tr>

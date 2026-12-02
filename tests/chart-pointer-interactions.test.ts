@@ -4,17 +4,24 @@ import {
   MCBarChart,
   MCPieChart,
   MCScatterChart,
+  MCTreemapChart,
   MCTooltipElement,
   registerModernCharts,
   type ChartEventPayload
 } from '../src/index';
 import { baseChartStyles } from '../src/core/chart-styles';
-import { SAMPLE_BAR_DATA, SAMPLE_LINE_DATA, SAMPLE_SCATTER_DATA } from '../apps/studio/sample-data';
+import {
+  SAMPLE_BAR_DATA,
+  SAMPLE_LINE_DATA,
+  SAMPLE_SCATTER_DATA,
+  SAMPLE_SUNBURST_DATA
+} from '../apps/studio/sample-data';
 import {
   RENDERER_MODES,
   dispatchPlotPointerEvent,
   installRendererHarness,
-  readRenderedScatterNodes
+  readRenderedScatterNodes,
+  readRenderedTreemapTiles
 } from './helpers/renderer-harness';
 
 beforeAll(async () => {
@@ -260,4 +267,60 @@ describe('Chart pointer interactions', () => {
     expect(arcLabel).not.toBeNull();
     expect(baseChartStyles).toContain('.mc-layer--arcLabels');
   });
+
+  it.each(RENDERER_MODES)(
+    'keeps treemap labels non-blocking while preserving tile tooltips and clickable breadcrumb drill-up in %s mode',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const treemap = document.createElement('mc-treemap-chart') as MCTreemapChart;
+        document.body.appendChild(treemap);
+        treemap.config = {
+          data: SAMPLE_SUNBURST_DATA,
+          width: 560,
+          height: 360,
+          renderer,
+          enableLabels: true,
+          interactiveDrilldown: true
+        };
+
+        const labelsLayer = treemap.shadowRoot?.querySelector('.mc-layer--labels');
+        expect(labelsLayer?.getAttribute('pointer-events')).toBe('none');
+
+        const tiles = readRenderedTreemapTiles(treemap, harness);
+        expect(tiles.length).toBeGreaterThan(0);
+        const firstTile = tiles[0];
+        const svgTile = treemap.shadowRoot?.querySelector('.mc-treemap-tile');
+        dispatchPlotPointerEvent(
+          treemap,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          firstTile.x + firstTile.width / 2,
+          firstTile.y + firstTile.height / 2,
+          svgTile
+        );
+
+        const tooltip = treemap.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
+        expect(tooltip.hidden).toBe(false);
+
+        // Click drills down and keeps breadcrumb pointer-events: auto
+        dispatchPlotPointerEvent(
+          treemap,
+          renderer,
+          'click',
+          firstTile.x + firstTile.width / 2,
+          firstTile.y + firstTile.height / 2,
+          svgTile
+        );
+        const breadcrumb = treemap.shadowRoot?.querySelector('.mc-treemap-breadcrumb') as SVGGElement | null;
+        expect(breadcrumb).not.toBeNull();
+        expect(breadcrumb?.getAttribute('pointer-events')).toBe('auto');
+
+        breadcrumb!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(treemap.shadowRoot?.querySelector('.mc-treemap-breadcrumb')).toBeNull();
+      } finally {
+        harness.restore();
+      }
+    }
+  );
 });

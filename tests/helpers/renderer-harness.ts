@@ -3,6 +3,7 @@ import { parseColorToRgb } from '../../src/core/theme';
 import type { MCBaseChart } from '../../src/core/base-chart';
 import type { MCHeatmapChart } from '../../src/charts/mc-heatmap-chart';
 import type { MCScatterChart } from '../../src/charts/mc-scatter-chart';
+import type { MCTreemapChart } from '../../src/charts/mc-treemap-chart';
 import type { ScatterSymbolType } from '../../src/core/types';
 import { registerWebGLRenderer } from '../../src/entries/webgl';
 
@@ -372,6 +373,80 @@ export function readRenderedHeatmapCells(
   return result;
 }
 
+export interface RenderedTreemapTileSnapshot {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rx: number;
+  fillRgb: [number, number, number];
+  opacity: number;
+  name: string;
+  category: string;
+}
+
+export function readRenderedTreemapTiles(
+  chart: MCTreemapChart,
+  harness: RendererTestHarness
+): RenderedTreemapTileSnapshot[] {
+  expect(chart.activeRenderer).toBe(harness.mode);
+
+  if (harness.mode === 'svg') {
+    return Array.from(
+      chart.shadowRoot!.querySelectorAll<SVGRectElement>('.mc-treemap-tile')
+    )
+      .filter((el) => !el.closest('[data-item-transition="exit"]'))
+      .map((el) => ({
+        x: Number(el.getAttribute('x')),
+        y: Number(el.getAttribute('y')),
+        width: Number(el.getAttribute('width')),
+        height: Number(el.getAttribute('height')),
+        rx: Number(el.getAttribute('rx') ?? 0),
+        fillRgb: parseColorToRgb(el.getAttribute('fill') ?? '') ?? [0, 0, 0],
+        opacity:
+          el.getAttribute('fill-opacity') !== null
+            ? Number(el.getAttribute('fill-opacity'))
+            : 1,
+        name: el.getAttribute('data-name') ?? '',
+        category: el.getAttribute('data-category') ?? ''
+      }));
+  }
+
+  expect(chart.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(0);
+  const capture = harness.getCapture(chart);
+  expect(capture).toBeDefined();
+  const lastDraw = capture!.drawCalls.at(-1);
+  const count = lastDraw?.instanceCount ?? 0;
+  const rects = capture!.getAttributeBuffer(1)!;
+  const fillColors = capture!.getAttributeBuffer(2)!;
+  const cornerShape = capture!.getAttributeBuffer(3)!;
+  const modelLeaves = ((chart as any)._chartState?.renderedLeaves ??
+    (chart as any)._chartState?.leaves ??
+    []) as Array<{ name: string; category: string }>;
+
+  const result: RenderedTreemapTileSnapshot[] = [];
+  for (let i = 0; i < count; i++) {
+    const o4 = i * 4;
+    const o2 = i * 2;
+    result.push({
+      x: rects[o4],
+      y: rects[o4 + 1],
+      width: rects[o4 + 2],
+      height: rects[o4 + 3],
+      rx: cornerShape[o2],
+      fillRgb: [
+        Math.round(fillColors[o4] * 255),
+        Math.round(fillColors[o4 + 1] * 255),
+        Math.round(fillColors[o4 + 2] * 255)
+      ],
+      opacity: Math.round(fillColors[o4 + 3] * 1000) / 1000,
+      name: modelLeaves[i]?.name ?? '',
+      category: modelLeaves[i]?.category ?? ''
+    });
+  }
+  return result;
+}
+
 export function stubSvgBoundingRect(chart: MCBaseChart<any>): SVGSVGElement {
   const svg = chart.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
   const dims = chart.resolveDimensions();
@@ -411,7 +486,7 @@ export function dispatchPlotPointerEvent(
 
   stubSvgBoundingRect(chart);
   const hit = chart.shadowRoot!.querySelector(
-    '.mc-scatter-webgl-hit, .mc-heatmap-webgl-hit'
+    '.mc-scatter-webgl-hit, .mc-heatmap-webgl-hit, .mc-treemap-webgl-hit'
   );
   expect(hit).not.toBeNull();
   hit!.dispatchEvent(

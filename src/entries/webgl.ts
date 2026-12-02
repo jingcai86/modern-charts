@@ -6,7 +6,7 @@ export type * from '../core/webgl-renderer.types';
 
 /**
  * Registers the optional WebGL2 instanced renderer for high-density charts
- * (`<mc-scatter-chart>` and `<mc-heatmap-chart>`). Idempotent.
+ * (`<mc-scatter-chart>`, `<mc-heatmap-chart>`, and `<mc-treemap-chart>`). Idempotent.
  */
 export function registerWebGLRenderer(): void {
   registerWebGLSurfaceFactory(createWebGL2ChartSurface);

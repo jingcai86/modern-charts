@@ -486,14 +486,19 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
   });
 
   it.each(RENDERER_MODES)(
-    'transitions scatter and heatmap cleanly across ready, empty, and loading states in %s mode',
+    'transitions scatter, heatmap, and treemap cleanly across ready, empty, and loading states in %s mode',
     async (renderer) => {
       await registerModernCharts({ features: { chartState: true } });
       const harness = installRendererHarness(renderer);
       try {
         for (const entry of [
-          { tag: 'mc-scatter-chart', data: SAMPLE_SCATTER_DATA },
-          { tag: 'mc-heatmap-chart', data: SAMPLE_HEATMAP_DATA }
+          { tag: 'mc-scatter-chart', data: SAMPLE_SCATTER_DATA, emptyData: [] },
+          { tag: 'mc-heatmap-chart', data: SAMPLE_HEATMAP_DATA, emptyData: [] },
+          {
+            tag: 'mc-treemap-chart',
+            data: SAMPLE_SUNBURST_DATA,
+            emptyData: { name: 'Root', children: [] }
+          }
         ]) {
           const chart = document.createElement(entry.tag) as any;
           document.body.appendChild(chart);
@@ -502,7 +507,7 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
           expect(chart.activeRenderer).toBe(renderer);
 
           // Empty state hides WebGL canvas and shows empty overlay
-          chart.config = { width: 480, height: 300, renderer, data: [] };
+          chart.config = { width: 480, height: 300, renderer, data: entry.emptyData };
           expect(chart.chartState).toBe('empty');
           if (renderer === 'webgl') {
             const canvas = chart.shadowRoot?.querySelector('.mc-chart-webgl') as HTMLCanvasElement | null;
