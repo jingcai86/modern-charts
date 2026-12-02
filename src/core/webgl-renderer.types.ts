@@ -2,6 +2,7 @@ import type { ChartDimensions } from './chart-layout.types';
 import type { ChartRenderContext } from './chart-layers.types';
 import type { ChartTheme } from './theme.types';
 import type { HeatmapChartModel } from '../models/heatmap.model';
+import type { LineChartModel } from '../models/line.model';
 import type { ScatterChartModel } from '../models/scatter.model';
 import type { TreemapChartModel } from '../models/treemap.model';
 
@@ -12,6 +13,13 @@ export interface WebGLViewportTransform {
   k: number;
   x: number;
   y: number;
+}
+
+export interface WebGLLineRenderOptions {
+  renderAreas?: boolean;
+  renderLines?: boolean;
+  renderPoints?: boolean;
+  enableSlices?: boolean;
 }
 
 export interface WebGLChartSurface {
@@ -42,6 +50,11 @@ export interface WebGLChartSurface {
     model: TreemapChartModel,
     ctx: ChartRenderContext<any>,
     callbacks?: { onDrilldown?: (pathNames: string[]) => void }
+  ): boolean;
+  renderLineLayer(
+    model: LineChartModel,
+    ctx: ChartRenderContext<any>,
+    options?: WebGLLineRenderOptions
   ): boolean;
   destroy(): void;
 }

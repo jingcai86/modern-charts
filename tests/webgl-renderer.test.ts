@@ -7,13 +7,16 @@ import {
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerHeatmapChart } from '../src/entries/heatmap';
 import { registerTreemapChart } from '../src/entries/treemap';
+import { registerLineChart } from '../src/entries/line';
 import { registerWebGLRenderer } from '../src/entries/webgl';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
 import type { MCTreemapChart } from '../src/charts/mc-treemap-chart';
+import type { MCLineChart } from '../src/charts/mc-line-chart';
 import type {
   HeatmapRow,
   HierarchyNode,
+  LineSeries,
   ScatterSeries
 } from '../src/core/types';
 import { createMockWebGL2Capture } from './helpers/renderer-harness';
@@ -82,7 +85,32 @@ const SAMPLE_TREEMAP: HierarchyNode = {
   ]
 };
 
-describe('WebGL2 Instanced Renderer (Scatter, Heatmap & Treemap)', () => {
+const SAMPLE_LINE: LineSeries[] = [
+  {
+    id: 'Latency',
+    color: '#2563eb',
+    lineStyle: 'solid',
+    data: [
+      { x: 'T1', y: 40 },
+      { x: 'T2', y: 75 },
+      { x: 'T3', y: 55 },
+      { x: 'T4', y: 92 }
+    ]
+  },
+  {
+    id: 'Baseline',
+    color: '#10b981',
+    lineStyle: 'dashed',
+    data: [
+      { x: 'T1', y: 30 },
+      { x: 'T2', y: 35 },
+      { x: 'T3', y: 42 },
+      { x: 'T4', y: 48 }
+    ]
+  }
+];
+
+describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap & Line)', () => {
   let getContextSpy: ReturnType<typeof vi.spyOn> | null = null;
 
   beforeEach(async () => {
@@ -91,6 +119,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap & Treemap)', () => {
     await registerScatterChart({ features: { webgl: true, zoom: true } });
     await registerHeatmapChart({ features: { webgl: true, zoom: true } });
     await registerTreemapChart({ features: { webgl: true, zoom: true } });
+    await registerLineChart({ features: { webgl: true, zoom: true } });
   });
 
   afterEach(() => {
@@ -723,5 +752,282 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap & Treemap)', () => {
     expect(mock.deletedBuffers).toBeGreaterThanOrEqual(4);
     expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
     expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
+  });
+
+  it('renders line areas, segments, and points via WebGL2 in order, handles hover/click, and switches back to SVG', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(line);
+
+    const pointClicks: any[] = [];
+    const sliceClicks: any[] = [];
+    line.on('linePoint:click', (ev) => pointClicks.push(ev.data));
+    line.on('lineSlice:click', (ev) => sliceClicks.push(ev.data));
+
+    line.config = {
+      width: 600,
+      height: 360,
+      renderer: 'webgl',
+      curve: 'linear',
+      enableArea: true,
+      enableSlices: true,
+      data: SAMPLE_LINE
+    };
+
+    expect(line.activeRenderer).toBe('webgl');
+    const svg = line.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    const canvas = line.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    expect(svg.getAttribute('data-renderer')).toBe('webgl');
+    expect(canvas.hidden).toBe(false);
+    expect(svg.style.background).toBe('transparent');
+
+    // Zero SVG data marks & slice rects; axes, legend, crosshair, and WebGL hit rect remain intact
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-path').length).toBe(0);
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-area').length).toBe(0);
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-point').length).toBe(0);
+    expect(line.shadowRoot!.querySelectorAll('.mc-slice-hit').length).toBe(0);
+    expect(line.shadowRoot!.querySelector('.mc-layer--axes')).not.toBeNull();
+    expect(line.shadowRoot!.querySelector('.mc-crosshair--x')).not.toBeNull();
+    expect(line.shadowRoot!.querySelector('.mc-line-webgl-hit')).not.toBeNull();
+
+    // Draw order within the single WebGL2 frame: areas -> line segments -> points
+    const frameDraws = mock.getLatestFrameDrawCalls();
+    expect(frameDraws.map((d) => d.programKind)).toEqual([
+      'lineArea',
+      'lineSeg',
+      'scatter'
+    ]);
+    // 2 series x 3 linear segments = 6 area trapezoids, 6 line segments; 2 series x 4 points = 8 points
+    expect(frameDraws[0].instanceCount).toBe(6);
+    expect(frameDraws[1].instanceCount).toBe(6);
+    expect(frameDraws[2].instanceCount).toBe(8);
+
+    // Hit-test hover & click on the first point of Latency
+    const series = (line as any)._chartState.computedSeries as Array<{
+      id: string;
+      points: Array<{ px: number; py: number; xValue: string; yValue: number }>;
+    }>;
+    const firstPt = series[0].points[0];
+    const margin = (line as any)._lastMargin;
+    const hitRect = line.shadowRoot!.querySelector('.mc-line-webgl-hit')!;
+    const highlight = line.shadowRoot!.querySelector('.mc-line-webgl-highlight')!;
+
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 600,
+      height: 360,
+      right: 600,
+      bottom: 360,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', {
+        bubbles: true,
+        clientX: margin.left + firstPt.px,
+        clientY: margin.top + firstPt.py
+      })
+    );
+    expect(highlight.getAttribute('display')).toBeNull();
+    expect(line.getTooltipElement()?.hidden).toBe(false);
+
+    hitRect.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: margin.left + firstPt.px,
+        clientY: margin.top + firstPt.py
+      })
+    );
+    expect(pointClicks.length).toBe(1);
+    expect(pointClicks[0].seriesId).toBe('Latency');
+    expect(pointClicks[0].x).toBe('T1');
+    expect(pointClicks[0].y).toBe(40);
+
+    // Clicking away from points inside the plot column triggers lineSlice:click
+    hitRect.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: margin.left + series[0].points[1].px,
+        clientY: margin.top + 2
+      })
+    );
+    expect(sliceClicks.length).toBe(1);
+    expect(sliceClicks[0].x).toBe('T2');
+
+    hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(highlight.getAttribute('display')).toBe('none');
+    expect(line.getTooltipElement()?.hidden).toBe(true);
+
+    // Runtime switch back to SVG cleanly restores SVG marks and hides WebGL canvas
+    line.renderer = 'svg';
+    expect(line.activeRenderer).toBe('svg');
+    expect(canvas.hidden).toBe(true);
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-path').length).toBe(2);
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-area').length).toBe(2);
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-point').length).toBe(8);
+    expect(line.shadowRoot!.querySelector('.mc-line-webgl-hit')).toBeNull();
+  });
+
+  it('auto-switches line chart between SVG and WebGL based on webglThreshold and falls back cleanly when WebGL2 is unavailable', () => {
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+
+    const fallbackLine = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(fallbackLine);
+    fallbackLine.config = {
+      width: 500,
+      height: 300,
+      renderer: 'webgl',
+      data: SAMPLE_LINE
+    };
+    expect(fallbackLine.activeRenderer).toBe('svg');
+    expect(fallbackLine.shadowRoot!.querySelectorAll('.mc-line-path').length).toBe(2);
+    fallbackLine.remove();
+    getContextSpy.mockRestore();
+
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(line);
+    line.config = {
+      width: 500,
+      height: 300,
+      renderer: 'auto',
+      webglThreshold: 20,
+      data: SAMPLE_LINE
+    };
+    expect(line.activeRenderer).toBe('svg');
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-point').length).toBe(8);
+
+    line.webglThreshold = 8;
+    expect(line.activeRenderer).toBe('webgl');
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-point').length).toBe(0);
+    expect(mock.getLatestFrameDrawCalls().length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('redraws line WebGL areas, segments, and points from cached GPU buffers on zoom without re-uploading VBOs', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(line);
+    line.config = {
+      width: 600,
+      height: 360,
+      renderer: 'webgl',
+      curve: 'linear',
+      enableArea: true,
+      view: { enabled: true, zoomable: true, pannable: true },
+      data: SAMPLE_LINE
+    };
+
+    const uploadsBeforeZoom = mock.bufferUploads.length;
+    const drawsBeforeZoom = mock.drawCalls.length;
+
+    line.zoomIn(2);
+
+    expect(mock.drawCalls.length).toBe(drawsBeforeZoom + 3);
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeZoom);
+    expect(mock.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
+
+    // Disconnecting deletes all 3 programs (area, lineSeg, scatter/points) and their VAOs/buffers
+    line.remove();
+    expect(mock.deletedPrograms).toBe(3);
+    expect(mock.deletedVaos).toBe(3);
+    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(13);
+  });
+
+  it('handles 12,000-point multi-series line datasets in WebGL2 mode with O(1) DOM nodes and O(log N) hit-testing', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const pointsPerSeries = 4_000;
+    const largeLineData: LineSeries[] = ['Series A', 'Series B', 'Series C'].map(
+      (id, sIdx) => ({
+        id,
+        data: Array.from({ length: pointsPerSeries }, (_, i) => ({
+          x: i,
+          y: Math.sin(i * 0.015 + sIdx) * 40 + 50 + sIdx * 10
+        }))
+      })
+    );
+
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(line);
+    line.config = {
+      width: 800,
+      height: 420,
+      renderer: 'auto',
+      enableArea: true,
+      enablePointLabels: true,
+      xScale: { type: 'linear' },
+      data: largeLineData
+    };
+
+    expect(line.activeRenderer).toBe('webgl');
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-path').length).toBe(0);
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-area').length).toBe(0);
+    expect(line.shadowRoot!.querySelectorAll('.mc-line-point').length).toBe(0);
+    expect(line.shadowRoot!.querySelectorAll('.mc-slice-hit').length).toBe(0);
+    // Point labels are capped in WebGL mode to avoid 12,000 SVG text nodes
+    expect(line.shadowRoot!.querySelectorAll('.mc-label').length).toBeLessThan(100);
+
+    const frameDraws = mock.getLatestFrameDrawCalls();
+    expect(frameDraws.map((d) => d.programKind)).toEqual([
+      'lineArea',
+      'lineSeg',
+      'scatter'
+    ]);
+    expect(frameDraws[0].instanceCount).toBe(3 * (pointsPerSeries - 1));
+    expect(frameDraws[1].instanceCount).toBe(3 * (pointsPerSeries - 1));
+    expect(frameDraws[2].instanceCount).toBe(3 * pointsPerSeries);
+
+    // O(log N) binary-search hover picks a point cleanly on the 12,000-point dataset
+    const svg = line.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 800,
+      height: 420,
+      right: 800,
+      bottom: 420,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+    const midPt = (line as any)._chartState.computedSeries[0].points[2000];
+    const margin = (line as any)._lastMargin;
+    const hitRect = line.shadowRoot!.querySelector('.mc-line-webgl-hit')!;
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', {
+        bubbles: true,
+        clientX: margin.left + midPt.px,
+        clientY: margin.top + midPt.py
+      })
+    );
+    expect(line.getTooltipElement()?.hidden).toBe(false);
   });
 });

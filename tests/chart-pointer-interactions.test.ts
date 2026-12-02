@@ -20,6 +20,7 @@ import {
   RENDERER_MODES,
   dispatchPlotPointerEvent,
   installRendererHarness,
+  readRenderedLineChart,
   readRenderedScatterNodes,
   readRenderedTreemapTiles
 } from './helpers/renderer-harness';
@@ -87,40 +88,52 @@ describe('Chart pointer interactions', () => {
     expect(barTooltip.hidden).toBe(false);
     expect(barTooltip.renderedHtml).toContain('Under Threshold');
 
-    // 2. Line Chart: markers layer placed above points & slices
-    const line = document.createElement('mc-line-chart') as MCLineChart;
-    document.body.appendChild(line);
-    line.config = {
-      data: SAMPLE_LINE_DATA,
-      width: 600,
-      height: 360,
-      enableSlices: false,
-      markers: [
-        {
-          id: 'line-zone',
-          type: 'area',
-          axis: 'y',
-          from: 0,
-          to: 120,
-          label: 'Below Target',
-          condition: 'below',
-          matchStyle: { color: '#ef4444' }
-        }
-      ],
-      layers: ['grid', 'axes', 'areas', 'lines', 'points', 'markers', 'legends']
-    };
+    // 2. Line Chart: markers layer placed above points & slices (both SVG and WebGL)
+    for (const renderer of RENDERER_MODES) {
+      const harness = installRendererHarness(renderer);
+      try {
+        const line = document.createElement('mc-line-chart') as MCLineChart;
+        document.body.appendChild(line);
+        line.config = {
+          data: SAMPLE_LINE_DATA,
+          width: 600,
+          height: 360,
+          renderer,
+          enableSlices: false,
+          markers: [
+            {
+              id: 'line-zone',
+              type: 'area',
+              axis: 'y',
+              from: 0,
+              to: 120,
+              label: 'Below Target',
+              condition: 'below',
+              matchStyle: { color: '#ef4444' }
+            }
+          ],
+          layers: ['grid', 'axes', 'areas', 'lines', 'points', 'markers', 'legends']
+        };
 
-    const lineMarkerLayer = line.shadowRoot?.querySelector('.mc-layer--markers');
-    expect(lineMarkerLayer?.getAttribute('pointer-events')).toBe('none');
-    const linePoint = line.shadowRoot?.querySelector(
-      '.mc-line-point'
-    ) as SVGCircleElement | null;
-    expect(linePoint).not.toBeNull();
-    linePoint!.dispatchEvent(
-      new MouseEvent('mouseenter', { bubbles: true, clientX: 140, clientY: 180 })
-    );
-    const lineTooltip = line.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
-    expect(lineTooltip.hidden).toBe(false);
+        const lineMarkerLayer = line.shadowRoot?.querySelector('.mc-layer--markers');
+        expect(lineMarkerLayer?.getAttribute('pointer-events')).toBe('none');
+        const snap = readRenderedLineChart(line, harness);
+        expect(snap.points.length).toBeGreaterThan(0);
+        dispatchPlotPointerEvent(
+          line,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          snap.points[0].px,
+          snap.points[0].py,
+          line.shadowRoot?.querySelector('.mc-line-point')
+        );
+        const lineTooltip = line.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
+        expect(lineTooltip.hidden).toBe(false);
+        line.remove();
+      } finally {
+        harness.restore();
+      }
+    }
 
     // 3. Scatter Chart: markers layer placed above nodes (both SVG and WebGL)
     for (const renderer of RENDERER_MODES) {

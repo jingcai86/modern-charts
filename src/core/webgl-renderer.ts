@@ -5,6 +5,7 @@ import type {
   ChartTheme,
   HeatmapRow,
   HierarchyNode,
+  LineSeries,
   ScatterSeries,
   ScatterSymbolType
 } from './types';
@@ -12,10 +13,21 @@ import type {
   ComputedHeatmapCellModel,
   HeatmapChartModel
 } from '../models/heatmap.model';
+import type { LineChartModel } from '../models/line.model';
 import type {
   ComputedScatterNodeModel,
   ScatterChartModel
 } from '../models/scatter.model';
+import {
+  LINE_AREA_FRAG,
+  LINE_AREA_VERT,
+  LINE_SEG_FRAG,
+  LINE_SEG_VERT,
+  buildLineWebGLGeometry,
+  mountLineWebGLInteraction,
+  type LineAreaProgramHandles,
+  type LineSegProgramHandles
+} from './webgl-line';
 import type {
   ComputedTreemapLeafModel,
   ComputedTreemapParentModel,
@@ -23,6 +35,7 @@ import type {
 } from '../models/treemap.model';
 import type {
   WebGLChartSurface,
+  WebGLLineRenderOptions,
   WebGLViewportTransform
 } from './webgl-renderer.types';
 
@@ -849,10 +862,16 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #gl: WebGL2RenderingContext | null = null;
   #scatter: ScatterProgramHandles | null = null;
   #heatmap: HeatmapProgramHandles | null = null;
+  #lineArea: LineAreaProgramHandles | null = null;
+  #lineSeg: LineSegProgramHandles | null = null;
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
-  #lastMode: 'scatter' | 'heatmap' | 'treemap' | null = null;
+  #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'line' | null = null;
   #lastCount = 0;
+  #lineAreaCount = 0;
+  #lineSegCount = 0;
+  #linePointCount = 0;
+  #linePointStrokeWidth = 2.2;
   #lastClip = false;
   #lastBlendMode = 'normal';
   #contextLost = false;
@@ -893,6 +912,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#contextLost = true;
       this.#scatter = null;
       this.#heatmap = null;
+      this.#lineArea = null;
+      this.#lineSeg = null;
     };
 
     this.#onContextRestored = () => {
@@ -1033,6 +1054,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#drawScatterActive();
     } else if (this.#lastMode === 'heatmap' || this.#lastMode === 'treemap') {
       this.#drawHeatmapActive();
+    } else if (this.#lastMode === 'line') {
+      this.#drawLineActive();
     }
   }
 
@@ -1245,6 +1268,103 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     return true;
   }
 
+  renderLineLayer(
+    model: LineChartModel,
+    ctx: ChartRenderContext<LineSeries[]>,
+    options: WebGLLineRenderOptions = {}
+  ): boolean {
+    if (!this.isAvailable) return false;
+    const gl = this.#gl!;
+
+    const geom = buildLineWebGLGeometry(
+      model,
+      ctx,
+      options,
+      resolveNormalizedRgba,
+      SCATTER_SYMBOL_CODES
+    );
+
+    const areaHandles =
+      geom.areaCount > 0 ? this.#ensureLineAreaProgram(gl) : null;
+    if (geom.areaCount > 0 && !areaHandles) return false;
+
+    const segHandles =
+      geom.segCount > 0 ? this.#ensureLineSegProgram(gl) : null;
+    if (geom.segCount > 0 && !segHandles) return false;
+
+    const pointHandles =
+      geom.pointCount > 0 ? this.#ensureScatterProgram(gl) : null;
+    if (geom.pointCount > 0 && !pointHandles) return false;
+
+    ctx.layerGroup.replaceChildren();
+
+    this.#lastMode = 'line';
+    this.#lineAreaCount = geom.areaCount;
+    this.#lineSegCount = geom.segCount;
+    this.#linePointCount = geom.pointCount;
+    this.#linePointStrokeWidth = geom.pointStrokeWidth;
+    this.#lastCount = geom.areaCount + geom.segCount + geom.pointCount;
+    this.#lastClip = false;
+    this.#lastBlendMode = 'normal';
+
+    if (this.#lastCount === 0) {
+      this.#clear();
+      mountLineWebGLInteraction(
+        model,
+        ctx,
+        options,
+        resolvePlotCoords,
+        resolveHighlightAnchor
+      );
+      return true;
+    }
+
+    if (areaHandles && geom.areaCount > 0) {
+      gl.bindVertexArray(areaHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.topVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaTop, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.botAlphaVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaBotAlpha, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.colorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaColor, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    if (segHandles && geom.segCount > 0) {
+      gl.bindVertexArray(segHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.pointsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segPoints, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.colorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segColor, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.styleVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segStyle, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    if (pointHandles && geom.pointCount > 0) {
+      gl.bindVertexArray(pointHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.posRadRotVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointPosRadRot, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.fillVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointFill, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.strokeVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointStroke, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.symbolVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointSymbol, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    this.#drawLineActive();
+    mountLineWebGLInteraction(
+      model,
+      ctx,
+      options,
+      resolvePlotCoords,
+      resolveHighlightAnchor
+    );
+    return true;
+  }
+
   destroy(): void {
     if (this.#destroyed) return;
     this.#destroyed = true;
@@ -1273,10 +1393,28 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteVertexArray(this.#heatmap.vao);
         gl.deleteProgram(this.#heatmap.program);
       }
+      if (this.#lineArea) {
+        gl.deleteBuffer(this.#lineArea.quadVbo);
+        gl.deleteBuffer(this.#lineArea.topVbo);
+        gl.deleteBuffer(this.#lineArea.botAlphaVbo);
+        gl.deleteBuffer(this.#lineArea.colorVbo);
+        gl.deleteVertexArray(this.#lineArea.vao);
+        gl.deleteProgram(this.#lineArea.program);
+      }
+      if (this.#lineSeg) {
+        gl.deleteBuffer(this.#lineSeg.quadVbo);
+        gl.deleteBuffer(this.#lineSeg.pointsVbo);
+        gl.deleteBuffer(this.#lineSeg.colorVbo);
+        gl.deleteBuffer(this.#lineSeg.styleVbo);
+        gl.deleteVertexArray(this.#lineSeg.vao);
+        gl.deleteProgram(this.#lineSeg.program);
+      }
     }
 
     this.#scatter = null;
     this.#heatmap = null;
+    this.#lineArea = null;
+    this.#lineSeg = null;
     this.#gl = null;
     this.#canvas.remove();
   }
@@ -1285,6 +1423,9 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const gl = this.#gl;
     if (!gl || !this.isAvailable) return;
     this.#lastCount = 0;
+    this.#lineAreaCount = 0;
+    this.#lineSegCount = 0;
+    this.#linePointCount = 0;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
@@ -1677,6 +1818,51 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(null);
   }
 
+  #drawLineActive(): void {
+    const gl = this.#gl;
+    if (!gl || !this.isAvailable) return;
+    gl.disable(gl.DEPTH_TEST);
+    this.#applyBlendMode(gl, 'normal');
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    if (this.#lineAreaCount > 0 && this.#lineArea) {
+      const h = this.#lineArea;
+      gl.useProgram(h.program);
+      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.bindVertexArray(h.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lineAreaCount);
+      gl.bindVertexArray(null);
+    }
+
+    if (this.#lineSegCount > 0 && this.#lineSeg) {
+      const h = this.#lineSeg;
+      gl.useProgram(h.program);
+      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.bindVertexArray(h.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lineSegCount);
+      gl.bindVertexArray(null);
+    }
+
+    if (this.#linePointCount > 0 && this.#scatter) {
+      const h = this.#scatter;
+      gl.useProgram(h.program);
+      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform2f(h.uInnerSize, this.#dims.innerWidth, this.#dims.innerHeight);
+      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.uniform1f(h.uClip, 0);
+      gl.uniform1f(h.uStrokeWidth, this.#linePointStrokeWidth);
+      gl.bindVertexArray(h.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#linePointCount);
+      gl.bindVertexArray(null);
+    }
+  }
+
   #ensureScatterProgram(gl: WebGL2RenderingContext): ScatterProgramHandles | null {
     if (this.#scatter) return this.#scatter;
     const program = linkProgram(gl, SCATTER_VERT, SCATTER_FRAG);
@@ -1751,6 +1937,76 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       uZoom: gl.getUniformLocation(program, 'uZoom')
     };
     return this.#heatmap;
+  }
+
+  #ensureLineAreaProgram(gl: WebGL2RenderingContext): LineAreaProgramHandles | null {
+    if (this.#lineArea) return this.#lineArea;
+    const program = linkProgram(gl, LINE_AREA_VERT, LINE_AREA_FRAG);
+    const vao = gl.createVertexArray();
+    const quadVbo = gl.createBuffer();
+    const topVbo = gl.createBuffer();
+    const botAlphaVbo = gl.createBuffer();
+    const colorVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !topVbo || !botAlphaVbo || !colorVbo) {
+      return null;
+    }
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    bindInstancedFloatAttr(gl, 1, topVbo, 4);
+    bindInstancedFloatAttr(gl, 2, botAlphaVbo, 4);
+    bindInstancedFloatAttr(gl, 3, colorVbo, 4);
+    gl.bindVertexArray(null);
+
+    this.#lineArea = {
+      program,
+      vao,
+      quadVbo,
+      topVbo,
+      botAlphaVbo,
+      colorVbo,
+      uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
+      uMargin: gl.getUniformLocation(program, 'uMargin'),
+      uZoom: gl.getUniformLocation(program, 'uZoom')
+    };
+    return this.#lineArea;
+  }
+
+  #ensureLineSegProgram(gl: WebGL2RenderingContext): LineSegProgramHandles | null {
+    if (this.#lineSeg) return this.#lineSeg;
+    const program = linkProgram(gl, LINE_SEG_VERT, LINE_SEG_FRAG);
+    const vao = gl.createVertexArray();
+    const quadVbo = gl.createBuffer();
+    const pointsVbo = gl.createBuffer();
+    const colorVbo = gl.createBuffer();
+    const styleVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !pointsVbo || !colorVbo || !styleVbo) {
+      return null;
+    }
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    bindInstancedFloatAttr(gl, 1, pointsVbo, 4);
+    bindInstancedFloatAttr(gl, 2, colorVbo, 4);
+    bindInstancedFloatAttr(gl, 3, styleVbo, 4);
+    gl.bindVertexArray(null);
+
+    this.#lineSeg = {
+      program,
+      vao,
+      quadVbo,
+      pointsVbo,
+      colorVbo,
+      styleVbo,
+      uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
+      uMargin: gl.getUniformLocation(program, 'uMargin'),
+      uZoom: gl.getUniformLocation(program, 'uZoom')
+    };
+    return this.#lineSeg;
   }
 }
 

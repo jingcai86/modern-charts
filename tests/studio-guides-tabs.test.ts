@@ -200,20 +200,27 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[1].textContent).toContain('webglThreshold');
     expect(panels[1].textContent).toContain('modern-charts/webgl');
 
-    // Supported Charts tab lists scatter, heatmap & treemap as Supported
+    // Supported Charts tab lists scatter, heatmap, treemap & line as Supported
     tabs[2].click();
     expect(panels[2].textContent).toContain('<mc-scatter-chart>');
     expect(panels[2].textContent).toContain('<mc-heatmap-chart>');
     expect(panels[2].textContent).toContain('<mc-treemap-chart>');
+    expect(panels[2].textContent).toContain('<mc-line-chart>');
     expect(panels[2].textContent).toContain('Supported');
 
     // Live Benchmark tab renders live stats and supports switching chart & size
     tabs[3].click();
     const stats = panels[3].querySelector('#webgl-demo-stats');
     expect(stats?.textContent).toContain('Marks:');
+    const sizeSelect = panels[3].querySelector<HTMLSelectElement>('#webgl-demo-size')!;
+    sizeSelect.value = '500';
+    sizeSelect.dispatchEvent(new Event('change'));
     const chartSelect = panels[3].querySelector<HTMLSelectElement>('#webgl-demo-chart')!;
     chartSelect.value = 'heatmap';
     chartSelect.dispatchEvent(new Event('change'));
     expect(panels[3].querySelector('mc-heatmap-chart')).toBeTruthy();
-  });
+    chartSelect.value = 'line';
+    chartSelect.dispatchEvent(new Event('change'));
+    expect(panels[3].querySelector('mc-line-chart')).toBeTruthy();
+  }, 15_000);
 });
