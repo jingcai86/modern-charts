@@ -158,7 +158,7 @@ function createOverviewCards(): HTMLElement[] {
   const intro = document.createElement('section');
   intro.className = 'panel-card guide-section';
   intro.innerHTML = `
-    <div class="auto-size-split-grid" style="margin-bottom: 16px;">
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide" style="margin-bottom: 16px;">
       <div class="auto-size-copy-stack">
         <h2 class="panel-title">One shared i18n context for every chart</h2>
         <p class="guide-prose">

@@ -27,7 +27,7 @@ function createOverviewCard(): HTMLElement {
   const intro = document.createElement('section');
   intro.className = 'panel-card guide-section';
   intro.innerHTML = `
-    <div class="auto-size-split-grid" style="margin-bottom: 16px;">
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide" style="margin-bottom: 16px;">
       <div class="auto-size-copy-stack">
         <h2 class="panel-title">Accessibility, W3C ARIA &amp; Static Charts (<code>&lt;mc-aria-layer&gt;</code> &amp; <code>isInteractive</code>)</h2>
         <p class="guide-prose">

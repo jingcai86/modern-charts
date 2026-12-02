@@ -228,7 +228,7 @@
 }
 
 .auto-size-split-grid--media-wide {
-  grid-template-columns: minmax(220px, 0.72fr) minmax(360px, 1.28fr);
+  grid-template-columns: minmax(220px, 3fr) minmax(380px, 7fr);
 }
 
 @media (max-width: 900px) {

@@ -122,7 +122,7 @@ export function renderSsrGuide(
   const html = document.createElement('section');
   html.className = 'panel-card guide-section';
   html.innerHTML = `
-    <div class="auto-size-split-grid" style="margin-bottom: 16px;">
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide" style="margin-bottom: 16px;">
       <div class="auto-size-copy-stack">
         <h2 class="panel-title">Serve HTML, then start the chart</h2>
         <p class="guide-prose">
