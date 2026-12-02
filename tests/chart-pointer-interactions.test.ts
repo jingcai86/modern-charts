@@ -3,6 +3,7 @@ import {
   MCLineChart,
   MCBarChart,
   MCPieChart,
+  MCSankeyChart,
   MCScatterChart,
   MCTreemapChart,
   MCTooltipElement,
@@ -13,6 +14,7 @@ import { baseChartStyles } from '../src/core/chart-styles';
 import {
   SAMPLE_BAR_DATA,
   SAMPLE_LINE_DATA,
+  SAMPLE_SANKEY_DATA,
   SAMPLE_SCATTER_DATA,
   SAMPLE_SUNBURST_DATA
 } from '../apps/studio/sample-data';
@@ -20,6 +22,7 @@ import {
   RENDERER_MODES,
   dispatchPlotPointerEvent,
   installRendererHarness,
+  readRenderedSankey,
   readRenderedScatterNodes,
   readRenderedTreemapTiles
 } from './helpers/renderer-harness';
@@ -318,6 +321,58 @@ describe('Chart pointer interactions', () => {
 
         breadcrumb!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(treemap.shadowRoot?.querySelector('.mc-treemap-breadcrumb')).toBeNull();
+      } finally {
+        harness.restore();
+      }
+    }
+  );
+
+  it.each(RENDERER_MODES)(
+    'keeps sankey labels non-blocking (pointer-events: none) and opens node/link tooltips in %s mode',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
+        document.body.appendChild(sankey);
+        sankey.config = {
+          data: SAMPLE_SANKEY_DATA,
+          width: 560,
+          height: 340,
+          renderer
+        };
+
+        const labelsLayer = sankey.shadowRoot?.querySelector('.mc-layer--labels');
+        expect(labelsLayer?.getAttribute('pointer-events')).toBe('none');
+
+        const snap = readRenderedSankey(sankey, harness);
+        expect(snap.nodes.length).toBeGreaterThan(0);
+        expect(snap.links.length).toBeGreaterThan(0);
+
+        const firstNode = snap.nodes[0];
+        dispatchPlotPointerEvent(
+          sankey,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          firstNode.x + firstNode.width / 2,
+          firstNode.y + firstNode.height / 2,
+          sankey.shadowRoot?.querySelector('.mc-sankey-node')
+        );
+        const tooltip = sankey.shadowRoot?.querySelector(
+          '.mc-tooltip'
+        ) as MCTooltipElement;
+        expect(tooltip.hidden).toBe(false);
+
+        const firstLink = snap.links[0];
+        dispatchPlotPointerEvent(
+          sankey,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          (firstLink.sx + firstLink.tx) / 2,
+          (firstLink.sy + firstLink.ty) / 2,
+          sankey.shadowRoot?.querySelector('.mc-sankey-link')
+        );
+        expect(tooltip.hidden).toBe(false);
+        expect(tooltip.renderedHtml).toContain('→');
       } finally {
         harness.restore();
       }

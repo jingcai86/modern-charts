@@ -28,6 +28,7 @@ import {
   dispatchPlotPointerEvent,
   installRendererHarness,
   readRenderedHeatmapCells,
+  readRenderedSankey,
   readRenderedScatterNodes,
   readRenderedTreemapTiles
 } from './helpers/renderer-harness';
@@ -403,7 +404,7 @@ describe('Unified chart events', () => {
   });
 
   it.each(RENDERER_MODES)(
-    'emits matching unified item and empty-canvas events on scatter, heatmap, and treemap in %s mode',
+    'emits matching unified item and empty-canvas events on scatter, heatmap, treemap, and sankey in %s mode',
     (renderer) => {
       const harness = installRendererHarness(renderer);
       try {
@@ -510,6 +511,45 @@ describe('Unified chart events', () => {
           `enter:${firstTile.name}`,
           `leave:${firstTile.name}`
         ]);
+
+        const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
+        document.body.appendChild(sankey);
+        sankey.config = {
+          data: SAMPLE_SANKEY_DATA,
+          width: 560,
+          height: 340,
+          renderer
+        };
+
+        const sankeyHits: ChartEventPayload[] = [];
+        sankey.on('click', (ev) => sankeyHits.push(ev));
+        const sankeySnap = readRenderedSankey(sankey, harness);
+        const firstSankeyNode = sankeySnap.nodes[0];
+        dispatchPlotPointerEvent(
+          sankey,
+          renderer,
+          'click',
+          firstSankeyNode.x + firstSankeyNode.width / 2,
+          firstSankeyNode.y + firstSankeyNode.height / 2,
+          sankey.shadowRoot?.querySelector('.mc-sankey-node')
+        );
+        expect(sankeyHits[0].target).toBe('sankeyNode');
+        expect(sankeyHits[0].category).toBe('item');
+        expect(sankeyHits[0].data.id).toBe(firstSankeyNode.id);
+
+        const firstSankeyLink = sankeySnap.links[0];
+        dispatchPlotPointerEvent(
+          sankey,
+          renderer,
+          'click',
+          (firstSankeyLink.sx + firstSankeyLink.tx) / 2,
+          (firstSankeyLink.sy + firstSankeyLink.ty) / 2,
+          sankey.shadowRoot?.querySelector('.mc-sankey-link')
+        );
+        expect(sankeyHits[1].target).toBe('sankeyLink');
+        expect(sankeyHits[1].category).toBe('item');
+        expect(sankeyHits[1].data.source).toBe(firstSankeyLink.sourceId);
+        expect(sankeyHits[1].data.target).toBe(firstSankeyLink.targetId);
       } finally {
         harness.restore();
       }

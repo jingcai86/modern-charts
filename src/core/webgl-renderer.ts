@@ -5,6 +5,7 @@ import type {
   ChartTheme,
   HeatmapRow,
   HierarchyNode,
+  SankeyData,
   ScatterSeries,
   ScatterSymbolType
 } from './types';
@@ -12,6 +13,7 @@ import type {
   ComputedHeatmapCellModel,
   HeatmapChartModel
 } from '../models/heatmap.model';
+import type { SankeyChartModel } from '../models/sankey.model';
 import type {
   ComputedScatterNodeModel,
   ScatterChartModel
@@ -25,6 +27,17 @@ import type {
   WebGLChartSurface,
   WebGLViewportTransform
 } from './webgl-renderer.types';
+import {
+  SANKEY_RIBBON_VERTEX_COUNT,
+  computeSankeyFocusColorArrays,
+  createSankeyRibbonProgram,
+  destroySankeyRibbonProgram,
+  mountSankeyInteraction,
+  packSankeyGpuBuffers,
+  type SankeyGpuBufferSet,
+  type SankeyHoverTarget,
+  type SankeyRibbonProgramHandles
+} from './webgl-sankey';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -849,10 +862,13 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #gl: WebGL2RenderingContext | null = null;
   #scatter: ScatterProgramHandles | null = null;
   #heatmap: HeatmapProgramHandles | null = null;
+  #sankey: SankeyRibbonProgramHandles | null = null;
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
-  #lastMode: 'scatter' | 'heatmap' | 'treemap' | null = null;
+  #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'sankey' | null = null;
   #lastCount = 0;
+  #lastLinkCount = 0;
+  #lastNodeCount = 0;
   #lastClip = false;
   #lastBlendMode = 'normal';
   #contextLost = false;
@@ -893,6 +909,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#contextLost = true;
       this.#scatter = null;
       this.#heatmap = null;
+      this.#sankey = null;
     };
 
     this.#onContextRestored = () => {
@@ -1033,6 +1050,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#drawScatterActive();
     } else if (this.#lastMode === 'heatmap' || this.#lastMode === 'treemap') {
       this.#drawHeatmapActive();
+    } else if (this.#lastMode === 'sankey') {
+      this.#drawSankeyActive();
     }
   }
 
@@ -1245,6 +1264,69 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     return true;
   }
 
+  renderSankeyLayer(
+    model: SankeyChartModel,
+    ctx: ChartRenderContext<SankeyData>
+  ): boolean {
+    if (!this.isAvailable) return false;
+    const gl = this.#gl!;
+    const sankeyHandles = this.#ensureSankeyProgram(gl);
+    const nodeHandles = this.#ensureHeatmapProgram(gl);
+    if (!sankeyHandles || !nodeHandles) return false;
+
+    const linkCount = model.links.length;
+    const nodeCount = model.nodes.length;
+
+    ctx.layerGroup.replaceChildren();
+
+    this.#lastMode = 'sankey';
+    this.#lastLinkCount = linkCount;
+    this.#lastNodeCount = nodeCount;
+    this.#lastCount = linkCount + nodeCount;
+    this.#lastClip = false;
+    this.#lastBlendMode = 'normal';
+
+    if (this.#lastCount === 0) {
+      this.#clear();
+      return true;
+    }
+
+    const buffers = packSankeyGpuBuffers(model, ctx, resolveNormalizedRgba);
+
+    if (linkCount > 0) {
+      gl.bindVertexArray(sankeyHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, sankeyHandles.endpointsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buffers.linkEndpoints, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, sankeyHandles.paramsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buffers.linkParams, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, sankeyHandles.sourceColorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buffers.linkSourceColors, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, sankeyHandles.targetColorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buffers.linkTargetColors, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    if (nodeCount > 0) {
+      gl.bindVertexArray(nodeHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, nodeHandles.rectVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buffers.nodeRects, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, nodeHandles.fillVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buffers.nodeColors, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, nodeHandles.cornerShapeVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buffers.nodeCornerShape, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    this.#drawSankeyActive();
+    mountSankeyInteraction(
+      model,
+      ctx,
+      { resolvePlotCoords, resolveHighlightAnchor },
+      (target) => this.#applySankeyFocus(model, buffers, target)
+    );
+    return true;
+  }
+
   destroy(): void {
     if (this.#destroyed) return;
     this.#destroyed = true;
@@ -1273,10 +1355,14 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteVertexArray(this.#heatmap.vao);
         gl.deleteProgram(this.#heatmap.program);
       }
+      if (this.#sankey) {
+        destroySankeyRibbonProgram(gl, this.#sankey);
+      }
     }
 
     this.#scatter = null;
     this.#heatmap = null;
+    this.#sankey = null;
     this.#gl = null;
     this.#canvas.remove();
   }
@@ -1285,6 +1371,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const gl = this.#gl;
     if (!gl || !this.isAvailable) return;
     this.#lastCount = 0;
+    this.#lastLinkCount = 0;
+    this.#lastNodeCount = 0;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
@@ -1675,6 +1763,81 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(h.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastCount);
     gl.bindVertexArray(null);
+  }
+
+  #applySankeyFocus(
+    model: SankeyChartModel,
+    baseBuffers: SankeyGpuBufferSet,
+    target: SankeyHoverTarget | null
+  ): void {
+    const gl = this.#gl;
+    if (!gl || !this.isAvailable || this.#lastMode !== 'sankey') return;
+    const { linkSourceColors, linkTargetColors, nodeColors } =
+      computeSankeyFocusColorArrays(model, baseBuffers, target);
+
+    if (this.#lastLinkCount > 0 && this.#sankey) {
+      gl.bindVertexArray(this.#sankey.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.#sankey.sourceColorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, linkSourceColors, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.#sankey.targetColorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, linkTargetColors, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    if (this.#lastNodeCount > 0 && this.#heatmap) {
+      gl.bindVertexArray(this.#heatmap.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.#heatmap.fillVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, nodeColors, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    this.#drawSankeyActive();
+  }
+
+  #drawSankeyActive(): void {
+    const gl = this.#gl;
+    if (!gl || !this.isAvailable) return;
+    gl.disable(gl.DEPTH_TEST);
+    this.#applyBlendMode(gl, 'normal');
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    if (this.#lastLinkCount > 0 && this.#sankey) {
+      const s = this.#sankey;
+      gl.useProgram(s.program);
+      gl.uniform2f(s.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(s.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform3f(s.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.bindVertexArray(s.vao);
+      gl.drawArraysInstanced(
+        gl.TRIANGLES,
+        0,
+        SANKEY_RIBBON_VERTEX_COUNT,
+        this.#lastLinkCount
+      );
+      gl.bindVertexArray(null);
+    }
+
+    if (this.#lastNodeCount > 0 && this.#heatmap) {
+      const h = this.#heatmap;
+      gl.useProgram(h.program);
+      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.bindVertexArray(h.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastNodeCount);
+      gl.bindVertexArray(null);
+    }
+  }
+
+  #ensureSankeyProgram(
+    gl: WebGL2RenderingContext
+  ): SankeyRibbonProgramHandles | null {
+    this.#sankey ??= createSankeyRibbonProgram(gl, {
+      linkProgram,
+      bindInstancedFloatAttr
+    });
+    return this.#sankey;
   }
 
   #ensureScatterProgram(gl: WebGL2RenderingContext): ScatterProgramHandles | null {

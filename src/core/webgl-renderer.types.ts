@@ -2,6 +2,7 @@ import type { ChartDimensions } from './chart-layout.types';
 import type { ChartRenderContext } from './chart-layers.types';
 import type { ChartTheme } from './theme.types';
 import type { HeatmapChartModel } from '../models/heatmap.model';
+import type { SankeyChartModel } from '../models/sankey.model';
 import type { ScatterChartModel } from '../models/scatter.model';
 import type { TreemapChartModel } from '../models/treemap.model';
 
@@ -42,6 +43,10 @@ export interface WebGLChartSurface {
     model: TreemapChartModel,
     ctx: ChartRenderContext<any>,
     callbacks?: { onDrilldown?: (pathNames: string[]) => void }
+  ): boolean;
+  renderSankeyLayer(
+    model: SankeyChartModel,
+    ctx: ChartRenderContext<any>
   ): boolean;
   destroy(): void;
 }
