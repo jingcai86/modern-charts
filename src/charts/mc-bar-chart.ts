@@ -322,7 +322,6 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
         (el) => el.tagName.toLowerCase() === 'mc-chart-layer'
       )
     );
-    const hasExplicitOuterLayer = this.layers.some((l) => l === 'outerLabels');
     return {
       grid: (ctx) =>
         renderCartesianGrid(ctx, {
@@ -345,8 +344,7 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
       },
       labels: (ctx) =>
         renderBarLabelsLayer(ctx.state.model as BarChartModel, ctx, {
-          includeOuterLabels: !hasExplicitLayers,
-          avoidOuterLabelCollision: !hasExplicitLayers || hasExplicitOuterLayer
+          includeOuterLabels: !hasExplicitLayers
         }),
       outerLabels: (ctx) =>
         renderBarOuterLabelsLayer(ctx.state.model as BarChartModel, ctx),
