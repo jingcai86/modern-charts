@@ -21,6 +21,10 @@ import {
   SAMPLE_SCATTER_DATA,
   SAMPLE_SUNBURST_DATA
 } from '../apps/studio/sample-data';
+import {
+  RENDERER_MODES,
+  installRendererHarness
+} from './helpers/renderer-harness';
 
 const viewImport = vi.hoisted(() => ({
   started: vi.fn(),
@@ -480,4 +484,48 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
       delete (HTMLElement.prototype as any).animate;
     }
   });
+
+  it.each(RENDERER_MODES)(
+    'transitions scatter and heatmap cleanly across ready, empty, and loading states in %s mode',
+    async (renderer) => {
+      await registerModernCharts({ features: { chartState: true } });
+      const harness = installRendererHarness(renderer);
+      try {
+        for (const entry of [
+          { tag: 'mc-scatter-chart', data: SAMPLE_SCATTER_DATA },
+          { tag: 'mc-heatmap-chart', data: SAMPLE_HEATMAP_DATA }
+        ]) {
+          const chart = document.createElement(entry.tag) as any;
+          document.body.appendChild(chart);
+          chart.config = { width: 480, height: 300, renderer, data: entry.data };
+          expect(chart.chartState).toBe('ready');
+          expect(chart.activeRenderer).toBe(renderer);
+
+          // Empty state hides WebGL canvas and shows empty overlay
+          chart.config = { width: 480, height: 300, renderer, data: [] };
+          expect(chart.chartState).toBe('empty');
+          if (renderer === 'webgl') {
+            const canvas = chart.shadowRoot?.querySelector('.mc-chart-webgl') as HTMLCanvasElement | null;
+            expect(canvas?.hidden).toBe(true);
+          }
+
+          // Loading state keeps overlay active
+          chart.config = { width: 480, height: 300, renderer, loading: true, data: entry.data };
+          expect(chart.chartState).toBe('loading');
+
+          // Recovery restores ready state and re-activates requested renderer
+          chart.config = { width: 480, height: 300, renderer, loading: false, data: entry.data };
+          expect(chart.chartState).toBe('ready');
+          expect(chart.activeRenderer).toBe(renderer);
+          if (renderer === 'webgl') {
+            const canvas = chart.shadowRoot?.querySelector('.mc-chart-webgl') as HTMLCanvasElement | null;
+            expect(canvas?.hidden).toBe(false);
+          }
+          chart.remove();
+        }
+      } finally {
+        harness.restore();
+      }
+    }
+  );
 });

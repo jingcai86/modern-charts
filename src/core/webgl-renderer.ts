@@ -1066,6 +1066,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         hoveredNode = node;
         if (!node) {
           highlight.setAttribute('display', 'none');
+          highlight.removeAttribute('data-active-index');
           if (!model.useMesh) hitRect.style.cursor = 'default';
         } else {
           highlight.setAttribute('cx', String(node.px));
@@ -1075,6 +1076,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
           highlight.setAttribute('fill-opacity', '0.96');
           highlight.setAttribute('stroke', ctx.theme.textColor);
           highlight.setAttribute('stroke-width', '2');
+          highlight.setAttribute('data-active-index', String(node.index));
           highlight.removeAttribute('display');
           if (!model.useMesh) hitRect.style.cursor = 'pointer';
         }
@@ -1124,6 +1126,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     hitRect.addEventListener('mouseleave', () => {
       hoveredNode = null;
       highlight.setAttribute('display', 'none');
+      highlight.removeAttribute('data-active-index');
       if (!model.useMesh) hitRect.style.cursor = 'default';
       ctx.hideTooltip();
     });

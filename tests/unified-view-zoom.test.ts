@@ -4,6 +4,10 @@ import type { MCBarChart } from '../src/charts/mc-bar-chart';
 import type { MCLineChart } from '../src/charts/mc-line-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import type { ViewConfig } from '../src/core/types';
+import {
+  RENDERER_MODES,
+  installRendererHarness
+} from './helpers/renderer-harness';
 
 beforeAll(async () => {
   await registerModernCharts({ features: { zoom: true } });
@@ -86,47 +90,60 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
     bar.remove();
   });
 
-  it('supports drag brush-to-zoom selection via <mc-view-layer brush="true"> on <mc-scatter-chart>', () => {
-    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
-    scatter.innerHTML = `
-      <mc-view-layer brush="true" slider="true"></mc-view-layer>
-    `;
-    scatter.config = {
-      width: 500,
-      height: 300,
-      data: [
-        {
-          id: 'Cluster',
+  it.each(RENDERER_MODES)(
+    'supports drag brush-to-zoom selection via <mc-view-layer brush="true"> on <mc-scatter-chart> [%s]',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+        scatter.innerHTML = `
+          <mc-view-layer brush="true" slider="true"></mc-view-layer>
+        `;
+        scatter.config = {
+          width: 500,
+          height: 300,
+          renderer,
           data: [
-            { x: 10, y: 20 },
-            { x: 50, y: 80 },
-            { x: 90, y: 40 }
+            {
+              id: 'Cluster',
+              data: [
+                { x: 10, y: 20 },
+                { x: 50, y: 80 },
+                { x: 90, y: 40 }
+              ]
+            }
           ]
+        };
+        document.body.appendChild(scatter);
+        expect(scatter.activeRenderer).toBe(renderer);
+
+        const onBrush = vi.fn();
+        scatter.addEventListener('mc-brush', onBrush);
+
+        const svg = scatter.shadowRoot?.querySelector('.mc-chart-svg') as SVGSVGElement;
+        svg.dispatchEvent(
+          new PointerEvent('pointerdown', { button: 0, clientX: 100, clientY: 80 })
+        );
+        svg.dispatchEvent(
+          new PointerEvent('pointermove', { clientX: 250, clientY: 180 })
+        );
+        expect(svg.querySelector('.mc-view-brush')).not.toBeNull();
+
+        svg.dispatchEvent(
+          new PointerEvent('pointerup', { clientX: 250, clientY: 180 })
+        );
+        expect(onBrush).toHaveBeenCalledTimes(1);
+        expect(svg.querySelector('.mc-view-brush')).toBeNull();
+        if (renderer === 'webgl') {
+          expect(harness.getCapture(scatter)?.uniforms.get('uZoom')?.[2]).toBeGreaterThan(1);
         }
-      ]
-    };
-    document.body.appendChild(scatter);
 
-    const onBrush = vi.fn();
-    scatter.addEventListener('mc-brush', onBrush);
-
-    const svg = scatter.shadowRoot?.querySelector('.mc-chart-svg') as SVGSVGElement;
-    svg.dispatchEvent(
-      new PointerEvent('pointerdown', { button: 0, clientX: 100, clientY: 80 })
-    );
-    svg.dispatchEvent(
-      new PointerEvent('pointermove', { clientX: 250, clientY: 180 })
-    );
-    expect(svg.querySelector('.mc-view-brush')).not.toBeNull();
-
-    svg.dispatchEvent(
-      new PointerEvent('pointerup', { clientX: 250, clientY: 180 })
-    );
-    expect(onBrush).toHaveBeenCalledTimes(1);
-    expect(svg.querySelector('.mc-view-brush')).toBeNull();
-
-    scatter.remove();
-  });
+        scatter.remove();
+      } finally {
+        harness.restore();
+      }
+    }
+  );
 });
 
 describe('Chart view controls', () => {
