@@ -122,39 +122,43 @@ export function renderSsrGuide(
   const html = document.createElement('section');
   html.className = 'panel-card guide-section';
   html.innerHTML = `
-    <h2 class="panel-title">Serve HTML, then start the chart</h2>
-    <p class="guide-prose">
-      Install <code>modern-charts</code> with <code>npm install modern-charts</code>.
-      The package can be imported on the server. The browser creates the chart's
-      SVG when the custom element is registered and receives its configuration.
-      Serve a sized chart host and an HTML table so the data is available before
-      JavaScript loads and the layout stays steady.
-    </p>
-    <p class="guide-prose">
-      Include the browser bundle's URL in the module script. This example reads
-      raw numbers from the table. If your table formats its numbers, pass the
-      original values separately.
-    </p>
-    <figure class="auto-size-figure auto-size-card" style="margin: 14px 0 18px;">
-      <a href="${ssrHydrationGif}" target="_blank" rel="noopener">
-        <picture>
-          <source srcset="${ssrHydrationPoster}" media="(prefers-reduced-motion: reduce)" />
-          <img
-            src="${ssrHydrationGif}"
-            width="800"
-            height="445"
-            loading="lazy"
-            alt="Animated SSR progressive hydration sequence: Phase 1 displays the server-rendered HTML sales table alongside a reserved 18rem mc-bar-chart host box with zero layout shift (CLS 0.000); Phase 2 dynamically imports modern-charts/bar in the browser; Phase 3 upgrades the host in-place into an interactive SVG bar chart with live hover tooltip on Q3."
-          />
-        </picture>
-      </a>
-      <figcaption class="guide-prose">
-        <strong>Server HTML first, progressive browser hydration second.</strong> The semantic <code>&lt;table&gt;</code>
-        and reserved <code>&lt;mc-bar-chart&gt;</code> slot paint at FCP with <strong>CLS 0.000</strong> before
-        <code>import('modern-charts/bar')</code> upgrades the chart in-place.
-        Users with <code>prefers-reduced-motion: reduce</code> see a static frame.
-      </figcaption>
-    </figure>
+    <div class="auto-size-split-grid" style="margin-bottom: 16px;">
+      <div class="auto-size-copy-stack">
+        <h2 class="panel-title">Serve HTML, then start the chart</h2>
+        <p class="guide-prose">
+          Install <code>modern-charts</code> with <code>npm install modern-charts</code>.
+          The package can be imported on the server. The browser creates the chart's
+          SVG when the custom element is registered and receives its configuration.
+          Serve a sized chart host and an HTML table so the data is available before
+          JavaScript loads and the layout stays steady.
+        </p>
+        <p class="guide-prose">
+          Include the browser bundle's URL in the module script. This example reads
+          raw numbers from the table. If your table formats its numbers, pass the
+          original values separately.
+        </p>
+      </div>
+      <figure class="auto-size-figure auto-size-card">
+        <a href="${ssrHydrationGif}" target="_blank" rel="noopener">
+          <picture>
+            <source srcset="${ssrHydrationPoster}" media="(prefers-reduced-motion: reduce)" />
+            <img
+              src="${ssrHydrationGif}"
+              width="800"
+              height="445"
+              loading="lazy"
+              alt="Animated SSR progressive hydration sequence: Phase 1 displays the server-rendered HTML sales table alongside a reserved 18rem mc-bar-chart host box with zero layout shift (CLS 0.000); Phase 2 dynamically imports modern-charts/bar in the browser; Phase 3 upgrades the host in-place into an interactive SVG bar chart with live hover tooltip on Q3."
+            />
+          </picture>
+        </a>
+        <figcaption class="guide-prose">
+          <strong>Server HTML first, progressive browser hydration second.</strong> The semantic <code>&lt;table&gt;</code>
+          and reserved <code>&lt;mc-bar-chart&gt;</code> slot paint at FCP with <strong>CLS 0.000</strong> before
+          <code>import('modern-charts/bar')</code> upgrades the chart in-place.
+          Users with <code>prefers-reduced-motion: reduce</code> see a static frame.
+        </figcaption>
+      </figure>
+    </div>
   `;
   html.append(
     createCodeBlock(salesMarkup, 'HTML from the server'),
