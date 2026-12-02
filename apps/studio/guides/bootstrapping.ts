@@ -324,7 +324,7 @@ function createLazyLoadingOverviewSection(): HTMLElement {
   card.className = 'panel-card guide-section';
   card.innerHTML = `
     <h2 class="panel-title">How Lazy Loading Works</h2>
-    <div class="auto-size-split-grid">
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide">
       <div class="auto-size-copy-stack">
         <p class="guide-prose">
           Modern Charts splits every chart entry and optional capability into independent ES module chunks.
