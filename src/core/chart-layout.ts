@@ -27,7 +27,7 @@ type LayoutChart = Pick<MCBaseChart,
   | 'resolveTheme'
 >;
 
-type LayoutConfig = Pick<ChartConfig, 'width' | 'height' | 'xTitle' | 'yTitle' | 'legend'>;
+type LayoutConfig = Pick<ChartConfig, 'width' | 'height' | 'margin' | 'xTitle' | 'yTitle' | 'legend'>;
 
 export function resolveChartDimensions(
   chart: LayoutChart,
@@ -84,10 +84,30 @@ export function resolveChartDimensions(
   expandMarginForAxes(chart, config, margin);
   expandMarginForMarkerAnnotations(chart, labelEngine, margin);
   expandMarginForLegend(chart, config, margin, width, height);
+  compactMarginsForNarrowContainer(config, margin, width);
   const innerWidth = Math.max(40, width - margin.left - margin.right);
   const innerHeight = Math.max(40, height - margin.top - margin.bottom);
 
   return { width, height, innerWidth, innerHeight, margin };
+}
+
+/**
+ * Prevents default desktop margins from starving the plot area inside narrow
+ * mobile containers (< 420 px) unless the caller supplied explicit `config.margin`.
+ */
+function compactMarginsForNarrowContainer(
+  config: LayoutConfig,
+  margin: ChartMargin,
+  width: number
+): void {
+  if (width >= 420 || config.margin) return;
+  const maxHorizontal = Math.max(44, Math.floor(width * 0.44));
+  const totalHorizontal = margin.left + margin.right;
+  if (totalHorizontal > maxHorizontal && totalHorizontal > 0) {
+    const ratio = maxHorizontal / totalHorizontal;
+    margin.left = Math.max(24, Math.floor(margin.left * ratio));
+    margin.right = Math.max(12, Math.floor(margin.right * ratio));
+  }
 }
 
 function expandMarginForAxes(chart: LayoutChart, config: LayoutConfig, margin: ChartMargin): void {
