@@ -36,59 +36,72 @@ function mountZoomChart(view: Partial<ViewConfig>) {
 }
 
 describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts (Issue #73)', () => {
-  it('renders interactive dataZoom range slider and applies [start, end] percentage range on <mc-line-chart> and <mc-bar-chart>', () => {
-    const line = document.createElement('mc-line-chart') as MCLineChart;
-    line.innerHTML = `
-      <mc-view-layer slider="true" start="25" end="75" direction="x"></mc-view-layer>
-    `;
-    line.config = {
-      width: 500,
-      height: 300,
-      data: [
-        {
-          id: 'Series A',
+  it.each(RENDERER_MODES)(
+    'renders interactive dataZoom range slider and applies [start, end] percentage range on <mc-line-chart> [%s] and <mc-bar-chart>',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const line = document.createElement('mc-line-chart') as MCLineChart;
+        line.innerHTML = `
+          <mc-view-layer slider="true" start="25" end="75" direction="x"></mc-view-layer>
+        `;
+        line.config = {
+          width: 500,
+          height: 300,
+          renderer,
           data: [
-            { x: '1', y: 10 },
-            { x: '2', y: 30 },
-            { x: '3', y: 20 },
-            { x: '4', y: 50 }
+            {
+              id: 'Series A',
+              data: [
+                { x: '1', y: 10 },
+                { x: '2', y: 30 },
+                { x: '3', y: 20 },
+                { x: '4', y: 50 }
+              ]
+            }
           ]
+        };
+        document.body.appendChild(line);
+        expect(line.activeRenderer).toBe(renderer);
+
+        const slider = line.shadowRoot?.querySelector(
+          '.mc-view-slider'
+        ) as HTMLDivElement | null;
+        expect(slider).not.toBeNull();
+        expect(slider?.getAttribute('data-start')).toBe('25');
+        expect(slider?.getAttribute('data-end')).toBe('75');
+
+        const viewport = line.shadowRoot?.querySelector('.mc-chart-viewport');
+        expect(viewport?.getAttribute('transform')).toContain('scale(2)');
+        if (renderer === 'webgl') {
+          expect(harness.getCapture(line)?.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
         }
-      ]
-    };
-    document.body.appendChild(line);
 
-    const slider = line.shadowRoot?.querySelector(
-      '.mc-view-slider'
-    ) as HTMLDivElement | null;
-    expect(slider).not.toBeNull();
-    expect(slider?.getAttribute('data-start')).toBe('25');
-    expect(slider?.getAttribute('data-end')).toBe('75');
+        line.remove();
 
-    const viewport = line.shadowRoot?.querySelector('.mc-chart-viewport');
-    expect(viewport?.getAttribute('transform')).toContain('scale(2)');
+        const bar = document.createElement('mc-bar-chart') as MCBarChart;
+        bar.innerHTML = `
+          <mc-view-layer slider="true" start="0" end="50"></mc-view-layer>
+        `;
+        bar.config = {
+          width: 480,
+          height: 280,
+          indexBy: 'c',
+          keys: ['v'],
+          data: [
+            { c: 'A', v: 10 },
+            { c: 'B', v: 20 }
+          ]
+        };
+        document.body.appendChild(bar);
 
-    line.remove();
-
-    const bar = document.createElement('mc-bar-chart') as MCBarChart;
-    bar.innerHTML = `
-      <mc-view-layer slider="true" start="0" end="50"></mc-view-layer>
-    `;
-    bar.config = {
-      width: 480,
-      height: 280,
-      indexBy: 'c',
-      keys: ['v'],
-      data: [
-        { c: 'A', v: 10 },
-        { c: 'B', v: 20 }
-      ]
-    };
-    document.body.appendChild(bar);
-
-    expect(bar.shadowRoot?.querySelector('.mc-view-slider')).not.toBeNull();
-    bar.remove();
-  });
+        expect(bar.shadowRoot?.querySelector('.mc-view-slider')).not.toBeNull();
+        bar.remove();
+      } finally {
+        harness.restore();
+      }
+    }
+  );
 
   it.each(RENDERER_MODES)(
     'supports drag brush-to-zoom selection via <mc-view-layer brush="true"> on <mc-scatter-chart> [%s]',

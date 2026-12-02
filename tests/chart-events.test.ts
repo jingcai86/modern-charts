@@ -29,6 +29,7 @@ import {
   installRendererHarness,
   readRenderedBars,
   readRenderedHeatmapCells,
+  readRenderedLineChart,
   readRenderedScatterNodes,
   readRenderedTreemapTiles,
   readRenderedSunburstArcs
@@ -405,7 +406,7 @@ describe('Unified chart events', () => {
   });
 
   it.each(RENDERER_MODES)(
-    'emits matching unified item and empty-canvas events on scatter, heatmap, treemap, sunburst, and bar in %s mode',
+    'emits matching unified item and empty-canvas events on scatter, heatmap, treemap, sunburst, bar, and line in %s mode',
     (renderer) => {
       const harness = installRendererHarness(renderer);
       try {
@@ -589,6 +590,32 @@ describe('Unified chart events', () => {
         expect(barCanvasClicks).toHaveLength(1);
         expect(barCanvasClicks[0].target).toBe('canvas');
         expect(barCanvasClicks[0].data).toBeUndefined();
+
+        const line = document.createElement('mc-line-chart') as MCLineChart;
+        document.body.appendChild(line);
+        line.config = {
+          data: SAMPLE_LINE_DATA,
+          width: 520,
+          height: 320,
+          renderer
+        };
+
+        const lineHits: ChartEventPayload[] = [];
+        line.on('click', (ev) => lineHits.push(ev));
+        const lineSnap = readRenderedLineChart(line, harness);
+        const firstPoint = lineSnap.points[0];
+        dispatchPlotPointerEvent(
+          line,
+          renderer,
+          'click',
+          firstPoint.px,
+          firstPoint.py,
+          line.shadowRoot?.querySelector('.mc-line-point')
+        );
+        expect(lineHits[0].target).toBe('linePoint');
+        expect(lineHits[0].category).toBe('item');
+        expect(lineHits[0].data.seriesId).toBeDefined();
+        expect(lineHits[0].data.y).toBeDefined();
       } finally {
         harness.restore();
       }
