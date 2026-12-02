@@ -4,6 +4,15 @@ import { createScreenReaderTabCards } from './accessibility-screen-reader';
 import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import { createLiveConfigEditor } from './shared';
 
+const a11yOverviewGif = new URL(
+  './assets/accessibility-overview.gif',
+  import.meta.url
+).href;
+const a11yOverviewPoster = new URL(
+  './assets/accessibility-overview-poster.png',
+  import.meta.url
+).href;
+
 const SAMPLE_DATA = [
   { quarter: 'Q1', Cloud: 142, Edge: 88 },
   { quarter: 'Q2', Cloud: 176, Edge: 112 },
@@ -25,6 +34,26 @@ function createOverviewCard(): HTMLElement {
       automatic <code>prefers-reduced-motion</code> support, and a visually hidden semantic HTML <code>&lt;table&gt;</code>
       fallback — plus a dedicated <code>isInteractive</code> master switch for fully static charts.
     </p>
+    <figure class="auto-size-figure auto-size-card" style="margin: 14px 0 18px;">
+      <a href="${a11yOverviewGif}" target="_blank" rel="noopener">
+        <picture>
+          <source srcset="${a11yOverviewPoster}" media="(prefers-reduced-motion: reduce)" />
+          <img
+            src="${a11yOverviewGif}"
+            width="800"
+            height="445"
+            loading="lazy"
+            alt="Animated accessibility overview of a grouped bar chart showing Tab, ArrowRight, and End roving keyboard focus across quarterly Cloud and Edge bars with item-anchored tooltips, polite aria-live status announcements, and switching to static isInteractive: false mode while keeping the hidden semantic table fallback."
+          />
+        </picture>
+      </a>
+      <figcaption class="guide-prose">
+        <strong>All three accessibility pillars working together.</strong> Roving keyboard focus (<code>Tab</code>,
+        <code>Arrow</code>, <code>End</code>), item-anchored tooltips, polite <code>aria-live</code> announcements, and
+        <code>isInteractive: false</code> static mode with hidden table fallback.
+        Users with <code>prefers-reduced-motion: reduce</code> see a static frame.
+      </figcaption>
+    </figure>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
         <h3>1. Roles &amp; Screen-Reader Labels</h3>

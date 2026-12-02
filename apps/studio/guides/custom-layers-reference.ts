@@ -1,5 +1,14 @@
 import { createCodeBlock } from './shared';
 
+const layersPipelineGif = new URL(
+  './assets/layers-pipeline-overview.gif',
+  import.meta.url
+).href;
+const layersPipelinePoster = new URL(
+  './assets/layers-pipeline-overview-poster.png',
+  import.meta.url
+).href;
+
 interface ChartLayerKeyRow {
   chart: string;
   tag: string;
@@ -94,6 +103,25 @@ export function createPipelineConceptCard(): HTMLElement {
       Every chart renders a sequence of named SVG <code>&lt;g class="mc-layer"&gt;</code> groups from back to front—later layers paint over earlier ones.
       All built-in layers, extensions, and custom layers share the same computed dimensions, scales (<code>ctx.xScale</code> / <code>ctx.yScale</code>), theme, localization (<code>ctx.i18n</code>), and Pretext label engine.
     </p>
+    <figure class="auto-size-figure auto-size-card" style="margin: 14px 0 18px;">
+      <a href="${layersPipelineGif}" target="_blank" rel="noopener">
+        <picture>
+          <source srcset="${layersPipelinePoster}" media="(prefers-reduced-motion: reduce)" />
+          <img
+            src="${layersPipelineGif}"
+            width="800"
+            height="445"
+            loading="lazy"
+            alt="Animated overview of the composable layer pipeline building a line chart back to front: grid and axes chrome, built-in area/line/point marks, a custom Target SLO reference band placed behind the line, a custom Peak 184 ms callout badge painted on top, and an afterRender extension adding green halo rings to built-in points."
+          />
+        </picture>
+      </a>
+      <figcaption class="guide-prose">
+        <strong>Back-to-front layer composition in action.</strong> Watch <code>config.layers</code> stack built-in chrome,
+        data marks, custom overlays behind or above data, and <code>layerExtensions</code> halos without replacing built-in marks.
+        Users with <code>prefers-reduced-motion: reduce</code> see a static frame.
+      </figcaption>
+    </figure>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
         <h3>Extend a built-in layer</h3>
