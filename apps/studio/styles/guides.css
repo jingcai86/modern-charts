@@ -227,6 +227,16 @@
   align-items: start;
 }
 
+.auto-size-split-grid--media-wide {
+  grid-template-columns: minmax(220px, 0.72fr) minmax(360px, 1.28fr);
+}
+
+@media (max-width: 900px) {
+  .auto-size-split-grid--media-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .auto-size-compare-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

@@ -98,7 +98,7 @@ export function createPipelineConceptCard(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   section.innerHTML = `
-    <div class="auto-size-split-grid" style="margin-bottom: 16px;">
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide" style="margin-bottom: 16px;">
       <div class="auto-size-copy-stack">
         <h2 class="panel-title">How the Layer Pipeline Works</h2>
         <p class="guide-prose">
