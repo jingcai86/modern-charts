@@ -21,8 +21,13 @@ import { registerWebGLRenderer } from '../src/entries/webgl';
 import { getSharedWebGLContextPool } from '../src/core/webgl-context-pool';
 import {
   IMAGE_EXPORT_TAINTED_CANVAS_CODE,
-  normalizeImageFilename
+  downloadChartImage,
+  exportChartImage,
+  normalizeImageFilename,
+  resolveImageMimeType,
+  serializeChartSvg
 } from '../src/core/image-export';
+import type { ImageExportHostAdapter } from '../src/core/features';
 import {
   SAMPLE_BAR_DATA,
   SAMPLE_GAUGE_DATA,
@@ -604,5 +609,320 @@ describe('Phase 2: WebGL2 canvas composite export across all 7 WebGL-capable cha
 
       chart.remove();
     }
+  });
+});
+
+describe('Image export edge cases, fallbacks, and error handling', () => {
+  function makeHostAdapter(
+    overrides: Partial<ImageExportHostAdapter> = {}
+  ): ImageExportHostAdapter {
+    const host = document.createElement('div');
+    const container = document.createElement('div');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('width', '40');
+    rect.setAttribute('height', '40');
+    svg.appendChild(rect);
+    container.appendChild(svg);
+    host.appendChild(container);
+    return {
+      host,
+      shadowRoot: null,
+      container,
+      svg,
+      webglCanvas: null,
+      activeRenderer: 'svg',
+      chartType: 'bar',
+      title: 'Test Chart',
+      data: [],
+      dims: {
+        width: 0,
+        height: 0,
+        innerWidth: 0,
+        innerHeight: 0,
+        margin: { top: 0, right: 0, bottom: 0, left: 0 }
+      },
+      theme: {
+        mode: 'light',
+        background: '#ffffff',
+        textColor: '#1e293b',
+        fontFamily: 'Inter, sans-serif',
+        gridColor: '#e2e8f0',
+        axisColor: '#94a3b8',
+        palette: ['#2563eb']
+      } as any,
+      ...overrides
+    };
+  }
+
+  it('resolves logical dimensions through viewBox, width/height attrs, dims, getBoundingClientRect, and 600x360 default', () => {
+    // 1. width/height attributes fallback (no viewBox)
+    const a1 = makeHostAdapter();
+    a1.svg!.setAttribute('width', '440');
+    a1.svg!.setAttribute('height', '220');
+    expect(serializeChartSvg(a1)).toContain('viewBox="0 0 440 220"');
+
+    // 2. adapter.dims fallback
+    const a2 = makeHostAdapter({
+      dims: {
+        width: 380,
+        height: 190,
+        innerWidth: 340,
+        innerHeight: 150,
+        margin: { top: 20, right: 20, bottom: 20, left: 20 }
+      }
+    });
+    expect(serializeChartSvg(a2)).toContain('viewBox="0 0 380 190"');
+
+    // 3. getBoundingClientRect fallback
+    const a3 = makeHostAdapter();
+    vi.spyOn(a3.svg!, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 310,
+      height: 170,
+      right: 310,
+      bottom: 170,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+    expect(serializeChartSvg(a3)).toContain('viewBox="0 0 310 170"');
+
+    // 4. 600x360 default fallback when nothing is sized + strips .visually-hidden
+    const a4 = makeHostAdapter();
+    const hidden = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    hidden.setAttribute('class', 'visually-hidden');
+    hidden.setAttribute('data-sr-only', 'true');
+    a4.svg!.appendChild(hidden);
+    const serialized = serializeChartSvg(a4);
+    expect(serialized).toContain('viewBox="0 0 600 360"');
+    expect(serialized).not.toContain('data-sr-only');
+
+    // 5. Missing SVG returns empty string
+    const a5 = makeHostAdapter({ svg: null });
+    expect(serializeChartSvg(a5)).toBe('');
+
+    // 6. XMLSerializer fallback uses outerHTML
+    vi.stubGlobal('XMLSerializer', undefined);
+    expect(serializeChartSvg(a1)).toContain('<svg');
+  });
+
+  it('aligns WebGL2 canvas destination rect from DOM bounding boxes and handles WebGL snapshot errors', async () => {
+    const webglCanvas = document.createElement('canvas');
+    webglCanvas.className = 'mc-chart-webgl';
+    webglCanvas.width = 400;
+    webglCanvas.height = 200;
+
+    const redrawWebGL = vi.fn();
+    const adapter = makeHostAdapter({
+      webglCanvas,
+      activeRenderer: 'webgl',
+      redrawWebGL
+    });
+    adapter.svg!.setAttribute('viewBox', '0 0 400 200');
+    // Letterboxed SVG rect (800x400 container, centered 800x400 content, canvas offset by 20px)
+    vi.spyOn(adapter.svg!, 'getBoundingClientRect').mockReturnValue({
+      left: 100,
+      top: 50,
+      width: 800,
+      height: 400,
+      right: 900,
+      bottom: 450,
+      x: 100,
+      y: 50,
+      toJSON: () => ({})
+    });
+    vi.spyOn(webglCanvas, 'getBoundingClientRect').mockReturnValue({
+      left: 120,
+      top: 60,
+      width: 760,
+      height: 380,
+      right: 880,
+      bottom: 440,
+      x: 120,
+      y: 60,
+      toJSON: () => ({})
+    });
+
+    const recorder = installMockRasterPipeline();
+    const png = await exportChartImage(adapter, { format: 'png', scale: 2 });
+    expect(redrawWebGL).toHaveBeenCalledTimes(1);
+    expect(png.renderer).toBe('webgl');
+    // Normalized box: x=(120-100)/2=10, y=(60-50)/2=5, w=760/2=380, h=380/2=190 -> scaled *2
+    expect(recorder.drawImageCalls[0]).toMatchObject({
+      source: webglCanvas,
+      dx: 20,
+      dy: 10,
+      dw: 760,
+      dh: 380
+    });
+
+    // WebGL canvas toDataURL SecurityError surfaces MC_IMAGE_EXPORT_TAINTED_CANVAS
+    vi.spyOn(webglCanvas, 'toDataURL').mockImplementation(() => {
+      throw new Error('The canvas has been tainted by cross-origin data');
+    });
+    expect(() => serializeChartSvg(adapter)).toThrowError(
+      /crossorigin="anonymous"/
+    );
+
+    // Non-security WebGL toDataURL error rethrows as-is
+    vi.spyOn(webglCanvas, 'toDataURL').mockImplementation(() => {
+      throw new RangeError('WebGL buffer failed');
+    });
+    expect(() => serializeChartSvg(adapter)).toThrow(RangeError);
+  });
+
+  it('handles missing 2D context, SVG image load failure, createObjectURL/toBlob fallbacks, and drawImage tainting', async () => {
+    const adapter = makeHostAdapter({
+      theme: {
+        mode: 'light',
+        background: 'transparent',
+        textColor: '#1e293b',
+        fontFamily: 'Inter, sans-serif',
+        gridColor: '#e2e8f0',
+        axisColor: '#94a3b8',
+        palette: ['#2563eb']
+      } as any
+    });
+    adapter.svg!.setAttribute('viewBox', '0 0 400 200');
+
+    // 1. Missing 2D context throws clean error
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    await expect(exportChartImage(adapter, { format: 'png' })).rejects.toThrow(
+      /Unable to acquire 2D canvas context/
+    );
+    vi.restoreAllMocks();
+
+    // 2. loadSvgImage error rejects cleanly + createObjectURL throw falls back to data URL
+    installMockRasterPipeline();
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+      throw new Error('createObjectURL unavailable');
+    });
+    class FailingImage {
+      decoding = 'async';
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_val: string) {
+        queueMicrotask(() => this.onerror?.());
+      }
+    }
+    vi.stubGlobal('Image', FailingImage);
+    await expect(exportChartImage(adapter, { format: 'png' })).rejects.toThrow(
+      /Unable to rasterize chart SVG/
+    );
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+
+    // 3. drawImage SecurityError surfaces MC_IMAGE_EXPORT_TAINTED_CANVAS
+    installMockRasterPipeline({ taintOnDrawImage: true });
+    await expect(exportChartImage(adapter, { format: 'png' })).rejects.toMatchObject({
+      code: IMAGE_EXPORT_TAINTED_CANVAS_CODE
+    });
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+
+    // 4. toBlob missing resolves with blob: null & transparent theme falls back to #ffffff for JPEG
+    const rec = installMockRasterPipeline();
+    Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
+      configurable: true,
+      value: undefined
+    });
+    const jpg = await exportChartImage(adapter, {
+      format: 'jpeg',
+      background: 'theme'
+    });
+    expect(jpg.blob).toBeNull();
+    expect(jpg.dataUrl).toContain('data:image/jpeg');
+    expect(rec.fillRectCalls[0]?.fillStyle).toBe('#ffffff');
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+
+    // 5. toBlob throwing SecurityError surfaces MC_IMAGE_EXPORT_TAINTED_CANVAS
+    installMockRasterPipeline();
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(() => {
+      const err = new Error('insecure operation');
+      err.name = 'SecurityError';
+      throw err;
+    });
+    await expect(exportChartImage(adapter, { format: 'png' })).rejects.toMatchObject({
+      code: IMAGE_EXPORT_TAINTED_CANVAS_CODE
+    });
+  });
+
+  it('covers downloadChartImage fallbacks, MIME type resolution, and filename edge cases', () => {
+    expect(resolveImageMimeType('svg')).toBe('image/svg+xml;charset=utf-8');
+    expect(resolveImageMimeType('webp')).toBe('image/webp');
+    expect(normalizeImageFilename(undefined, '', 'png', '---')).toBe('chart-chart.png');
+    expect(normalizeImageFilename('  ', 'bar', 'svg')).toBe('bar-chart.svg');
+
+    // Empty payload returns false
+    expect(
+      downloadChartImage({
+        format: 'png',
+        mimeType: 'image/png',
+        filename: '',
+        chartType: 'bar',
+        renderer: 'svg',
+        width: 100,
+        height: 100,
+        scale: 1,
+        svg: '',
+        blob: null,
+        dataUrl: '',
+        data: []
+      })
+    ).toBe(false);
+
+    // Data URL fallback when blob is null
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    expect(
+      downloadChartImage({
+        format: 'png',
+        mimeType: 'image/png',
+        filename: '',
+        chartType: 'bar',
+        renderer: 'svg',
+        width: 100,
+        height: 100,
+        scale: 1,
+        svg: '',
+        blob: null,
+        dataUrl: 'data:image/png;base64,AAA',
+        data: []
+      })
+    ).toBe(true);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+
+    // Blob download revokes object URL
+    vi.useFakeTimers();
+    const createSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:test-download');
+    const revokeSpy = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
+    expect(
+      downloadChartImage({
+        format: 'svg',
+        mimeType: 'image/svg+xml;charset=utf-8',
+        filename: 'chart.svg',
+        chartType: 'bar',
+        renderer: 'svg',
+        width: 100,
+        height: 100,
+        scale: 1,
+        svg: '<svg/>',
+        blob: new Blob(['<svg/>'], { type: 'image/svg+xml' }),
+        dataUrl: '',
+        data: []
+      })
+    ).toBe(true);
+    vi.advanceTimersByTime(150);
+    expect(createSpy).toHaveBeenCalledTimes(1);
+    expect(revokeSpy).toHaveBeenCalledWith('blob:test-download');
+    vi.useRealTimers();
   });
 });
