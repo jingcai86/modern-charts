@@ -23,6 +23,7 @@ import type { ChartLayerExtensions, LayerInput } from './chart-layers.types';
 import type { ChartMargin } from './chart-layout.types';
 import type { ViewConfig } from './chart-view-controller.types';
 import type { CsvExportOptions } from './csv-export.types';
+import type { ImageExportOptions } from './image-export.types';
 import type { ChartEventHandler, ChartEventsConfig } from './event-engine.types';
 import type { ChartI18nConfig } from './i18n';
 import type {
@@ -124,6 +125,9 @@ export interface ChartConfig<
   // Customizable CSV Data Export config (Issue #125)
   csvExport?: CsvExportOptions<TData>;
   export?: CsvExportOptions<TData>;
+
+  // Opt-in Lazy-Loaded Chart Image Export config (Issue #181)
+  imageExport?: ImageExportOptions<TData>;
 
   // Nivo-style Animation layer config (animate + motionConfig + animation)
   animate?: boolean;

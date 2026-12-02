@@ -22,6 +22,7 @@ export function renderCsvExportGuide(
       <code>registerBarChart({ features: { csvExport: true } })</code> (see the
       <a href="#/guide/bootstrapping">🚀 Feature Bootstrapping &amp; Lazy Loading guide</a>).
       Both examples start with CSV export enabled. Edit the registration call in either example to change the feature for this page.
+      Looking for visual SVG/PNG/WebGL2 snapshots instead? See <a href="#/guide/image-export">🖼️ Chart Image Export</a>.
     </p>
     <div class="guide-table-wrap" style="max-width:100%;overflow-x:auto;">
       <table class="guide-table">

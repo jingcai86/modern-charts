@@ -15,6 +15,7 @@ export type GuideId =
   | 'patterns'
   | 'view-zoom'
   | 'csv-export'
+  | 'image-export'
   | 'selection'
   | 'bootstrapping'
   | 'webgl';
@@ -162,6 +163,15 @@ export const GUIDES_CATALOG: GuideMeta[] = [
       'Export chart data to RFC 4180 CSV with built-in serialization across all 10 chart types, custom columns, headers, value formatting, filenames, custom serializers, and export handlers.'
   },
   {
+    id: 'image-export',
+    title: 'Chart Image Export (SVG, PNG & WebGL2)',
+    featureDefault: false,
+    shortLabel: 'Image Export',
+    icon: '🖼️',
+    summary:
+      'Opt-in lazy-loaded SVG, PNG, JPEG, and WebP chart image export with Shadow DOM style inlining, Retina DPR scaling, and automatic WebGL2 canvas + SVG chrome compositing.'
+  },
+  {
     id: 'selection',
     title: 'Interactive Item Selection',
     featureDefault: false,
@@ -248,7 +258,7 @@ const GUIDE_GROUP_ORDER = [
   ['colors-patterns-and-gradients', 'Colors, Patterns & Gradients', ['themes', 'patterns']],
   ['labels-and-layout', 'Labels & Layout', ['auto-size', 'custom-labels', 'truncation']],
   ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'chart-state', 'tooltips', 'events']],
-  ['optional-features', 'Optional Features', ['bootstrapping', 'webgl', 'view-zoom', 'csv-export', 'selection']],
+  ['optional-features', 'Optional Features', ['bootstrapping', 'webgl', 'view-zoom', 'csv-export', 'image-export', 'selection']],
   ['accessibility-and-localization', 'Accessibility & Localization', ['accessibility', 'i18n']]
 ] satisfies Array<[id: string, title: string, guides: GuideId[]]>;
 

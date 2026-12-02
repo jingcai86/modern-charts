@@ -6,6 +6,7 @@ export const STUDIO_BOOTSTRAP_OPTIONS = {
   features: {
     zoom: true,
     csvExport: true,
+    imageExport: true,
     selection: true,
     chartState: true,
     tooltip: true,

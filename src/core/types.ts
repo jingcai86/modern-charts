@@ -15,6 +15,7 @@ export type * from '../components/mc-chart-state.types';
 export type * from './animation-engine.types';
 export type * from './chart-view-controller.types';
 export type * from './csv-export.types';
+export type * from './image-export.types';
 export type * from './features.types';
 
 export type * from '../components/mc-tooltip.types';
