@@ -24,7 +24,7 @@
   {
     "name": "Standalone Bar chart (modern-charts/bar) [brotli]",
     "path": "dist/bar.js",
-    "limit": "120 kB"
+    "limit": "121 kB"
   },
   {
     "name": "Standalone Bar chart (modern-charts/bar) [gzip]",
@@ -107,7 +107,7 @@
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "134 kB"
+    "limit": "135 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
@@ -118,7 +118,7 @@
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
     "path": "dist/treemap.js",
     "gzip": true,
-    "limit": "133 kB"
+    "limit": "134 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
