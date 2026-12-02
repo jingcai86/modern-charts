@@ -18,6 +18,11 @@ import type {
 import type { FillMatchContext } from './pattern-engine.types';
 import type { ScaleConfig } from './scales/axis.types';
 import type { ChartTheme } from './theme.types';
+import type {
+  ActiveChartRenderer,
+  WebGLChartSurface,
+  WebGLViewportTransform
+} from './webgl-renderer.types';
 
 export interface ChartRenderContext<TData = unknown> {
   /** Resolved internationalization shared by built-in and custom render layers. */
@@ -39,6 +44,12 @@ export interface ChartRenderContext<TData = unknown> {
   isInteractive: boolean;
   /** Whether interactive item selection is currently enabled on this chart. */
   isSelectionEnabled?: boolean;
+  /** Active data-mark renderer for this render pass (`'svg'` or `'webgl'`). */
+  renderer?: ActiveChartRenderer;
+  /** Active WebGL2 surface when `renderer === 'webgl'`. */
+  webgl?: WebGLChartSurface;
+  /** Current viewport zoom/pan transform (`{ k, x, y }`). */
+  getViewportTransform?: () => WebGLViewportTransform;
   legendConfig: ResolvedLegendConfig;
   /** Resolved marker lines and marker areas with pixel positions and matched threshold items */
   markers: ResolvedMarker[];
@@ -75,6 +86,14 @@ export interface ChartRenderContext<TData = unknown> {
   registerEventTarget: <TEventData = any>(
     element: Element,
     registration: ChartEventTargetRegistration<TEventData>
+  ) => Element;
+  /**
+   * Registers a dynamic pointer-based event target resolver on an SVG hit-capture element
+   * (used by WebGL layers so unified `mc-*` events and callbacks resolve to virtual items).
+   */
+  registerEventTargetResolver?: (
+    element: Element,
+    resolver: (nativeEvent: Event) => ChartEventTargetRegistration | null
   ) => Element;
   evaluateThresholds: (
     value: number,

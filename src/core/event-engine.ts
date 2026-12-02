@@ -121,8 +121,12 @@ const CANVAS_REGISTRATION: ChartEventTargetRegistration<undefined> = {
  * legend entry, marker annotation, title, label, or empty canvas area emits
  * structured, consistent events with zero per-item listener leaks.
  */
+type EventTargetEntry =
+  | ChartEventTargetRegistration
+  | ((nativeEvent: Event) => ChartEventTargetRegistration | null);
+
 export class EventEngine {
-  private registry = new WeakMap<Element, ChartEventTargetRegistration>();
+  private registry = new WeakMap<Element, EventTargetEntry>();
   private listeners = new Map<string, Set<ChartEventHandler<any>>>();
   private boundSvg: SVGSVGElement | null = null;
   private hostCtx: EventEngineHostContext | null = null;
@@ -143,6 +147,14 @@ export class EventEngine {
     if (registration.id !== undefined) {
       element.setAttribute('data-event-id', registration.id);
     }
+    return element;
+  }
+
+  public registerTargetResolver(
+    element: Element,
+    resolver: (nativeEvent: Event) => ChartEventTargetRegistration | null
+  ): Element {
+    this.registry.set(element, resolver);
     return element;
   }
 
@@ -245,39 +257,51 @@ export class EventEngine {
     this.resetHoverState();
   }
 
-  public resolveTarget(rawTarget: EventTarget | null): ResolvedTarget | null {
+  public resolveTarget(
+    rawTarget: EventTarget | null,
+    nativeEvent?: Event
+  ): ResolvedTarget | null {
     const svg = this.boundSvg;
     if (!svg) return null;
 
     let node = rawTarget instanceof Element ? rawTarget : null;
     while (node && node !== svg) {
-      const reg = this.registry.get(node);
-      if (reg) {
-        return { element: node, reg };
-      }
+      const entry = this.registry.get(node);
+      const reg =
+        typeof entry === 'function'
+          ? nativeEvent
+            ? entry(nativeEvent)
+            : null
+          : entry;
+      if (reg) return { element: node, reg };
       node = node.parentElement;
     }
 
-    return {
-      element: svg,
-      reg: CANVAS_REGISTRATION
-    };
+    return { element: svg, reg: CANVAS_REGISTRATION };
   }
 
   private handleDirectEvent(type: ChartEventType, nativeEvent: Event): void {
-    const resolved = this.resolveTarget(nativeEvent.target);
+    const resolved = this.resolveTarget(nativeEvent.target, nativeEvent);
     if (!resolved) return;
+    if (
+      type === 'mousemove' &&
+      (typeof this.registry.get(resolved.element) === 'function' ||
+        (this.activeHoverEl !== null &&
+          typeof this.registry.get(this.activeHoverEl) === 'function'))
+    ) {
+      this.syncHover(resolved, nativeEvent);
+    }
     this.emit(type, resolved, nativeEvent);
   }
 
-  private handleMouseEnter(nativeEvent: Event): void {
-    const resolved = this.resolveTarget(nativeEvent.target);
-    if (!resolved) return;
-
-    if (resolved.element === this.activeHoverEl) {
+  private syncHover(resolved: ResolvedTarget, nativeEvent: Event): void {
+    if (
+      resolved.element === this.activeHoverEl &&
+      this.activeHoverReg?.target === resolved.reg.target &&
+      this.activeHoverReg?.id === resolved.reg.id
+    ) {
       return;
     }
-
     if (this.activeHoverEl && this.activeHoverReg) {
       this.emit(
         'mouseleave',
@@ -285,10 +309,14 @@ export class EventEngine {
         nativeEvent
       );
     }
-
     this.activeHoverEl = resolved.element;
     this.activeHoverReg = resolved.reg;
     this.emit('mouseenter', resolved, nativeEvent);
+  }
+
+  private handleMouseEnter(nativeEvent: Event): void {
+    const resolved = this.resolveTarget(nativeEvent.target, nativeEvent);
+    if (resolved) this.syncHover(resolved, nativeEvent);
   }
 
   private handleMouseLeave(nativeEvent: Event): void {
@@ -314,11 +342,15 @@ export class EventEngine {
       return;
     }
 
-    const resolved = this.resolveTarget(nativeEvent.target);
+    const resolved = this.resolveTarget(nativeEvent.target, nativeEvent);
     if (!resolved) return;
 
-    if (resolved.element === this.activeHoverEl) {
-      this.emit('mouseleave', resolved, nativeEvent);
+    if (resolved.element === this.activeHoverEl && this.activeHoverReg) {
+      this.emit(
+        'mouseleave',
+        { element: this.activeHoverEl, reg: this.activeHoverReg },
+        nativeEvent
+      );
       this.activeHoverEl = null;
       this.activeHoverReg = null;
     } else if (this.activeHoverEl === null) {

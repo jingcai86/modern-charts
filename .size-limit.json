@@ -57,13 +57,13 @@
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
     "path": "dist/heatmap.js",
-    "limit": "105 kB"
+    "limit": "106 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [gzip]",
     "path": "dist/heatmap.js",
     "gzip": true,
-    "limit": "121 kB"
+    "limit": "122 kB"
   },
   {
     "name": "Standalone Radar chart (modern-charts/radar) [brotli]",
@@ -123,12 +123,23 @@
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
     "path": "dist/gauge.js",
-    "limit": "105 kB"
+    "limit": "106 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [gzip]",
     "path": "dist/gauge.js",
     "gzip": true,
-    "limit": "121 kB"
+    "limit": "122 kB"
+  },
+  {
+    "name": "Optional WebGL2 renderer (modern-charts/webgl) [brotli]",
+    "path": "dist/webgl.js",
+    "limit": "10 kB"
+  },
+  {
+    "name": "Optional WebGL2 renderer (modern-charts/webgl) [gzip]",
+    "path": "dist/webgl.js",
+    "gzip": true,
+    "limit": "12 kB"
   }
 ]

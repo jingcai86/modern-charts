@@ -1,0 +1,47 @@
+import type { ChartDimensions } from './chart-layout.types';
+import type { ChartRenderContext } from './chart-layers.types';
+import type { ChartTheme } from './theme.types';
+import type { HeatmapChartModel } from '../models/heatmap.model';
+import type { ScatterChartModel } from '../models/scatter.model';
+
+export type ChartRendererMode = 'svg' | 'webgl' | 'auto';
+export type ActiveChartRenderer = 'svg' | 'webgl';
+
+export interface WebGLViewportTransform {
+  k: number;
+  x: number;
+  y: number;
+}
+
+export interface WebGLChartSurface {
+  readonly isAvailable: boolean;
+  readonly isContextLost: boolean;
+  activate(
+    dims: ChartDimensions,
+    theme: ChartTheme,
+    svg: SVGSVGElement,
+    container: HTMLElement | null,
+    transform: WebGLViewportTransform
+  ): void;
+  deactivate(
+    theme: ChartTheme,
+    svg: SVGSVGElement,
+    container: HTMLElement | null
+  ): void;
+  setTransform(transform: WebGLViewportTransform): void;
+  renderScatterLayer(
+    model: ScatterChartModel,
+    ctx: ChartRenderContext<any>
+  ): boolean;
+  renderHeatmapLayer(
+    model: HeatmapChartModel,
+    ctx: ChartRenderContext<any>
+  ): boolean;
+  destroy(): void;
+}
+
+export type WebGLSurfaceFactory = (
+  container: HTMLElement,
+  svg: SVGSVGElement,
+  onContextRestored?: () => void
+) => WebGLChartSurface | null;

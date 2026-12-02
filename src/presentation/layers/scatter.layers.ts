@@ -14,6 +14,7 @@ import {
 } from '../items/scatter.item';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MAX_WEBGL_SVG_LABELS = 500;
 
 type ScatterGeometry = Pick<ComputedScatterNodeModel, 'px' | 'py' | 'radius' | 'symbolRotate'>;
 const positions = new WeakMap<SVGGElement, ScatterGeometry>();
@@ -65,6 +66,12 @@ export function renderScatterNodesLayer(
   model: ScatterChartModel,
   ctx: ChartRenderContext<ScatterSeries[]>
 ): void {
+  if (ctx.renderer === 'webgl' && ctx.webgl?.renderScatterLayer(model, ctx)) {
+    return;
+  }
+
+  ctx.layerGroup.querySelector('.mc-scatter-webgl-hit')?.remove();
+  ctx.layerGroup.querySelector('.mc-scatter-webgl-highlight')?.remove();
   const priorMesh = ctx.layerGroup.firstElementChild;
   if (priorMesh?.classList.contains('mc-scatter-mesh')) priorMesh.remove();
   ctx.layerGroup.removeAttribute('clip-path');
@@ -214,6 +221,9 @@ export function renderScatterLabelsLayer(
   ctx: ChartRenderContext<ScatterSeries[]>
 ): void {
   if (!model.enableLabels) return;
+  if (ctx.renderer === 'webgl' && model.nodes.length > MAX_WEBGL_SVG_LABELS) {
+    return;
+  }
 
   model.nodes.forEach((node, idx) => {
     if (!node.label) return;

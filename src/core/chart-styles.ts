@@ -44,7 +44,9 @@ export const baseChartStyles = `
         }
 
         :host(:state(loading)) .mc-chart-svg,
-        :host([aria-busy="true"]) .mc-chart-svg {
+        :host([aria-busy="true"]) .mc-chart-svg,
+        :host(:state(loading)) .mc-chart-webgl,
+        :host([aria-busy="true"]) .mc-chart-webgl {
           opacity: 0.38;
         }
 

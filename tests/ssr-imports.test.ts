@@ -15,7 +15,8 @@ const entrypoints = {
   './sankey': () => import('../src/entries/sankey'),
   './scatter': () => import('../src/entries/scatter'),
   './treemap': () => import('../src/entries/treemap'),
-  './gauge': () => import('../src/entries/gauge')
+  './gauge': () => import('../src/entries/gauge'),
+  './webgl': () => import('../src/entries/webgl')
 };
 
 describe('imports on the server', () => {

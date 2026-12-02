@@ -42,6 +42,7 @@ import type {
 } from './selection-engine.types';
 import type { ChartGradientConfig, GradientDirection } from './theme-gradients.types';
 import type { ChartPaletteName, ChartTheme, ThemeModePreference } from './theme.types';
+import type { ChartRendererMode } from './webgl-renderer.types';
 
 /**
  * Single unified Nivo-style chart configuration object (`chart.config = { ... }`).
@@ -61,6 +62,17 @@ export interface ChartConfig<
   autoSize?: boolean;
   margin?: Partial<ChartMargin>;
   title?: string;
+  /**
+   * Rendering backend for data marks (`'svg'`, `'webgl'`, or `'auto'`).
+   * Defaults to `'svg'`. Supported on WebGL-enabled charts (`scatter`, `heatmap`);
+   * gracefully falls back to `'svg'` when WebGL2 is unavailable.
+   */
+  renderer?: ChartRendererMode;
+  /**
+   * Minimum item count before `renderer: 'auto'` switches from SVG to WebGL2.
+   * Defaults to `2000`.
+   */
+  webglThreshold?: number;
 
   // Shared <mc-chart-state> loading & empty overlay config
   loading?: boolean;

@@ -66,6 +66,16 @@ export class MCScatterChart extends MCBaseChart<
     return 'nodes';
   }
 
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(
+    ctx: ChartRenderContext<ScatterSeries[]>
+  ): number {
+    return (ctx.state.model as ScatterChartModel | undefined)?.nodes.length ?? 0;
+  }
+
   protected getDefaultScaleConfig(): ScaleConfig {
     return createDefaultScaleConfig('linear', 'linear');
   }

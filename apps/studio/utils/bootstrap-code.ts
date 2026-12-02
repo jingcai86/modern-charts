@@ -8,7 +8,8 @@ export const BOOTSTRAP_DEFAULTS: BootstrapFeatures = {
   csvExport: false,
   selection: false,
   chartState: true,
-  tooltip: true
+  tooltip: true,
+  webgl: false
 };
 
 const REGISTER_FN_BY_ID: Record<string, string> = {

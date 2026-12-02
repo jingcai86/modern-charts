@@ -22,6 +22,7 @@ export type * from './aria-engine.types';
 export type * from './event-engine.types';
 export type * from './selection-engine.types';
 export type * from './tooltip-anchor.types';
+export type * from './webgl-renderer.types';
 
 export type * from '../presentation/layers/bar.layers.types';
 export type * from './label-engine.types';

@@ -64,6 +64,16 @@ export class MCHeatmapChart extends MCBaseChart<
     return 'cells';
   }
 
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(
+    ctx: ChartRenderContext<HeatmapRow[]>
+  ): number {
+    return (ctx.state.model as HeatmapChartModel | undefined)?.cells.length ?? 0;
+  }
+
   protected getDefaultMargin(): ChartMargin {
     return { top: 36, right: 32, bottom: 52, left: 76 };
   }
