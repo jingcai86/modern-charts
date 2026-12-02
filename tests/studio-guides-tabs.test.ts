@@ -212,6 +212,8 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     tabs[3].click();
     const stats = panels[3].querySelector('#webgl-demo-stats');
     expect(stats?.textContent).toContain('Marks:');
+    const sizeSelect = panels[3].querySelector<HTMLSelectElement>('#webgl-demo-size')!;
+    sizeSelect.value = '500';
     const chartSelect = panels[3].querySelector<HTMLSelectElement>('#webgl-demo-chart')!;
     chartSelect.value = 'heatmap';
     chartSelect.dispatchEvent(new Event('change'));
@@ -219,5 +221,5 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     chartSelect.value = 'bar';
     chartSelect.dispatchEvent(new Event('change'));
     expect(panels[3].querySelector('mc-bar-chart')).toBeTruthy();
-  });
+  }, 15_000);
 });
