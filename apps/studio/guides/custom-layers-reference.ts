@@ -112,7 +112,7 @@ export function createPipelineConceptCard(): HTMLElement {
             width="800"
             height="445"
             loading="lazy"
-            alt="Animated overview of the composable layer pipeline building a line chart back to front: grid and axes chrome, built-in area/line/point marks, a custom Target SLO reference band placed behind the line, a custom Peak 184 ms callout badge painted on top, and an afterRender extension adding green halo rings to built-in points."
+            alt="Animated overview of the composable layer pipeline: starting with marks only (grid and axes off), enabling grid and axes behind data, inserting a custom Target SLO reference band behind the line, appending a Peak 184 ms callout badge on top, decorating built-in points with green halo rings via layerExtensions, and toggling the grid layer back off at runtime."
           />
         </picture>
       </a>
