@@ -16,6 +16,49 @@ describe('Bar Outer & Stack-Summary Labels (Issue #21)', () => {
     return { x: Number(m?.[1] ?? NaN), y: Number(m?.[2] ?? NaN) };
   };
 
+  it.each(['horizontal', 'vertical'] as const)('centers labels in thin %s bars with outer labels disabled', (layout) => {
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    const horizontal = layout === 'horizontal';
+    bar.config = {
+      width: horizontal ? 360 : 160,
+      height: horizontal ? 140 : 360,
+      layout,
+      autoSize: false,
+      animate: false,
+      margin: horizontal
+        ? { top: 40, right: 0, bottom: 55, left: 0 }
+        : { top: 0, right: 59, bottom: 0, left: 50 },
+      padding: 0,
+      innerPadding: 0,
+      theme: { fontSize: 12 },
+      indexBy: 'category',
+      keys: ['value'],
+      data: [{ category: 'A', value: 9 }, { category: 'B', value: -8 }, { category: 'C', value: 7 }],
+      layers: ['bars', 'labels'],
+      enableLabels: true,
+      outerLabels: { enabled: false }
+    };
+    document.body.append(bar);
+
+    const root = bar.shadowRoot!;
+    const bars = [...root.querySelectorAll('rect.mc-bar-rect')];
+    const labels = [...root.querySelectorAll('.mc-layer--labels .mc-label--data')];
+    expect(bars).toHaveLength(3);
+    expect(labels).toHaveLength(3);
+    expect(root.querySelector('.mc-label--bar-outer')).toBeNull();
+
+    bars.forEach((rect, index) => {
+      const { x, y } = parseTranslate(labels[index]);
+      expect(x).toBeCloseTo(Number(rect.getAttribute('x')) + Number(rect.getAttribute('width')) / 2);
+      expect(y).toBeCloseTo(Number(rect.getAttribute('y')) + Number(rect.getAttribute('height')) / 2);
+      const text = labels[index].querySelector('text')!;
+      expect(text.getAttribute('text-anchor')).toBe('middle');
+      if (horizontal) {
+        expect(Number.parseFloat(text.getAttribute('font-size')!)).toBeLessThan(11);
+      }
+    });
+  });
+
   it('supports coexisting centered inner bar labels and above-bar stacked total outer labels simultaneously, as well as either independently', () => {
     const bar = document.createElement('mc-bar-chart') as MCBarChart;
     document.body.appendChild(bar);
