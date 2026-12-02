@@ -15,6 +15,8 @@ import {
   renderSankeyNodeItem
 } from '../items/sankey.item';
 
+const MAX_WEBGL_SVG_LABELS = 500;
+
 interface NodeFrame {
   x: number;
   y: number;
@@ -97,11 +99,40 @@ function retainSankeyGradient(group: SVGGElement, path: Element, gradient?: Elem
   path.setAttribute('stroke', paint);
 }
 
+function tryRenderSankeyWebGL(
+  model: SankeyChartModel,
+  ctx: ChartRenderContext<SankeyData>
+): boolean {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    previousNodes.delete(ctx.svg);
+    return true;
+  }
+  if (ctx.renderer !== 'webgl') {
+    ctx.layerGroup.querySelector('.mc-sankey-webgl-hit')?.remove();
+    ctx.layerGroup.querySelector('.mc-sankey-webgl-highlight')?.remove();
+    return false;
+  }
+  if (ctx.state.__sankeyWebglRendered === model) {
+    ctx.layerGroup.replaceChildren();
+    return true;
+  }
+  if (ctx.webgl?.renderSankeyLayer(model, ctx)) {
+    ctx.state.__sankeyWebglRendered = model;
+    previousNodes.delete(ctx.svg);
+    return true;
+  }
+  ctx.layerGroup.querySelector('.mc-sankey-webgl-hit')?.remove();
+  ctx.layerGroup.querySelector('.mc-sankey-webgl-highlight')?.remove();
+  return false;
+}
+
 export function renderSankeyLinksLayer(
   model: SankeyChartModel,
   ctx: ChartRenderContext<SankeyData>,
   defs?: Element | null
 ): void {
+  if (tryRenderSankeyWebGL(model, ctx)) return;
   const priorNodes = previousNodes.get(ctx.svg);
   const nextNodes = new Map(model.nodes.map(node => [node.id, nodeFrame(node)]));
   joinChartItems(
@@ -148,6 +179,7 @@ export function renderSankeyNodesLayer(
   model: SankeyChartModel,
   ctx: ChartRenderContext<SankeyData>
 ): void {
+  if (tryRenderSankeyWebGL(model, ctx)) return;
   const renderedNodes = new Map<string, NodeFrame>();
   joinChartItems(
     ctx.layerGroup,
@@ -186,6 +218,13 @@ export function renderSankeyLabelsLayer(
   ctx: ChartRenderContext<SankeyData>
 ): void {
   if (!model.enableLabels) return;
+  if (
+    (ctx.renderer === 'webgl' || ctx.state.__webglPending) &&
+    model.nodes.length > MAX_WEBGL_SVG_LABELS
+  ) {
+    return;
+  }
+  ctx.layerGroup.setAttribute('pointer-events', 'none');
   const isVertical = model.layout === 'vertical';
 
   model.nodes.forEach((node) => {

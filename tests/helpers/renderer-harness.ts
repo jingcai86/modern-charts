@@ -4,11 +4,13 @@ import type { MCBaseChart } from '../../src/core/base-chart';
 import type { MCBarChart } from '../../src/charts/mc-bar-chart';
 import type { MCHeatmapChart } from '../../src/charts/mc-heatmap-chart';
 import type { MCLineChart } from '../../src/charts/mc-line-chart';
+import type { MCSankeyChart } from '../../src/charts/mc-sankey-chart';
 import type { MCScatterChart } from '../../src/charts/mc-scatter-chart';
 import type { MCTreemapChart } from '../../src/charts/mc-treemap-chart';
 import type { MCSunburstChart } from '../../src/charts/mc-sunburst-chart';
 import type { ComputedSunburstArcModel, SunburstChartModel } from '../../src/models/sunburst.model';
 import type { ScatterSymbolType } from '../../src/core/types';
+import { SANKEY_RIBBON_VERTEX_COUNT } from '../../src/core/webgl-sankey';
 import { registerWebGLRenderer } from '../../src/entries/webgl';
 
 export const RENDERER_MODES = ['svg', 'webgl'] as const;
@@ -932,6 +934,229 @@ export function readRenderedLineChart(
   };
 }
 
+export interface RenderedSankeyNodeSnapshot {
+  id: string;
+  column: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rx: number;
+  fillRgb: [number, number, number];
+  opacity: number;
+  focusState: 'active' | 'dimmed' | null;
+}
+
+export interface RenderedSankeyLinkSnapshot {
+  id: string;
+  sourceId: string;
+  targetId: string;
+  sx: number;
+  sy: number;
+  tx: number;
+  ty: number;
+  width: number;
+  curveness: number;
+  isVertical: boolean;
+  sourceRgb: [number, number, number];
+  targetRgb: [number, number, number];
+  opacity: number;
+}
+
+export interface RenderedSankeySnapshot {
+  nodes: RenderedSankeyNodeSnapshot[];
+  links: RenderedSankeyLinkSnapshot[];
+}
+
+export function readRenderedSankey(
+  chart: MCSankeyChart,
+  harness: RendererTestHarness
+): RenderedSankeySnapshot {
+  expect(chart.activeRenderer).toBe(harness.mode);
+  const model = (chart as any)._chartState?.model as
+    | {
+        nodes: Array<{
+          id: string;
+          column: number;
+          borderRadius: number;
+          color: string;
+        }>;
+        links: Array<{
+          id: string;
+          source: { id: string; color: string };
+          target: { id: string; color: string };
+          sx: number;
+          sy: number;
+          tx: number;
+          ty: number;
+          width: number;
+          curveness: number;
+          isVertical: boolean;
+          opacity: number;
+        }>;
+      }
+    | undefined;
+
+  if (harness.mode === 'svg') {
+    const nodes = Array.from(
+      chart.shadowRoot!.querySelectorAll<SVGRectElement>('.mc-sankey-node')
+    )
+      .filter((el) => !el.closest('[data-item-transition="exit"]'))
+      .map((el) => {
+        const focusAttr = el.getAttribute('data-focus-state');
+        const rawOpacity = el.style.opacity;
+        return {
+          id: el.getAttribute('data-node-id') ?? '',
+          column: Number(el.getAttribute('data-column') ?? 0),
+          x: Number(el.getAttribute('x')),
+          y: Number(el.getAttribute('y')),
+          width: Number(el.getAttribute('width')),
+          height: Number(el.getAttribute('height')),
+          rx: Number(el.getAttribute('rx') ?? 0),
+          fillRgb: parseColorToRgb(el.getAttribute('fill') ?? '') ?? [0, 0, 0],
+          opacity: rawOpacity ? Number(rawOpacity) : 1,
+          focusState: (focusAttr === 'active' || focusAttr === 'dimmed'
+            ? focusAttr
+            : null) as 'active' | 'dimmed' | null
+        };
+      });
+
+    const links = Array.from(
+      chart.shadowRoot!.querySelectorAll<SVGPathElement>('.mc-sankey-link')
+    )
+      .filter((el) => !el.closest('[data-item-transition="exit"]'))
+      .map((el, idx) => {
+        const mLink = model?.links[idx];
+        const fillAttr = el.getAttribute('fill') ?? '';
+        let sourceRgb: [number, number, number] = [0, 0, 0];
+        let targetRgb: [number, number, number] = [0, 0, 0];
+        const gradMatch = /^url\(#([^)]+)\)$/.exec(fillAttr);
+        if (gradMatch) {
+          const grad = chart.shadowRoot!.getElementById(gradMatch[1]);
+          const stops = grad?.querySelectorAll('stop');
+          sourceRgb =
+            parseColorToRgb(stops?.[0]?.getAttribute('stop-color') ?? '') ?? [
+              0, 0, 0
+            ];
+          targetRgb =
+            parseColorToRgb(stops?.[1]?.getAttribute('stop-color') ?? '') ?? [
+              0, 0, 0
+            ];
+        } else {
+          sourceRgb = parseColorToRgb(fillAttr) ?? [0, 0, 0];
+          targetRgb = sourceRgb;
+        }
+        return {
+          id: el.getAttribute('data-link-id') ?? '',
+          sourceId: el.getAttribute('data-source') ?? '',
+          targetId: el.getAttribute('data-target') ?? '',
+          sx: mLink?.sx ?? 0,
+          sy: mLink?.sy ?? 0,
+          tx: mLink?.tx ?? 0,
+          ty: mLink?.ty ?? 0,
+          width: mLink?.width ?? 0,
+          curveness: mLink?.curveness ?? 0.5,
+          isVertical: Boolean(mLink?.isVertical),
+          sourceRgb,
+          targetRgb,
+          opacity: Number(el.getAttribute('fill-opacity') ?? 1)
+        };
+      });
+
+    return { nodes, links };
+  }
+
+  expect(chart.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(0);
+  expect(chart.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(0);
+  const capture = harness.getCapture(chart);
+  expect(capture).toBeDefined();
+
+  const nodeDraw = [...capture!.drawCalls]
+    .reverse()
+    .find((d) => d.count === 6);
+  const linkDraw = [...capture!.drawCalls]
+    .reverse()
+    .find((d) => d.count === SANKEY_RIBBON_VERTEX_COUNT);
+
+  const nodeCount = nodeDraw?.instanceCount ?? 0;
+  const nodeRects = nodeDraw?.attributes.get(1);
+  const nodeFills = nodeDraw?.attributes.get(2);
+  const nodeCorners = nodeDraw?.attributes.get(3);
+
+  let anyNodeDimmed = false;
+  for (let i = 0; i < nodeCount; i++) {
+    if ((nodeFills?.[i * 4 + 3] ?? 1) < 0.5) {
+      anyNodeDimmed = true;
+      break;
+    }
+  }
+
+  const nodes: RenderedSankeyNodeSnapshot[] = [];
+  for (let i = 0; i < nodeCount; i++) {
+    const o4 = i * 4;
+    const o2 = i * 2;
+    const alpha = nodeFills?.[o4 + 3] ?? 1;
+    const focusState: 'active' | 'dimmed' | null = anyNodeDimmed
+      ? alpha < 0.5
+        ? 'dimmed'
+        : 'active'
+      : null;
+    nodes.push({
+      id: model?.nodes[i]?.id ?? '',
+      column: model?.nodes[i]?.column ?? 0,
+      x: nodeRects?.[o4] ?? 0,
+      y: nodeRects?.[o4 + 1] ?? 0,
+      width: nodeRects?.[o4 + 2] ?? 0,
+      height: nodeRects?.[o4 + 3] ?? 0,
+      rx: nodeCorners?.[o2] ?? 0,
+      fillRgb: [
+        Math.round((nodeFills?.[o4] ?? 0) * 255),
+        Math.round((nodeFills?.[o4 + 1] ?? 0) * 255),
+        Math.round((nodeFills?.[o4 + 2] ?? 0) * 255)
+      ],
+      opacity: alpha,
+      focusState
+    });
+  }
+
+  const linkCount = linkDraw?.instanceCount ?? 0;
+  const linkEndpoints = linkDraw?.attributes.get(1);
+  const linkParams = linkDraw?.attributes.get(2);
+  const linkSourceColors = linkDraw?.attributes.get(3);
+  const linkTargetColors = linkDraw?.attributes.get(4);
+
+  const links: RenderedSankeyLinkSnapshot[] = [];
+  for (let i = 0; i < linkCount; i++) {
+    const o4 = i * 4;
+    const o3 = i * 3;
+    links.push({
+      id: model?.links[i]?.id ?? '',
+      sourceId: model?.links[i]?.source.id ?? '',
+      targetId: model?.links[i]?.target.id ?? '',
+      sx: linkEndpoints?.[o4] ?? 0,
+      sy: linkEndpoints?.[o4 + 1] ?? 0,
+      tx: linkEndpoints?.[o4 + 2] ?? 0,
+      ty: linkEndpoints?.[o4 + 3] ?? 0,
+      width: linkParams?.[o3] ?? 0,
+      curveness: linkParams?.[o3 + 1] ?? 0,
+      isVertical: (linkParams?.[o3 + 2] ?? 0) > 0.5,
+      sourceRgb: [
+        Math.round((linkSourceColors?.[o4] ?? 0) * 255),
+        Math.round((linkSourceColors?.[o4 + 1] ?? 0) * 255),
+        Math.round((linkSourceColors?.[o4 + 2] ?? 0) * 255)
+      ],
+      targetRgb: [
+        Math.round((linkTargetColors?.[o4] ?? 0) * 255),
+        Math.round((linkTargetColors?.[o4 + 1] ?? 0) * 255),
+        Math.round((linkTargetColors?.[o4 + 2] ?? 0) * 255)
+      ],
+      opacity: linkSourceColors?.[o4 + 3] ?? 0
+    });
+  }
+
+  return { nodes, links };
+}
+
 export function stubSvgBoundingRect(chart: MCBaseChart<any>): SVGSVGElement {
   const svg = chart.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
   const dims = chart.resolveDimensions();
@@ -971,7 +1196,7 @@ export function dispatchPlotPointerEvent(
 
   stubSvgBoundingRect(chart);
   const hit = chart.shadowRoot!.querySelector(
-    '.mc-scatter-webgl-hit, .mc-heatmap-webgl-hit, .mc-treemap-webgl-hit, .mc-sunburst-webgl-hit, .mc-bar-webgl-hit, .mc-line-webgl-hit'
+    '.mc-scatter-webgl-hit, .mc-heatmap-webgl-hit, .mc-treemap-webgl-hit, .mc-sunburst-webgl-hit, .mc-bar-webgl-hit, .mc-line-webgl-hit, .mc-sankey-webgl-hit'
   );
   expect(hit).not.toBeNull();
   hit!.dispatchEvent(

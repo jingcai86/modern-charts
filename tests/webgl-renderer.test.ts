@@ -10,6 +10,7 @@ import { registerHeatmapChart } from '../src/entries/heatmap';
 import { registerTreemapChart } from '../src/entries/treemap';
 import { registerSunburstChart } from '../src/entries/sunburst';
 import { registerLineChart } from '../src/entries/line';
+import { registerSankeyChart } from '../src/entries/sankey';
 import { registerWebGLRenderer } from '../src/entries/webgl';
 import type { MCBarChart } from '../src/charts/mc-bar-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
@@ -17,13 +18,16 @@ import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
 import type { MCTreemapChart } from '../src/charts/mc-treemap-chart';
 import type { MCSunburstChart } from '../src/charts/mc-sunburst-chart';
 import type { MCLineChart } from '../src/charts/mc-line-chart';
+import type { MCSankeyChart } from '../src/charts/mc-sankey-chart';
 import type {
   BarDatum,
   HeatmapRow,
   HierarchyNode,
   LineSeries,
+  SankeyData,
   ScatterSeries
 } from '../src/core/types';
+import { SANKEY_RIBBON_VERTEX_COUNT } from '../src/core/webgl-sankey';
 import { createMockWebGL2Capture } from './helpers/renderer-harness';
 
 const createMockWebGL2Context = createMockWebGL2Capture;
@@ -162,7 +166,23 @@ const SAMPLE_LINE: LineSeries[] = [
   }
 ];
 
-describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar & Line)', () => {
+const SAMPLE_SANKEY: SankeyData = {
+  nodes: [
+    { id: 'Solar', name: 'Solar', color: '#f59e0b' },
+    { id: 'Wind', name: 'Wind', color: '#06b6d4' },
+    { id: 'Grid', name: 'Grid', color: '#3b82f6' },
+    { id: 'Homes', name: 'Homes', color: '#10b981' },
+    { id: 'Industry', name: 'Industry', color: '#8b5cf6' }
+  ],
+  links: [
+    { source: 'Solar', target: 'Grid', value: 45 },
+    { source: 'Wind', target: 'Grid', value: 35 },
+    { source: 'Grid', target: 'Homes', value: 50 },
+    { source: 'Grid', target: 'Industry', value: 30 }
+  ]
+};
+
+describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, Line & Sankey)', () => {
   let getContextSpy: ReturnType<typeof vi.spyOn> | null = null;
 
   beforeEach(async () => {
@@ -174,6 +194,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar & 
     await registerTreemapChart({ features: { webgl: true, zoom: true } });
     await registerSunburstChart({ features: { webgl: true, zoom: true } });
     await registerLineChart({ features: { webgl: true, zoom: true } });
+    await registerSankeyChart({ features: { webgl: true, zoom: true } });
   });
 
   afterEach(() => {
@@ -1582,5 +1603,300 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar & 
       })
     );
     expect(line.getTooltipElement()?.hidden).toBe(false);
+  });
+
+  it('gracefully falls back to SVG for sankey when WebGL2 context is unavailable', () => {
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+
+    const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
+    document.body.appendChild(sankey);
+    sankey.config = {
+      width: 600,
+      height: 360,
+      renderer: 'webgl',
+      data: SAMPLE_SANKEY
+    };
+
+    expect(sankey.activeRenderer).toBe('svg');
+    expect(sankey.shadowRoot!.querySelector('.mc-chart-webgl')).toBeNull();
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(5);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(4);
+  });
+
+  it('renders sankey ribbons (gradient & solid colors) and nodes via WebGL2 instancing, with node/link hit-testing and SVG fallback switch', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
+    document.body.appendChild(sankey);
+
+    const clickedNodes: any[] = [];
+    const clickedLinks: any[] = [];
+    const hoveredEvents: string[] = [];
+    sankey.on('sankeyNode:click', (ev) => clickedNodes.push(ev.data));
+    sankey.on('sankeyLink:click', (ev) => clickedLinks.push(ev.data));
+    sankey.on('sankeyNode:mouseenter', (ev) => hoveredEvents.push(`node:${ev.targetId}`));
+    sankey.on('sankeyLink:mouseenter', (ev) => hoveredEvents.push(`link:${ev.targetId}`));
+
+    sankey.config = {
+      width: 640,
+      height: 380,
+      renderer: 'webgl',
+      linkOpacity: 0.45,
+      data: SAMPLE_SANKEY
+    };
+
+    expect(sankey.activeRenderer).toBe('webgl');
+    const svg = sankey.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    const canvas = sankey.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    expect(svg.getAttribute('data-renderer')).toBe('webgl');
+    expect(canvas.hidden).toBe(false);
+
+    // Zero heavy SVG marks, but labels, legend, and hit overlay stay in SVG
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(0);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(0);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-layer--labels .mc-label').length).toBe(5);
+    expect(sankey.shadowRoot!.querySelector('.mc-layer--legends')).not.toBeNull();
+    expect(sankey.shadowRoot!.querySelector('.mc-sankey-webgl-hit')).not.toBeNull();
+
+    // Two instanced WebGL draws in order: links (ribbons) first, nodes second
+    const linkDraw = mock.drawCalls.find((d) => d.count === SANKEY_RIBBON_VERTEX_COUNT)!;
+    const nodeDraw = mock.drawCalls.find((d) => d.count === 6)!;
+    expect(linkDraw).toBeDefined();
+    expect(nodeDraw).toBeDefined();
+    expect(mock.drawCalls.indexOf(linkDraw)).toBeLessThan(mock.drawCalls.indexOf(nodeDraw));
+    expect(linkDraw.instanceCount).toBe(4);
+    expect(nodeDraw.instanceCount).toBe(5);
+
+    // Gradient link colors interpolate source -> target (distinct RGBs)
+    const srcCols = linkDraw.attributes.get(3)!;
+    const dstCols = linkDraw.attributes.get(4)!;
+    expect(srcCols[0]).not.toBeCloseTo(dstCols[0], 2);
+    expect(srcCols[3]).toBeCloseTo(0.45, 2);
+
+    // Hit-testing nodes & links
+    const model = (sankey as any)._chartState.model;
+    const margin = (sankey as any)._lastMargin;
+    const hitRect = sankey.shadowRoot!.querySelector('.mc-sankey-webgl-hit')!;
+    const highlight = sankey.shadowRoot!.querySelector('.mc-sankey-webgl-highlight')!;
+
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 640,
+      height: 380,
+      right: 640,
+      bottom: 380,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+
+    // Hover & click node 'Grid'
+    const gridNode = model.nodes.find((n: any) => n.id === 'Grid');
+    const nx = margin.left + (gridNode.x0 + gridNode.x1) / 2;
+    const ny = margin.top + (gridNode.y0 + gridNode.y1) / 2;
+    hitRect.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: nx, clientY: ny }));
+    expect(highlight.getAttribute('display')).toBeNull();
+    expect(highlight.getAttribute('data-target-kind')).toBe('node');
+    expect(highlight.getAttribute('data-target-id')).toBe('Grid');
+
+    hitRect.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: nx, clientY: ny }));
+    expect(clickedNodes.length).toBe(1);
+    expect(clickedNodes[0].id).toBe('Grid');
+    expect(clickedNodes[0].value).toBe(80);
+
+    // Hover & click link Solar -> Grid at exact ribbon midpoint
+    const firstLink = model.links[0];
+    const lx = margin.left + (firstLink.sx + firstLink.tx) / 2;
+    const ly = margin.top + (firstLink.sy + firstLink.ty) / 2;
+    hitRect.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: lx, clientY: ly }));
+    expect(highlight.getAttribute('data-target-kind')).toBe('link');
+    expect(highlight.getAttribute('data-target-id')).toBe(firstLink.id);
+
+    hitRect.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: lx, clientY: ly }));
+    expect(clickedLinks.length).toBe(1);
+    expect(clickedLinks[0].source).toBe('Solar');
+    expect(clickedLinks[0].target).toBe('Grid');
+    expect(clickedLinks[0].value).toBe(45);
+    expect(hoveredEvents).toEqual(['node:Grid', `link:${firstLink.id}`]);
+
+    hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(highlight.getAttribute('display')).toBe('none');
+
+    // Solid link color override via fill rule
+    sankey.config = {
+      ...sankey.config,
+      defs: [{ id: 'unused-pattern', type: 'dots' }],
+      fill: [{ match: { target: 'link' }, id: '#ef4444' }]
+    };
+    const solidDraw = [...mock.drawCalls]
+      .reverse()
+      .find((d) => d.count === SANKEY_RIBBON_VERTEX_COUNT)!;
+    const solidSrc = solidDraw.attributes.get(3)!;
+    const solidDst = solidDraw.attributes.get(4)!;
+    expect(Math.round(solidSrc[0] * 255)).toBe(239);
+    expect(Math.round(solidDst[0] * 255)).toBe(239);
+
+    // Runtime switch back to SVG cleanly restores SVG nodes/links and hides canvas
+    sankey.renderer = 'svg';
+    expect(sankey.activeRenderer).toBe('svg');
+    expect(canvas.hidden).toBe(true);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(5);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(4);
+    expect(sankey.shadowRoot!.querySelector('.mc-sankey-webgl-hit')).toBeNull();
+  });
+
+  it('auto-switches sankey between SVG and WebGL based on webglThreshold and redraws zoom from cached GPU buffers', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
+    document.body.appendChild(sankey);
+
+    // 5 nodes + 4 links = 9 items
+    sankey.config = {
+      width: 600,
+      height: 360,
+      renderer: 'auto',
+      webglThreshold: 12,
+      view: { enabled: true, zoomable: true, pannable: true },
+      data: SAMPLE_SANKEY
+    };
+    expect(sankey.activeRenderer).toBe('svg');
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(4);
+
+    sankey.webglThreshold = 8;
+    expect(sankey.activeRenderer).toBe('webgl');
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(0);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(0);
+
+    const uploadsBeforeZoom = mock.bufferUploads.length;
+    const drawsBeforeZoom = mock.drawCalls.length;
+
+    sankey.zoomIn(2);
+
+    expect(mock.drawCalls.length).toBe(drawsBeforeZoom + 2);
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeZoom);
+    expect(mock.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
+  });
+
+  it('handles 2,500+ link multi-stage sankey flows cleanly in WebGL2 mode and caps SVG labels above 500 nodes', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    // 4 stages x 30 nodes = 120 nodes, 3 x 30 x 30 = 2,700 links
+    const stages = 4;
+    const perStage = 30;
+    const nodes: Array<{ id: string; name: string }> = [];
+    for (let s = 0; s < stages; s++) {
+      for (let i = 0; i < perStage; i++) {
+        nodes.push({ id: `S${s}_${i}`, name: `Stage ${s} #${i}` });
+      }
+    }
+    const links: Array<{ source: string; target: string; value: number }> = [];
+    for (let s = 0; s < stages - 1; s++) {
+      for (let i = 0; i < perStage; i++) {
+        for (let j = 0; j < perStage; j++) {
+          links.push({
+            source: `S${s}_${i}`,
+            target: `S${s + 1}_${j}`,
+            value: 1 + ((i + j) % 5)
+          });
+        }
+      }
+    }
+
+    const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
+    document.body.appendChild(sankey);
+    sankey.config = {
+      width: 900,
+      height: 520,
+      renderer: 'auto',
+      data: { nodes, links }
+    };
+
+    expect(sankey.activeRenderer).toBe('webgl');
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(0);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(0);
+    const linkDraw = [...mock.drawCalls]
+      .reverse()
+      .find((d) => d.count === SANKEY_RIBBON_VERTEX_COUNT)!;
+    const nodeDraw = [...mock.drawCalls].reverse().find((d) => d.count === 6)!;
+    expect(linkDraw.instanceCount).toBe(2700);
+    expect(nodeDraw.instanceCount).toBe(120);
+
+    // Verify >500 nodes suppresses SVG label DOM bloat in WebGL mode
+    const manyNodes = Array.from({ length: 520 }, (_, i) => ({
+      id: `N${i}`,
+      name: `Node ${i}`
+    }));
+    const chainLinks = Array.from({ length: 260 }, (_, i) => ({
+      source: `N${i}`,
+      target: `N${i + 260}`,
+      value: 5
+    }));
+    sankey.config = {
+      width: 900,
+      height: 520,
+      renderer: 'webgl',
+      enableLabels: true,
+      data: { nodes: manyNodes, links: chainLinks }
+    };
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-layer--labels .mc-label').length).toBe(0);
+  });
+
+  it('releases sankey WebGL resources on disconnect and handles context loss/restoration', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
+    document.body.appendChild(sankey);
+    sankey.config = {
+      width: 600,
+      height: 360,
+      renderer: 'webgl',
+      data: SAMPLE_SANKEY
+    };
+
+    const canvas = sankey.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    const lostEvent = new Event('webglcontextlost', { cancelable: true });
+    mock.lost = true;
+    canvas.dispatchEvent(lostEvent);
+    expect(lostEvent.defaultPrevented).toBe(true);
+
+    sankey.render();
+    expect(sankey.activeRenderer).toBe('svg');
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(5);
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-link').length).toBe(4);
+
+    mock.lost = false;
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(sankey.activeRenderer).toBe('webgl');
+    expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(0);
+
+    sankey.remove();
+    // 5 sankey ribbon VBOs + 4 heatmap node VBOs = 9 buffers, 2 VAOs, 2 programs
+    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(9);
+    expect(mock.deletedVaos).toBeGreaterThanOrEqual(2);
+    expect(mock.deletedPrograms).toBeGreaterThanOrEqual(2);
   });
 });

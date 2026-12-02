@@ -1,4 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import type {
   ChartMargin,
   ChartRenderContext,
@@ -49,6 +50,21 @@ export class MCSankeyChart extends MCBaseChart<
 
   protected override get retainedItemLayers(): readonly string[] {
     return ['links', 'nodes'];
+  }
+
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(
+    ctx: ChartRenderContext<SankeyData>
+  ): number {
+    const model = ctx.state.model as SankeyChartModel | undefined;
+    return (model?.nodes.length ?? 0) + (model?.links.length ?? 0);
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
   }
 
   protected getDefaultMargin(): ChartMargin {
@@ -102,6 +118,7 @@ export class MCSankeyChart extends MCBaseChart<
     ctx.state.model = model;
     ctx.state.nodes = model.nodes;
     ctx.state.links = model.links;
+    ctx.state.__sankeyWebglRendered = null;
   }
 
   protected getLayerRenderers(): Record<

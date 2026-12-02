@@ -200,7 +200,7 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[1].textContent).toContain('webglThreshold');
     expect(panels[1].textContent).toContain('modern-charts/webgl');
 
-    // Supported Charts tab lists scatter, heatmap, treemap, sunburst, bar, and line as Supported
+    // Supported Charts tab lists scatter, heatmap, treemap, sunburst, bar, line, and sankey as Supported
     tabs[2].click();
     expect(panels[2].textContent).toContain('<mc-scatter-chart>');
     expect(panels[2].textContent).toContain('<mc-heatmap-chart>');
@@ -208,6 +208,7 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[2].textContent).toContain('<mc-sunburst-chart>');
     expect(panels[2].textContent).toContain('<mc-bar-chart>');
     expect(panels[2].textContent).toContain('<mc-line-chart>');
+    expect(panels[2].textContent).toContain('<mc-sankey-chart>');
     expect(panels[2].textContent).toContain('Supported');
 
     // Live Benchmark tab renders live stats and supports switching chart & size

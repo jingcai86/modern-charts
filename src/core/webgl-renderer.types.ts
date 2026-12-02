@@ -4,6 +4,7 @@ import type { ChartTheme } from './theme.types';
 import type { BarChartModel } from '../models/bar.model';
 import type { HeatmapChartModel } from '../models/heatmap.model';
 import type { LineChartModel } from '../models/line.model';
+import type { SankeyChartModel } from '../models/sankey.model';
 import type { ScatterChartModel } from '../models/scatter.model';
 import type { TreemapChartModel } from '../models/treemap.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
@@ -70,6 +71,10 @@ export interface WebGLChartSurface {
     model: LineChartModel,
     ctx: ChartRenderContext<any>,
     options?: WebGLLineRenderOptions
+  ): boolean;
+  renderSankeyLayer(
+    model: SankeyChartModel,
+    ctx: ChartRenderContext<any>
   ): boolean;
   destroy(): void;
 }
