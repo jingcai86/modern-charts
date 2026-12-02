@@ -2,6 +2,10 @@ import { registerWebGLSurfaceFactory } from '../core/webgl-registry';
 import { createWebGL2ChartSurface } from '../core/webgl-renderer';
 
 export { createWebGL2ChartSurface } from '../core/webgl-renderer';
+export {
+  getWebGLContextPoolStats,
+  type WebGLContextPoolStats
+} from '../core/webgl-context-pool';
 export type * from '../core/webgl-renderer.types';
 
 /**
