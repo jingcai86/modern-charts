@@ -7,6 +7,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export class ChartViewController {
   #transform = { k: 1, x: 0, y: 0 };
   #zoomable = false;
+  #onBrushPreview:
+    | ((rect: { x0: number; y0: number; x1: number; y1: number } | null) => void)
+    | null = null;
   #interaction: {
     scaleBy: (factor: number) => void;
     reset: () => void;
@@ -18,6 +21,14 @@ export class ChartViewController {
     private readonly host: HTMLElement,
     private readonly onZoomChange: (zoomed: boolean) => void
   ) {}
+
+  setBrushPreviewHandler(
+    handler:
+      | ((rect: { x0: number; y0: number; x1: number; y1: number } | null) => void)
+      | null
+  ): void {
+    this.#onBrushPreview = handler;
+  }
 
   get hasInteraction(): boolean {
     return this.#interaction !== null;
@@ -292,6 +303,12 @@ export class ChartViewController {
           brushRectEl.setAttribute('y', String(by));
           brushRectEl.setAttribute('width', String(bw));
           brushRectEl.setAttribute('height', String(bh));
+          this.#onBrushPreview?.({
+            x0: bx,
+            y0: by,
+            x1: bx + bw,
+            y1: by + bh
+          });
         }
         return;
       }
@@ -322,6 +339,7 @@ export class ChartViewController {
         const y1 = Math.max(startY, pt.y);
         brushRectEl?.remove();
         brushRectEl = null;
+        this.#onBrushPreview?.(null);
 
         const spanW = Math.max(12, x1 - x0);
         const startPct = clamp((x0 / Math.max(1, dims.width)) * 100, 0, 95);
@@ -349,6 +367,7 @@ export class ChartViewController {
       } else if (brushRectEl) {
         brushRectEl.remove();
         brushRectEl = null;
+        this.#onBrushPreview?.(null);
       }
       pointerDown = false;
       dragging = false;
@@ -378,6 +397,7 @@ export class ChartViewController {
           if (isBrushing) {
             brushRectEl?.remove();
             brushRectEl = null;
+            this.#onBrushPreview?.(null);
             isBrushing = false;
             pointerDown = false;
             dragging = false;
@@ -391,7 +411,10 @@ export class ChartViewController {
         svg.removeEventListener('pointerup', onPointerEnd);
         svg.removeEventListener('pointercancel', onPointerEnd);
         slider?.remove();
-        brushRectEl?.remove();
+        if (brushRectEl) {
+          brushRectEl.remove();
+          this.#onBrushPreview?.(null);
+        }
       }
     };
 

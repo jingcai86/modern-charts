@@ -28,6 +28,10 @@ import type {
 import type { SankeyChartModel } from '../models/sankey.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
 import {
+  getSharedWebGLContextPool,
+  type WebGLPoolListener
+} from './webgl-context-pool';
+import {
   LINE_AREA_FRAG,
   LINE_AREA_VERT,
   LINE_SEG_FRAG,
@@ -44,7 +48,9 @@ import type {
 } from '../models/treemap.model';
 import type {
   SunburstWebGLCallbacks,
+  WebGLBrushRect,
   WebGLChartSurface,
+  WebGLHighlightState,
   WebGLLineRenderOptions,
   WebGLViewportTransform
 } from './webgl-renderer.types';
@@ -94,11 +100,14 @@ layout(location = 1) in vec4 aPosRadRot;
 layout(location = 2) in vec4 aFillColor;
 layout(location = 3) in vec4 aStrokeColor;
 layout(location = 4) in float aSymbol;
+layout(location = 5) in float aGroupId;
 
 uniform vec2 uCanvasSize;
 uniform vec2 uMargin;
 uniform vec3 uZoom;
 uniform float uStrokeWidth;
+uniform vec4 uBrushRect;
+uniform vec3 uHighlight;
 
 out vec2 vLocal;
 out vec2 vPlotPos;
@@ -108,7 +117,29 @@ out float vRadius;
 out float vSymbol;
 
 void main() {
-  float r = max(0.5, aPosRadRot.z);
+  float alphaScale = 1.0;
+  float rScale = 1.0;
+  vec2 centerScreen = (aPosRadRot.xy + uMargin) * uZoom.z + uZoom.xy;
+  if (uBrushRect.z > uBrushRect.x && uBrushRect.w > uBrushRect.y) {
+    bool inBrush =
+      centerScreen.x >= uBrushRect.x &&
+      centerScreen.x <= uBrushRect.z &&
+      centerScreen.y >= uBrushRect.y &&
+      centerScreen.y <= uBrushRect.w;
+    if (!inBrush) alphaScale = min(alphaScale, uHighlight.z);
+  }
+  if (uHighlight.x >= 0.0) {
+    if (abs(float(gl_InstanceID) - uHighlight.x) < 0.5) {
+      rScale = 1.15;
+    } else {
+      alphaScale = min(alphaScale, uHighlight.z);
+    }
+  }
+  if (uHighlight.y >= 0.0 && abs(aGroupId - uHighlight.y) > 0.5) {
+    alphaScale = min(alphaScale, uHighlight.z);
+  }
+
+  float r = max(0.5, aPosRadRot.z * rScale);
   float extent = r * 1.22 + uStrokeWidth + 1.5;
   vec2 local = aQuadPos * extent;
 
@@ -126,8 +157,8 @@ void main() {
   gl_Position = vec4(clipPos, 0.0, 1.0);
   vLocal = local;
   vPlotPos = plotPos;
-  vFill = aFillColor;
-  vStroke = aStrokeColor;
+  vFill = vec4(aFillColor.rgb, aFillColor.a * alphaScale);
+  vStroke = vec4(aStrokeColor.rgb, aStrokeColor.a * alphaScale);
   vRadius = r;
   vSymbol = aSymbol;
 }
@@ -243,10 +274,13 @@ layout(location = 0) in vec2 aQuadPos;
 layout(location = 1) in vec4 aRect;
 layout(location = 2) in vec4 aFillColor;
 layout(location = 3) in vec2 aCornerShape;
+layout(location = 4) in float aGroupId;
 
 uniform vec2 uCanvasSize;
 uniform vec2 uMargin;
 uniform vec3 uZoom;
+uniform vec4 uBrushRect;
+uniform vec3 uHighlight;
 
 out vec2 vLocal;
 out vec2 vHalfSize;
@@ -263,10 +297,27 @@ void main() {
     1.0 - (screenPos.y / max(1.0, uCanvasSize.y)) * 2.0
   );
 
+  float alphaScale = 1.0;
+  if (uBrushRect.z > uBrushRect.x && uBrushRect.w > uBrushRect.y) {
+    vec2 centerScreen = (aRect.xy + size * 0.5 + uMargin) * uZoom.z + uZoom.xy;
+    bool inBrush =
+      centerScreen.x >= uBrushRect.x &&
+      centerScreen.x <= uBrushRect.z &&
+      centerScreen.y >= uBrushRect.y &&
+      centerScreen.y <= uBrushRect.w;
+    if (!inBrush) alphaScale = min(alphaScale, uHighlight.z);
+  }
+  if (uHighlight.x >= 0.0 && abs(float(gl_InstanceID) - uHighlight.x) >= 0.5) {
+    alphaScale = min(alphaScale, uHighlight.z);
+  }
+  if (uHighlight.y >= 0.0 && abs(aGroupId - uHighlight.y) > 0.5) {
+    alphaScale = min(alphaScale, uHighlight.z);
+  }
+
   gl_Position = vec4(clipPos, 0.0, 1.0);
   vLocal = localPos - size * 0.5;
   vHalfSize = size * 0.5;
-  vFill = aFillColor;
+  vFill = vec4(aFillColor.rgb, aFillColor.a * alphaScale);
   vCornerShape = aCornerShape;
 }
 `;
@@ -687,6 +738,7 @@ interface BarQuadInstance {
   rx: number;
   color: string;
   opacity: number;
+  groupId: number;
 }
 
 const DEFAULT_BAR_META: BarThresholdMeta = { coverage: 'none', markerIds: [] };
@@ -807,7 +859,8 @@ function collectBarOverlays(
 function appendBarQuadsForItem(
   quads: BarQuadInstance[],
   b: ComputedBarItemModel,
-  partialMarkers: readonly PartialBarMarker[]
+  partialMarkers: readonly PartialBarMarker[],
+  groupId: number
 ): BarThresholdMeta {
   const start = b.isHorizontal ? b.x : b.y;
   const end = start + (b.isHorizontal ? b.width : b.height);
@@ -827,7 +880,7 @@ function appendBarQuadsForItem(
 
   if (overlays.length > 0 && !isFull) {
     if (hasArea) {
-      quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color: b.originalColor, opacity: 1 });
+      quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color: b.originalColor, opacity: 1, groupId });
       for (const ov of overlays) {
         quads.push({
           x: b.isHorizontal ? ov.lo : b.x,
@@ -836,7 +889,8 @@ function appendBarQuadsForItem(
           height: b.isHorizontal ? b.height : ov.hi - ov.lo,
           rx: 0,
           color: ov.color,
-          opacity: ov.opacity
+          opacity: ov.opacity,
+          groupId
         });
       }
     }
@@ -849,7 +903,7 @@ function appendBarQuadsForItem(
       lastOv?.color ??
       resolveBarColor(b.threshold.style.fill, resolveBarColor(b.threshold.style.color, b.color));
     const opacity = hasArea ? (lastOv?.opacity ?? b.threshold.style.opacity ?? 1) : 0;
-    quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color, opacity });
+    quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color, opacity, groupId });
     return { coverage: 'full', markerIds };
   }
 
@@ -860,14 +914,25 @@ function appendBarQuadsForItem(
     height: b.height,
     rx: b.rx,
     color: b.originalColor,
-    opacity: hasArea ? 1 : 0
+    opacity: hasArea ? 1 : 0,
+    groupId
   });
   return { coverage: 'none', markerIds };
 }
 
+function getOrAssignGroupId(map: Map<string, number>, key: string): number {
+  let idx = map.get(key);
+  if (idx === undefined) {
+    idx = map.size;
+    map.set(key, idx);
+  }
+  return idx;
+}
+
 function collectBarQuadsWithMarkers(
   bars: readonly ComputedBarItemModel[],
-  ctx: ChartRenderContext<BarDatum[]>
+  ctx: ChartRenderContext<BarDatum[]>,
+  groupMap: Map<string, number>
 ): { quads: BarQuadInstance[]; metaByIndex: BarThresholdMeta[] } {
   const quads: BarQuadInstance[] = [];
   const metaByIndex: BarThresholdMeta[] = new Array(bars.length);
@@ -886,7 +951,8 @@ function collectBarQuadsWithMarkers(
     .filter((entry) => entry.spans.length > 0);
 
   for (let i = 0; i < bars.length; i++) {
-    metaByIndex[i] = appendBarQuadsForItem(quads, bars[i], partialMarkers);
+    const groupId = getOrAssignGroupId(groupMap, bars[i].key);
+    metaByIndex[i] = appendBarQuadsForItem(quads, bars[i], partialMarkers, groupId);
   }
 
   return { quads, metaByIndex };
@@ -895,11 +961,17 @@ function collectBarQuadsWithMarkers(
 function packBarQuads(
   quads: readonly BarQuadInstance[],
   colorCache: Map<string, NormalizedRgba>
-): { rects: Float32Array; fillColors: Float32Array; cornerAndShape: Float32Array } {
+): {
+  rects: Float32Array;
+  fillColors: Float32Array;
+  cornerAndShape: Float32Array;
+  groupIds: Float32Array;
+} {
   const count = quads.length;
   const rects = new Float32Array(count * 4);
   const fillColors = new Float32Array(count * 4);
   const cornerAndShape = new Float32Array(count * 2);
+  const groupIds = new Float32Array(count);
 
   for (let i = 0; i < count; i++) {
     const q = quads[i];
@@ -918,9 +990,10 @@ function packBarQuads(
 
     cornerAndShape[o2] = q.rx;
     cornerAndShape[o2 + 1] = 0;
+    groupIds[i] = q.groupId;
   }
 
-  return { rects, fillColors, cornerAndShape };
+  return { rects, fillColors, cornerAndShape, groupIds };
 }
 
 function buildBarBuffers(
@@ -930,14 +1003,18 @@ function buildBarBuffers(
   rects: Float32Array;
   fillColors: Float32Array;
   cornerAndShape: Float32Array;
+  groupIds: Float32Array;
+  groupMap: Map<string, number>;
   instanceCount: number;
   metaByIndex: BarThresholdMeta[] | null;
 } {
   const colorCache = new Map<string, NormalizedRgba>();
+  const groupMap = new Map<string, number>();
   if (ctx.markers && ctx.markers.length > 0) {
-    const { quads, metaByIndex } = collectBarQuadsWithMarkers(bars, ctx);
+    const { quads, metaByIndex } = collectBarQuadsWithMarkers(bars, ctx, groupMap);
     return {
       ...packBarQuads(quads, colorCache),
+      groupMap,
       instanceCount: quads.length,
       metaByIndex
     };
@@ -947,6 +1024,7 @@ function buildBarBuffers(
   const rects = new Float32Array(count * 4);
   const fillColors = new Float32Array(count * 4);
   const cornerAndShape = new Float32Array(count * 2);
+  const groupIds = new Float32Array(count);
 
   for (let i = 0; i < count; i++) {
     const b = bars[i];
@@ -966,9 +1044,10 @@ function buildBarBuffers(
 
     cornerAndShape[o2] = b.rx;
     cornerAndShape[o2 + 1] = 0;
+    groupIds[i] = getOrAssignGroupId(groupMap, b.key);
   }
 
-  return { rects, fillColors, cornerAndShape, instanceCount: count, metaByIndex: null };
+  return { rects, fillColors, cornerAndShape, groupIds, groupMap, instanceCount: count, metaByIndex: null };
 }
 
 function buildBarCategoryStats(
@@ -1304,12 +1383,15 @@ interface ScatterProgramHandles {
   fillVbo: WebGLBuffer;
   strokeVbo: WebGLBuffer;
   symbolVbo: WebGLBuffer;
+  groupVbo: WebGLBuffer;
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uInnerSize: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
   uClip: WebGLUniformLocation | null;
   uStrokeWidth: WebGLUniformLocation | null;
+  uBrushRect: WebGLUniformLocation | null;
+  uHighlight: WebGLUniformLocation | null;
 }
 
 interface HeatmapProgramHandles {
@@ -1319,9 +1401,12 @@ interface HeatmapProgramHandles {
   rectVbo: WebGLBuffer;
   fillVbo: WebGLBuffer;
   cornerShapeVbo: WebGLBuffer;
+  groupVbo: WebGLBuffer;
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
+  uBrushRect: WebGLUniformLocation | null;
+  uHighlight: WebGLUniformLocation | null;
 }
 
 function compileShader(
@@ -1387,6 +1472,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #svg: SVGSVGElement;
   #container: HTMLElement;
   #gl: WebGL2RenderingContext | null = null;
+  #ctx2d: CanvasRenderingContext2D | null = null;
+  #pooled = false;
+  #pixelW = 1;
+  #pixelH = 1;
   #scatter: ScatterProgramHandles | null = null;
   #heatmap: HeatmapProgramHandles | null = null;
   #lineArea: LineAreaProgramHandles | null = null;
@@ -1405,8 +1494,14 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #linePointStrokeWidth = 2.2;
   #lastClip = false;
   #lastBlendMode = 'normal';
+  #brushRect: [number, number, number, number] = [0, 0, 0, 0];
+  #hoveredIndex = -1;
+  #focusedGroup = -1;
+  #dimAlpha = 0.22;
+  #groupNameToIndex = new Map<string, number>();
   #contextLost = false;
   #destroyed = false;
+  #poolListener: WebGLPoolListener;
   #onContextLost: (event: Event) => void;
   #onContextRestored: () => void;
 
@@ -1431,16 +1526,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#canvas = canvas;
     this.#svg = svg;
     this.#container = container;
-    this.#gl = canvas.getContext('webgl2', {
-      alpha: true,
-      antialias: true,
-      premultipliedAlpha: false,
-      preserveDrawingBuffer: false
-    });
 
-    this.#onContextLost = (event: Event) => {
-      event.preventDefault();
-      this.#contextLost = true;
+    const resetGpuHandles = () => {
       this.#scatter = null;
       this.#heatmap = null;
       this.#sankey = null;
@@ -1449,8 +1536,56 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#lineSeg = null;
     };
 
+    this.#poolListener = {
+      onContextLost: () => {
+        this.#contextLost = true;
+        resetGpuHandles();
+      },
+      onContextRestored: (gl) => {
+        if (this.#destroyed) return;
+        this.#contextLost = false;
+        this.#gl = gl;
+        onContextRestored?.();
+      }
+    };
+
+    const ctx2d = canvas.getContext('2d');
+    if (
+      ctx2d &&
+      typeof ctx2d.drawImage === 'function' &&
+      typeof ctx2d.clearRect === 'function'
+    ) {
+      const sharedGl = getSharedWebGLContextPool().acquire(this.#poolListener);
+      if (sharedGl) {
+        this.#pooled = true;
+        this.#ctx2d = ctx2d;
+        this.#gl = sharedGl;
+      }
+    } else {
+      this.#gl = canvas.getContext('webgl2', {
+        alpha: true,
+        antialias: true,
+        premultipliedAlpha: false,
+        preserveDrawingBuffer: false
+      });
+    }
+
+    this.#onContextLost = (event: Event) => {
+      if (this.#pooled) {
+        getSharedWebGLContextPool().handleContextLost(event);
+        return;
+      }
+      event.preventDefault();
+      this.#contextLost = true;
+      resetGpuHandles();
+    };
+
     this.#onContextRestored = () => {
       if (this.#destroyed) return;
+      if (this.#pooled) {
+        getSharedWebGLContextPool().handleContextRestored();
+        return;
+      }
       this.#contextLost = false;
       this.#gl = this.#canvas.getContext('webgl2', {
         alpha: true,
@@ -1555,13 +1690,17 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     const pixelW = Math.max(1, Math.round(cssW * dpr));
     const pixelH = Math.max(1, Math.round(cssH * dpr));
+    this.#pixelW = pixelW;
+    this.#pixelH = pixelH;
     if (this.#canvas.width !== pixelW) this.#canvas.width = pixelW;
     if (this.#canvas.height !== pixelH) this.#canvas.height = pixelH;
     this.#canvas.style.left = `${cssLeft}px`;
     this.#canvas.style.top = `${cssTop}px`;
     this.#canvas.style.width = `${cssW}px`;
     this.#canvas.style.height = `${cssH}px`;
-    gl.viewport(0, 0, pixelW, pixelH);
+    if (!this.#pooled) {
+      gl.viewport(0, 0, pixelW, pixelH);
+    }
   }
 
   deactivate(
@@ -1569,6 +1708,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     svg: SVGSVGElement,
     container: HTMLElement | null
   ): void {
+    this.#brushRect = [0, 0, 0, 0];
+    this.#hoveredIndex = -1;
+    this.#focusedGroup = -1;
+    this.#dimAlpha = 0.22;
     this.#clear();
     this.#canvas.hidden = true;
     svg.style.background = theme.background;
@@ -1581,8 +1724,76 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       x: Number.isFinite(transform.x) ? transform.x : 0,
       y: Number.isFinite(transform.y) ? transform.y : 0
     };
+    this.#redrawActive(true);
+  }
+
+  setBrushRect(rect: WebGLBrushRect | null): void {
+    const next: [number, number, number, number] =
+      rect &&
+      Number.isFinite(rect.x0) &&
+      Number.isFinite(rect.y0) &&
+      Number.isFinite(rect.x1) &&
+      Number.isFinite(rect.y1) &&
+      rect.x1 > rect.x0 &&
+      rect.y1 > rect.y0
+        ? [rect.x0, rect.y0, rect.x1, rect.y1]
+        : [0, 0, 0, 0];
+
+    if (
+      next[0] === this.#brushRect[0] &&
+      next[1] === this.#brushRect[1] &&
+      next[2] === this.#brushRect[2] &&
+      next[3] === this.#brushRect[3]
+    ) {
+      return;
+    }
+    this.#brushRect = next;
+    this.#redrawActive(false);
+  }
+
+  setHighlightState(state: WebGLHighlightState | null): void {
+    const nextHovered =
+      state?.hoveredIndex !== undefined &&
+      state.hoveredIndex !== null &&
+      Number.isFinite(state.hoveredIndex) &&
+      state.hoveredIndex >= 0
+        ? Math.trunc(state.hoveredIndex)
+        : -1;
+
+    let nextGroup = -1;
+    if (
+      state?.focusedGroup !== undefined &&
+      state.focusedGroup !== null &&
+      Number.isFinite(state.focusedGroup) &&
+      state.focusedGroup >= 0
+    ) {
+      nextGroup = Math.trunc(state.focusedGroup);
+    } else if (state?.focusedGroupId) {
+      const resolved = this.#groupNameToIndex.get(state.focusedGroupId);
+      if (resolved !== undefined) nextGroup = resolved;
+    }
+
+    const nextDim =
+      state?.dimAlpha !== undefined && Number.isFinite(state.dimAlpha)
+        ? Math.max(0.05, Math.min(1, state.dimAlpha))
+        : 0.22;
+
+    if (
+      nextHovered === this.#hoveredIndex &&
+      nextGroup === this.#focusedGroup &&
+      nextDim === this.#dimAlpha
+    ) {
+      return;
+    }
+    this.#hoveredIndex = nextHovered;
+    this.#focusedGroup = nextGroup;
+    this.#dimAlpha = nextDim;
+    this.#redrawActive(false);
+  }
+
+  #redrawActive(syncBox: boolean): void {
     if (!this.isAvailable || !this.#lastMode || this.#lastCount === 0) return;
-    this.#syncCanvasBox();
+    if (syncBox) this.#syncCanvasBox();
     if (this.#lastMode === 'scatter') {
       this.#drawScatterActive();
     } else if (
@@ -1631,6 +1842,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const fillColors = new Float32Array(count * 4);
     const strokeColors = new Float32Array(count * 4);
     const symbolTypes = new Float32Array(count);
+    const groupIds = new Float32Array(count);
+    const groupMap = new Map<string, number>();
     const colorCache = new Map<string, NormalizedRgba>();
 
     for (let i = 0; i < count; i++) {
@@ -1662,7 +1875,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       strokeColors[o4 + 3] = strokeCol[3];
 
       symbolTypes[i] = SCATTER_SYMBOL_CODES[node.symbol] ?? 0;
+      groupIds[i] = getOrAssignGroupId(groupMap, node.seriesId);
     }
+
+    this.#groupNameToIndex = groupMap;
 
     gl.bindVertexArray(handles.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, handles.posRadRotVbo);
@@ -1673,6 +1889,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bufferData(gl.ARRAY_BUFFER, strokeColors, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, handles.symbolVbo);
     gl.bufferData(gl.ARRAY_BUFFER, symbolTypes, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, handles.groupVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, groupIds, gl.DYNAMIC_DRAW);
     gl.bindVertexArray(null);
 
     this.#drawScatterActive();
@@ -1707,6 +1925,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const rects = new Float32Array(count * 4);
     const fillColors = new Float32Array(count * 4);
     const cornerAndShape = new Float32Array(count * 2);
+    const groupIds = new Float32Array(count);
+    const groupMap = new Map<string, number>();
     const colorCache = new Map<string, NormalizedRgba>();
 
     for (let i = 0; i < count; i++) {
@@ -1726,9 +1946,11 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
       cornerAndShape[o2] = cell.rx;
       cornerAndShape[o2 + 1] = cell.shape === 'circle' ? 1 : 0;
+      groupIds[i] = getOrAssignGroupId(groupMap, cell.rowId);
     }
 
-    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape);
+    this.#groupNameToIndex = groupMap;
+    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
     this.#drawHeatmapActive();
     this.#mountHeatmapInteraction(model, ctx);
     return true;
@@ -1754,7 +1976,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return true;
     }
 
-    const { rects, fillColors, cornerAndShape, instanceCount, metaByIndex } =
+    const { rects, fillColors, cornerAndShape, groupIds, groupMap, instanceCount, metaByIndex } =
       buildBarBuffers(model.bars, ctx);
     this.#lastCount = instanceCount;
 
@@ -1763,7 +1985,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return true;
     }
 
-    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape);
+    this.#groupNameToIndex = groupMap;
+    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
     this.#drawHeatmapActive();
     this.#mountBarInteraction(model, ctx, metaByIndex);
     return true;
@@ -1774,7 +1997,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     handles: HeatmapProgramHandles,
     rects: Float32Array,
     fillColors: Float32Array,
-    cornerAndShape: Float32Array
+    cornerAndShape: Float32Array,
+    groupIds: Float32Array
   ): void {
     gl.bindVertexArray(handles.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, handles.rectVbo);
@@ -1783,6 +2007,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bufferData(gl.ARRAY_BUFFER, fillColors, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, handles.cornerShapeVbo);
     gl.bufferData(gl.ARRAY_BUFFER, cornerAndShape, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, handles.groupVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, groupIds, gl.DYNAMIC_DRAW);
     gl.bindVertexArray(null);
   }
 
@@ -1817,6 +2043,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const rects = new Float32Array(count * 4);
     const fillColors = new Float32Array(count * 4);
     const cornerAndShape = new Float32Array(count * 2);
+    const groupIds = new Float32Array(count);
+    const groupMap = new Map<string, number>();
     const colorCache = new Map<string, NormalizedRgba>();
 
     for (let i = 0; i < count; i++) {
@@ -1837,9 +2065,11 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
       cornerAndShape[o2] = leaf.rx;
       cornerAndShape[o2 + 1] = 0;
+      groupIds[i] = getOrAssignGroupId(groupMap, leaf.pathNames[0] || leaf.name);
     }
 
-    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape);
+    this.#groupNameToIndex = groupMap;
+    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
     this.#drawHeatmapActive();
     this.#mountTreemapInteraction(model, leaves, ctx, callbacks?.onDrilldown);
     return true;
@@ -1896,6 +2126,12 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return true;
     }
 
+    const groupMap = new Map<string, number>();
+    for (let i = 0; i < geom.groupNames.length; i++) {
+      groupMap.set(geom.groupNames[i], i);
+    }
+    this.#groupNameToIndex = groupMap;
+
     if (areaHandles && geom.areaCount > 0) {
       gl.bindVertexArray(areaHandles.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.topVbo);
@@ -1904,6 +2140,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bufferData(gl.ARRAY_BUFFER, geom.areaBotAlpha, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.colorVbo);
       gl.bufferData(gl.ARRAY_BUFFER, geom.areaColor, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.groupVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaGroup, gl.DYNAMIC_DRAW);
       gl.bindVertexArray(null);
     }
 
@@ -1915,6 +2153,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bufferData(gl.ARRAY_BUFFER, geom.segColor, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.styleVbo);
       gl.bufferData(gl.ARRAY_BUFFER, geom.segStyle, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.groupVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segGroup, gl.DYNAMIC_DRAW);
       gl.bindVertexArray(null);
     }
 
@@ -1928,6 +2168,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bufferData(gl.ARRAY_BUFFER, geom.pointStroke, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.symbolVbo);
       gl.bufferData(gl.ARRAY_BUFFER, geom.pointSymbol, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.groupVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointGroup, gl.DYNAMIC_DRAW);
       gl.bindVertexArray(null);
     }
 
@@ -2026,6 +2268,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
 
     if (nodeCount > 0) {
+      const nodeGroupIds = new Float32Array(nodeCount).fill(-1);
       gl.bindVertexArray(nodeHandles.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, nodeHandles.rectVbo);
       gl.bufferData(gl.ARRAY_BUFFER, buffers.nodeRects, gl.DYNAMIC_DRAW);
@@ -2033,6 +2276,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bufferData(gl.ARRAY_BUFFER, buffers.nodeColors, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, nodeHandles.cornerShapeVbo);
       gl.bufferData(gl.ARRAY_BUFFER, buffers.nodeCornerShape, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, nodeHandles.groupVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, nodeGroupIds, gl.DYNAMIC_DRAW);
       gl.bindVertexArray(null);
     }
 
@@ -2056,6 +2301,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     );
 
     const gl = this.#gl;
+    const ownsPrograms = !this.#pooled;
     if (gl && !(typeof gl.isContextLost === 'function' && gl.isContextLost())) {
       if (this.#scatter) {
         gl.deleteBuffer(this.#scatter.quadVbo);
@@ -2063,39 +2309,47 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteBuffer(this.#scatter.fillVbo);
         gl.deleteBuffer(this.#scatter.strokeVbo);
         gl.deleteBuffer(this.#scatter.symbolVbo);
+        gl.deleteBuffer(this.#scatter.groupVbo);
         gl.deleteVertexArray(this.#scatter.vao);
-        gl.deleteProgram(this.#scatter.program);
+        if (ownsPrograms) gl.deleteProgram(this.#scatter.program);
       }
       if (this.#heatmap) {
         gl.deleteBuffer(this.#heatmap.quadVbo);
         gl.deleteBuffer(this.#heatmap.rectVbo);
         gl.deleteBuffer(this.#heatmap.fillVbo);
         gl.deleteBuffer(this.#heatmap.cornerShapeVbo);
+        gl.deleteBuffer(this.#heatmap.groupVbo);
         gl.deleteVertexArray(this.#heatmap.vao);
-        gl.deleteProgram(this.#heatmap.program);
+        if (ownsPrograms) gl.deleteProgram(this.#heatmap.program);
       }
       if (this.#lineArea) {
         gl.deleteBuffer(this.#lineArea.quadVbo);
         gl.deleteBuffer(this.#lineArea.topVbo);
         gl.deleteBuffer(this.#lineArea.botAlphaVbo);
         gl.deleteBuffer(this.#lineArea.colorVbo);
+        gl.deleteBuffer(this.#lineArea.groupVbo);
         gl.deleteVertexArray(this.#lineArea.vao);
-        gl.deleteProgram(this.#lineArea.program);
+        if (ownsPrograms) gl.deleteProgram(this.#lineArea.program);
       }
       if (this.#lineSeg) {
         gl.deleteBuffer(this.#lineSeg.quadVbo);
         gl.deleteBuffer(this.#lineSeg.pointsVbo);
         gl.deleteBuffer(this.#lineSeg.colorVbo);
         gl.deleteBuffer(this.#lineSeg.styleVbo);
+        gl.deleteBuffer(this.#lineSeg.groupVbo);
         gl.deleteVertexArray(this.#lineSeg.vao);
-        gl.deleteProgram(this.#lineSeg.program);
+        if (ownsPrograms) gl.deleteProgram(this.#lineSeg.program);
       }
       if (this.#sankey) {
-        destroySankeyRibbonProgram(gl, this.#sankey);
+        destroySankeyRibbonProgram(gl, this.#sankey, ownsPrograms);
       }
       if (this.#sunburst) {
-        destroySunburstProgram(gl, this.#sunburst);
+        destroySunburstProgram(gl, this.#sunburst, ownsPrograms);
       }
+    }
+
+    if (this.#pooled) {
+      getSharedWebGLContextPool().release(this.#poolListener);
     }
 
     this.#scatter = null;
@@ -2105,6 +2359,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#lineArea = null;
     this.#lineSeg = null;
     this.#gl = null;
+    this.#ctx2d = null;
+    this.#pooled = false;
     this.#canvas.remove();
   }
 
@@ -2117,8 +2373,49 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#lineAreaCount = 0;
     this.#lineSegCount = 0;
     this.#linePointCount = 0;
+    if (this.#pooled && this.#ctx2d) {
+      this.#ctx2d.clearRect(0, 0, this.#pixelW, this.#pixelH);
+      return;
+    }
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  #beginDraw(gl: WebGL2RenderingContext, blendMode: string): void {
+    if (this.#pooled) {
+      getSharedWebGLContextPool().beginFrame(this.#pixelW, this.#pixelH);
+    }
+    gl.disable(gl.DEPTH_TEST);
+    this.#applyBlendMode(gl, blendMode);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  #endDraw(): void {
+    if (this.#pooled && this.#ctx2d) {
+      getSharedWebGLContextPool().presentFrame(
+        this.#ctx2d,
+        this.#pixelW,
+        this.#pixelH
+      );
+    }
+  }
+
+  #acquireProgram(
+    key: string,
+    gl: WebGL2RenderingContext,
+    vertSrc: string,
+    fragSrc: string
+  ): WebGLProgram | null {
+    if (this.#pooled) {
+      return getSharedWebGLContextPool().getOrCreateProgram(
+        key,
+        vertSrc,
+        fragSrc,
+        linkProgram
+      );
+    }
+    return linkProgram(gl, vertSrc, fragSrc);
   }
 
   #mountScatterInteraction(
@@ -2530,14 +2827,35 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
   }
 
+  #applyInteractionUniforms(
+    gl: WebGL2RenderingContext,
+    handles: {
+      uBrushRect: WebGLUniformLocation | null;
+      uHighlight: WebGLUniformLocation | null;
+    }
+  ): void {
+    if (typeof gl.uniform4f === 'function') {
+      gl.uniform4f(
+        handles.uBrushRect,
+        this.#brushRect[0],
+        this.#brushRect[1],
+        this.#brushRect[2],
+        this.#brushRect[3]
+      );
+    }
+    gl.uniform3f(
+      handles.uHighlight,
+      this.#hoveredIndex,
+      this.#focusedGroup,
+      this.#dimAlpha
+    );
+  }
+
   #drawScatterActive(): void {
     const gl = this.#gl;
     const h = this.#scatter;
     if (!gl || !h || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, this.#lastBlendMode);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, this.#lastBlendMode);
 
     gl.useProgram(h.program);
     gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
@@ -2546,38 +2864,36 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
     gl.uniform1f(h.uClip, this.#lastClip ? 1 : 0);
     gl.uniform1f(h.uStrokeWidth, 1.8);
+    this.#applyInteractionUniforms(gl, h);
 
     gl.bindVertexArray(h.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastCount);
     gl.bindVertexArray(null);
+    this.#endDraw();
   }
 
   #drawHeatmapActive(): void {
     const gl = this.#gl;
     const h = this.#heatmap;
     if (!gl || !h || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
 
     gl.useProgram(h.program);
     gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
     gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
     gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+    this.#applyInteractionUniforms(gl, h);
 
     gl.bindVertexArray(h.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastCount);
     gl.bindVertexArray(null);
+    this.#endDraw();
   }
 
   #drawLineActive(): void {
     const gl = this.#gl;
     if (!gl || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
 
     if (this.#lineAreaCount > 0 && this.#lineArea) {
       const h = this.#lineArea;
@@ -2585,6 +2901,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
       gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
       gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      this.#applyInteractionUniforms(gl, h);
       gl.bindVertexArray(h.vao);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lineAreaCount);
       gl.bindVertexArray(null);
@@ -2596,6 +2913,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
       gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
       gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      this.#applyInteractionUniforms(gl, h);
       gl.bindVertexArray(h.vao);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lineSegCount);
       gl.bindVertexArray(null);
@@ -2610,27 +2928,27 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
       gl.uniform1f(h.uClip, 0);
       gl.uniform1f(h.uStrokeWidth, this.#linePointStrokeWidth);
+      this.#applyInteractionUniforms(gl, h);
       gl.bindVertexArray(h.vao);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#linePointCount);
       gl.bindVertexArray(null);
     }
+    this.#endDraw();
   }
 
   #drawSunburstActive(): void {
     const gl = this.#gl;
     const h = this.#sunburst;
     if (!gl || !h || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
     drawSunburstInstances(gl, h, this.#dims, this.#transform, this.#lastCount);
+    this.#endDraw();
   }
 
   #ensureSunburstProgram(gl: WebGL2RenderingContext): SunburstProgramHandles | null {
     this.#sunburst ??= createSunburstProgram(
       gl,
-      linkProgram,
+      (ctxGl, vert, frag) => this.#acquireProgram('sunburst', ctxGl, vert, frag),
       bindInstancedFloatAttr
     );
     return this.#sunburst;
@@ -2668,10 +2986,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #drawSankeyActive(): void {
     const gl = this.#gl;
     if (!gl || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
 
     if (this.#lastLinkCount > 0 && this.#sankey) {
       const s = this.#sankey;
@@ -2695,17 +3010,20 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
       gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
       gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      this.#applyInteractionUniforms(gl, h);
       gl.bindVertexArray(h.vao);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastNodeCount);
       gl.bindVertexArray(null);
     }
+    this.#endDraw();
   }
 
   #ensureSankeyProgram(
     gl: WebGL2RenderingContext
   ): SankeyRibbonProgramHandles | null {
     this.#sankey ??= createSankeyRibbonProgram(gl, {
-      linkProgram,
+      linkProgram: (ctxGl, vert, frag) =>
+        this.#acquireProgram('sankey', ctxGl, vert, frag),
       bindInstancedFloatAttr
     });
     return this.#sankey;
@@ -2713,14 +3031,15 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
   #ensureScatterProgram(gl: WebGL2RenderingContext): ScatterProgramHandles | null {
     if (this.#scatter) return this.#scatter;
-    const program = linkProgram(gl, SCATTER_VERT, SCATTER_FRAG);
+    const program = this.#acquireProgram('scatter', gl, SCATTER_VERT, SCATTER_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const posRadRotVbo = gl.createBuffer();
     const fillVbo = gl.createBuffer();
     const strokeVbo = gl.createBuffer();
     const symbolVbo = gl.createBuffer();
-    if (!program || !vao || !quadVbo || !posRadRotVbo || !fillVbo || !strokeVbo || !symbolVbo) {
+    const groupVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !posRadRotVbo || !fillVbo || !strokeVbo || !symbolVbo || !groupVbo) {
       return null;
     }
     gl.bindVertexArray(vao);
@@ -2732,6 +3051,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     bindInstancedFloatAttr(gl, 2, fillVbo, 4);
     bindInstancedFloatAttr(gl, 3, strokeVbo, 4);
     bindInstancedFloatAttr(gl, 4, symbolVbo, 1);
+    bindInstancedFloatAttr(gl, 5, groupVbo, 1);
     gl.bindVertexArray(null);
 
     this.#scatter = {
@@ -2742,25 +3062,29 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       fillVbo,
       strokeVbo,
       symbolVbo,
+      groupVbo,
       uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
       uMargin: gl.getUniformLocation(program, 'uMargin'),
       uInnerSize: gl.getUniformLocation(program, 'uInnerSize'),
       uZoom: gl.getUniformLocation(program, 'uZoom'),
       uClip: gl.getUniformLocation(program, 'uClip'),
-      uStrokeWidth: gl.getUniformLocation(program, 'uStrokeWidth')
+      uStrokeWidth: gl.getUniformLocation(program, 'uStrokeWidth'),
+      uBrushRect: gl.getUniformLocation(program, 'uBrushRect'),
+      uHighlight: gl.getUniformLocation(program, 'uHighlight')
     };
     return this.#scatter;
   }
 
   #ensureHeatmapProgram(gl: WebGL2RenderingContext): HeatmapProgramHandles | null {
     if (this.#heatmap) return this.#heatmap;
-    const program = linkProgram(gl, HEATMAP_VERT, HEATMAP_FRAG);
+    const program = this.#acquireProgram('heatmap', gl, HEATMAP_VERT, HEATMAP_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const rectVbo = gl.createBuffer();
     const fillVbo = gl.createBuffer();
     const cornerShapeVbo = gl.createBuffer();
-    if (!program || !vao || !quadVbo || !rectVbo || !fillVbo || !cornerShapeVbo) {
+    const groupVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !rectVbo || !fillVbo || !cornerShapeVbo || !groupVbo) {
       return null;
     }
     gl.bindVertexArray(vao);
@@ -2771,6 +3095,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     bindInstancedFloatAttr(gl, 1, rectVbo, 4);
     bindInstancedFloatAttr(gl, 2, fillVbo, 4);
     bindInstancedFloatAttr(gl, 3, cornerShapeVbo, 2);
+    bindInstancedFloatAttr(gl, 4, groupVbo, 1);
     gl.bindVertexArray(null);
 
     this.#heatmap = {
@@ -2780,22 +3105,26 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       rectVbo,
       fillVbo,
       cornerShapeVbo,
+      groupVbo,
       uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
       uMargin: gl.getUniformLocation(program, 'uMargin'),
-      uZoom: gl.getUniformLocation(program, 'uZoom')
+      uZoom: gl.getUniformLocation(program, 'uZoom'),
+      uBrushRect: gl.getUniformLocation(program, 'uBrushRect'),
+      uHighlight: gl.getUniformLocation(program, 'uHighlight')
     };
     return this.#heatmap;
   }
 
   #ensureLineAreaProgram(gl: WebGL2RenderingContext): LineAreaProgramHandles | null {
     if (this.#lineArea) return this.#lineArea;
-    const program = linkProgram(gl, LINE_AREA_VERT, LINE_AREA_FRAG);
+    const program = this.#acquireProgram('lineArea', gl, LINE_AREA_VERT, LINE_AREA_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const topVbo = gl.createBuffer();
     const botAlphaVbo = gl.createBuffer();
     const colorVbo = gl.createBuffer();
-    if (!program || !vao || !quadVbo || !topVbo || !botAlphaVbo || !colorVbo) {
+    const groupVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !topVbo || !botAlphaVbo || !colorVbo || !groupVbo) {
       return null;
     }
     gl.bindVertexArray(vao);
@@ -2806,6 +3135,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     bindInstancedFloatAttr(gl, 1, topVbo, 4);
     bindInstancedFloatAttr(gl, 2, botAlphaVbo, 4);
     bindInstancedFloatAttr(gl, 3, colorVbo, 4);
+    bindInstancedFloatAttr(gl, 4, groupVbo, 1);
     gl.bindVertexArray(null);
 
     this.#lineArea = {
@@ -2815,22 +3145,26 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       topVbo,
       botAlphaVbo,
       colorVbo,
+      groupVbo,
       uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
       uMargin: gl.getUniformLocation(program, 'uMargin'),
-      uZoom: gl.getUniformLocation(program, 'uZoom')
+      uZoom: gl.getUniformLocation(program, 'uZoom'),
+      uBrushRect: gl.getUniformLocation(program, 'uBrushRect'),
+      uHighlight: gl.getUniformLocation(program, 'uHighlight')
     };
     return this.#lineArea;
   }
 
   #ensureLineSegProgram(gl: WebGL2RenderingContext): LineSegProgramHandles | null {
     if (this.#lineSeg) return this.#lineSeg;
-    const program = linkProgram(gl, LINE_SEG_VERT, LINE_SEG_FRAG);
+    const program = this.#acquireProgram('lineSeg', gl, LINE_SEG_VERT, LINE_SEG_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const pointsVbo = gl.createBuffer();
     const colorVbo = gl.createBuffer();
     const styleVbo = gl.createBuffer();
-    if (!program || !vao || !quadVbo || !pointsVbo || !colorVbo || !styleVbo) {
+    const groupVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !pointsVbo || !colorVbo || !styleVbo || !groupVbo) {
       return null;
     }
     gl.bindVertexArray(vao);
@@ -2841,6 +3175,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     bindInstancedFloatAttr(gl, 1, pointsVbo, 4);
     bindInstancedFloatAttr(gl, 2, colorVbo, 4);
     bindInstancedFloatAttr(gl, 3, styleVbo, 4);
+    bindInstancedFloatAttr(gl, 4, groupVbo, 1);
     gl.bindVertexArray(null);
 
     this.#lineSeg = {
@@ -2850,9 +3185,12 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       pointsVbo,
       colorVbo,
       styleVbo,
+      groupVbo,
       uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
       uMargin: gl.getUniformLocation(program, 'uMargin'),
-      uZoom: gl.getUniformLocation(program, 'uZoom')
+      uZoom: gl.getUniformLocation(program, 'uZoom'),
+      uBrushRect: gl.getUniformLocation(program, 'uBrushRect'),
+      uHighlight: gl.getUniformLocation(program, 'uHighlight')
     };
     return this.#lineSeg;
   }

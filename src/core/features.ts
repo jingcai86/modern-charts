@@ -27,6 +27,11 @@ export interface ZoomViewControllerLike {
   setZoomable(zoomable: boolean): void;
   destroy(): void;
   bindControls(): void;
+  setBrushPreviewHandler?(
+    handler:
+      | ((rect: { x0: number; y0: number; x1: number; y1: number } | null) => void)
+      | null
+  ): void;
   configure(
     svg: SVGSVGElement,
     viewportGroup: SVGGElement,

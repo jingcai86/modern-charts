@@ -255,7 +255,8 @@ export function createSunburstProgram(
 
 export function destroySunburstProgram(
   gl: WebGL2RenderingContext,
-  handles: SunburstProgramHandles
+  handles: SunburstProgramHandles,
+  deleteProgram = true
 ): void {
   gl.deleteBuffer(handles.quadVbo);
   gl.deleteBuffer(handles.centerRadiiVbo);
@@ -263,7 +264,9 @@ export function destroySunburstProgram(
   gl.deleteBuffer(handles.fillVbo);
   gl.deleteBuffer(handles.strokeVbo);
   gl.deleteVertexArray(handles.vao);
-  gl.deleteProgram(handles.program);
+  if (deleteProgram) {
+    gl.deleteProgram(handles.program);
+  }
 }
 
 function resolveSunburstArcFill(
