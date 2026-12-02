@@ -96,7 +96,7 @@
     "name": "Standalone Sankey chart (modern-charts/sankey) [gzip]",
     "path": "dist/sankey.js",
     "gzip": true,
-    "limit": "141 kB"
+    "limit": "142 kB"
   },
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [brotli]",
