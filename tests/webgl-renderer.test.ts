@@ -11,7 +11,11 @@ import { registerTreemapChart } from '../src/entries/treemap';
 import { registerSunburstChart } from '../src/entries/sunburst';
 import { registerLineChart } from '../src/entries/line';
 import { registerSankeyChart } from '../src/entries/sankey';
-import { registerWebGLRenderer } from '../src/entries/webgl';
+import {
+  getWebGLContextPoolStats,
+  registerWebGLRenderer
+} from '../src/entries/webgl';
+import { getSharedWebGLContextPool } from '../src/core/webgl-context-pool';
 import type { MCBarChart } from '../src/charts/mc-bar-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
@@ -201,6 +205,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     getContextSpy?.mockRestore();
     getContextSpy = null;
     document.body.innerHTML = '';
+    getSharedWebGLContextPool().reset();
   });
 
   it('registers the webgl bootstrap feature flag cleanly', async () => {

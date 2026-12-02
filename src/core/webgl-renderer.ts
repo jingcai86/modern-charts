@@ -28,6 +28,10 @@ import type {
 import type { SankeyChartModel } from '../models/sankey.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
 import {
+  getSharedWebGLContextPool,
+  type WebGLPoolListener
+} from './webgl-context-pool';
+import {
   LINE_AREA_FRAG,
   LINE_AREA_VERT,
   LINE_SEG_FRAG,
@@ -1468,6 +1472,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #svg: SVGSVGElement;
   #container: HTMLElement;
   #gl: WebGL2RenderingContext | null = null;
+  #ctx2d: CanvasRenderingContext2D | null = null;
+  #pooled = false;
+  #pixelW = 1;
+  #pixelH = 1;
   #scatter: ScatterProgramHandles | null = null;
   #heatmap: HeatmapProgramHandles | null = null;
   #lineArea: LineAreaProgramHandles | null = null;
@@ -1493,6 +1501,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #groupNameToIndex = new Map<string, number>();
   #contextLost = false;
   #destroyed = false;
+  #poolListener: WebGLPoolListener;
   #onContextLost: (event: Event) => void;
   #onContextRestored: () => void;
 
@@ -1517,16 +1526,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#canvas = canvas;
     this.#svg = svg;
     this.#container = container;
-    this.#gl = canvas.getContext('webgl2', {
-      alpha: true,
-      antialias: true,
-      premultipliedAlpha: false,
-      preserveDrawingBuffer: false
-    });
 
-    this.#onContextLost = (event: Event) => {
-      event.preventDefault();
-      this.#contextLost = true;
+    const resetGpuHandles = () => {
       this.#scatter = null;
       this.#heatmap = null;
       this.#sankey = null;
@@ -1535,8 +1536,56 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#lineSeg = null;
     };
 
+    this.#poolListener = {
+      onContextLost: () => {
+        this.#contextLost = true;
+        resetGpuHandles();
+      },
+      onContextRestored: (gl) => {
+        if (this.#destroyed) return;
+        this.#contextLost = false;
+        this.#gl = gl;
+        onContextRestored?.();
+      }
+    };
+
+    const ctx2d = canvas.getContext('2d');
+    if (
+      ctx2d &&
+      typeof ctx2d.drawImage === 'function' &&
+      typeof ctx2d.clearRect === 'function'
+    ) {
+      const sharedGl = getSharedWebGLContextPool().acquire(this.#poolListener);
+      if (sharedGl) {
+        this.#pooled = true;
+        this.#ctx2d = ctx2d;
+        this.#gl = sharedGl;
+      }
+    } else {
+      this.#gl = canvas.getContext('webgl2', {
+        alpha: true,
+        antialias: true,
+        premultipliedAlpha: false,
+        preserveDrawingBuffer: false
+      });
+    }
+
+    this.#onContextLost = (event: Event) => {
+      if (this.#pooled) {
+        getSharedWebGLContextPool().handleContextLost(event);
+        return;
+      }
+      event.preventDefault();
+      this.#contextLost = true;
+      resetGpuHandles();
+    };
+
     this.#onContextRestored = () => {
       if (this.#destroyed) return;
+      if (this.#pooled) {
+        getSharedWebGLContextPool().handleContextRestored();
+        return;
+      }
       this.#contextLost = false;
       this.#gl = this.#canvas.getContext('webgl2', {
         alpha: true,
@@ -1641,13 +1690,17 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     const pixelW = Math.max(1, Math.round(cssW * dpr));
     const pixelH = Math.max(1, Math.round(cssH * dpr));
+    this.#pixelW = pixelW;
+    this.#pixelH = pixelH;
     if (this.#canvas.width !== pixelW) this.#canvas.width = pixelW;
     if (this.#canvas.height !== pixelH) this.#canvas.height = pixelH;
     this.#canvas.style.left = `${cssLeft}px`;
     this.#canvas.style.top = `${cssTop}px`;
     this.#canvas.style.width = `${cssW}px`;
     this.#canvas.style.height = `${cssH}px`;
-    gl.viewport(0, 0, pixelW, pixelH);
+    if (!this.#pooled) {
+      gl.viewport(0, 0, pixelW, pixelH);
+    }
   }
 
   deactivate(
@@ -2248,6 +2301,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     );
 
     const gl = this.#gl;
+    const ownsPrograms = !this.#pooled;
     if (gl && !(typeof gl.isContextLost === 'function' && gl.isContextLost())) {
       if (this.#scatter) {
         gl.deleteBuffer(this.#scatter.quadVbo);
@@ -2257,7 +2311,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteBuffer(this.#scatter.symbolVbo);
         gl.deleteBuffer(this.#scatter.groupVbo);
         gl.deleteVertexArray(this.#scatter.vao);
-        gl.deleteProgram(this.#scatter.program);
+        if (ownsPrograms) gl.deleteProgram(this.#scatter.program);
       }
       if (this.#heatmap) {
         gl.deleteBuffer(this.#heatmap.quadVbo);
@@ -2266,7 +2320,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteBuffer(this.#heatmap.cornerShapeVbo);
         gl.deleteBuffer(this.#heatmap.groupVbo);
         gl.deleteVertexArray(this.#heatmap.vao);
-        gl.deleteProgram(this.#heatmap.program);
+        if (ownsPrograms) gl.deleteProgram(this.#heatmap.program);
       }
       if (this.#lineArea) {
         gl.deleteBuffer(this.#lineArea.quadVbo);
@@ -2275,7 +2329,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteBuffer(this.#lineArea.colorVbo);
         gl.deleteBuffer(this.#lineArea.groupVbo);
         gl.deleteVertexArray(this.#lineArea.vao);
-        gl.deleteProgram(this.#lineArea.program);
+        if (ownsPrograms) gl.deleteProgram(this.#lineArea.program);
       }
       if (this.#lineSeg) {
         gl.deleteBuffer(this.#lineSeg.quadVbo);
@@ -2284,14 +2338,18 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteBuffer(this.#lineSeg.styleVbo);
         gl.deleteBuffer(this.#lineSeg.groupVbo);
         gl.deleteVertexArray(this.#lineSeg.vao);
-        gl.deleteProgram(this.#lineSeg.program);
+        if (ownsPrograms) gl.deleteProgram(this.#lineSeg.program);
       }
       if (this.#sankey) {
-        destroySankeyRibbonProgram(gl, this.#sankey);
+        destroySankeyRibbonProgram(gl, this.#sankey, ownsPrograms);
       }
       if (this.#sunburst) {
-        destroySunburstProgram(gl, this.#sunburst);
+        destroySunburstProgram(gl, this.#sunburst, ownsPrograms);
       }
+    }
+
+    if (this.#pooled) {
+      getSharedWebGLContextPool().release(this.#poolListener);
     }
 
     this.#scatter = null;
@@ -2301,6 +2359,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#lineArea = null;
     this.#lineSeg = null;
     this.#gl = null;
+    this.#ctx2d = null;
+    this.#pooled = false;
     this.#canvas.remove();
   }
 
@@ -2313,8 +2373,49 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#lineAreaCount = 0;
     this.#lineSegCount = 0;
     this.#linePointCount = 0;
+    if (this.#pooled && this.#ctx2d) {
+      this.#ctx2d.clearRect(0, 0, this.#pixelW, this.#pixelH);
+      return;
+    }
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  #beginDraw(gl: WebGL2RenderingContext, blendMode: string): void {
+    if (this.#pooled) {
+      getSharedWebGLContextPool().beginFrame(this.#pixelW, this.#pixelH);
+    }
+    gl.disable(gl.DEPTH_TEST);
+    this.#applyBlendMode(gl, blendMode);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  #endDraw(): void {
+    if (this.#pooled && this.#ctx2d) {
+      getSharedWebGLContextPool().presentFrame(
+        this.#ctx2d,
+        this.#pixelW,
+        this.#pixelH
+      );
+    }
+  }
+
+  #acquireProgram(
+    key: string,
+    gl: WebGL2RenderingContext,
+    vertSrc: string,
+    fragSrc: string
+  ): WebGLProgram | null {
+    if (this.#pooled) {
+      return getSharedWebGLContextPool().getOrCreateProgram(
+        key,
+        vertSrc,
+        fragSrc,
+        linkProgram
+      );
+    }
+    return linkProgram(gl, vertSrc, fragSrc);
   }
 
   #mountScatterInteraction(
@@ -2754,10 +2855,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const gl = this.#gl;
     const h = this.#scatter;
     if (!gl || !h || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, this.#lastBlendMode);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, this.#lastBlendMode);
 
     gl.useProgram(h.program);
     gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
@@ -2771,16 +2869,14 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(h.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastCount);
     gl.bindVertexArray(null);
+    this.#endDraw();
   }
 
   #drawHeatmapActive(): void {
     const gl = this.#gl;
     const h = this.#heatmap;
     if (!gl || !h || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
 
     gl.useProgram(h.program);
     gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
@@ -2791,15 +2887,13 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(h.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastCount);
     gl.bindVertexArray(null);
+    this.#endDraw();
   }
 
   #drawLineActive(): void {
     const gl = this.#gl;
     if (!gl || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
 
     if (this.#lineAreaCount > 0 && this.#lineArea) {
       const h = this.#lineArea;
@@ -2839,23 +2933,22 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#linePointCount);
       gl.bindVertexArray(null);
     }
+    this.#endDraw();
   }
 
   #drawSunburstActive(): void {
     const gl = this.#gl;
     const h = this.#sunburst;
     if (!gl || !h || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
     drawSunburstInstances(gl, h, this.#dims, this.#transform, this.#lastCount);
+    this.#endDraw();
   }
 
   #ensureSunburstProgram(gl: WebGL2RenderingContext): SunburstProgramHandles | null {
     this.#sunburst ??= createSunburstProgram(
       gl,
-      linkProgram,
+      (ctxGl, vert, frag) => this.#acquireProgram('sunburst', ctxGl, vert, frag),
       bindInstancedFloatAttr
     );
     return this.#sunburst;
@@ -2893,10 +2986,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #drawSankeyActive(): void {
     const gl = this.#gl;
     if (!gl || !this.isAvailable) return;
-    gl.disable(gl.DEPTH_TEST);
-    this.#applyBlendMode(gl, 'normal');
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.#beginDraw(gl, 'normal');
 
     if (this.#lastLinkCount > 0 && this.#sankey) {
       const s = this.#sankey;
@@ -2925,13 +3015,15 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastNodeCount);
       gl.bindVertexArray(null);
     }
+    this.#endDraw();
   }
 
   #ensureSankeyProgram(
     gl: WebGL2RenderingContext
   ): SankeyRibbonProgramHandles | null {
     this.#sankey ??= createSankeyRibbonProgram(gl, {
-      linkProgram,
+      linkProgram: (ctxGl, vert, frag) =>
+        this.#acquireProgram('sankey', ctxGl, vert, frag),
       bindInstancedFloatAttr
     });
     return this.#sankey;
@@ -2939,7 +3031,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
   #ensureScatterProgram(gl: WebGL2RenderingContext): ScatterProgramHandles | null {
     if (this.#scatter) return this.#scatter;
-    const program = linkProgram(gl, SCATTER_VERT, SCATTER_FRAG);
+    const program = this.#acquireProgram('scatter', gl, SCATTER_VERT, SCATTER_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const posRadRotVbo = gl.createBuffer();
@@ -2985,7 +3077,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
   #ensureHeatmapProgram(gl: WebGL2RenderingContext): HeatmapProgramHandles | null {
     if (this.#heatmap) return this.#heatmap;
-    const program = linkProgram(gl, HEATMAP_VERT, HEATMAP_FRAG);
+    const program = this.#acquireProgram('heatmap', gl, HEATMAP_VERT, HEATMAP_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const rectVbo = gl.createBuffer();
@@ -3025,7 +3117,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
   #ensureLineAreaProgram(gl: WebGL2RenderingContext): LineAreaProgramHandles | null {
     if (this.#lineArea) return this.#lineArea;
-    const program = linkProgram(gl, LINE_AREA_VERT, LINE_AREA_FRAG);
+    const program = this.#acquireProgram('lineArea', gl, LINE_AREA_VERT, LINE_AREA_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const topVbo = gl.createBuffer();
@@ -3065,7 +3157,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
   #ensureLineSegProgram(gl: WebGL2RenderingContext): LineSegProgramHandles | null {
     if (this.#lineSeg) return this.#lineSeg;
-    const program = linkProgram(gl, LINE_SEG_VERT, LINE_SEG_FRAG);
+    const program = this.#acquireProgram('lineSeg', gl, LINE_SEG_VERT, LINE_SEG_FRAG);
     const vao = gl.createVertexArray();
     const quadVbo = gl.createBuffer();
     const pointsVbo = gl.createBuffer();

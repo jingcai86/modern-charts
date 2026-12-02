@@ -59,6 +59,7 @@ export interface MockWebGL2Capture {
   deletedBuffers: number;
   deletedVaos: number;
   deletedPrograms: number;
+  createdPrograms: number;
   lost: boolean;
   gl: Record<string, any>;
   getAttributeBuffer(location: number): Float32Array | undefined;
@@ -92,6 +93,7 @@ export function createMockWebGL2Capture(): MockWebGL2Capture {
     deletedBuffers: 0,
     deletedVaos: 0,
     deletedPrograms: 0,
+    createdPrograms: 0,
     lost: false,
     gl: {},
     getAttributeBuffer(location: number): Float32Array | undefined {
@@ -119,6 +121,7 @@ export function createMockWebGL2Capture(): MockWebGL2Capture {
     TRIANGLES: 0x0004,
     BLEND: 0x0be2,
     DEPTH_TEST: 0x0b71,
+    SCISSOR_TEST: 0x0c11,
     FUNC_ADD: 0x8006,
     SRC_ALPHA: 0x0302,
     ONE_MINUS_SRC_ALPHA: 0x0303,
@@ -134,7 +137,10 @@ export function createMockWebGL2Capture(): MockWebGL2Capture {
     compileShader: vi.fn(),
     getShaderParameter: () => true,
     deleteShader: vi.fn(),
-    createProgram: () => ({ id: nextId++ }),
+    createProgram: () => {
+      capture.createdPrograms++;
+      return { id: nextId++ };
+    },
     attachShader: (program: object, shader: object) => {
       const src = shaderSources.get(shader);
       if (src) {
@@ -218,6 +224,7 @@ export function createMockWebGL2Capture(): MockWebGL2Capture {
       if (loc) capture.uniforms.set(loc.name, [x, y, z, w]);
     },
     viewport: vi.fn(),
+    scissor: vi.fn(),
     enable: vi.fn(),
     disable: vi.fn(),
     blendEquation: vi.fn(),

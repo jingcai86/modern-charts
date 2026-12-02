@@ -239,7 +239,8 @@ export function createSankeyRibbonProgram(
 
 export function destroySankeyRibbonProgram(
   gl: WebGL2RenderingContext,
-  handles: SankeyRibbonProgramHandles
+  handles: SankeyRibbonProgramHandles,
+  deleteProgram = true
 ): void {
   gl.deleteBuffer(handles.stripVbo);
   gl.deleteBuffer(handles.endpointsVbo);
@@ -247,7 +248,9 @@ export function destroySankeyRibbonProgram(
   gl.deleteBuffer(handles.sourceColorVbo);
   gl.deleteBuffer(handles.targetColorVbo);
   gl.deleteVertexArray(handles.vao);
-  gl.deleteProgram(handles.program);
+  if (deleteProgram) {
+    gl.deleteProgram(handles.program);
+  }
 }
 
 function resolveSolidColor(resolved: string | undefined, fallback: string): string {
