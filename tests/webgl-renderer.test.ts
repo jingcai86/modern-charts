@@ -4,16 +4,21 @@ import {
   getChartFeatures,
   isChartFeatureEnabled
 } from '../src/core/features';
+import { registerBarChart } from '../src/entries/bar';
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerHeatmapChart } from '../src/entries/heatmap';
 import { registerTreemapChart } from '../src/entries/treemap';
+import { registerSunburstChart } from '../src/entries/sunburst';
 import { registerLineChart } from '../src/entries/line';
 import { registerWebGLRenderer } from '../src/entries/webgl';
+import type { MCBarChart } from '../src/charts/mc-bar-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
 import type { MCTreemapChart } from '../src/charts/mc-treemap-chart';
+import type { MCSunburstChart } from '../src/charts/mc-sunburst-chart';
 import type { MCLineChart } from '../src/charts/mc-line-chart';
 import type {
+  BarDatum,
   HeatmapRow,
   HierarchyNode,
   LineSeries,
@@ -85,6 +90,53 @@ const SAMPLE_TREEMAP: HierarchyNode = {
   ]
 };
 
+const SAMPLE_BARS: BarDatum[] = [
+  { quarter: 'Q1', Cloud: 120, Edge: 80 },
+  { quarter: 'Q2', Cloud: 150, Edge: -40 },
+  { quarter: 'Q3', Cloud: 95, Edge: 110 }
+];
+
+const SAMPLE_SUNBURST: HierarchyNode = {
+  name: 'Platform',
+  children: [
+    {
+      name: 'Core',
+      color: '#2563eb',
+      children: [
+        { name: 'Scales', value: 30 },
+        { name: 'Labels', value: 70 }
+      ]
+    },
+    {
+      name: 'Charts',
+      color: '#e11d48',
+      children: [
+        { name: 'Bar', value: 40 },
+        { name: 'Line', value: 20 }
+      ]
+    }
+  ]
+};
+
+function createDeepSunburstDataset(targetNodes: number): HierarchyNode {
+  const topCount = 10;
+  const midCount = 10;
+  const leafPerMid = Math.max(1, Math.ceil((targetNodes - topCount - topCount * midCount) / (topCount * midCount)));
+  return {
+    name: 'Root',
+    children: Array.from({ length: topCount }, (_, i) => ({
+      name: `Domain-${i}`,
+      children: Array.from({ length: midCount }, (_, j) => ({
+        name: `Group-${i}-${j}`,
+        children: Array.from({ length: leafPerMid }, (_, k) => ({
+          name: `Leaf-${i}-${j}-${k}`,
+          value: ((i + j + k) % 9) + 1
+        }))
+      }))
+    }))
+  };
+}
+
 const SAMPLE_LINE: LineSeries[] = [
   {
     id: 'Latency',
@@ -110,15 +162,17 @@ const SAMPLE_LINE: LineSeries[] = [
   }
 ];
 
-describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap & Line)', () => {
+describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar & Line)', () => {
   let getContextSpy: ReturnType<typeof vi.spyOn> | null = null;
 
   beforeEach(async () => {
     document.body.innerHTML = '';
     registerWebGLRenderer();
+    await registerBarChart({ features: { webgl: true, zoom: true } });
     await registerScatterChart({ features: { webgl: true, zoom: true } });
     await registerHeatmapChart({ features: { webgl: true, zoom: true } });
     await registerTreemapChart({ features: { webgl: true, zoom: true } });
+    await registerSunburstChart({ features: { webgl: true, zoom: true } });
     await registerLineChart({ features: { webgl: true, zoom: true } });
   });
 
@@ -750,6 +804,505 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap & Line)', () => {
     // Disconnecting cleans up GPU resources
     treemap.remove();
     expect(mock.deletedBuffers).toBeGreaterThanOrEqual(4);
+    expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
+    expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
+  });
+
+  it('gracefully falls back to SVG on <mc-bar-chart> when WebGL2 context is unavailable', () => {
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      width: 560,
+      height: 320,
+      renderer: 'webgl',
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      data: SAMPLE_BARS
+    };
+
+    expect(bar.activeRenderer).toBe('svg');
+    expect(bar.shadowRoot!.querySelector('.mc-chart-webgl')).toBeNull();
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(6);
+  });
+
+  it('renders vertical, horizontal, grouped, stacked, and negative bars in WebGL2 with hover/click hit-testing and SVG switchback', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+
+    const clicked: any[] = [];
+    const hovered: string[] = [];
+    const unhovered: string[] = [];
+    bar.on('barItem:click', (ev) => clicked.push(ev.data));
+    bar.on('barItem:mouseenter', (ev) => hovered.push(ev.data.id));
+    bar.on('barItem:mouseleave', (ev) => unhovered.push(ev.data.id));
+
+    bar.config = {
+      width: 600,
+      height: 360,
+      renderer: 'webgl',
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      groupMode: 'grouped',
+      layout: 'vertical',
+      enableLabels: true,
+      outerLabels: { enabled: true },
+      data: SAMPLE_BARS
+    };
+
+    expect(bar.activeRenderer).toBe('webgl');
+    const svg = bar.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    const canvas = bar.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    expect(svg.getAttribute('data-renderer')).toBe('webgl');
+    expect(canvas.hidden).toBe(false);
+    expect(svg.style.background).toBe('transparent');
+
+    // Zero SVG bar rects, but axes, grid, legends, and inner/outer labels stay in SVG
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(bar.shadowRoot!.querySelector('.mc-layer--axes')).not.toBeNull();
+    expect(bar.shadowRoot!.querySelector('.mc-layer--legends')).not.toBeNull();
+    expect(bar.shadowRoot!.querySelectorAll('.mc-label--bar-outer').length).toBe(6);
+    expect(bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')).not.toBeNull();
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+
+    // Hit-test negative bar (Q2 Edge = -40)
+    const computedBars = (bar as any)._chartState.computedBars as Array<{
+      id: string;
+      key: string;
+      indexValue: string;
+      value: number;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }>;
+    const negBar = computedBars.find((b) => b.indexValue === 'Q2' && b.key === 'Edge')!;
+    const margin = (bar as any)._lastMargin;
+    const hitRect = bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')!;
+    const highlight = bar.shadowRoot!.querySelector('.mc-bar-webgl-highlight')!;
+
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 600,
+      height: 360,
+      right: 600,
+      bottom: 360,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+
+    const cx = margin.left + negBar.x + negBar.width / 2;
+    const cy = margin.top + negBar.y + negBar.height / 2;
+
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: cx, clientY: cy })
+    );
+    expect(highlight.getAttribute('display')).toBeNull();
+    expect(highlight.getAttribute('data-key')).toBe('Edge');
+    expect(highlight.getAttribute('data-index')).toBe('Q2');
+    expect(hovered).toEqual(['Edge-Q2']);
+
+    hitRect.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientX: cx, clientY: cy })
+    );
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0].key).toBe('Edge');
+    expect(clicked[0].category).toBe('Q2');
+    expect(clicked[0].value).toBe(-40);
+
+    hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(highlight.getAttribute('display')).toBe('none');
+    expect(unhovered).toEqual(['Edge-Q2']);
+
+    // Horizontal stacked mode in WebGL2
+    bar.config = {
+      ...bar.config,
+      layout: 'horizontal',
+      groupMode: 'stacked'
+    };
+    expect(bar.activeRenderer).toBe('webgl');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+
+    const hBars = (bar as any)._chartState.computedBars as typeof computedBars;
+    const hTarget = hBars.find((b) => b.indexValue === 'Q1' && b.key === 'Cloud')!;
+    const hHitRect = bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')!;
+    const hMargin = (bar as any)._lastMargin;
+    hHitRect.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: hMargin.left + hTarget.x + hTarget.width / 2,
+        clientY: hMargin.top + hTarget.y + hTarget.height / 2
+      })
+    );
+    expect(clicked).toHaveLength(2);
+    expect(clicked[1].key).toBe('Cloud');
+    expect(clicked[1].category).toBe('Q1');
+    expect(clicked[1].isHorizontal).toBe(true);
+    expect(clicked[1].groupMode).toBe('stacked');
+
+    // Runtime switch back to SVG cleanly restores SVG bar rects and hides WebGL canvas
+    bar.renderer = 'svg';
+    expect(bar.activeRenderer).toBe('svg');
+    expect(canvas.hidden).toBe(true);
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(6);
+    expect(bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')).toBeNull();
+  });
+
+  it('auto-switches bar chart between SVG and WebGL based on webglThreshold and redraws on zoom without re-uploading VBOs', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+
+    bar.config = {
+      width: 600,
+      height: 360,
+      renderer: 'auto',
+      webglThreshold: 10,
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      view: { enabled: true, zoomable: true, pannable: true },
+      data: SAMPLE_BARS
+    };
+    expect(bar.activeRenderer).toBe('svg');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(6);
+
+    bar.webglThreshold = 5;
+    expect(bar.activeRenderer).toBe('webgl');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+
+    const uploadsBeforeZoom = mock.bufferUploads.length;
+    const drawsBeforeZoom = mock.drawCalls.length;
+    bar.zoomIn(2);
+
+    expect(mock.drawCalls.length).toBeGreaterThan(drawsBeforeZoom);
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeZoom);
+    expect(mock.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
+
+    // Context loss & restoration + disconnect cleanup
+    const canvas = bar.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    mock.lost = true;
+    canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    bar.render();
+    expect(bar.activeRenderer).toBe('svg');
+
+    mock.lost = false;
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(bar.activeRenderer).toBe('webgl');
+
+    bar.remove();
+    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(4);
+    expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
+    expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
+  });
+
+  it('handles a 10,000-bar dataset cleanly in WebGL2 auto mode with zero SVG bar rects', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const largeBarData: BarDatum[] = Array.from({ length: 5_000 }, (_, i) => ({
+      bin: `B${i}`,
+      a: 20 + (i % 80),
+      b: 15 + ((i * 7) % 60)
+    }));
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      width: 900,
+      height: 420,
+      renderer: 'auto',
+      indexBy: 'bin',
+      keys: ['a', 'b'],
+      groupMode: 'stacked',
+      animate: false,
+      data: largeBarData
+    };
+
+    expect(bar.activeRenderer).toBe('webgl');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(bar.shadowRoot!.querySelectorAll('.mc-label--data').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(10_000);
+  });
+
+  it('gracefully falls back to SVG on sunburst when WebGL2 context is unavailable', () => {
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+
+    const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+    document.body.appendChild(sunburst);
+    sunburst.config = {
+      width: 500,
+      height: 380,
+      renderer: 'webgl',
+      data: SAMPLE_SUNBURST
+    };
+
+    expect(sunburst.activeRenderer).toBe('svg');
+    expect(sunburst.shadowRoot!.querySelector('.mc-chart-webgl')).toBeNull();
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(6);
+  });
+
+  it('renders sunburst polar arcs via WebGL2 instancing, preserves SVG center/labels/legend, and supports polar hover, click drilldown, and center drill-up', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+    document.body.appendChild(sunburst);
+
+    const clickedArcs: any[] = [];
+    const hoveredArcs: any[] = [];
+    sunburst.on('sunburstArc:click', (ev) => clickedArcs.push(ev.data));
+    sunburst.on('sunburstArc:mouseenter', (ev) => hoveredArcs.push(ev.data));
+
+    sunburst.config = {
+      width: 560,
+      height: 420,
+      renderer: 'webgl',
+      enableLabels: true,
+      interactiveDrilldown: true,
+      data: SAMPLE_SUNBURST
+    };
+
+    expect(sunburst.activeRenderer).toBe('webgl');
+    const svg = sunburst.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    const canvas = sunburst.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    expect(svg.getAttribute('data-renderer')).toBe('webgl');
+    expect(canvas.hidden).toBe(false);
+    expect(svg.style.background).toBe('transparent');
+
+    // Zero per-arc SVG paths; center circle, visible arc labels, legend, and WebGL hit/highlight layers stay intact
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(0);
+    expect(sunburst.shadowRoot!.querySelector('.mc-sunburst-center')).not.toBeNull();
+    expect(sunburst.shadowRoot!.querySelector('.mc-layer--legends')).not.toBeNull();
+    expect(sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-hit')).not.toBeNull();
+    expect(sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-highlight')).not.toBeNull();
+
+    // Verify instanced polar-arc draw call & packed GPU attributes
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+    const centerRadii = mock.getAttributeBuffer(1)!;
+    const anglesPadStroke = mock.getAttributeBuffer(2)!;
+    const fillColors = mock.getAttributeBuffer(3)!;
+    const strokeColors = mock.getAttributeBuffer(4)!;
+    expect(centerRadii.length).toBe(24);
+    expect(anglesPadStroke.length).toBe(24);
+    expect(fillColors.length).toBe(24);
+    expect(strokeColors.length).toBe(24);
+    expect(centerRadii[3]).toBeGreaterThan(centerRadii[2]); // outerRadius > innerRadius
+
+    // Polar hit-test hover and click drilldown on 'Core'
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 560,
+      height: 420,
+      right: 560,
+      bottom: 420,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+
+    const model = (sunburst as any)._chartState.model;
+    const margin = (sunburst as any)._lastMargin;
+    const coreArc = model.arcs.find((a: any) => a.name === 'Core');
+    const hitRect = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-hit')!;
+    const highlight = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-highlight')!;
+    const clientX = margin.left + model.cx + coreArc.centroid[0];
+    const clientY = margin.top + model.cy + coreArc.centroid[1];
+
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX, clientY })
+    );
+    expect(highlight.getAttribute('display')).toBeNull();
+    expect(highlight.getAttribute('data-name')).toBe('Core');
+    expect(hoveredArcs.length).toBe(1);
+    expect(hoveredArcs[0].name).toBe('Core');
+    const tooltip = sunburst.shadowRoot!.querySelector('.mc-tooltip') as HTMLElement;
+    expect(tooltip.hidden).toBe(false);
+
+    // Click drills down into 'Core' (leaving 2 leaf slices: Scales & Labels)
+    hitRect.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientX, clientY })
+    );
+    expect(clickedArcs.length).toBe(1);
+    expect(clickedArcs[0].name).toBe('Core');
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(2);
+    expect(
+      sunburst.shadowRoot!.querySelector('[data-label-id="sunburst-center-label"]')?.textContent
+    ).toMatch(/^↩/);
+
+    // Clicking center circle drills back up to Platform (6 slices)
+    const centerCircle = sunburst.shadowRoot!.querySelector('.mc-sunburst-center')!;
+    centerCircle.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+    expect((sunburst as any)._chartState.model.isDrilledDown).toBe(false);
+    expect((sunburst as any)._chartState.model.activeRootName).toBe('Platform');
+    expect(
+      sunburst.shadowRoot!.querySelector('[data-label-id="sunburst-center-label"]')?.textContent
+    ).toContain('160');
+
+    // Runtime switch back to SVG cleanly restores SVG arc paths and hides canvas
+    sunburst.renderer = 'svg';
+    expect(sunburst.activeRenderer).toBe('svg');
+    expect(canvas.hidden).toBe(true);
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(6);
+    expect(sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-hit')).toBeNull();
+  });
+
+  it('auto-switches sunburst between SVG and WebGL based on webglThreshold and redraws from cached GPU buffers on zoom', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+    document.body.appendChild(sunburst);
+
+    sunburst.config = {
+      width: 520,
+      height: 380,
+      renderer: 'auto',
+      webglThreshold: 10,
+      view: { enabled: true, zoomable: true, pannable: true },
+      data: SAMPLE_SUNBURST
+    };
+    expect(sunburst.activeRenderer).toBe('svg');
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(6);
+
+    sunburst.webglThreshold = 5;
+    expect(sunburst.activeRenderer).toBe('webgl');
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+
+    const uploadsBeforeZoom = mock.bufferUploads.length;
+    const drawsBeforeZoom = mock.drawCalls.length;
+    sunburst.zoomIn(2);
+
+    expect(mock.drawCalls.length).toBeGreaterThan(drawsBeforeZoom);
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeZoom);
+    expect(mock.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
+  });
+
+  it('handles a 5,000-node deep sunburst hierarchy cleanly in WebGL2 mode with capped SVG labels and fast polar hit-testing', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const largeHierarchy = createDeepSunburstDataset(5000);
+    const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+    document.body.appendChild(sunburst);
+
+    sunburst.config = {
+      width: 720,
+      height: 540,
+      renderer: 'auto',
+      webglThreshold: 2000,
+      enableLabels: true,
+      data: largeHierarchy
+    };
+
+    expect(sunburst.activeRenderer).toBe('webgl');
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(0);
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-layer--labels .mc-label').length).toBeLessThanOrEqual(500);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBeGreaterThanOrEqual(5000);
+
+    // Verify fast polar picking on a depth-3 leaf slice
+    const svg = sunburst.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 720,
+      height: 540,
+      right: 720,
+      bottom: 540,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+    const model = (sunburst as any)._chartState.model;
+    const margin = (sunburst as any)._lastMargin;
+    const target = model.arcs.find((a: any) => a.depth === 1)!;
+    const hitRect = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-hit')!;
+    const highlight = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-highlight')!;
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', {
+        bubbles: true,
+        clientX: margin.left + model.cx + target.centroid[0],
+        clientY: margin.top + model.cy + target.centroid[1]
+      })
+    );
+    expect(highlight.getAttribute('display')).toBeNull();
+    expect(highlight.getAttribute('data-name')).toBe(target.name);
+  });
+
+  it('handles sunburst WebGL context loss/restoration and cleans up all GPU resources on disconnect', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+    document.body.appendChild(sunburst);
+    sunburst.config = {
+      width: 480,
+      height: 360,
+      renderer: 'webgl',
+      data: SAMPLE_SUNBURST
+    };
+
+    const canvas = sunburst.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    const lostEvent = new Event('webglcontextlost', { cancelable: true });
+    mock.lost = true;
+    canvas.dispatchEvent(lostEvent);
+    expect(lostEvent.defaultPrevented).toBe(true);
+
+    sunburst.render();
+    expect(sunburst.activeRenderer).toBe('svg');
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(6);
+
+    mock.lost = false;
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(sunburst.activeRenderer).toBe('webgl');
+    expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(0);
+
+    sunburst.remove();
+    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(5);
     expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
     expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
   });

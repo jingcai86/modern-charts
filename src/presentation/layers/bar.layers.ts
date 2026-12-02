@@ -10,6 +10,8 @@ import type {
 import type { BarChartModel, ComputedBarItemModel } from '../../models/bar.model';
 import { renderBarItem } from '../items/bar.item';
 
+const MAX_WEBGL_SVG_LABELS = 500;
+
 type BarGeometry = Pick<ComputedBarItemModel, 'x' | 'y' | 'width' | 'height'>;
 
 interface BarFrame {
@@ -177,6 +179,17 @@ export function renderBarsLayer(
   model: BarChartModel,
   ctx: ChartRenderContext<BarDatum[]>
 ): void {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return;
+  }
+  if (ctx.renderer === 'webgl' && ctx.webgl?.renderBarLayer(model, ctx)) {
+    return;
+  }
+
+  ctx.layerGroup.querySelector('.mc-bar-webgl-hit')?.remove();
+  ctx.layerGroup.querySelector('.mc-bar-webgl-highlight')?.remove();
+
   const isHorizontal = model.layout === 'horizontal';
   const span = isHorizontal ? ctx.innerHeight : ctx.innerWidth;
   const previousBands = new Map<string, BandExtent>();
@@ -250,6 +263,12 @@ export function renderBarOuterLabelsLayer(
 ): void {
   const cfg = model.outerLabels;
   if (!cfg.enabled) return;
+  if (
+    (ctx.renderer === 'webgl' || ctx.state.__webglPending) &&
+    model.outerLabelItems.length > MAX_WEBGL_SVG_LABELS
+  ) {
+    return;
+  }
 
   const fontSize = cfg.fontSize ?? Math.max(11, ctx.theme.fontSize);
   const fontWeight = cfg.fontWeight ?? 700;
@@ -410,8 +429,11 @@ export function renderBarLabelsLayer(
 ): void {
   const includeOuter = options.includeOuterLabels ?? true;
   const avoidOuterCollision = options.avoidOuterLabelCollision ?? includeOuter;
+  const skipDenseInnerLabels =
+    (ctx.renderer === 'webgl' || ctx.state.__webglPending) &&
+    model.bars.length > MAX_WEBGL_SVG_LABELS;
 
-  if (model.enableLabels) {
+  if (model.enableLabels && !skipDenseInnerLabels) {
     model.bars.forEach((b, idx) => {
       const text = ctx.i18n.formatNumber(b.value, { useGrouping: false });
       const measured = ctx.measureText(text, {

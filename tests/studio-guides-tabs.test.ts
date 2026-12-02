@@ -200,11 +200,13 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[1].textContent).toContain('webglThreshold');
     expect(panels[1].textContent).toContain('modern-charts/webgl');
 
-    // Supported Charts tab lists scatter, heatmap, treemap & line as Supported
+    // Supported Charts tab lists scatter, heatmap, treemap, sunburst, bar, and line as Supported
     tabs[2].click();
     expect(panels[2].textContent).toContain('<mc-scatter-chart>');
     expect(panels[2].textContent).toContain('<mc-heatmap-chart>');
     expect(panels[2].textContent).toContain('<mc-treemap-chart>');
+    expect(panels[2].textContent).toContain('<mc-sunburst-chart>');
+    expect(panels[2].textContent).toContain('<mc-bar-chart>');
     expect(panels[2].textContent).toContain('<mc-line-chart>');
     expect(panels[2].textContent).toContain('Supported');
 
@@ -219,6 +221,9 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     chartSelect.value = 'heatmap';
     chartSelect.dispatchEvent(new Event('change'));
     expect(panels[3].querySelector('mc-heatmap-chart')).toBeTruthy();
+    chartSelect.value = 'bar';
+    chartSelect.dispatchEvent(new Event('change'));
+    expect(panels[3].querySelector('mc-bar-chart')).toBeTruthy();
     chartSelect.value = 'line';
     chartSelect.dispatchEvent(new Event('change'));
     expect(panels[3].querySelector('mc-line-chart')).toBeTruthy();

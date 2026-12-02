@@ -1,7 +1,9 @@
 import type {
+  BarDatum,
   ChartRendererMode,
   HeatmapRow,
   LineSeries,
+  MCBarChart,
   MCBaseChart,
   MCHeatmapChart,
   MCLineChart,
@@ -23,7 +25,7 @@ const comparisonPoster = new URL(
   import.meta.url
 ).href;
 
-const autoLazySnippet = `import 'modern-charts/scatter'; // or 'modern-charts/heatmap' / 'modern-charts/treemap' / 'modern-charts/line'
+const autoLazySnippet = `import 'modern-charts/scatter'; // or heatmap, treemap, sunburst, bar, or line
 
 const chart = document.querySelector('mc-scatter-chart');
 chart.config = {
@@ -118,6 +120,27 @@ function generateHeatmapDataset(dim: number): HeatmapRow[] {
       data[c] = { x: `C${c}`, y: Math.round((50 + wave + peak) * 10) / 10 };
     }
     rows[r] = { id: `R${r}`, data };
+  }
+  return rows;
+}
+
+const BAR_DEMO_KEYS = Array.from({ length: 10 }, (_, i) => `S${i + 1}`);
+
+function generateBarDataset(totalBars: number): BarDatum[] {
+  const categories = Math.max(1, Math.round(totalBars / BAR_DEMO_KEYS.length));
+  const rows: BarDatum[] = new Array(categories);
+  for (let i = 0; i < categories; i++) {
+    const t = i / Math.max(1, categories - 1);
+    const row: BarDatum = { bin: `B${i}` };
+    for (let k = 0; k < BAR_DEMO_KEYS.length; k++) {
+      const phase = k * 0.7;
+      const val =
+        18 +
+        Math.sin(t * Math.PI * (4 + (k % 3)) + phase) * 10 +
+        Math.cos(t * Math.PI * 9 - phase) * 4;
+      row[BAR_DEMO_KEYS[k]] = Math.round(Math.max(2, val) * 10) / 10;
+    }
+    rows[i] = row;
   }
   return rows;
 }
@@ -385,7 +408,8 @@ export function renderWebGLGuide(
     <p class="guide-prose">
       Set <code>renderer: 'auto'</code> in <code>chart.config</code>. Charts below <code>webglThreshold</code> (default <code>2000</code>)
       stay in pure SVG; once the dataset reaches or exceeds the threshold, <code>&lt;mc-scatter-chart&gt;</code>,
-      <code>&lt;mc-heatmap-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, and <code>&lt;mc-line-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
+      <code>&lt;mc-heatmap-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>,
+      <code>&lt;mc-bar-chart&gt;</code>, and <code>&lt;mc-line-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
     </p>
   `;
   activateAutoCard.append(
@@ -454,17 +478,22 @@ export function renderWebGLGuide(
             <td>Instanced SDF rounded tiles with <code>borderRadius</code> &amp; <code>nodeOpacity</code>, SVG parent frames, visible labels &amp; clickable breadcrumb drilldown, 2D spatial grid picking</td>
           </tr>
           <tr>
+            <th scope="row"><code>&lt;mc-sunburst-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced polar-arc SDF shader with tight sector bounds, <code>padAngle</code>, full-circle &amp; stroke support, <code>focusMode</code> dimming, polar ring hit-testing, interactive drilldown &amp; SVG center drill-up</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>&lt;mc-bar-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced rounded-quad bars for vertical, horizontal, grouped, stacked, and negative series, partial &amp; full threshold coloring, crisp thin-bar fast path, and spatial-bucket hit-testing</td>
+          </tr>
+          <tr>
             <th scope="row"><code>&lt;mc-line-chart&gt;</code></th>
             <td><strong>Supported</strong></td>
             <td>Instanced area trapezoid fills, anti-aliased segment quad-strips (solid/dashed/dotted, curves, gap breaks), shared SDF point markers, O(log N) binary-search point &amp; slice picking</td>
           </tr>
           <tr>
-            <th scope="row"><code>&lt;mc-bar-chart&gt;</code></th>
-            <td>SVG (Planned candidate)</td>
-            <td>Currently renders in SVG; good future candidate for dense histograms</td>
-          </tr>
-          <tr>
-            <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
+            <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
             <td>SVG</td>
             <td>Low-to-medium element counts where vector SVG + DOM animations remain optimal</td>
           </tr>
@@ -487,6 +516,7 @@ export function renderWebGLGuide(
         <select id="webgl-demo-chart">
           <option value="scatter">Scatter Plot</option>
           <option value="heatmap">Heatmap Matrix</option>
+          <option value="bar">Bar Chart</option>
           <option value="line">Line / Area Chart</option>
         </select>
       </label>
@@ -519,11 +549,12 @@ export function renderWebGLGuide(
 
   const scatterCache = new Map<number, ScatterSeries[]>();
   const heatmapCache = new Map<number, HeatmapRow[]>();
+  const barCache = new Map<number, BarDatum[]>();
   const lineCache = new Map<number, LineSeries[]>();
-  let activeChart: MCScatterChart | MCHeatmapChart | MCLineChart | null = null;
+  let activeChart: MCScatterChart | MCHeatmapChart | MCBarChart | MCLineChart | null = null;
 
   const renderLiveDemo = () => {
-    const kind = chartSelect.value as 'scatter' | 'heatmap' | 'line';
+    const kind = chartSelect.value as 'scatter' | 'heatmap' | 'bar' | 'line';
     const renderer = rendererSelect.value as ChartRendererMode;
     const targetCount = Number(sizeSelect.value);
     const palette = getGlobalPalette();
@@ -578,7 +609,7 @@ export function renderWebGLGuide(
         view: { enabled: true, zoomable: true, pannable: true, showControls: true }
       };
       activeChart = el;
-    } else {
+    } else if (kind === 'heatmap') {
       const dim = Math.max(10, Math.round(Math.sqrt(targetCount)));
       actualCount = dim * dim;
       let data = heatmapCache.get(dim);
@@ -597,6 +628,32 @@ export function renderWebGLGuide(
         webglThreshold: 2000,
         animate: false,
         cellPadding: 0.04,
+        borderRadius: 1,
+        enableLabels: false,
+        view: { enabled: true, zoomable: true, pannable: true, showControls: true }
+      };
+      activeChart = el;
+    } else {
+      let data = barCache.get(targetCount);
+      if (!data) {
+        data = generateBarDataset(targetCount);
+        barCache.set(targetCount, data);
+      }
+      actualCount = data.length * BAR_DEMO_KEYS.length;
+      const el = document.createElement('mc-bar-chart') as MCBarChart;
+      el.style.cssText = 'display: block; width: 100%; height: 380px;';
+      stage.appendChild(el);
+      el.config = {
+        data,
+        indexBy: 'bin',
+        keys: BAR_DEMO_KEYS,
+        groupMode: 'stacked',
+        themeMode,
+        palette,
+        renderer,
+        webglThreshold: 2000,
+        animate: false,
+        padding: 0.08,
         borderRadius: 1,
         enableLabels: false,
         view: { enabled: true, zoomable: true, pannable: true, showControls: true }

@@ -152,6 +152,30 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
         }
 
         scatter.remove();
+
+        const bar = document.createElement('mc-bar-chart') as MCBarChart;
+        bar.innerHTML = `
+          <mc-view-layer slider="true" start="0" end="50"></mc-view-layer>
+        `;
+        bar.config = {
+          width: 500,
+          height: 300,
+          renderer,
+          indexBy: 'c',
+          keys: ['v'],
+          data: [
+            { c: 'A', v: 10 },
+            { c: 'B', v: 30 },
+            { c: 'C', v: 20 }
+          ]
+        };
+        document.body.appendChild(bar);
+        expect(bar.activeRenderer).toBe(renderer);
+        expect(bar.shadowRoot?.querySelector('.mc-view-slider')).not.toBeNull();
+        if (renderer === 'webgl') {
+          expect(harness.getCapture(bar)?.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
+        }
+        bar.remove();
       } finally {
         harness.restore();
       }
