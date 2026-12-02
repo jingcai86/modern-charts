@@ -479,3 +479,54 @@
   color: var(--pill-cyan-fg);
   border: 1px solid var(--border-subtle);
 }
+
+/* ============================================================================
+   BOOTSTRAPPING & LAZY LOADING STATUS METRICS
+   ============================================================================ */
+.bs-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.bs-metric-card {
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.bs-metric-card--savings {
+  background: var(--chip-active-bg);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.bs-metric-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.bs-metric-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.bs-metric-card--savings .bs-metric-value {
+  color: var(--chip-active-fg);
+}
+
+.bs-metric-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
