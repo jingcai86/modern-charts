@@ -11,7 +11,11 @@ import { registerTreemapChart } from '../src/entries/treemap';
 import { registerSunburstChart } from '../src/entries/sunburst';
 import { registerLineChart } from '../src/entries/line';
 import { registerSankeyChart } from '../src/entries/sankey';
-import { registerWebGLRenderer } from '../src/entries/webgl';
+import {
+  getWebGLContextPoolStats,
+  registerWebGLRenderer
+} from '../src/entries/webgl';
+import { getSharedWebGLContextPool } from '../src/core/webgl-context-pool';
 import type { MCBarChart } from '../src/charts/mc-bar-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
@@ -201,6 +205,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     getContextSpy?.mockRestore();
     getContextSpy = null;
     document.body.innerHTML = '';
+    getSharedWebGLContextPool().reset();
   });
 
   it('registers the webgl bootstrap feature flag cleanly', async () => {
@@ -1898,5 +1903,176 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(mock.deletedBuffers).toBeGreaterThanOrEqual(9);
     expect(mock.deletedVaos).toBeGreaterThanOrEqual(2);
     expect(mock.deletedPrograms).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shares a single WebGL2 context and cached shader programs across a 20-chart dashboard', () => {
+    const mock = createMockWebGL2Context();
+    let webgl2ContextCalls = 0;
+    const drawImageCalls: Array<{ canvas: HTMLCanvasElement; args: number[] }> = [];
+    const clearRectCalls: number[] = [];
+
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation(function (this: HTMLCanvasElement, type: string) {
+        if (type === 'webgl2') {
+          webgl2ContextCalls++;
+          return mock.gl as any;
+        }
+        if (type === '2d') {
+          const owner = this;
+          return {
+            clearRect: (...args: number[]) => {
+              clearRectCalls.push(args[2]);
+            },
+            drawImage: (_src: CanvasImageSource, ...args: number[]) => {
+              drawImageCalls.push({ canvas: owner, args });
+            }
+          } as unknown as CanvasRenderingContext2D;
+        }
+        return null;
+      });
+
+    const charts: HTMLElement[] = [];
+
+    // Mount 20 WebGL charts (more than the typical browser 8-16 WebGL context cap)
+    // First mount a large 800x500 heatmap, then smaller 400x260 charts to verify
+    // top-left viewport anchoring + scissor + 1:1 drawImage blitting.
+    const largeHeatmap = document.createElement('mc-heatmap-chart') as MCHeatmapChart;
+    document.body.appendChild(largeHeatmap);
+    largeHeatmap.config = {
+      width: 800,
+      height: 500,
+      renderer: 'webgl',
+      data: SAMPLE_HEATMAP
+    };
+    charts.push(largeHeatmap);
+
+    for (let i = 0; i < 7; i++) {
+      const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+      document.body.appendChild(scatter);
+      scatter.config = {
+        width: 400,
+        height: 260,
+        renderer: 'webgl',
+        data: SAMPLE_SCATTER
+      };
+      charts.push(scatter);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const bar = document.createElement('mc-bar-chart') as MCBarChart;
+      document.body.appendChild(bar);
+      bar.config = {
+        width: 420,
+        height: 280,
+        renderer: 'webgl',
+        indexBy: 'quarter',
+        keys: ['Cloud', 'Edge'],
+        data: SAMPLE_BARS
+      };
+      charts.push(bar);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const line = document.createElement('mc-line-chart') as MCLineChart;
+      document.body.appendChild(line);
+      line.config = {
+        width: 460,
+        height: 300,
+        renderer: 'webgl',
+        enableArea: true,
+        data: SAMPLE_LINE
+      };
+      charts.push(line);
+    }
+
+    // All 20 charts share exactly ONE WebGL2 context
+    expect(webgl2ContextCalls).toBe(1);
+    expect(getWebGLContextPoolStats()).toEqual({
+      activeSurfaces: 20,
+      cachedPrograms: 4, // heatmap (heatmap+bar), scatter (scatter+line points), lineArea, lineSeg
+      hasContext: true,
+      isContextLost: false
+    });
+    // Programs were compiled once per shader kind, NOT once per chart
+    expect(mock.createdPrograms).toBe(4);
+    expect(drawImageCalls.length).toBeGreaterThanOrEqual(20);
+    expect(clearRectCalls.length).toBeGreaterThanOrEqual(20);
+
+    // Smaller 400x260 scatter after 800x500 heatmap uses top-left viewport y = 500 - 260 = 240
+    expect(mock.gl.viewport).toHaveBeenCalledWith(0, 240, 400, 260);
+    expect(mock.gl.scissor).toHaveBeenCalledWith(0, 240, 400, 260);
+
+    // Removing the first 19 charts deletes their VBOs/VAOs without deleting shared programs
+    for (let i = 0; i < 19; i++) {
+      charts[i].remove();
+    }
+    expect(mock.deletedBuffers).toBeGreaterThan(0);
+    expect(mock.deletedVaos).toBeGreaterThan(0);
+    expect(mock.deletedPrograms).toBe(0);
+    expect(getWebGLContextPoolStats().activeSurfaces).toBe(1);
+
+    // Last chart stays functional and removing it deletes all 4 shared programs and releases the pool
+    charts[19].remove();
+    expect(mock.deletedPrograms).toBe(4);
+    expect(getWebGLContextPoolStats()).toEqual({
+      activeSurfaces: 0,
+      cachedPrograms: 0,
+      hasContext: false,
+      isContextLost: false
+    });
+  });
+
+  it('propagates shared pool context loss and restoration to all mounted WebGL charts', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) => {
+        if (type === 'webgl2') return mock.gl as any;
+        if (type === '2d') {
+          return {
+            clearRect: vi.fn(),
+            drawImage: vi.fn()
+          } as unknown as CanvasRenderingContext2D;
+        }
+        return null;
+      });
+
+    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+    const heatmap = document.createElement('mc-heatmap-chart') as MCHeatmapChart;
+    document.body.append(scatter, heatmap);
+
+    scatter.config = { width: 500, height: 320, renderer: 'webgl', data: SAMPLE_SCATTER };
+    heatmap.config = { width: 500, height: 320, renderer: 'webgl', data: SAMPLE_HEATMAP };
+
+    expect(scatter.activeRenderer).toBe('webgl');
+    expect(heatmap.activeRenderer).toBe('webgl');
+    expect(getWebGLContextPoolStats().activeSurfaces).toBe(2);
+
+    // Dispatch context loss on the shared offscreen pool canvas
+    const poolCanvas = getSharedWebGLContextPool().canvas!;
+    expect(poolCanvas).toBeTruthy();
+    const lostEvent = new Event('webglcontextlost', { cancelable: true });
+    mock.lost = true;
+    poolCanvas.dispatchEvent(lostEvent);
+    expect(lostEvent.defaultPrevented).toBe(true);
+    expect(getWebGLContextPoolStats().isContextLost).toBe(true);
+
+    // Both charts safely fall back to SVG while the shared context is lost
+    scatter.render();
+    heatmap.render();
+    expect(scatter.activeRenderer).toBe('svg');
+    expect(heatmap.activeRenderer).toBe('svg');
+
+    // Restoring the shared context re-activates WebGL on BOTH charts automatically
+    mock.lost = false;
+    poolCanvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(getWebGLContextPoolStats().isContextLost).toBe(false);
+    expect(scatter.activeRenderer).toBe('webgl');
+    expect(heatmap.activeRenderer).toBe('webgl');
+
+    scatter.remove();
+    heatmap.remove();
+    expect(getWebGLContextPoolStats().activeSurfaces).toBe(0);
   });
 });
