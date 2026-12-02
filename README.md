@@ -17,12 +17,12 @@ Composable, framework-agnostic Web Component charts built with **D3** and **Pret
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-7.0-blue.svg" alt="TypeScript" /></a>
 </p>
 
-[Live Studio](https://jingcai86.github.io/modern-charts/) · [Interactive Guides](https://jingcai86.github.io/modern-charts/#/guide/layers) · [Documentation Wiki](https://github.com/jingcai86/modern-charts/wiki) · [AI Context (`llms.txt`)](apps/context/llms.txt) · [npm](https://www.npmjs.com/package/modern-charts)
+[Live Studio](https://jingcai86.github.io/modern-charts/) · [Interactive Guides](https://jingcai86.github.io/modern-charts/#/guide/layers) · [Documentation Wiki](https://github.com/jingcai86/modern-charts/wiki) · [AI Context (`llms.txt`)](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms.txt) · [npm](https://www.npmjs.com/package/modern-charts)
 
 <br />
 
 <a href="https://jingcai86.github.io/modern-charts/#/chart/bar">
-  <img src="assets/readme-demo.gif" alt="Interactive Modern Charts bar chart demo showing animated entrance, item-anchored tooltips, keyed data transitions, threshold markers with extendLayer peak callouts, and light/dark theme switching" width="92%" />
+  <img src="https://raw.githubusercontent.com/jingcai86/modern-charts/main/assets/readme-demo.gif" alt="Interactive Modern Charts bar chart demo showing animated entrance, item-anchored tooltips, keyed data transitions, threshold markers with extendLayer peak callouts, and light/dark theme switching" width="92%" />
 </a>
 
 <sub><em>Click to explore in Live Studio — animated entry, unified <code>&lt;mc-tooltip&gt;</code>, keyed data transitions, threshold markers &amp; <code>extendLayer()</code>, and light/dark themes.</em></sub>
@@ -184,12 +184,12 @@ Every feature ships with live-editable examples in [Modern Charts Studio](https:
 
 ## AI-Ready Context
 
-Machine-readable documentation and schemas ship inside [`apps/context/`](apps/context/) (also exported via `modern-charts/context/*`):
+Machine-readable documentation and schemas ship inside [`apps/context/`](https://github.com/jingcai86/modern-charts/tree/main/apps/context) (also exported via `modern-charts/context/*`):
 
-- [`llms.txt`](apps/context/llms.txt) — Concise rules and 10-chart selection matrix for coding agents.
-- [`llms-full.txt`](apps/context/llms-full.txt) — Single-file full specification for one-shot context injection.
-- [`charts.schema.json`](apps/context/charts.schema.json) — Structured JSON catalog of tags, default layers, data shapes, and sample configs.
-- [`architecture.md`](apps/context/architecture.md) & [`charts/*.md`](apps/context/charts/) — Shared architecture and per-chart specifications.
+- [`llms.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms.txt) — Concise rules and 10-chart selection matrix for coding agents.
+- [`llms-full.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms-full.txt) — Single-file full specification for one-shot context injection.
+- [`charts.schema.json`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts.schema.json) — Structured JSON catalog of tags, default layers, data shapes, and sample configs.
+- [`architecture.md`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/architecture.md) & [`charts/*.md`](https://github.com/jingcai86/modern-charts/tree/main/apps/context/charts) — Shared architecture and per-chart specifications.
 
 ---
 
@@ -239,11 +239,11 @@ npm run build:apps
 
 Review and include any generated context changes when updating chart defaults. CI also runs coverage, CodeQL, bundle-size checks, SonarCloud, and Lighthouse audits.
 
-- Library source: [`src/`](src/)
-- Interactive Studio: [`apps/studio/`](apps/studio/)
-- Machine-readable AI context: [`apps/context/`](apps/context/)
-- Test suite: [`tests/`](tests/)
+- Library source: [`src/`](https://github.com/jingcai86/modern-charts/tree/main/src)
+- Interactive Studio: [`apps/studio/`](https://github.com/jingcai86/modern-charts/tree/main/apps/studio)
+- Machine-readable AI context: [`apps/context/`](https://github.com/jingcai86/modern-charts/tree/main/apps/context)
+- Test suite: [`tests/`](https://github.com/jingcai86/modern-charts/tree/main/tests)
 
 ---
 
-Made with Gemini Argon and GPT 6.1. Licensed under [MIT](LICENSE).
+Made with Gemini Argon and GPT 6.1. Licensed under [MIT](https://github.com/jingcai86/modern-charts/blob/main/LICENSE).
