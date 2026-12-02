@@ -1,5 +1,14 @@
 import { createCodeBlock } from './shared';
 
+const layersPipelineGif = new URL(
+  './assets/layers-pipeline-overview.gif',
+  import.meta.url
+).href;
+const layersPipelinePoster = new URL(
+  './assets/layers-pipeline-overview-poster.png',
+  import.meta.url
+).href;
+
 interface ChartLayerKeyRow {
   chart: string;
   tag: string;
@@ -89,11 +98,37 @@ export function createPipelineConceptCard(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   section.innerHTML = `
-    <h2 class="panel-title">How the Layer Pipeline Works</h2>
-    <p class="guide-prose">
-      Every chart renders a sequence of named SVG <code>&lt;g class="mc-layer"&gt;</code> groups from back to front—later layers paint over earlier ones.
-      All built-in layers, extensions, and custom layers share the same computed dimensions, scales (<code>ctx.xScale</code> / <code>ctx.yScale</code>), theme, localization (<code>ctx.i18n</code>), and Pretext label engine.
-    </p>
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide" style="margin-bottom: 16px;">
+      <div class="auto-size-copy-stack">
+        <h2 class="panel-title">How the Layer Pipeline Works</h2>
+        <p class="guide-prose">
+          Every chart renders a sequence of named SVG <code>&lt;g class="mc-layer"&gt;</code> groups from back to front—later layers paint over earlier ones.
+          All built-in layers, extensions, and custom layers share the same computed dimensions, scales (<code>ctx.xScale</code> / <code>ctx.yScale</code>), theme, localization (<code>ctx.i18n</code>), and Pretext label engine.
+        </p>
+        <p class="guide-prose">
+          Toggle built-in layers on or off, reorder custom overlays behind or above data marks, or attach <code>layerExtensions</code> to decorate existing marks without giving up built-in transitions, tooltips, or keyboard focus.
+        </p>
+      </div>
+      <figure class="auto-size-figure auto-size-card">
+        <a href="${layersPipelineGif}" target="_blank" rel="noopener">
+          <picture>
+            <source srcset="${layersPipelinePoster}" media="(prefers-reduced-motion: reduce)" />
+            <img
+              src="${layersPipelineGif}"
+              width="800"
+              height="445"
+              loading="lazy"
+              alt="Animated overview of the composable layer pipeline: starting with marks only (grid and axes off), enabling grid and axes behind data, inserting a custom Target SLO reference band behind the line, appending a Peak 184 ms callout badge on top, decorating built-in points with green halo rings via layerExtensions, and toggling the grid layer back off at runtime."
+            />
+          </picture>
+        </a>
+        <figcaption class="guide-prose">
+          <strong>Back-to-front layer composition in action.</strong> Watch <code>config.layers</code> stack built-in chrome,
+          data marks, custom overlays behind or above data, and <code>layerExtensions</code> halos without replacing built-in marks.
+          Users with <code>prefers-reduced-motion: reduce</code> see a static frame.
+        </figcaption>
+      </figure>
+    </div>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
         <h3>Extend a built-in layer</h3>

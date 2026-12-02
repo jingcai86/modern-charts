@@ -13,6 +13,15 @@ import {
 } from './i18n-reference';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
 
+const i18nOverviewGif = new URL(
+  './assets/i18n-overview.gif',
+  import.meta.url
+).href;
+const i18nOverviewPoster = new URL(
+  './assets/i18n-overview-poster.png',
+  import.meta.url
+).href;
+
 interface ExampleOptions {
   id: string;
   title: string;
@@ -149,15 +158,39 @@ function createOverviewCards(): HTMLElement[] {
   const intro = document.createElement('section');
   intro.className = 'panel-card guide-section';
   intro.innerHTML = `
-    <h2 class="panel-title">One shared i18n context for every chart</h2>
-    <p class="guide-prose">
-      Use <code>config.i18n</code> to format chart numbers, percentages, and dates; translate built-in messages;
-      and set text direction. These examples update only their own charts, so experimenting here keeps your application defaults intact.
-    </p>
-    <p class="guide-prose">
-      Use <strong>Language</strong> in the Studio header to preview chart messages and formatting across pages.
-      Arabic enables right-to-left chart text. Each chart can override individual settings with <code>config.i18n</code>.
-    </p>
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide" style="margin-bottom: 16px;">
+      <div class="auto-size-copy-stack">
+        <h2 class="panel-title">One shared i18n context for every chart</h2>
+        <p class="guide-prose">
+          Use <code>config.i18n</code> to format chart numbers, percentages, and dates; translate built-in messages;
+          and set text direction. These examples update only their own charts, so experimenting here keeps your application defaults intact.
+        </p>
+        <p class="guide-prose">
+          Use <strong>Language</strong> in the Studio header to preview chart messages and formatting across pages.
+          Arabic enables right-to-left chart text. Each chart can override individual settings with <code>config.i18n</code>.
+        </p>
+      </div>
+      <figure class="auto-size-figure auto-size-card">
+        <a href="${i18nOverviewGif}" target="_blank" rel="noopener">
+          <picture>
+            <source srcset="${i18nOverviewPoster}" media="(prefers-reduced-motion: reduce)" />
+            <img
+              src="${i18nOverviewGif}"
+              width="800"
+              height="445"
+              loading="lazy"
+              alt="Animated internationalization overview cycling through en-US and de-DE Intl number formatting on a bar chart, America/Los_Angeles and Asia/Tokyo timezone shifts for the same UTC instant on a time-series line chart, and right-to-left Arabic (ar-EG) layout with Arabic numerals and localized messages on a donut chart."
+            />
+          </picture>
+        </a>
+        <figcaption class="guide-prose">
+          <strong>Locale, timezone, RTL direction, and messages in one shared context.</strong> Watch numbers reformat across
+          <code>en-US</code> and <code>de-DE</code>, the same UTC instant shift across timezones, and Arabic <code>ar-EG</code>
+          switch to right-to-left layout with localized labels.
+          Users with <code>prefers-reduced-motion: reduce</code> see a static frame.
+        </figcaption>
+      </figure>
+    </div>
     <div class="guide-table-wrap">
       <table class="guide-table">
         <thead><tr><th>Setting</th><th>Default</th><th>Behavior</th></tr></thead>
