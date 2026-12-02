@@ -18,6 +18,24 @@ export interface WebGLViewportTransform {
   y: number;
 }
 
+export interface WebGLBrushRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export interface WebGLHighlightState {
+  /** Zero-based GPU instance index to emphasize (`-1` or `null` = none). */
+  hoveredIndex?: number | null;
+  /** Zero-based numeric group/series index to focus (`-1` or `null` = none). */
+  focusedGroup?: number | null;
+  /** String series/key/branch ID to resolve against the active chart's group table. */
+  focusedGroupId?: string | null;
+  /** Alpha multiplier applied to dimmed instances when brush or highlight is active (default `0.22`). */
+  dimAlpha?: number;
+}
+
 export interface SunburstWebGLCallbacks {
   onDrilldown?: (pathNames: string[]) => void;
 }
@@ -45,6 +63,8 @@ export interface WebGLChartSurface {
     container: HTMLElement | null
   ): void;
   setTransform(transform: WebGLViewportTransform): void;
+  setBrushRect?(rect: WebGLBrushRect | null): void;
+  setHighlightState?(state: WebGLHighlightState | null): void;
   renderScatterLayer(
     model: ScatterChartModel,
     ctx: ChartRenderContext<any>

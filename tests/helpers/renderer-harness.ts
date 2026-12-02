@@ -208,6 +208,15 @@ export function createMockWebGL2Capture(): MockWebGL2Capture {
     ) => {
       if (loc) capture.uniforms.set(loc.name, [x, y, z]);
     },
+    uniform4f: (
+      loc: { name: string } | null,
+      x: number,
+      y: number,
+      z: number,
+      w: number
+    ) => {
+      if (loc) capture.uniforms.set(loc.name, [x, y, z, w]);
+    },
     viewport: vi.fn(),
     enable: vi.fn(),
     disable: vi.fn(),

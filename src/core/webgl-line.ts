@@ -51,10 +51,13 @@ layout(location = 0) in vec2 aQuadPos;
 layout(location = 1) in vec4 aTop;
 layout(location = 2) in vec4 aBotAndAlpha;
 layout(location = 3) in vec4 aColor;
+layout(location = 4) in float aGroupId;
 
 uniform vec2 uCanvasSize;
 uniform vec2 uMargin;
 uniform vec3 uZoom;
+uniform vec4 uBrushRect;
+uniform vec3 uHighlight;
 
 out vec4 vColor;
 
@@ -72,8 +75,26 @@ void main() {
     1.0 - (screenPos.y / max(1.0, uCanvasSize.y)) * 2.0
   );
 
+  float alphaScale = 1.0;
+  if (uBrushRect.z > uBrushRect.x && uBrushRect.w > uBrushRect.y) {
+    vec2 midPlot = vec2(
+      (aTop.x + aTop.z) * 0.5,
+      (aTop.y + aTop.w) * 0.5
+    );
+    vec2 midScreen = (midPlot + uMargin) * uZoom.z + uZoom.xy;
+    bool inBrush =
+      midScreen.x >= uBrushRect.x &&
+      midScreen.x <= uBrushRect.z &&
+      midScreen.y >= uBrushRect.y &&
+      midScreen.y <= uBrushRect.w;
+    if (!inBrush) alphaScale = min(alphaScale, uHighlight.z);
+  }
+  if (uHighlight.y >= 0.0 && abs(aGroupId - uHighlight.y) > 0.5) {
+    alphaScale = min(alphaScale, uHighlight.z);
+  }
+
   gl_Position = vec4(clipPos, 0.0, 1.0);
-  vColor = vec4(aColor.rgb, aColor.a * gradAlpha);
+  vColor = vec4(aColor.rgb, aColor.a * gradAlpha * alphaScale);
 }
 `;
 
@@ -97,10 +118,13 @@ layout(location = 0) in vec2 aQuadPos;
 layout(location = 1) in vec4 aPoints;
 layout(location = 2) in vec4 aColor;
 layout(location = 3) in vec4 aStyle;
+layout(location = 4) in float aGroupId;
 
 uniform vec2 uCanvasSize;
 uniform vec2 uMargin;
 uniform vec3 uZoom;
+uniform vec4 uBrushRect;
+uniform vec3 uHighlight;
 
 out vec2 vLocal;
 out float vSegLen;
@@ -130,12 +154,26 @@ void main() {
     1.0 - (screenPos.y / max(1.0, uCanvasSize.y)) * 2.0
   );
 
+  float alphaScale = 1.0;
+  if (uBrushRect.z > uBrushRect.x && uBrushRect.w > uBrushRect.y) {
+    vec2 midScreen = ((p0 + p1) * 0.5 + uMargin) * uZoom.z + uZoom.xy;
+    bool inBrush =
+      midScreen.x >= uBrushRect.x &&
+      midScreen.x <= uBrushRect.z &&
+      midScreen.y >= uBrushRect.y &&
+      midScreen.y <= uBrushRect.w;
+    if (!inBrush) alphaScale = min(alphaScale, uHighlight.z);
+  }
+  if (uHighlight.y >= 0.0 && abs(aGroupId - uHighlight.y) > 0.5) {
+    alphaScale = min(alphaScale, uHighlight.z);
+  }
+
   gl_Position = vec4(clipPos, 0.0, 1.0);
   vLocal = vec2(along, across);
   vSegLen = segLen;
   vHalfWidth = halfW;
   vDash = aStyle.yzw;
-  vColor = aColor;
+  vColor = vec4(aColor.rgb, aColor.a * alphaScale);
 }
 `;
 
@@ -179,9 +217,12 @@ export interface LineAreaProgramHandles {
   topVbo: WebGLBuffer;
   botAlphaVbo: WebGLBuffer;
   colorVbo: WebGLBuffer;
+  groupVbo: WebGLBuffer;
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
+  uBrushRect: WebGLUniformLocation | null;
+  uHighlight: WebGLUniformLocation | null;
 }
 
 export interface LineSegProgramHandles {
@@ -191,26 +232,33 @@ export interface LineSegProgramHandles {
   pointsVbo: WebGLBuffer;
   colorVbo: WebGLBuffer;
   styleVbo: WebGLBuffer;
+  groupVbo: WebGLBuffer;
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
+  uBrushRect: WebGLUniformLocation | null;
+  uHighlight: WebGLUniformLocation | null;
 }
 
 export interface LineWebGLGeometry {
   areaTop: Float32Array;
   areaBotAlpha: Float32Array;
   areaColor: Float32Array;
+  areaGroup: Float32Array;
   areaCount: number;
   segPoints: Float32Array;
   segColor: Float32Array;
   segStyle: Float32Array;
+  segGroup: Float32Array;
   segCount: number;
   pointPosRadRot: Float32Array;
   pointFill: Float32Array;
   pointStroke: Float32Array;
   pointSymbol: Float32Array;
+  pointGroup: Float32Array;
   pointCount: number;
   pointStrokeWidth: number;
+  groupNames: string[];
 }
 
 interface SampledVertex {
@@ -470,6 +518,7 @@ interface PreparedRun {
   gapLen: number;
   topAlpha: number;
   botAlpha: number;
+  groupId: number;
 }
 
 function countLinePoints(
@@ -498,7 +547,8 @@ function collectPreparedRuns(
   const preparedRuns: PreparedRun[] = [];
   let totalSegments = 0;
 
-  for (const s of model.series) {
+  for (let seriesIndex = 0; seriesIndex < model.series.length; seriesIndex++) {
+    const s = model.series[seriesIndex];
     const { defaults, itemScopeActive } = resolveSeriesDefaults(s, ctx);
     const runs = collectContiguousRuns(s.points, model.connectNulls);
     const topAlpha =
@@ -521,7 +571,8 @@ function collectPreparedRuns(
         dashLen: defaults.dashLen,
         gapLen: defaults.gapLen,
         topAlpha,
-        botAlpha
+        botAlpha,
+        groupId: seriesIndex
       });
       totalSegments += segs;
     }
@@ -542,12 +593,14 @@ function fillPointBuffers(
   const pointFill = new Float32Array(visiblePointCount * 4);
   const pointStroke = new Float32Array(visiblePointCount * 4);
   const pointSymbol = new Float32Array(visiblePointCount);
+  const pointGroup = new Float32Array(visiblePointCount);
   if (visiblePointCount === 0) {
-    return { pointPosRadRot, pointFill, pointStroke, pointSymbol };
+    return { pointPosRadRot, pointFill, pointStroke, pointSymbol, pointGroup };
   }
 
   let ptIdx = 0;
-  for (const s of model.series) {
+  for (let seriesIndex = 0; seriesIndex < model.series.length; seriesIndex++) {
+    const s = model.series[seriesIndex];
     for (const pt of s.points) {
       if (
         !pt.defined ||
@@ -585,10 +638,11 @@ function fillPointBuffers(
       pointStroke[o4 + 3] = strokeCol[3];
 
       pointSymbol[ptIdx] = symbolCodes[pt.symbol] ?? 0;
+      pointGroup[ptIdx] = seriesIndex;
       ptIdx++;
     }
   }
-  return { pointPosRadRot, pointFill, pointStroke, pointSymbol };
+  return { pointPosRadRot, pointFill, pointStroke, pointSymbol, pointGroup };
 }
 
 export function buildLineWebGLGeometry(
@@ -618,9 +672,11 @@ export function buildLineWebGLGeometry(
   const areaTop = new Float32Array(areaCount * 4);
   const areaBotAlpha = new Float32Array(areaCount * 4);
   const areaColor = new Float32Array(areaCount * 4);
+  const areaGroup = new Float32Array(areaCount);
   const segPoints = new Float32Array(segCount * 4);
   const segColor = new Float32Array(segCount * 4);
   const segStyle = new Float32Array(segCount * 4);
+  const segGroup = new Float32Array(segCount);
 
   let areaIdx = 0;
   let segIdx = 0;
@@ -648,6 +704,7 @@ export function buildLineWebGLGeometry(
         areaColor[o4 + 1] = col[1];
         areaColor[o4 + 2] = col[2];
         areaColor[o4 + 3] = col[3];
+        areaGroup[areaIdx] = run.groupId;
         areaIdx++;
       }
 
@@ -668,6 +725,7 @@ export function buildLineWebGLGeometry(
         segStyle[o4 + 1] = run.dashLen;
         segStyle[o4 + 2] = run.gapLen;
         segStyle[o4 + 3] = dashOffset;
+        segGroup[segIdx] = run.groupId;
         segIdx++;
       }
 
@@ -676,24 +734,28 @@ export function buildLineWebGLGeometry(
   }
 
   const pointCount = renderPoints ? visiblePoints : 0;
-  const { pointPosRadRot, pointFill, pointStroke, pointSymbol } =
+  const { pointPosRadRot, pointFill, pointStroke, pointSymbol, pointGroup } =
     fillPointBuffers(model, ctx, pointCount, colorCache, resolveRgba, symbolCodes);
 
   return {
     areaTop,
     areaBotAlpha,
     areaColor,
+    areaGroup,
     areaCount,
     segPoints,
     segColor,
     segStyle,
+    segGroup,
     segCount,
     pointPosRadRot,
     pointFill,
     pointStroke,
     pointSymbol,
+    pointGroup,
     pointCount,
-    pointStrokeWidth: model.pointBorderWidth
+    pointStrokeWidth: model.pointBorderWidth,
+    groupNames: model.series.map((s) => s.id)
   };
 }
 

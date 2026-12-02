@@ -1894,9 +1894,178 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(sankey.shadowRoot!.querySelectorAll('.mc-sankey-node').length).toBe(0);
 
     sankey.remove();
-    // 5 sankey ribbon VBOs + 4 heatmap node VBOs = 9 buffers, 2 VAOs, 2 programs
-    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(9);
+    // 5 sankey ribbon VBOs + 5 heatmap node VBOs = 10 buffers, 2 VAOs, 2 programs
+    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(10);
     expect(mock.deletedVaos).toBeGreaterThanOrEqual(2);
     expect(mock.deletedPrograms).toBeGreaterThanOrEqual(2);
+  });
+
+  it('updates GPU uBrushRect uniforms during brush drag and clears on release with zero VBO re-uploads', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+    document.body.appendChild(scatter);
+    scatter.config = {
+      width: 600,
+      height: 400,
+      renderer: 'webgl',
+      view: { enabled: true, zoomable: true, brush: true },
+      data: SAMPLE_SCATTER
+    };
+
+    expect(scatter.activeRenderer).toBe('webgl');
+    const svg = scatter.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    svg.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 600,
+      height: 400,
+      right: 600,
+      bottom: 400,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+
+    // Initial draw has inactive brush rect [0, 0, 0, 0]
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uBrushRect')).toEqual([0, 0, 0, 0]);
+    const uploadsBeforeBrush = mock.bufferUploads.length;
+    const drawsBeforeBrush = mock.drawCalls.length;
+
+    // Start brush drag on SVG
+    svg.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        button: 0,
+        pointerId: 1,
+        clientX: 120,
+        clientY: 80
+      })
+    );
+    svg.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        button: 0,
+        pointerId: 1,
+        clientX: 340,
+        clientY: 260
+      })
+    );
+
+    // GPU redrew with live brush rect and ZERO VBO re-uploads
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeBrush);
+    expect(mock.drawCalls.length).toBeGreaterThan(drawsBeforeBrush);
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uBrushRect')).toEqual([
+      120, 80, 340, 260
+    ]);
+
+    // Release brush clears uBrushRect with ZERO VBO re-uploads
+    svg.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        button: 0,
+        pointerId: 1,
+        clientX: 340,
+        clientY: 260
+      })
+    );
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeBrush);
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uBrushRect')).toEqual([0, 0, 0, 0]);
+  });
+
+  it('highlights series on legend hover and individual instances via GPU uHighlight uniforms with zero VBO re-uploads', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    // 1. Multi-series Scatter: legend hover resolves series group index
+    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+    document.body.appendChild(scatter);
+    scatter.config = {
+      width: 600,
+      height: 400,
+      renderer: 'webgl',
+      legend: { enabled: true },
+      data: SAMPLE_SCATTER
+    };
+    expect(scatter.activeRenderer).toBe('webgl');
+    const scatterGroupBuf = mock.drawCalls.at(-1)?.attributes.get(5);
+    expect(scatterGroupBuf).toBeDefined();
+    expect(Array.from(scatterGroupBuf!)).toEqual([0, 0, 0, 1, 1]);
+
+    const scatterUploadsBefore = mock.bufferUploads.length;
+    const legendItems = scatter.shadowRoot!.querySelectorAll('.mc-legend-item');
+    expect(legendItems.length).toBeGreaterThanOrEqual(2);
+
+    // Hover second legend series ("Beta" -> group index 1)
+    legendItems[1].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+    expect(mock.bufferUploads.length).toBe(scatterUploadsBefore);
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uHighlight')).toEqual([-1, 1, 0.22]);
+
+    // Leaving legend resets uHighlight with zero VBO re-uploads
+    legendItems[1].dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+    expect(mock.bufferUploads.length).toBe(scatterUploadsBefore);
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uHighlight')).toEqual([-1, -1, 0.22]);
+
+    // 2. Multi-key Bar: legend hover resolves bar key group index with zero re-uploads
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      width: 560,
+      height: 320,
+      renderer: 'webgl',
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      legend: { enabled: true },
+      data: SAMPLE_BARS
+    };
+    expect(bar.activeRenderer).toBe('webgl');
+    const barGroupBuf = mock.drawCalls.at(-1)?.attributes.get(4);
+    expect(barGroupBuf).toBeDefined();
+    expect(new Set(Array.from(barGroupBuf!))).toEqual(new Set([0, 1]));
+
+    const barUploadsBefore = mock.bufferUploads.length;
+    const barLegendItems = bar.shadowRoot!.querySelectorAll('.mc-legend-item');
+    expect(barLegendItems.length).toBeGreaterThanOrEqual(2);
+    barLegendItems[0].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+    expect(mock.bufferUploads.length).toBe(barUploadsBefore);
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uHighlight')).toEqual([-1, 0, 0.22]);
+    barLegendItems[0].dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uHighlight')).toEqual([-1, -1, 0.22]);
+
+    // 3. Multi-series Line: legend hover focuses areas, segments, AND points with zero re-uploads
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(line);
+    line.config = {
+      width: 600,
+      height: 360,
+      renderer: 'webgl',
+      enableArea: true,
+      legend: { enabled: true },
+      data: SAMPLE_LINE
+    };
+    expect(line.activeRenderer).toBe('webgl');
+    const lineUploadsBefore = mock.bufferUploads.length;
+    const lineLegendItems = line.shadowRoot!.querySelectorAll('.mc-legend-item');
+    expect(lineLegendItems.length).toBeGreaterThanOrEqual(2);
+
+    lineLegendItems[1].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+    expect(mock.bufferUploads.length).toBe(lineUploadsBefore);
+    const frameDraws = mock.getLatestFrameDrawCalls();
+    expect(frameDraws.length).toBeGreaterThanOrEqual(2);
+    for (const draw of frameDraws) {
+      expect(draw.uniforms.get('uHighlight')).toEqual([-1, 1, 0.22]);
+    }
+    lineLegendItems[1].dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+    expect(mock.bufferUploads.length).toBe(lineUploadsBefore);
+    expect(mock.drawCalls.at(-1)?.uniforms.get('uHighlight')).toEqual([-1, -1, 0.22]);
   });
 });

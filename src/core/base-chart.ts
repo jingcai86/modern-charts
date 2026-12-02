@@ -241,6 +241,18 @@ export abstract class MCBaseChart<
         this.#webglSurface?.setTransform((e as CustomEvent<WebGLViewportTransform>).detail);
       }
     });
+    this.eventEngine.on('legend:mouseenter', (ev) => {
+      if (this.#activeRenderer !== 'webgl') return;
+      const groupId = ev.data?.id ?? ev.data?.label;
+      if (typeof groupId === 'string' && groupId.length > 0) {
+        this.#webglSurface?.setHighlightState?.({ focusedGroupId: groupId });
+      }
+    });
+    this.eventEngine.on('legend:mouseleave', () => {
+      if (this.#activeRenderer === 'webgl') {
+        this.#webglSurface?.setHighlightState?.(null);
+      }
+    });
   }
 
   abstract get chartType(): string;
@@ -2005,6 +2017,11 @@ export abstract class MCBaseChart<
           this.toggleZoom();
         }
       );
+      this.#viewController?.setBrushPreviewHandler?.((rect) => {
+        if (this.#activeRenderer === 'webgl') {
+          this.#webglSurface?.setBrushRect?.(rect);
+        }
+      });
       this.#viewController?.bindControls();
       this.#viewController?.configure(svg, viewportGroup, viewConfig, dims);
       if (this.#activeRenderer === 'webgl' && this.#webglSurface?.isAvailable) {
