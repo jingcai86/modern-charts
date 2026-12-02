@@ -36,5 +36,7 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
   'selection':
     'Turn on item selection at registration and try single-select and multi-select with a mouse or keyboard. Compare what a selection represents across chart types, from a bar to a heatmap cell. Use selection-change events and selected IDs to keep the chart’s highlights in sync with the rest of your application.',
   'bootstrapping':
-    'Choose which optional features to load when you register a chart. Zoom, CSV export, and item selection are opt-in, while tooltips and chart state overlays load by default. Use the live example to compare registrations and see how skipping unused features reduces the code and per-chart resources the browser needs.'
+    'Choose which optional features to load when you register a chart. Zoom, CSV export, and item selection are opt-in, while tooltips and chart state overlays load by default. Use the live example to compare registrations and see how skipping unused features reduces the code and per-chart resources the browser needs.',
+  'webgl':
+    'Offload high-density scatter plots and heatmap matrices to an instanced WebGL2 canvas while keeping crisp SVG axes, Pretext labels, legends, markers, and tooltips on top. Compare measured SVG vs. WebGL2 render timings on identical large datasets, inspect supported charts, and benchmark live in your browser.'
 };

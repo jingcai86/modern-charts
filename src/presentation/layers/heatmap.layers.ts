@@ -49,6 +49,10 @@ export function renderHeatmapCellsLayer(
   model: HeatmapChartModel,
   ctx: ChartRenderContext<HeatmapRow[]>
 ): void {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return;
+  }
   if (ctx.renderer === 'webgl' && ctx.webgl?.renderHeatmapLayer(model, ctx)) {
     return;
   }

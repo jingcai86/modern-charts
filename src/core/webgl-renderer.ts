@@ -233,7 +233,7 @@ out vec4 outColor;
 
 void main() {
   float minHalf = min(vHalfSize.x, vHalfSize.y);
-  if (minHalf < 1.25 && vCornerShape.y < 0.5) {
+  if (minHalf < 3.0 && vCornerShape.y < 0.5) {
     if (vFill.a <= 0.002) discard;
     outColor = vFill;
     return;
@@ -362,8 +362,15 @@ function resolvePlotCoords(
   ctx: ChartRenderContext<any>
 ): { x: number; y: number } {
   const svgRect = ctx.svg.getBoundingClientRect?.();
-  const svgX = svgRect && svgRect.width > 0 ? e.clientX - svgRect.left : e.clientX;
-  const svgY = svgRect && svgRect.height > 0 ? e.clientY - svgRect.top : e.clientY;
+  let svgX = e.clientX;
+  let svgY = e.clientY;
+  if (svgRect && svgRect.width > 0 && svgRect.height > 0 && ctx.width > 0 && ctx.height > 0) {
+    const scale = Math.min(svgRect.width / ctx.width, svgRect.height / ctx.height);
+    const ox = svgRect.left + (svgRect.width - ctx.width * scale) / 2;
+    const oy = svgRect.top + (svgRect.height - ctx.height * scale) / 2;
+    svgX = (e.clientX - ox) / scale;
+    svgY = (e.clientY - oy) / scale;
+  }
   const t = ctx.getViewportTransform?.();
   const k = t && Number.isFinite(t.k) && t.k !== 0 ? t.k : 1;
   return {
@@ -679,6 +686,8 @@ function bindInstancedFloatAttr(
 
 class WebGL2ChartSurface implements WebGLChartSurface {
   #canvas: HTMLCanvasElement;
+  #svg: SVGSVGElement;
+  #container: HTMLElement;
   #gl: WebGL2RenderingContext | null = null;
   #scatter: ScatterProgramHandles | null = null;
   #heatmap: HeatmapProgramHandles | null = null;
@@ -712,6 +721,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       container.insertBefore(canvas, svg);
     }
     this.#canvas = canvas;
+    this.#svg = svg;
+    this.#container = container;
     this.#gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
@@ -779,24 +790,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       innerWidth: dims.innerWidth,
       innerHeight: dims.innerHeight
     };
-    const dpr = Math.max(
-      1,
-      Math.min(
-        3,
-        typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)
-          ? window.devicePixelRatio
-          : 1
-      )
-    );
-    const pixelW = Math.max(1, Math.round(dims.width * dpr));
-    const pixelH = Math.max(1, Math.round(dims.height * dpr));
-
-    if (this.#canvas.width !== pixelW) this.#canvas.width = pixelW;
-    if (this.#canvas.height !== pixelH) this.#canvas.height = pixelH;
-    this.#canvas.style.width = `${dims.width}px`;
-    this.#canvas.style.height = `${dims.height}px`;
+    this.#svg = svg;
+    if (container) this.#container = container;
+    this.#syncCanvasBox();
     this.#canvas.hidden = false;
-    gl.viewport(0, 0, pixelW, pixelH);
 
     svg.style.background = 'transparent';
     if (container) container.style.background = theme.background;
@@ -806,6 +803,53 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       x: Number.isFinite(transform.x) ? transform.x : 0,
       y: Number.isFinite(transform.y) ? transform.y : 0
     };
+  }
+
+  #syncCanvasBox(): void {
+    const gl = this.#gl;
+    if (!gl || !this.isAvailable) return;
+    const dpr = Math.max(
+      1,
+      Math.min(
+        3,
+        typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)
+          ? window.devicePixelRatio
+          : 1
+      )
+    );
+    let cssLeft = 0;
+    let cssTop = 0;
+    let cssW = this.#dims.width;
+    let cssH = this.#dims.height;
+    const svgRect = this.#svg.getBoundingClientRect?.();
+    const containerRect = this.#container.getBoundingClientRect?.();
+    if (
+      svgRect &&
+      containerRect &&
+      svgRect.width > 0 &&
+      svgRect.height > 0 &&
+      this.#dims.width > 0 &&
+      this.#dims.height > 0
+    ) {
+      const scale = Math.min(
+        svgRect.width / this.#dims.width,
+        svgRect.height / this.#dims.height
+      );
+      cssW = this.#dims.width * scale;
+      cssH = this.#dims.height * scale;
+      cssLeft = svgRect.left - containerRect.left + (svgRect.width - cssW) / 2;
+      cssTop = svgRect.top - containerRect.top + (svgRect.height - cssH) / 2;
+    }
+
+    const pixelW = Math.max(1, Math.round(cssW * dpr));
+    const pixelH = Math.max(1, Math.round(cssH * dpr));
+    if (this.#canvas.width !== pixelW) this.#canvas.width = pixelW;
+    if (this.#canvas.height !== pixelH) this.#canvas.height = pixelH;
+    this.#canvas.style.left = `${cssLeft}px`;
+    this.#canvas.style.top = `${cssTop}px`;
+    this.#canvas.style.width = `${cssW}px`;
+    this.#canvas.style.height = `${cssH}px`;
+    gl.viewport(0, 0, pixelW, pixelH);
   }
 
   deactivate(
@@ -826,6 +870,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       y: Number.isFinite(transform.y) ? transform.y : 0
     };
     if (!this.isAvailable || !this.#lastMode || this.#lastCount === 0) return;
+    this.#syncCanvasBox();
     if (this.#lastMode === 'scatter') {
       this.#drawScatterActive();
     } else if (this.#lastMode === 'heatmap') {

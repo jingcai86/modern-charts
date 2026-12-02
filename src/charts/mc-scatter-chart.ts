@@ -1,4 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import {
   createDefaultScaleConfig,
   renderCartesianAxes,
@@ -74,6 +75,10 @@ export class MCScatterChart extends MCBaseChart<
     ctx: ChartRenderContext<ScatterSeries[]>
   ): number {
     return (ctx.state.model as ScatterChartModel | undefined)?.nodes.length ?? 0;
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {

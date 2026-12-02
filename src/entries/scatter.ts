@@ -8,6 +8,7 @@ import {
   registerChartComponents
 } from '../core/registry';
 import { registerComponentDefinitions } from '../core/dom';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import type { ChartBootstrapOptions, ChartFeaturesConfig } from '../core/types';
 
 export { configureChartFeatures, getChartFeatures, isChartFeatureEnabled };
@@ -33,13 +34,21 @@ export const SCATTER_COMPONENT_REGISTRY: Record<
 export function registerScatterChart(
   options?: ChartBootstrapOptions | ChartFeaturesConfig
 ): Promise<void> {
-  return registerChartComponents(
+  const ready = registerChartComponents(
     {
       'mc-scatter-item': MCScatterItem,
       'mc-scatter-chart': MCScatterChart
     },
     options
   );
+  const preloadWebGL =
+    (options as ChartBootstrapOptions | undefined)?.features?.webgl ??
+    (options as ChartFeaturesConfig | undefined)?.webgl;
+  if (preloadWebGL) {
+    const load = loadWebGLRendererChunk();
+    if (load) return Promise.all([ready, load]).then(() => undefined);
+  }
+  return ready;
 }
 
 registerComponentDefinitions(SCATTER_COMPONENT_REGISTRY);

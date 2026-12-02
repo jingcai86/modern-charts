@@ -66,6 +66,10 @@ export function renderScatterNodesLayer(
   model: ScatterChartModel,
   ctx: ChartRenderContext<ScatterSeries[]>
 ): void {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return;
+  }
   if (ctx.renderer === 'webgl' && ctx.webgl?.renderScatterLayer(model, ctx)) {
     return;
   }

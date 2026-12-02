@@ -56,6 +56,7 @@ import {
 } from './features';
 import {
   createWebGLSurface,
+  isWebGLSurfaceRegistered,
   subscribeWebGLRenderer
 } from './webgl-registry';
 import { createChartI18n, subscribeI18n, type ChartI18n } from './i18n';
@@ -255,6 +256,10 @@ export abstract class MCBaseChart<
 
   protected getWebGLItemCount(_ctx: ChartRenderContext<TData>): number {
     return 0;
+  }
+
+  protected loadWebGLRenderer(): Promise<void> | undefined {
+    return undefined;
   }
 
   get renderer(): ChartRendererMode {
@@ -1838,21 +1843,28 @@ export abstract class MCBaseChart<
 
     this.prepareContext(ctx);
     let activeRenderer: ActiveChartRenderer = 'svg';
+    ctx.state.__webglPending = false;
     const rMode = this.renderer;
     if (
       this.supportsWebGL &&
       containerEl &&
       (rMode === 'webgl' || (rMode === 'auto' && this.getWebGLItemCount(ctx) >= this.webglThreshold))
     ) {
-      if (this.#webglSurface && !this.#webglSurface.isAvailable && !this.#webglSurface.isContextLost) {
-        this.#webglSurface.destroy();
-        this.#webglSurface = null;
-      }
-      this.#webglSurface ??= createWebGLSurface(containerEl, svg, () => this.#renderIfConnected());
-      if (this.#webglSurface?.isAvailable) {
-        activeRenderer = 'webgl';
-        this.#webglSurface.activate(dims, theme, svg, containerEl, ctx.getViewportTransform!());
-        ctx.webgl = this.#webglSurface;
+      if (!isWebGLSurfaceRegistered()) {
+        if (this.loadWebGLRenderer()) {
+          ctx.state.__webglPending = true;
+        }
+      } else {
+        if (this.#webglSurface && !this.#webglSurface.isAvailable && !this.#webglSurface.isContextLost) {
+          this.#webglSurface.destroy();
+          this.#webglSurface = null;
+        }
+        this.#webglSurface ??= createWebGLSurface(containerEl, svg, () => this.#renderIfConnected());
+        if (this.#webglSurface?.isAvailable) {
+          activeRenderer = 'webgl';
+          this.#webglSurface.activate(dims, theme, svg, containerEl, ctx.getViewportTransform!());
+          ctx.webgl = this.#webglSurface;
+        }
       }
     }
     if (activeRenderer === 'svg') {

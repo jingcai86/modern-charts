@@ -3,6 +3,7 @@ import { registerModernCharts } from '../src/index';
 import { renderAccessibilityGuide } from '../apps/studio/guides/accessibility';
 import { renderBootstrappingGuide } from '../apps/studio/guides/bootstrapping';
 import { renderI18nGuide } from '../apps/studio/guides/i18n';
+import { renderWebGLGuide } from '../apps/studio/guides/webgl';
 
 describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical tabs', () => {
   let host: HTMLDivElement;
@@ -161,5 +162,57 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(messagesTables[0].querySelectorAll('tbody tr')).toHaveLength(3);
     expect(messagesTables[1].querySelectorAll('tbody tr')).toHaveLength(10);
     expect(panels[4].textContent).toContain('ariaSankeyLink');
+  });
+
+  it('organizes the Canvas WebGL2 Rendering guide into tabs with benchmark tables, GIF + reduced-motion poster, activation snippets, supported charts, and live demo', () => {
+    renderWebGLGuide(host, 'dark');
+
+    const tablist = host.querySelector('#guide-webgl-tablist');
+    expect(tablist?.getAttribute('role')).toBe('tablist');
+    expect(tablist?.getAttribute('aria-orientation')).toBe('vertical');
+
+    const tabs = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('#guide-webgl-tablist [role="tab"]')
+    );
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'Overview & Benchmarks',
+      'How to Activate',
+      'Supported Charts',
+      'Live Benchmark'
+    ]);
+
+    const panels = Array.from(
+      host.querySelectorAll<HTMLElement>('#guide-webgl-tabpanels [role="tabpanel"]')
+    );
+    expect(panels).toHaveLength(4);
+
+    // Overview tab includes side-by-side GIF with reduced-motion PNG poster and 3 comparison tables
+    const gifImg = panels[0].querySelector<HTMLImageElement>('picture img');
+    const posterSource = panels[0].querySelector<HTMLSourceElement>(
+      'picture source[media="(prefers-reduced-motion: reduce)"]'
+    );
+    expect(gifImg?.getAttribute('src')).toContain('webgl-benchmark-comparison.gif');
+    expect(posterSource?.getAttribute('srcset')).toContain('webgl-benchmark-comparison-poster.png');
+    expect(panels[0].querySelectorAll('table.guide-table')).toHaveLength(3);
+
+    // Activation tab documents auto, webgl, and eager preload code snippets
+    tabs[1].click();
+    expect(panels[1].textContent).toContain('webglThreshold');
+    expect(panels[1].textContent).toContain('modern-charts/webgl');
+
+    // Supported Charts tab lists scatter & heatmap as Supported
+    tabs[2].click();
+    expect(panels[2].textContent).toContain('<mc-scatter-chart>');
+    expect(panels[2].textContent).toContain('<mc-heatmap-chart>');
+    expect(panels[2].textContent).toContain('Supported');
+
+    // Live Benchmark tab renders live stats and supports switching chart & size
+    tabs[3].click();
+    const stats = panels[3].querySelector('#webgl-demo-stats');
+    expect(stats?.textContent).toContain('Marks:');
+    const chartSelect = panels[3].querySelector<HTMLSelectElement>('#webgl-demo-chart')!;
+    chartSelect.value = 'heatmap';
+    chartSelect.dispatchEvent(new Event('change'));
+    expect(panels[3].querySelector('mc-heatmap-chart')).toBeTruthy();
   });
 });
