@@ -1,21 +1,34 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   registerModernCharts,
   type BarDatum,
   type MCBarChart
 } from '../src/index';
+import {
+  RENDERER_MODES,
+  installRendererHarness,
+  readRenderedBars,
+  type RendererTestHarness
+} from './helpers/renderer-harness';
 
 const BAR_DATA: BarDatum[] = [
   { category: 'Q1', Cloud: 2, Edge: 120 },
   { category: 'Q2', Cloud: 60, Edge: 180 }
 ];
 
-describe('Bar Chart Enhancements (Issue #73)', () => {
-  beforeAll(() => {
-    registerModernCharts();
+describe.each(RENDERER_MODES)('Bar Chart Enhancements (Issue #73) [%s]', (renderer) => {
+  let harness: RendererTestHarness;
+
+  beforeAll(async () => {
+    await registerModernCharts();
+  });
+
+  beforeEach(() => {
+    harness = installRendererHarness(renderer);
   });
 
   afterEach(() => {
+    harness.restore();
     document.body.innerHTML = '';
   });
 
@@ -26,6 +39,7 @@ describe('Bar Chart Enhancements (Issue #73)', () => {
     bar.config = {
       width: 560,
       height: 360,
+      renderer,
       indexBy: 'category',
       keys: ['Cloud', 'Edge'],
       groupMode: 'grouped',
@@ -39,29 +53,21 @@ describe('Bar Chart Enhancements (Issue #73)', () => {
       data: BAR_DATA
     };
 
-    const rects = Array.from(
-      bar.shadowRoot!.querySelectorAll<SVGRectElement>('.mc-bar-rect')
-    );
+    const rects = readRenderedBars(bar, harness);
     expect(rects.length).toBe(4);
 
     // Every bar width is capped by barMaxWidth = 28
     for (const r of rects) {
-      expect(Number(r.getAttribute('width'))).toBeLessThanOrEqual(28.01);
+      expect(r.width).toBeLessThanOrEqual(28.01);
     }
 
     // Small Q1 Cloud bar (value = 2 on 0..250 domain) is boosted to at least barMinHeight = 14px
-    const q1Cloud = bar.shadowRoot!.querySelector<SVGRectElement>(
-      '.mc-bar-rect[data-key="Cloud"][data-index="Q1"]'
-    )!;
-    expect(Number(q1Cloud.getAttribute('height'))).toBeGreaterThanOrEqual(14);
+    const q1Cloud = rects.find((r) => r.key === 'Cloud' && r.indexValue === 'Q1')!;
+    expect(q1Cloud.height).toBeGreaterThanOrEqual(14);
 
     // Gap between Q1 Cloud and Q1 Edge equals innerPadding = 10px
-    const q1Edge = bar.shadowRoot!.querySelector<SVGRectElement>(
-      '.mc-bar-rect[data-key="Edge"][data-index="Q1"]'
-    )!;
-    const gap =
-      Number(q1Edge.getAttribute('x')) -
-      (Number(q1Cloud.getAttribute('x')) + Number(q1Cloud.getAttribute('width')));
+    const q1Edge = rects.find((r) => r.key === 'Edge' && r.indexValue === 'Q1')!;
+    const gap = q1Edge.x - (q1Cloud.x + q1Cloud.width);
     expect(gap).toBeCloseTo(10, 2);
 
     // Reversing value scale places zero baseline at the top (y = 0)
@@ -69,9 +75,10 @@ describe('Bar Chart Enhancements (Issue #73)', () => {
       ...bar.config,
       reverse: true
     };
-    const reversedQ1Edge = bar.shadowRoot!.querySelector<SVGRectElement>(
-      '.mc-bar-rect[data-key="Edge"][data-index="Q1"]'
+    const reversedRects = readRenderedBars(bar, harness);
+    const reversedQ1Edge = reversedRects.find(
+      (r) => r.key === 'Edge' && r.indexValue === 'Q1'
     )!;
-    expect(Number(reversedQ1Edge.getAttribute('y'))).toBeCloseTo(0, 2);
+    expect(reversedQ1Edge.y).toBeCloseTo(0, 2);
   });
 });

@@ -11,6 +11,46 @@ import {
 } from '../items/line.item';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MAX_WEBGL_SVG_LABELS = 500;
+
+function tryRenderLineWebGL(
+  model: LineChartModel,
+  ctx: ChartRenderContext<LineSeries[]>,
+  forceEnableArea?: boolean
+): boolean {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return true;
+  }
+  if (ctx.renderer !== 'webgl' || !ctx.webgl?.renderLineLayer) {
+    return false;
+  }
+  if (ctx.state.__lineWebglRendered) {
+    ctx.layerGroup.replaceChildren();
+    return true;
+  }
+  const options = ctx.state.__lineWebglOptions ?? {
+    renderAreas: Boolean(
+      model.enableArea ||
+        forceEnableArea ||
+        model.stacked ||
+        ctx.scaleConfig.y.stacked
+    ),
+    renderLines: true,
+    renderPoints: true,
+    enableSlices: model.enableSlices
+  };
+  if (ctx.webgl.renderLineLayer(model, ctx, options)) {
+    ctx.state.__lineWebglRendered = true;
+    return true;
+  }
+  return false;
+}
+
+function cleanupLineWebGLOverlay(layerGroup: Element): void {
+  layerGroup.querySelector('.mc-line-webgl-hit')?.remove();
+  layerGroup.querySelector('.mc-line-webgl-highlight')?.remove();
+}
 
 /**
  * Dumb Presentation Layer for Line Areas (`areas` layer).
@@ -21,6 +61,8 @@ export function renderLineAreasLayer(
   defs?: Element | null,
   forceEnable?: boolean
 ): void {
+  if (tryRenderLineWebGL(model, ctx, forceEnable)) return;
+  cleanupLineWebGLOverlay(ctx.layerGroup);
   if (
     !model.enableArea &&
     !forceEnable &&
@@ -46,6 +88,8 @@ export function renderLinesLayer(
   ctx: ChartRenderContext<LineSeries[]>,
   defs?: Element | null
 ): void {
+  if (tryRenderLineWebGL(model, ctx)) return;
+  cleanupLineWebGLOverlay(ctx.layerGroup);
   model.series.forEach((s) => {
     const linePath = renderLinePathItem(s, ctx, defs);
     if (linePath) {
@@ -62,6 +106,8 @@ export function renderLinePointsLayer(
   model: LineChartModel,
   ctx: ChartRenderContext<LineSeries[]>
 ): void {
+  if (tryRenderLineWebGL(model, ctx)) return;
+  cleanupLineWebGLOverlay(ctx.layerGroup);
   model.series.forEach((s) => {
     s.points.forEach((pt) => {
       if (pt.defined === false || pt.radius <= 0) return;
@@ -81,6 +127,12 @@ export function renderLinePointLabelsLayer(
   forceEnable?: boolean
 ): void {
   if (!model.enablePointLabels && !forceEnable) return;
+  if (ctx.state.__webglPending) return;
+  if (ctx.renderer === 'webgl') {
+    let totalPoints = 0;
+    for (const s of model.series) totalPoints += s.points.length;
+    if (totalPoints > MAX_WEBGL_SVG_LABELS) return;
+  }
 
   model.series.forEach((s) => {
     s.points.forEach((pt) => {
@@ -118,6 +170,8 @@ export function renderLineSlicesLayer(
   ctx: ChartRenderContext<LineSeries[]>
 ): void {
   if (!model.enableSlices || ctx.isInteractive === false) return;
+  if (ctx.state.__webglPending) return;
+  if (ctx.renderer === 'webgl' && ctx.state.__lineWebglRendered) return;
   if (model.series.length === 0 || model.series[0].points.length === 0) return;
 
   const firstPoints = model.series[0].points;

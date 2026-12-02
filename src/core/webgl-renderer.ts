@@ -1,22 +1,40 @@
 import type {
+  BarDatum,
   ChartDimensions,
   ChartEventTargetRegistration,
   ChartRenderContext,
   ChartTheme,
   HeatmapRow,
   HierarchyNode,
+  LineSeries,
+  ResolvedMarker,
   ScatterSeries,
   ScatterSymbolType
 } from './types';
 import type {
+  BarChartModel,
+  ComputedBarItemModel
+} from '../models/bar.model';
+import type {
   ComputedHeatmapCellModel,
   HeatmapChartModel
 } from '../models/heatmap.model';
+import type { LineChartModel } from '../models/line.model';
 import type {
   ComputedScatterNodeModel,
   ScatterChartModel
 } from '../models/scatter.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
+import {
+  LINE_AREA_FRAG,
+  LINE_AREA_VERT,
+  LINE_SEG_FRAG,
+  LINE_SEG_VERT,
+  buildLineWebGLGeometry,
+  mountLineWebGLInteraction,
+  type LineAreaProgramHandles,
+  type LineSegProgramHandles
+} from './webgl-line';
 import type {
   ComputedTreemapLeafModel,
   ComputedTreemapParentModel,
@@ -25,6 +43,7 @@ import type {
 import type {
   SunburstWebGLCallbacks,
   WebGLChartSurface,
+  WebGLLineRenderOptions,
   WebGLViewportTransform
 } from './webgl-renderer.types';
 import {
@@ -636,6 +655,371 @@ function buildTreemapTileEventReg(
   };
 }
 
+interface BarThresholdMeta {
+  coverage: 'none' | 'partial' | 'full';
+  markerIds: string[];
+}
+
+interface BarCategoryStats {
+  count: number;
+  absTotal: number;
+  stackTotal: number;
+}
+
+interface BarQuadInstance {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rx: number;
+  color: string;
+  opacity: number;
+}
+
+const DEFAULT_BAR_META: BarThresholdMeta = { coverage: 'none', markerIds: [] };
+
+function isDirectCssColor(raw: string | undefined): raw is string {
+  if (!raw) return false;
+  const trimmed = raw.trim().toLowerCase();
+  return (
+    trimmed === 'transparent' ||
+    trimmed.startsWith('#') ||
+    trimmed.startsWith('rgb') ||
+    trimmed.startsWith('hsl')
+  );
+}
+
+function resolveBarColor(preferred: string | undefined, fallback: string): string {
+  return isDirectCssColor(preferred) ? preferred : fallback;
+}
+
+interface PartialBarMarker {
+  marker: ResolvedMarker;
+  spans: Array<[number, number]>;
+  color: string;
+  opacity: number;
+}
+
+interface BarOverlaySlice {
+  lo: number;
+  hi: number;
+  color: string;
+  opacity: number;
+}
+
+function resolveRangeMarkerSpan(
+  marker: ResolvedMarker,
+  scale: ((v: any) => any) | undefined,
+  axisMax: number
+): Array<[number, number]> {
+  const f =
+    marker.pixelFrom ??
+    (marker.from !== undefined && scale ? Number(scale(marker.from)) : Number.NaN);
+  const t =
+    marker.pixelTo ??
+    (marker.to !== undefined && scale ? Number(scale(marker.to)) : Number.NaN);
+  if (!Number.isFinite(f) || !Number.isFinite(t)) return [];
+  const lo = Math.max(0, Math.min(axisMax, Math.min(f, t)));
+  const hi = Math.max(0, Math.min(axisMax, Math.max(f, t)));
+  if (marker.condition === 'between') return hi - lo > 0.25 ? [[lo, hi]] : [];
+  const out: Array<[number, number]> = [];
+  if (lo > 0.25) out.push([0, lo]);
+  if (axisMax - hi > 0.25) out.push([hi, axisMax]);
+  return out;
+}
+
+function resolveMarkerSpan(
+  marker: ResolvedMarker,
+  axis: 'x' | 'y',
+  ctx: ChartRenderContext<BarDatum[]>
+): Array<[number, number]> {
+  const cond = marker.condition;
+  if (!cond || typeof cond === 'function' || (marker.matchScope ?? 'partial') !== 'partial') {
+    return [];
+  }
+  const axisMax = axis === 'y' ? ctx.innerHeight : ctx.innerWidth;
+  if (axisMax <= 0) return [];
+  const scale = axis === 'y' ? ctx.yScale : ctx.xScale;
+
+  if (cond === 'between' || cond === 'outside') {
+    return resolveRangeMarkerSpan(marker, scale, axisMax);
+  }
+
+  const rawPos =
+    marker.pixelPos ??
+    (marker.value !== undefined && scale ? Number(scale(marker.value)) : Number.NaN);
+  if (!Number.isFinite(rawPos)) return [];
+  const pos = Math.max(0, Math.min(axisMax, rawPos));
+  let lowIsMax = axis === 'y';
+  if (typeof scale === 'function') {
+    const p0 = Number(scale(0));
+    const p1 = Number(scale(1));
+    if (Number.isFinite(p0) && Number.isFinite(p1) && p0 !== p1) lowIsMax = p0 > p1;
+  }
+  const isLow = cond === 'below' || cond === 'under' || cond === 'lte';
+  const isHigh = cond === 'above' || cond === 'over' || cond === 'gte';
+  if (!isLow && !isHigh) return [];
+  const useMaxSide = isLow ? lowIsMax : !lowIsMax;
+  const s = useMaxSide ? pos : 0;
+  const e = useMaxSide ? axisMax : pos;
+  return e - s > 0.25 ? [[s, e]] : [];
+}
+
+function collectBarOverlays(
+  start: number,
+  end: number,
+  partialMarkers: readonly PartialBarMarker[]
+): { overlays: BarOverlaySlice[]; matchedIds: string[]; matchedSpan: number } {
+  const overlays: BarOverlaySlice[] = [];
+  const matchedIds: string[] = [];
+  let matchedSpan = 0;
+
+  for (const pm of partialMarkers) {
+    let hit = false;
+    for (const [s, e] of pm.spans) {
+      const lo = Math.max(start, s);
+      const hi = Math.min(end, e);
+      if (hi - lo > 0.5) {
+        overlays.push({ lo, hi, color: pm.color, opacity: pm.opacity });
+        matchedSpan += hi - lo;
+        hit = true;
+      }
+    }
+    if (hit) matchedIds.push(pm.marker.id);
+  }
+
+  return { overlays, matchedIds, matchedSpan };
+}
+
+function appendBarQuadsForItem(
+  quads: BarQuadInstance[],
+  b: ComputedBarItemModel,
+  partialMarkers: readonly PartialBarMarker[]
+): BarThresholdMeta {
+  const start = b.isHorizontal ? b.x : b.y;
+  const end = start + (b.isHorizontal ? b.width : b.height);
+  const hasArea = b.width > 0 && b.height > 0;
+  const hasItemScopeMatch = b.threshold.matchedMarkers.some(
+    (m) => m.matchScope === 'item' || typeof m.condition === 'function'
+  );
+  const { overlays, matchedIds, matchedSpan } =
+    !hasItemScopeMatch && end - start > 0.5
+      ? collectBarOverlays(start, end, partialMarkers)
+      : { overlays: [], matchedIds: [], matchedSpan: 0 };
+
+  const markerIds = matchedIds.length > 0 ? matchedIds : b.threshold.matchedMarkerIds;
+  const isFull =
+    (overlays.length > 0 && matchedSpan >= end - start - 0.5) ||
+    (b.threshold.matched && hasItemScopeMatch);
+
+  if (overlays.length > 0 && !isFull) {
+    if (hasArea) {
+      quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color: b.originalColor, opacity: 1 });
+      for (const ov of overlays) {
+        quads.push({
+          x: b.isHorizontal ? ov.lo : b.x,
+          y: b.isHorizontal ? b.y : ov.lo,
+          width: b.isHorizontal ? ov.hi - ov.lo : b.width,
+          height: b.isHorizontal ? b.height : ov.hi - ov.lo,
+          rx: 0,
+          color: ov.color,
+          opacity: ov.opacity
+        });
+      }
+    }
+    return { coverage: 'partial', markerIds };
+  }
+
+  if (isFull) {
+    const lastOv = overlays[overlays.length - 1];
+    const color =
+      lastOv?.color ??
+      resolveBarColor(b.threshold.style.fill, resolveBarColor(b.threshold.style.color, b.color));
+    const opacity = hasArea ? (lastOv?.opacity ?? b.threshold.style.opacity ?? 1) : 0;
+    quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color, opacity });
+    return { coverage: 'full', markerIds };
+  }
+
+  quads.push({
+    x: b.x,
+    y: b.y,
+    width: b.width,
+    height: b.height,
+    rx: b.rx,
+    color: b.originalColor,
+    opacity: hasArea ? 1 : 0
+  });
+  return { coverage: 'none', markerIds };
+}
+
+function collectBarQuadsWithMarkers(
+  bars: readonly ComputedBarItemModel[],
+  ctx: ChartRenderContext<BarDatum[]>
+): { quads: BarQuadInstance[]; metaByIndex: BarThresholdMeta[] } {
+  const quads: BarQuadInstance[] = [];
+  const metaByIndex: BarThresholdMeta[] = new Array(bars.length);
+  const axis: 'x' | 'y' = bars[0]?.isHorizontal ? 'x' : 'y';
+  const partialMarkers: PartialBarMarker[] = (ctx.markers ?? [])
+    .filter((m) => m.axis === axis)
+    .map((marker) => ({
+      marker,
+      spans: resolveMarkerSpan(marker, axis, ctx),
+      color: resolveBarColor(
+        marker.matchStyle?.fill,
+        resolveBarColor(marker.matchStyle?.color, marker.stroke || '#ef4444')
+      ),
+      opacity: marker.matchStyle?.opacity ?? 1
+    }))
+    .filter((entry) => entry.spans.length > 0);
+
+  for (let i = 0; i < bars.length; i++) {
+    metaByIndex[i] = appendBarQuadsForItem(quads, bars[i], partialMarkers);
+  }
+
+  return { quads, metaByIndex };
+}
+
+function packBarQuads(
+  quads: readonly BarQuadInstance[],
+  colorCache: Map<string, NormalizedRgba>
+): { rects: Float32Array; fillColors: Float32Array; cornerAndShape: Float32Array } {
+  const count = quads.length;
+  const rects = new Float32Array(count * 4);
+  const fillColors = new Float32Array(count * 4);
+  const cornerAndShape = new Float32Array(count * 2);
+
+  for (let i = 0; i < count; i++) {
+    const q = quads[i];
+    const o4 = i * 4;
+    const o2 = i * 2;
+    rects[o4] = q.x;
+    rects[o4 + 1] = q.y;
+    rects[o4 + 2] = q.width;
+    rects[o4 + 3] = q.height;
+
+    const col = resolveNormalizedRgba(q.color, colorCache, q.opacity);
+    fillColors[o4] = col[0];
+    fillColors[o4 + 1] = col[1];
+    fillColors[o4 + 2] = col[2];
+    fillColors[o4 + 3] = col[3];
+
+    cornerAndShape[o2] = q.rx;
+    cornerAndShape[o2 + 1] = 0;
+  }
+
+  return { rects, fillColors, cornerAndShape };
+}
+
+function buildBarBuffers(
+  bars: readonly ComputedBarItemModel[],
+  ctx: ChartRenderContext<BarDatum[]>
+): {
+  rects: Float32Array;
+  fillColors: Float32Array;
+  cornerAndShape: Float32Array;
+  instanceCount: number;
+  metaByIndex: BarThresholdMeta[] | null;
+} {
+  const colorCache = new Map<string, NormalizedRgba>();
+  if (ctx.markers && ctx.markers.length > 0) {
+    const { quads, metaByIndex } = collectBarQuadsWithMarkers(bars, ctx);
+    return {
+      ...packBarQuads(quads, colorCache),
+      instanceCount: quads.length,
+      metaByIndex
+    };
+  }
+
+  const count = bars.length;
+  const rects = new Float32Array(count * 4);
+  const fillColors = new Float32Array(count * 4);
+  const cornerAndShape = new Float32Array(count * 2);
+
+  for (let i = 0; i < count; i++) {
+    const b = bars[i];
+    const o4 = i * 4;
+    const o2 = i * 2;
+    rects[o4] = b.x;
+    rects[o4 + 1] = b.y;
+    rects[o4 + 2] = b.width;
+    rects[o4 + 3] = b.height;
+
+    const opacity = b.width > 0 && b.height > 0 ? (b.threshold.style.opacity ?? 1) : 0;
+    const col = resolveNormalizedRgba(b.color, colorCache, opacity);
+    fillColors[o4] = col[0];
+    fillColors[o4 + 1] = col[1];
+    fillColors[o4 + 2] = col[2];
+    fillColors[o4 + 3] = col[3];
+
+    cornerAndShape[o2] = b.rx;
+    cornerAndShape[o2 + 1] = 0;
+  }
+
+  return { rects, fillColors, cornerAndShape, instanceCount: count, metaByIndex: null };
+}
+
+function buildBarCategoryStats(
+  bars: readonly ComputedBarItemModel[]
+): Map<string, BarCategoryStats> {
+  const stats = new Map<string, BarCategoryStats>();
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    let entry = stats.get(b.indexValue);
+    if (!entry) {
+      entry = { count: 0, absTotal: 0, stackTotal: 0 };
+      stats.set(b.indexValue, entry);
+    }
+    entry.count += 1;
+    entry.absTotal += Math.abs(b.value);
+    entry.stackTotal += b.value;
+  }
+  return stats;
+}
+
+function buildBarEventReg(
+  bar: ComputedBarItemModel,
+  model: BarChartModel,
+  meta: BarThresholdMeta,
+  categoryStats: Map<string, BarCategoryStats>
+): ChartEventTargetRegistration {
+  const stats = categoryStats.get(bar.indexValue);
+  const absTotal = stats?.absTotal ?? Math.abs(bar.value);
+  const stackTotal = stats?.stackTotal ?? bar.value;
+  const percentage = absTotal > 0 ? (Math.abs(bar.value) / absTotal) * 100 : 0;
+  const effectiveColor = meta.coverage === 'full' ? bar.color : bar.originalColor;
+
+  return {
+    target: 'barItem',
+    category: 'item',
+    id: bar.id,
+    data: {
+      id: bar.id,
+      key: bar.key,
+      seriesId: bar.key,
+      category: bar.indexValue,
+      indexValue: bar.indexValue,
+      value: bar.value,
+      index: bar.index,
+      count: bar.total,
+      total: bar.total,
+      seriesCount: model.activeKeys.length || 1,
+      categoryBarCount: stats?.count ?? 1,
+      stackTotal,
+      percentage,
+      color: effectiveColor,
+      originalColor: bar.originalColor,
+      layout: model.layout,
+      groupMode: model.groupMode,
+      isHorizontal: bar.isHorizontal,
+      bounds: { x: bar.x, y: bar.y, width: bar.width, height: bar.height },
+      threshold: bar.threshold,
+      thresholdCoverage: meta.coverage,
+      matchedMarkerIds: meta.markerIds,
+      datum: bar.datum
+    }
+  };
+}
+
 function pointHitsBox(
   x0: number,
   y0: number,
@@ -715,6 +1099,65 @@ function createTreemapTilePicker(
   };
 }
 
+function pointHitsBar(
+  bar: ComputedBarItemModel,
+  lx: number,
+  ly: number
+): boolean {
+  const halfPadX = bar.width < 1 ? (1 - bar.width) / 2 : 0;
+  const halfPadY = bar.height < 1 ? (1 - bar.height) / 2 : 0;
+  return (
+    lx >= bar.x - halfPadX &&
+    lx <= bar.x + bar.width + halfPadX &&
+    ly >= bar.y - halfPadY &&
+    ly <= bar.y + bar.height + halfPadY
+  );
+}
+
+function createBarPicker(
+  model: BarChartModel
+): (lx: number, ly: number) => ComputedBarItemModel | null {
+  const bars = model.bars;
+  if (bars.length === 0) return () => null;
+
+  const isHorizontal = model.layout === 'horizontal';
+  const bandSpan = Math.max(1, isHorizontal ? model.innerHeight : model.innerWidth);
+  const bucketSize = Math.max(4, bandSpan / Math.min(bars.length, 512));
+  const buckets = new Map<number, number[]>();
+
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || b.width <= 0 || b.height <= 0) {
+      continue;
+    }
+    const bandExtent = isHorizontal ? b.height : b.width;
+    const halfPad = bandExtent < 1 ? (1 - bandExtent) / 2 : 0;
+    const start = (isHorizontal ? b.y : b.x) - halfPad;
+    const end = (isHorizontal ? b.y + b.height : b.x + b.width) + halfPad;
+    const b0 = Math.floor(start / bucketSize);
+    const b1 = Math.floor(end / bucketSize);
+    for (let bi = b0; bi <= b1; bi++) {
+      let list = buckets.get(bi);
+      if (!list) {
+        list = [];
+        buckets.set(bi, list);
+      }
+      list.push(i);
+    }
+  }
+
+  return (lx: number, ly: number): ComputedBarItemModel | null => {
+    const coord = isHorizontal ? ly : lx;
+    const bucket = buckets.get(Math.floor(coord / bucketSize));
+    if (!bucket) return null;
+    for (let k = bucket.length - 1; k >= 0; k--) {
+      const candidate = bars[bucket[k]];
+      if (pointHitsBar(candidate, lx, ly)) return candidate;
+    }
+    return null;
+  };
+}
+
 function findTreemapParentAt(
   parents: readonly ComputedTreemapParentModel[],
   lx: number,
@@ -765,6 +1208,78 @@ function showTreemapTileTooltip(
     },
     e.clientX,
     e.clientY
+  );
+}
+
+function syncBarHighlight(
+  highlight: SVGRectElement,
+  hitRect: SVGRectElement,
+  bar: ComputedBarItemModel | null
+): void {
+  if (!bar) {
+    highlight.setAttribute('display', 'none');
+    highlight.removeAttribute('data-active-index');
+    highlight.removeAttribute('data-key');
+    highlight.removeAttribute('data-index');
+    hitRect.style.cursor = 'default';
+    return;
+  }
+  highlight.setAttribute('x', String(bar.x));
+  highlight.setAttribute('y', String(bar.y));
+  highlight.setAttribute('width', String(bar.width));
+  highlight.setAttribute('height', String(bar.height));
+  highlight.setAttribute('rx', String(bar.rx));
+  highlight.setAttribute('data-active-index', String(bar.index));
+  highlight.setAttribute('data-key', bar.key);
+  highlight.setAttribute('data-index', bar.indexValue);
+  highlight.removeAttribute('display');
+  hitRect.style.cursor = 'pointer';
+}
+
+function showBarWebGLTooltip(
+  bar: ComputedBarItemModel,
+  meta: BarThresholdMeta,
+  highlight: SVGRectElement,
+  ctx: ChartRenderContext<BarDatum[]>,
+  clientX: number,
+  clientY: number
+): void {
+  const fallbackAnchor = {
+    left: ctx.margin.left + bar.x,
+    top: ctx.margin.top + bar.y,
+    width: bar.width,
+    height: bar.height,
+    relative: true
+  };
+  const badge =
+    meta.coverage === 'partial'
+      ? `⚡ ${ctx.i18n.messages.crossesThreshold} (${meta.markerIds.join(', ')})`
+      : bar.threshold.isUnderThreshold
+      ? `⚠ ${ctx.i18n.messages.underThreshold} (${meta.markerIds.join(', ')})`
+      : undefined;
+  ctx.showTooltip(
+    {
+      title: bar.indexValue,
+      label: bar.key,
+      seriesId: bar.key,
+      category: bar.indexValue,
+      value: bar.value,
+      formattedValue: ctx.i18n.formatNumber(bar.value, { useGrouping: false }),
+      color: meta.coverage === 'full' ? bar.color : bar.originalColor,
+      badge,
+      threshold: bar.threshold,
+      anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
+      datum: {
+        key: bar.key,
+        indexValue: bar.indexValue,
+        value: bar.value,
+        thresholdCoverage: meta.coverage,
+        matchedMarkerIds: meta.markerIds,
+        ...bar.datum
+      }
+    },
+    clientX,
+    clientY
   );
 }
 
@@ -861,11 +1376,17 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #gl: WebGL2RenderingContext | null = null;
   #scatter: ScatterProgramHandles | null = null;
   #heatmap: HeatmapProgramHandles | null = null;
+  #lineArea: LineAreaProgramHandles | null = null;
+  #lineSeg: LineSegProgramHandles | null = null;
   #sunburst: SunburstProgramHandles | null = null;
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
-  #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'sunburst' | null = null;
+  #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'sunburst' | 'bar' | 'line' | null = null;
   #lastCount = 0;
+  #lineAreaCount = 0;
+  #lineSegCount = 0;
+  #linePointCount = 0;
+  #linePointStrokeWidth = 2.2;
   #lastClip = false;
   #lastBlendMode = 'normal';
   #contextLost = false;
@@ -907,6 +1428,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#scatter = null;
       this.#heatmap = null;
       this.#sunburst = null;
+      this.#lineArea = null;
+      this.#lineSeg = null;
     };
 
     this.#onContextRestored = () => {
@@ -1045,10 +1568,16 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#syncCanvasBox();
     if (this.#lastMode === 'scatter') {
       this.#drawScatterActive();
-    } else if (this.#lastMode === 'heatmap' || this.#lastMode === 'treemap') {
+    } else if (
+      this.#lastMode === 'heatmap' ||
+      this.#lastMode === 'treemap' ||
+      this.#lastMode === 'bar'
+    ) {
       this.#drawHeatmapActive();
     } else if (this.#lastMode === 'sunburst') {
       this.#drawSunburstActive();
+    } else if (this.#lastMode === 'line') {
+      this.#drawLineActive();
     }
   }
 
@@ -1180,6 +1709,54 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       cornerAndShape[o2 + 1] = cell.shape === 'circle' ? 1 : 0;
     }
 
+    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape);
+    this.#drawHeatmapActive();
+    this.#mountHeatmapInteraction(model, ctx);
+    return true;
+  }
+
+  renderBarLayer(
+    model: BarChartModel,
+    ctx: ChartRenderContext<BarDatum[]>
+  ): boolean {
+    if (!this.isAvailable) return false;
+    const gl = this.#gl!;
+    const handles = this.#ensureHeatmapProgram(gl);
+    if (!handles) return false;
+
+    ctx.layerGroup.replaceChildren();
+
+    this.#lastMode = 'bar';
+    this.#lastClip = false;
+    this.#lastBlendMode = 'normal';
+
+    if (model.bars.length === 0) {
+      this.#clear();
+      return true;
+    }
+
+    const { rects, fillColors, cornerAndShape, instanceCount, metaByIndex } =
+      buildBarBuffers(model.bars, ctx);
+    this.#lastCount = instanceCount;
+
+    if (instanceCount === 0) {
+      this.#clear();
+      return true;
+    }
+
+    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape);
+    this.#drawHeatmapActive();
+    this.#mountBarInteraction(model, ctx, metaByIndex);
+    return true;
+  }
+
+  #uploadQuadBuffers(
+    gl: WebGL2RenderingContext,
+    handles: HeatmapProgramHandles,
+    rects: Float32Array,
+    fillColors: Float32Array,
+    cornerAndShape: Float32Array
+  ): void {
     gl.bindVertexArray(handles.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, handles.rectVbo);
     gl.bufferData(gl.ARRAY_BUFFER, rects, gl.DYNAMIC_DRAW);
@@ -1188,10 +1765,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindBuffer(gl.ARRAY_BUFFER, handles.cornerShapeVbo);
     gl.bufferData(gl.ARRAY_BUFFER, cornerAndShape, gl.DYNAMIC_DRAW);
     gl.bindVertexArray(null);
-
-    this.#drawHeatmapActive();
-    this.#mountHeatmapInteraction(model, ctx);
-    return true;
   }
 
   renderTreemapLayer(
@@ -1247,17 +1820,106 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       cornerAndShape[o2 + 1] = 0;
     }
 
-    gl.bindVertexArray(handles.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, handles.rectVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, rects, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, handles.fillVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, fillColors, gl.DYNAMIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, handles.cornerShapeVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, cornerAndShape, gl.DYNAMIC_DRAW);
-    gl.bindVertexArray(null);
-
+    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape);
     this.#drawHeatmapActive();
     this.#mountTreemapInteraction(model, leaves, ctx, callbacks?.onDrilldown);
+    return true;
+  }
+
+  renderLineLayer(
+    model: LineChartModel,
+    ctx: ChartRenderContext<LineSeries[]>,
+    options: WebGLLineRenderOptions = {}
+  ): boolean {
+    if (!this.isAvailable) return false;
+    const gl = this.#gl!;
+
+    const geom = buildLineWebGLGeometry(
+      model,
+      ctx,
+      options,
+      resolveNormalizedRgba,
+      SCATTER_SYMBOL_CODES
+    );
+
+    const areaHandles =
+      geom.areaCount > 0 ? this.#ensureLineAreaProgram(gl) : null;
+    if (geom.areaCount > 0 && !areaHandles) return false;
+
+    const segHandles =
+      geom.segCount > 0 ? this.#ensureLineSegProgram(gl) : null;
+    if (geom.segCount > 0 && !segHandles) return false;
+
+    const pointHandles =
+      geom.pointCount > 0 ? this.#ensureScatterProgram(gl) : null;
+    if (geom.pointCount > 0 && !pointHandles) return false;
+
+    ctx.layerGroup.replaceChildren();
+
+    this.#lastMode = 'line';
+    this.#lineAreaCount = geom.areaCount;
+    this.#lineSegCount = geom.segCount;
+    this.#linePointCount = geom.pointCount;
+    this.#linePointStrokeWidth = geom.pointStrokeWidth;
+    this.#lastCount = geom.areaCount + geom.segCount + geom.pointCount;
+    this.#lastClip = false;
+    this.#lastBlendMode = 'normal';
+
+    if (this.#lastCount === 0) {
+      this.#clear();
+      mountLineWebGLInteraction(
+        model,
+        ctx,
+        options,
+        resolvePlotCoords,
+        resolveHighlightAnchor
+      );
+      return true;
+    }
+
+    if (areaHandles && geom.areaCount > 0) {
+      gl.bindVertexArray(areaHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.topVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaTop, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.botAlphaVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaBotAlpha, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.colorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaColor, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    if (segHandles && geom.segCount > 0) {
+      gl.bindVertexArray(segHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.pointsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segPoints, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.colorVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segColor, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.styleVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segStyle, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    if (pointHandles && geom.pointCount > 0) {
+      gl.bindVertexArray(pointHandles.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.posRadRotVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointPosRadRot, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.fillVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointFill, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.strokeVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointStroke, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointHandles.symbolVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.pointSymbol, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(null);
+    }
+
+    this.#drawLineActive();
+    mountLineWebGLInteraction(
+      model,
+      ctx,
+      options,
+      resolvePlotCoords,
+      resolveHighlightAnchor
+    );
     return true;
   }
 
@@ -1330,6 +1992,22 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteVertexArray(this.#heatmap.vao);
         gl.deleteProgram(this.#heatmap.program);
       }
+      if (this.#lineArea) {
+        gl.deleteBuffer(this.#lineArea.quadVbo);
+        gl.deleteBuffer(this.#lineArea.topVbo);
+        gl.deleteBuffer(this.#lineArea.botAlphaVbo);
+        gl.deleteBuffer(this.#lineArea.colorVbo);
+        gl.deleteVertexArray(this.#lineArea.vao);
+        gl.deleteProgram(this.#lineArea.program);
+      }
+      if (this.#lineSeg) {
+        gl.deleteBuffer(this.#lineSeg.quadVbo);
+        gl.deleteBuffer(this.#lineSeg.pointsVbo);
+        gl.deleteBuffer(this.#lineSeg.colorVbo);
+        gl.deleteBuffer(this.#lineSeg.styleVbo);
+        gl.deleteVertexArray(this.#lineSeg.vao);
+        gl.deleteProgram(this.#lineSeg.program);
+      }
       if (this.#sunburst) {
         destroySunburstProgram(gl, this.#sunburst);
       }
@@ -1338,6 +2016,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#scatter = null;
     this.#heatmap = null;
     this.#sunburst = null;
+    this.#lineArea = null;
+    this.#lineSeg = null;
     this.#gl = null;
     this.#canvas.remove();
   }
@@ -1346,6 +2026,9 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const gl = this.#gl;
     if (!gl || !this.isAvailable) return;
     this.#lastCount = 0;
+    this.#lineAreaCount = 0;
+    this.#lineSegCount = 0;
+    this.#linePointCount = 0;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
@@ -1683,6 +2366,68 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
   }
 
+  #mountBarInteraction(
+    model: BarChartModel,
+    ctx: ChartRenderContext<BarDatum[]>,
+    metaByIndex: BarThresholdMeta[] | null
+  ): void {
+    if (ctx.isInteractive === false || model.bars.length === 0) return;
+
+    const hitRect = document.createElementNS(SVG_NS, 'rect');
+    hitRect.setAttribute('class', 'mc-bar-webgl-hit');
+    hitRect.setAttribute('x', '0');
+    hitRect.setAttribute('y', '0');
+    hitRect.setAttribute('width', String(Math.max(0, ctx.innerWidth)));
+    hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight)));
+    hitRect.setAttribute('fill', 'transparent');
+
+    const highlight = document.createElementNS(SVG_NS, 'rect');
+    highlight.setAttribute('class', 'mc-bar-webgl-highlight');
+    highlight.setAttribute('fill', 'rgba(255, 255, 255, 0.16)');
+    highlight.setAttribute('stroke', ctx.theme.textColor);
+    highlight.setAttribute('stroke-width', '1.8');
+    highlight.setAttribute('pointer-events', 'none');
+    highlight.setAttribute('display', 'none');
+
+    ctx.layerGroup.appendChild(hitRect);
+    ctx.layerGroup.appendChild(highlight);
+
+    const pickBar = createBarPicker(model);
+    const categoryStats = buildBarCategoryStats(model.bars);
+    const pickFromEvent = (ev: Event): ComputedBarItemModel | null => {
+      if (typeof (ev as MouseEvent).clientX !== 'number') return null;
+      const { x, y } = resolvePlotCoords(ev as MouseEvent, ctx);
+      return pickBar(x, y);
+    };
+    const metaOf = (bar: ComputedBarItemModel): BarThresholdMeta =>
+      metaByIndex?.[bar.index] ?? DEFAULT_BAR_META;
+
+    ctx.registerEventTargetResolver?.(hitRect, (ev) => {
+      const bar = pickFromEvent(ev);
+      return bar ? buildBarEventReg(bar, model, metaOf(bar), categoryStats) : null;
+    });
+
+    let hoveredBar: ComputedBarItemModel | null = null;
+    hitRect.addEventListener('mousemove', (e) => {
+      const bar = pickFromEvent(e);
+      if (bar !== hoveredBar) {
+        hoveredBar = bar;
+        syncBarHighlight(highlight, hitRect, bar);
+      }
+      if (bar) {
+        showBarWebGLTooltip(bar, metaOf(bar), highlight, ctx, (e as MouseEvent).clientX, (e as MouseEvent).clientY);
+      } else {
+        ctx.hideTooltip();
+      }
+    });
+
+    hitRect.addEventListener('mouseleave', () => {
+      hoveredBar = null;
+      syncBarHighlight(highlight, hitRect, null);
+      ctx.hideTooltip();
+    });
+  }
+
   #applyBlendMode(gl: WebGL2RenderingContext, blendMode: string): void {
     gl.enable(gl.BLEND);
     gl.blendEquation(gl.FUNC_ADD);
@@ -1736,6 +2481,51 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(h.vao);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastCount);
     gl.bindVertexArray(null);
+  }
+
+  #drawLineActive(): void {
+    const gl = this.#gl;
+    if (!gl || !this.isAvailable) return;
+    gl.disable(gl.DEPTH_TEST);
+    this.#applyBlendMode(gl, 'normal');
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    if (this.#lineAreaCount > 0 && this.#lineArea) {
+      const h = this.#lineArea;
+      gl.useProgram(h.program);
+      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.bindVertexArray(h.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lineAreaCount);
+      gl.bindVertexArray(null);
+    }
+
+    if (this.#lineSegCount > 0 && this.#lineSeg) {
+      const h = this.#lineSeg;
+      gl.useProgram(h.program);
+      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.bindVertexArray(h.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lineSegCount);
+      gl.bindVertexArray(null);
+    }
+
+    if (this.#linePointCount > 0 && this.#scatter) {
+      const h = this.#scatter;
+      gl.useProgram(h.program);
+      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
+      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+      gl.uniform2f(h.uInnerSize, this.#dims.innerWidth, this.#dims.innerHeight);
+      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+      gl.uniform1f(h.uClip, 0);
+      gl.uniform1f(h.uStrokeWidth, this.#linePointStrokeWidth);
+      gl.bindVertexArray(h.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#linePointCount);
+      gl.bindVertexArray(null);
+    }
   }
 
   #drawSunburstActive(): void {
@@ -1832,6 +2622,76 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       uZoom: gl.getUniformLocation(program, 'uZoom')
     };
     return this.#heatmap;
+  }
+
+  #ensureLineAreaProgram(gl: WebGL2RenderingContext): LineAreaProgramHandles | null {
+    if (this.#lineArea) return this.#lineArea;
+    const program = linkProgram(gl, LINE_AREA_VERT, LINE_AREA_FRAG);
+    const vao = gl.createVertexArray();
+    const quadVbo = gl.createBuffer();
+    const topVbo = gl.createBuffer();
+    const botAlphaVbo = gl.createBuffer();
+    const colorVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !topVbo || !botAlphaVbo || !colorVbo) {
+      return null;
+    }
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    bindInstancedFloatAttr(gl, 1, topVbo, 4);
+    bindInstancedFloatAttr(gl, 2, botAlphaVbo, 4);
+    bindInstancedFloatAttr(gl, 3, colorVbo, 4);
+    gl.bindVertexArray(null);
+
+    this.#lineArea = {
+      program,
+      vao,
+      quadVbo,
+      topVbo,
+      botAlphaVbo,
+      colorVbo,
+      uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
+      uMargin: gl.getUniformLocation(program, 'uMargin'),
+      uZoom: gl.getUniformLocation(program, 'uZoom')
+    };
+    return this.#lineArea;
+  }
+
+  #ensureLineSegProgram(gl: WebGL2RenderingContext): LineSegProgramHandles | null {
+    if (this.#lineSeg) return this.#lineSeg;
+    const program = linkProgram(gl, LINE_SEG_VERT, LINE_SEG_FRAG);
+    const vao = gl.createVertexArray();
+    const quadVbo = gl.createBuffer();
+    const pointsVbo = gl.createBuffer();
+    const colorVbo = gl.createBuffer();
+    const styleVbo = gl.createBuffer();
+    if (!program || !vao || !quadVbo || !pointsVbo || !colorVbo || !styleVbo) {
+      return null;
+    }
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    bindInstancedFloatAttr(gl, 1, pointsVbo, 4);
+    bindInstancedFloatAttr(gl, 2, colorVbo, 4);
+    bindInstancedFloatAttr(gl, 3, styleVbo, 4);
+    gl.bindVertexArray(null);
+
+    this.#lineSeg = {
+      program,
+      vao,
+      quadVbo,
+      pointsVbo,
+      colorVbo,
+      styleVbo,
+      uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
+      uMargin: gl.getUniformLocation(program, 'uMargin'),
+      uZoom: gl.getUniformLocation(program, 'uZoom')
+    };
+    return this.#lineSeg;
   }
 }
 

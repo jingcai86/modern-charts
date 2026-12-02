@@ -1,4 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import {
   renderCartesianAxes,
   renderCartesianGrid
@@ -78,6 +79,26 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
       'slices',
       'legends'
     ];
+  }
+
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(
+    ctx: ChartRenderContext<LineSeries[]>
+  ): number {
+    const model = ctx.state.model as LineChartModel | undefined;
+    if (!model) return 0;
+    let count = 0;
+    for (const s of model.series) {
+      count += s.points.length;
+    }
+    return count;
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
   }
 
   get curve(): string {
@@ -204,9 +225,28 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
       }
     }
 
+    const activeLayers = new Set(this.getActiveLayers());
+    const explicitAreaLayer = Array.from(this.children).some(
+      (el) =>
+        el.tagName.toLowerCase() === 'mc-chart-layer' &&
+        el.getAttribute('name') === 'areas'
+    );
+
     ctx.state.model = model;
     ctx.state.computedSeries = model.series;
     ctx.state.lineTransitions = transitions.size > 0 ? transitions : null;
+    ctx.state.__lineWebglRendered = false;
+    ctx.state.__lineWebglOptions = {
+      renderAreas:
+        activeLayers.has('areas') &&
+        (model.enableArea ||
+          explicitAreaLayer ||
+          model.stacked ||
+          ctx.scaleConfig.y.stacked === true),
+      renderLines: activeLayers.has('lines'),
+      renderPoints: activeLayers.has('points'),
+      enableSlices: model.enableSlices && activeLayers.has('slices')
+    };
   }
 
   protected override afterRender(ctx: ChartRenderContext<LineSeries[]>): void {
@@ -224,6 +264,11 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
           py0: p.py0
         }))
       );
+    }
+
+    if (ctx.renderer === 'webgl' || ctx.state.__webglPending) {
+      this.#prevSeriesCoords = finalCoords;
+      return;
     }
 
     const transitions = ctx.state.lineTransitions as

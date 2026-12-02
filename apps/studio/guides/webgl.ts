@@ -1,8 +1,12 @@
 import type {
+  BarDatum,
   ChartRendererMode,
   HeatmapRow,
+  LineSeries,
+  MCBarChart,
   MCBaseChart,
   MCHeatmapChart,
+  MCLineChart,
   MCScatterChart,
   ScatterSeries,
   ThemeModePreference
@@ -21,7 +25,7 @@ const comparisonPoster = new URL(
   import.meta.url
 ).href;
 
-const autoLazySnippet = `import 'modern-charts/scatter'; // or 'modern-charts/heatmap' / 'modern-charts/treemap' / 'modern-charts/sunburst'
+const autoLazySnippet = `import 'modern-charts/scatter'; // or heatmap, treemap, sunburst, bar, or line
 
 const chart = document.querySelector('mc-scatter-chart');
 chart.config = {
@@ -118,6 +122,49 @@ function generateHeatmapDataset(dim: number): HeatmapRow[] {
     rows[r] = { id: `R${r}`, data };
   }
   return rows;
+}
+
+const BAR_DEMO_KEYS = Array.from({ length: 10 }, (_, i) => `S${i + 1}`);
+
+function generateBarDataset(totalBars: number): BarDatum[] {
+  const categories = Math.max(1, Math.round(totalBars / BAR_DEMO_KEYS.length));
+  const rows: BarDatum[] = new Array(categories);
+  for (let i = 0; i < categories; i++) {
+    const t = i / Math.max(1, categories - 1);
+    const row: BarDatum = { bin: `B${i}` };
+    for (let k = 0; k < BAR_DEMO_KEYS.length; k++) {
+      const phase = k * 0.7;
+      const val =
+        18 +
+        Math.sin(t * Math.PI * (4 + (k % 3)) + phase) * 10 +
+        Math.cos(t * Math.PI * 9 - phase) * 4;
+      row[BAR_DEMO_KEYS[k]] = Math.round(Math.max(2, val) * 10) / 10;
+    }
+    rows[i] = row;
+  }
+  return rows;
+}
+
+function generateLineDataset(totalPoints: number): LineSeries[] {
+  const seriesCount = 3;
+  const per = Math.max(2, Math.floor(totalPoints / seriesCount));
+  const specs = [
+    { id: 'Throughput', phase: 0, base: 65, amp: 24 },
+    { id: 'Latency p95', phase: 1.4, base: 42, amp: 18 },
+    { id: 'Baseline', phase: 2.7, base: 24, amp: 10 }
+  ];
+  return specs.map((spec) => {
+    const data = new Array(per);
+    for (let i = 0; i < per; i++) {
+      const t = i / Math.max(1, per - 1);
+      const y =
+        spec.base +
+        Math.sin(t * Math.PI * 6 + spec.phase) * spec.amp +
+        Math.cos(t * Math.PI * 19 + spec.phase) * (spec.amp * 0.25);
+      data[i] = { x: i, y: Math.round(y * 10) / 10 };
+    }
+    return { id: spec.id, data };
+  });
 }
 
 export function renderWebGLGuide(
@@ -361,7 +408,8 @@ export function renderWebGLGuide(
     <p class="guide-prose">
       Set <code>renderer: 'auto'</code> in <code>chart.config</code>. Charts below <code>webglThreshold</code> (default <code>2000</code>)
       stay in pure SVG; once the dataset reaches or exceeds the threshold, <code>&lt;mc-scatter-chart&gt;</code>,
-      <code>&lt;mc-heatmap-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, and <code>&lt;mc-sunburst-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
+      <code>&lt;mc-heatmap-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>,
+      <code>&lt;mc-bar-chart&gt;</code>, and <code>&lt;mc-line-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
     </p>
   `;
   activateAutoCard.append(
@@ -435,9 +483,14 @@ export function renderWebGLGuide(
             <td>Instanced polar-arc SDF shader with tight sector bounds, <code>padAngle</code>, full-circle &amp; stroke support, <code>focusMode</code> dimming, polar ring hit-testing, interactive drilldown &amp; SVG center drill-up</td>
           </tr>
           <tr>
-            <th scope="row"><code>&lt;mc-line-chart&gt;</code>, <code>&lt;mc-bar-chart&gt;</code></th>
-            <td>SVG (Planned candidate)</td>
-            <td>Currently renders in SVG; good future candidates for high-frequency time series &amp; dense histograms</td>
+            <th scope="row"><code>&lt;mc-bar-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced rounded-quad bars for vertical, horizontal, grouped, stacked, and negative series, partial &amp; full threshold coloring, crisp thin-bar fast path, and spatial-bucket hit-testing</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>&lt;mc-line-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced area trapezoid fills, anti-aliased segment quad-strips (solid/dashed/dotted, curves, gap breaks), shared SDF point markers, O(log N) binary-search point &amp; slice picking</td>
           </tr>
           <tr>
             <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
@@ -463,6 +516,8 @@ export function renderWebGLGuide(
         <select id="webgl-demo-chart">
           <option value="scatter">Scatter Plot</option>
           <option value="heatmap">Heatmap Matrix</option>
+          <option value="bar">Bar Chart</option>
+          <option value="line">Line / Area Chart</option>
         </select>
       </label>
       <label class="guide-control">
@@ -494,10 +549,12 @@ export function renderWebGLGuide(
 
   const scatterCache = new Map<number, ScatterSeries[]>();
   const heatmapCache = new Map<number, HeatmapRow[]>();
-  let activeChart: MCScatterChart | MCHeatmapChart | null = null;
+  const barCache = new Map<number, BarDatum[]>();
+  const lineCache = new Map<number, LineSeries[]>();
+  let activeChart: MCScatterChart | MCHeatmapChart | MCBarChart | MCLineChart | null = null;
 
   const renderLiveDemo = () => {
-    const kind = chartSelect.value as 'scatter' | 'heatmap';
+    const kind = chartSelect.value as 'scatter' | 'heatmap' | 'bar' | 'line';
     const renderer = rendererSelect.value as ChartRendererMode;
     const targetCount = Number(sizeSelect.value);
     const palette = getGlobalPalette();
@@ -529,7 +586,30 @@ export function renderWebGLGuide(
         view: { enabled: true, zoomable: true, pannable: true, showControls: true }
       };
       activeChart = el;
-    } else {
+    } else if (kind === 'line') {
+      let data = lineCache.get(targetCount);
+      if (!data) {
+        data = generateLineDataset(targetCount);
+        lineCache.set(targetCount, data);
+      }
+      actualCount = data.reduce((sum, s) => sum + s.data.length, 0);
+      const el = document.createElement('mc-line-chart') as MCLineChart;
+      el.style.cssText = 'display: block; width: 100%; height: 380px;';
+      stage.appendChild(el);
+      el.config = {
+        data,
+        themeMode,
+        palette,
+        renderer,
+        webglThreshold: 2000,
+        animate: false,
+        enableArea: true,
+        pointSize: 0,
+        xScale: { type: 'linear' },
+        view: { enabled: true, zoomable: true, pannable: true, showControls: true }
+      };
+      activeChart = el;
+    } else if (kind === 'heatmap') {
       const dim = Math.max(10, Math.round(Math.sqrt(targetCount)));
       actualCount = dim * dim;
       let data = heatmapCache.get(dim);
@@ -548,6 +628,32 @@ export function renderWebGLGuide(
         webglThreshold: 2000,
         animate: false,
         cellPadding: 0.04,
+        borderRadius: 1,
+        enableLabels: false,
+        view: { enabled: true, zoomable: true, pannable: true, showControls: true }
+      };
+      activeChart = el;
+    } else {
+      let data = barCache.get(targetCount);
+      if (!data) {
+        data = generateBarDataset(targetCount);
+        barCache.set(targetCount, data);
+      }
+      actualCount = data.length * BAR_DEMO_KEYS.length;
+      const el = document.createElement('mc-bar-chart') as MCBarChart;
+      el.style.cssText = 'display: block; width: 100%; height: 380px;';
+      stage.appendChild(el);
+      el.config = {
+        data,
+        indexBy: 'bin',
+        keys: BAR_DEMO_KEYS,
+        groupMode: 'stacked',
+        themeMode,
+        palette,
+        renderer,
+        webglThreshold: 2000,
+        animate: false,
+        padding: 0.08,
         borderRadius: 1,
         enableLabels: false,
         view: { enabled: true, zoomable: true, pannable: true, showControls: true }

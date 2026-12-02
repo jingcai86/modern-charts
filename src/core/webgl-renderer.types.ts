@@ -1,7 +1,9 @@
 import type { ChartDimensions } from './chart-layout.types';
 import type { ChartRenderContext } from './chart-layers.types';
 import type { ChartTheme } from './theme.types';
+import type { BarChartModel } from '../models/bar.model';
 import type { HeatmapChartModel } from '../models/heatmap.model';
+import type { LineChartModel } from '../models/line.model';
 import type { ScatterChartModel } from '../models/scatter.model';
 import type { TreemapChartModel } from '../models/treemap.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
@@ -17,6 +19,13 @@ export interface WebGLViewportTransform {
 
 export interface SunburstWebGLCallbacks {
   onDrilldown?: (pathNames: string[]) => void;
+}
+
+export interface WebGLLineRenderOptions {
+  renderAreas?: boolean;
+  renderLines?: boolean;
+  renderPoints?: boolean;
+  enableSlices?: boolean;
 }
 
 export interface WebGLChartSurface {
@@ -52,6 +61,15 @@ export interface WebGLChartSurface {
     model: SunburstChartModel,
     ctx: ChartRenderContext<any>,
     callbacks?: SunburstWebGLCallbacks
+  ): boolean;
+  renderBarLayer(
+    model: BarChartModel,
+    ctx: ChartRenderContext<any>
+  ): boolean;
+  renderLineLayer(
+    model: LineChartModel,
+    ctx: ChartRenderContext<any>,
+    options?: WebGLLineRenderOptions
   ): boolean;
   destroy(): void;
 }
