@@ -31,7 +31,7 @@ const data: BarDatum[] = [
 | `groupMode` | `group-mode` | `'grouped' \| 'stacked'` | `'grouped'` | Side-by-side or stacked bars |
 | `layout` | `layout` | `'vertical' \| 'horizontal'` | `'vertical'` | Bar orientation |
 | `borderRadius` | `border-radius` | `number` | `5` | Corner radius (`rx`) in px |
-| `enableLabels` | `enable-labels` | `boolean` | `true` | Render value labels centered inside bars (coexists with `outerLabels`) |
+| `enableLabels` | `enable-labels` | `boolean` | `true` | Centers value labels inside horizontal and vertical bars. Text shrinks to fit, and labels are hidden when there is too little room for readable text. |
 | `outerLabels` | `enable-outer-labels`, `outer-label-scope`, `outer-label-position`, `negative-label-position`, `outer-label-padding` | `boolean \| BarOuterLabelConfig` | `{ enabled: false, scope: 'auto', position: 'auto', negativePosition: 'outside-bottom', padding: 8 }` | Outer / stack-summary labels above positive bars/stacks and below negative bars (`outside-bottom` \| `chart-bottom` \| `above-zero`); customizable via `formatter`, `renderer`, or `<mc-label for="bar-outer">` |
 | `xTitle` | `x-title` | `string` | `undefined` | X-axis title |
 | `yTitle` | `y-title` | `string` | `undefined` | Y-axis title |
