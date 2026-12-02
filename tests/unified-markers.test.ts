@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import '../src/index';
+import { parseColorToRgb } from '../src/core/theme';
 import type { MCBarChart } from '../src/charts/mc-bar-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
 import type { MCLineChart } from '../src/charts/mc-line-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
+import {
+  RENDERER_MODES,
+  installRendererHarness,
+  readRenderedHeatmapCells,
+  readRenderedScatterNodes
+} from './helpers/renderer-harness';
 
 describe('Unified <mc-marker> & <mc-marker-layer> Across Charts (Issue #73)', () => {
   it('supports statistical preset markers (average, min, max, median), lineStyle (solid, dashed, dotted), and point markers (markPoint) on <mc-line-chart> and <mc-bar-chart>', () => {
@@ -67,68 +74,78 @@ describe('Unified <mc-marker> & <mc-marker-layer> Across Charts (Issue #73)', ()
     bar.remove();
   });
 
-  it('renders <mc-marker> lines, areas, point markers, and cell thresholds on <mc-heatmap-chart> and <mc-scatter-chart>', () => {
-    const heatmap = document.createElement('mc-heatmap-chart') as MCHeatmapChart;
-    heatmap.innerHTML = `
-      <mc-marker id="col-mark" axis="x" value="Tue" line-style="dashed" label="Deploy"></mc-marker>
-      <mc-marker id="hot-threshold" axis="y" value="70" condition="above" match-color="#ef4444"></mc-marker>
-      <mc-marker id="cell-pin" type="point" x="Tue" y="API" symbol="star" label="Hotspot"></mc-marker>
-    `;
-    heatmap.config = {
-      width: 480,
-      height: 280,
-      data: [
-        {
-          id: 'API',
+  it.each(RENDERER_MODES)(
+    'renders <mc-marker> lines, areas, point markers, and cell thresholds on <mc-heatmap-chart> and <mc-scatter-chart> [%s]',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const heatmap = document.createElement('mc-heatmap-chart') as MCHeatmapChart;
+        heatmap.innerHTML = `
+          <mc-marker id="col-mark" axis="x" value="Tue" line-style="dashed" label="Deploy"></mc-marker>
+          <mc-marker id="hot-threshold" axis="y" value="70" condition="above" match-color="#ef4444"></mc-marker>
+          <mc-marker id="cell-pin" type="point" x="Tue" y="API" symbol="star" label="Hotspot"></mc-marker>
+        `;
+        heatmap.config = {
+          width: 480,
+          height: 280,
+          renderer,
           data: [
-            { x: 'Mon', y: 20 },
-            { x: 'Tue', y: 95 }
+            {
+              id: 'API',
+              data: [
+                { x: 'Mon', y: 20 },
+                { x: 'Tue', y: 95 }
+              ]
+            }
           ]
-        }
-      ]
-    };
-    document.body.appendChild(heatmap);
+        };
+        document.body.appendChild(heatmap);
 
-    expect(
-      heatmap.shadowRoot?.querySelector('.mc-layer--markers')
-    ).not.toBeNull();
-    expect(
-      heatmap.shadowRoot?.querySelector('.mc-marker[data-marker-id="col-mark"] .mc-marker-line')
-    ).not.toBeNull();
-    expect(
-      heatmap.shadowRoot?.querySelector('.mc-marker[data-marker-id="cell-pin"] .mc-marker-point')
-    ).not.toBeNull();
+        expect(
+          heatmap.shadowRoot?.querySelector('.mc-layer--markers')
+        ).not.toBeNull();
+        expect(
+          heatmap.shadowRoot?.querySelector('.mc-marker[data-marker-id="col-mark"] .mc-marker-line')
+        ).not.toBeNull();
+        expect(
+          heatmap.shadowRoot?.querySelector('.mc-marker[data-marker-id="cell-pin"] .mc-marker-point')
+        ).not.toBeNull();
 
-    const hotCell = heatmap.shadowRoot?.querySelector(
-      '.mc-heatmap-cell[data-row="API"][data-col="Tue"]'
-    );
-    expect(hotCell?.getAttribute('fill')).toBe('#ef4444');
-    heatmap.remove();
+        const cells = readRenderedHeatmapCells(heatmap, harness);
+        const hotCell = cells.find((c) => c.rowId === 'API' && c.colId === 'Tue');
+        expect(hotCell?.fillRgb).toEqual(parseColorToRgb('#ef4444'));
+        heatmap.remove();
 
-    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
-    scatter.innerHTML = `
-      <mc-marker id="center-pt" type="point" x="average" y="average" symbol="diamond" label="Centroid"></mc-marker>
-    `;
-    scatter.config = {
-      width: 480,
-      height: 280,
-      data: [
-        {
-          id: 'S1',
+        const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+        scatter.innerHTML = `
+          <mc-marker id="center-pt" type="point" x="average" y="average" symbol="diamond" label="Centroid"></mc-marker>
+        `;
+        scatter.config = {
+          width: 480,
+          height: 280,
+          renderer,
           data: [
-            { x: 10, y: 20 },
-            { x: 30, y: 60 }
+            {
+              id: 'S1',
+              data: [
+                { x: 10, y: 20 },
+                { x: 30, y: 60 }
+              ]
+            }
           ]
-        }
-      ]
-    };
-    document.body.appendChild(scatter);
+        };
+        document.body.appendChild(scatter);
 
-    expect(
-      scatter.shadowRoot?.querySelector(
-        '.mc-marker[data-marker-id="center-pt"] .mc-marker-point'
-      )
-    ).not.toBeNull();
-    scatter.remove();
-  });
+        expect(readRenderedScatterNodes(scatter, harness)).toHaveLength(2);
+        expect(
+          scatter.shadowRoot?.querySelector(
+            '.mc-marker[data-marker-id="center-pt"] .mc-marker-point'
+          )
+        ).not.toBeNull();
+        scatter.remove();
+      } finally {
+        harness.restore();
+      }
+    }
+  );
 });

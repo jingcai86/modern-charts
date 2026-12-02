@@ -21,12 +21,17 @@ export interface ChartFeaturesConfig {
    * Defaults to `true`. Set to `false` to skip downloading and mounting the built-in tooltip while keeping tooltip events and `slot="tooltip"` active.
    */
   tooltip?: boolean;
+  /**
+   * Preloads the optional WebGL2 instanced renderer for high-density charts (such as scatter and heatmap).
+   * Defaults to `false` so standalone chart bundles do not download WebGL shaders unless enabled or requested via `renderer: 'webgl' | 'auto'`.
+   */
+  webgl?: boolean;
 }
 
 export interface ChartBootstrapOptions {
   /**
    * Optional features to load at bootstrap. `chartState` and `tooltip` default to `true`.
-   * Zoom, CSV export, and item selection default to `false`.
+   * Zoom, CSV export, item selection, and WebGL rendering default to `false`.
    */
   features?: ChartFeaturesConfig;
   /** Shorthand for `features.zoom` (default `false`). */
@@ -39,4 +44,6 @@ export interface ChartBootstrapOptions {
   chartState?: boolean;
   /** Shorthand for `features.tooltip` (default `true`). */
   tooltip?: boolean;
+  /** Shorthand for `features.webgl` (default `false`). */
+  webgl?: boolean;
 }

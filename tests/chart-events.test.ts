@@ -23,6 +23,13 @@ import {
   SAMPLE_SCATTER_DATA,
   SAMPLE_SUNBURST_DATA
 } from '../apps/studio/sample-data';
+import {
+  RENDERER_MODES,
+  dispatchPlotPointerEvent,
+  installRendererHarness,
+  readRenderedHeatmapCells,
+  readRenderedScatterNodes
+} from './helpers/renderer-harness';
 
 beforeAll(async () => {
   await registerModernCharts();
@@ -393,4 +400,66 @@ describe('Unified chart events', () => {
     expect(gaugeEv.data.value).toBe(74);
     checkTarget(gauge, '[data-label-id="gauge-tick-0"]', 'axis', 'axis');
   });
+
+  it.each(RENDERER_MODES)(
+    'emits matching unified item and empty-canvas events on scatter and heatmap in %s mode',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+        document.body.appendChild(scatter);
+        scatter.config = {
+          data: SAMPLE_SCATTER_DATA,
+          width: 520,
+          height: 320,
+          renderer
+        };
+
+        const scatterHits: ChartEventPayload[] = [];
+        scatter.on('click', (ev) => scatterHits.push(ev));
+        const scatterNodes = readRenderedScatterNodes(scatter, harness);
+        const firstNode = scatterNodes[0];
+        dispatchPlotPointerEvent(
+          scatter,
+          renderer,
+          'click',
+          firstNode.px,
+          firstNode.py,
+          scatter.shadowRoot?.querySelector('.mc-scatter-node')
+        );
+        expect(scatterHits[0].target).toBe('scatterPoint');
+        expect(scatterHits[0].category).toBe('item');
+        expect(scatterHits[0].data.x).toBeDefined();
+        expect(scatterHits[0].data.y).toBeDefined();
+
+        const heatmap = document.createElement('mc-heatmap-chart') as MCHeatmapChart;
+        document.body.appendChild(heatmap);
+        heatmap.config = {
+          data: SAMPLE_HEATMAP_DATA,
+          width: 520,
+          height: 320,
+          renderer
+        };
+
+        const heatHits: ChartEventPayload[] = [];
+        heatmap.on('click', (ev) => heatHits.push(ev));
+        const heatCells = readRenderedHeatmapCells(heatmap, harness);
+        const firstCell = heatCells[0];
+        dispatchPlotPointerEvent(
+          heatmap,
+          renderer,
+          'click',
+          firstCell.x + firstCell.width / 2,
+          firstCell.y + firstCell.height / 2,
+          heatmap.shadowRoot?.querySelector('.mc-heatmap-cell')
+        );
+        expect(heatHits[0].target).toBe('heatmapCell');
+        expect(heatHits[0].category).toBe('item');
+        expect(heatHits[0].data.rowId).toBe(firstCell.rowId);
+        expect(heatHits[0].data.colId).toBe(firstCell.colId);
+      } finally {
+        harness.restore();
+      }
+    }
+  );
 });

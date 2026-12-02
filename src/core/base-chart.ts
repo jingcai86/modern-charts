@@ -54,6 +54,11 @@ import {
   type SelectionHostAdapter,
   type ZoomViewControllerLike
 } from './features';
+import {
+  createWebGLSurface,
+  isWebGLSurfaceRegistered,
+  subscribeWebGLRenderer
+} from './webgl-registry';
 import { createChartI18n, subscribeI18n, type ChartI18n } from './i18n';
 import { LabelEngine } from './label-engine';
 import { normalizeOverflowStrategy } from './label-truncate';
@@ -62,6 +67,7 @@ import { PatternEngine } from './pattern-engine';
 import { createDefaultScaleConfig } from './scale-manager';
 import { createOrdinalColorScale } from './theme';
 import type {
+  ActiveChartRenderer,
   AnimationConfig,
   AriaConfig,
   AriaItemDescriptor,
@@ -78,6 +84,7 @@ import type {
   ChartLayerExtensions,
   ChartMargin,
   ChartRenderContext,
+  ChartRendererMode,
   ChartStateChangeDetail,
   ChartStateKind,
   ChartTheme,
@@ -108,7 +115,9 @@ import type {
   TooltipPayload,
   TooltipTarget,
   TooltipPositionMode,
-  ViewConfig
+  ViewConfig,
+  WebGLChartSurface,
+  WebGLViewportTransform
 } from './types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -142,7 +151,9 @@ export abstract class MCBaseChart<
       'tooltip-position',
       'loading',
       'loading-text',
-      'empty-text'
+      'empty-text',
+      'renderer',
+      'webgl-threshold'
     ];
   }
 
@@ -152,6 +163,8 @@ export abstract class MCBaseChart<
   #lastRenderedHeight = 0;
   #mutationObserver: MutationObserver | null = null;
   #viewController: ZoomViewControllerLike | null = null;
+  #webglSurface: WebGLChartSurface | null = null;
+  #activeRenderer: ActiveChartRenderer = 'svg';
   #isTogglingZoom = false;
   #selectableRecords = new Map<string, SelectableItemEntry>();
   #selectedIds: string[] = [];
@@ -223,6 +236,11 @@ export abstract class MCBaseChart<
     this.addEventListener('mc-click', (e: Event) => {
       this.#handleUnifiedClickForSelection((e as CustomEvent).detail);
     });
+    this.addEventListener('mc-zoom', (e: Event) => {
+      if (this.#activeRenderer === 'webgl') {
+        this.#webglSurface?.setTransform((e as CustomEvent<WebGLViewportTransform>).detail);
+      }
+    });
   }
 
   abstract get chartType(): string;
@@ -231,6 +249,40 @@ export abstract class MCBaseChart<
     string,
     (ctx: ChartRenderContext<TData>) => void
   >;
+
+  protected get supportsWebGL(): boolean {
+    return false;
+  }
+
+  protected getWebGLItemCount(_ctx: ChartRenderContext<TData>): number {
+    return 0;
+  }
+
+  protected loadWebGLRenderer(): Promise<void> | undefined {
+    return undefined;
+  }
+
+  get renderer(): ChartRendererMode {
+    const raw = this._config.renderer ?? this.getAttribute('renderer');
+    return raw === 'webgl' || raw === 'auto' ? raw : 'svg';
+  }
+  set renderer(val: ChartRendererMode) {
+    this._config.renderer = val === 'webgl' || val === 'auto' ? val : 'svg';
+    this.#renderIfConnected();
+  }
+
+  get webglThreshold(): number {
+    const raw = this._config.webglThreshold ?? Number(this.getAttribute('webgl-threshold') ?? Number.NaN);
+    return Number.isFinite(raw) && raw >= 0 ? raw : 2000;
+  }
+  set webglThreshold(val: number) {
+    this._config.webglThreshold = Number.isFinite(val) && val >= 0 ? val : 2000;
+    this.#renderIfConnected();
+  }
+
+  get activeRenderer(): ActiveChartRenderer {
+    return this.#activeRenderer;
+  }
 
   protected getDefaultMargin(): ChartMargin {
     return { top: 32, right: 28, bottom: 76, left: 56 };
@@ -370,9 +422,12 @@ export abstract class MCBaseChart<
     this.#unsubscribeI18n?.();
     this.#unsubscribeI18n = subscribeI18n(() => this.render());
     this.#unsubscribeFeatures?.();
-    this.#unsubscribeFeatures = subscribeChartFeatures(() => {
-      if (this._isConnected) this.render();
-    });
+    const unsubFeatures = subscribeChartFeatures(() => this.#renderIfConnected());
+    const unsubWebGL = subscribeWebGLRenderer(() => this.#renderIfConnected());
+    this.#unsubscribeFeatures = () => {
+      unsubFeatures();
+      unsubWebGL();
+    };
     this.#setupStateSlotListeners();
     this.#setupChildObservers();
     this.#syncAutoSizeObserver();
@@ -407,6 +462,9 @@ export abstract class MCBaseChart<
     this.#syncTooltipPointerTracking(false);
     this.#teardownAutoSizeObserver();
     this.#viewController?.destroy();
+    this.#webglSurface?.destroy();
+    this.#webglSurface = null;
+    this.#activeRenderer = 'svg';
     if (this.#mutationObserver) {
       this.#mutationObserver.disconnect();
       this.#mutationObserver = null;
@@ -460,6 +518,12 @@ export abstract class MCBaseChart<
         this._config.selectionMode =
           newVal === 'multiple' || newVal === 'multi' ? 'multiple' : 'single';
       }
+    } else if (name === 'renderer') {
+      if (newVal === null) delete this._config.renderer;
+      else this._config.renderer = newVal === 'webgl' || newVal === 'auto' ? newVal : 'svg';
+    } else if (name === 'webgl-threshold') {
+      if (newVal === null) delete this._config.webglThreshold;
+      else if (Number.isFinite(+newVal) && +newVal >= 0) this._config.webglThreshold = +newVal;
     }
     if (this._isConnected && !this.#suppressAttributeRender) {
       this.render();
@@ -1593,6 +1657,10 @@ export abstract class MCBaseChart<
         if (defs) defs.replaceChildren();
         this._decoratedAriaItems = [];
         if (ariaTableContainer) ariaTableContainer.replaceChildren();
+        this.#webglSurface?.deactivate(theme, svg, containerEl);
+        this.#activeRenderer = 'svg';
+        svg.setAttribute('data-renderer', 'svg');
+        containerEl?.setAttribute('data-renderer', 'svg');
         this.#setCustomState('rendered', false);
       }
       this.#applyChartState(isLoading ? 'loading' : 'empty', theme);
@@ -1648,6 +1716,9 @@ export abstract class MCBaseChart<
       ariaConfig,
       isInteractive,
       isSelectionEnabled,
+      renderer: 'svg',
+      getViewportTransform: () =>
+        this.#viewController?.getTransform() ?? { k: 1, x: 0, y: 0 },
       legendConfig,
       markers: [],
       thresholds: initialThresholdCtrl,
@@ -1742,6 +1813,13 @@ export abstract class MCBaseChart<
         }
         return registered;
       },
+      registerEventTargetResolver: (
+        element: Element,
+        resolver: (nativeEvent: Event) => ChartEventTargetRegistration | null
+      ) => {
+        if (!isInteractive) return element;
+        return this.eventEngine.registerTargetResolver(element, resolver);
+      },
       evaluateThresholds: initialThresholdCtrl.evaluate,
       showTooltip: (
         content: TooltipInput,
@@ -1764,6 +1842,38 @@ export abstract class MCBaseChart<
     };
 
     this.prepareContext(ctx);
+    let activeRenderer: ActiveChartRenderer = 'svg';
+    ctx.state.__webglPending = false;
+    const rMode = this.renderer;
+    if (
+      this.supportsWebGL &&
+      containerEl &&
+      (rMode === 'webgl' || (rMode === 'auto' && this.getWebGLItemCount(ctx) >= this.webglThreshold))
+    ) {
+      if (!isWebGLSurfaceRegistered()) {
+        if (this.loadWebGLRenderer()) {
+          ctx.state.__webglPending = true;
+        }
+      } else {
+        if (this.#webglSurface && !this.#webglSurface.isAvailable && !this.#webglSurface.isContextLost) {
+          this.#webglSurface.destroy();
+          this.#webglSurface = null;
+        }
+        this.#webglSurface ??= createWebGLSurface(containerEl, svg, () => this.#renderIfConnected());
+        if (this.#webglSurface?.isAvailable) {
+          activeRenderer = 'webgl';
+          this.#webglSurface.activate(dims, theme, svg, containerEl, ctx.getViewportTransform!());
+          ctx.webgl = this.#webglSurface;
+        }
+      }
+    }
+    if (activeRenderer === 'svg') {
+      this.#webglSurface?.deactivate(theme, svg, containerEl);
+    }
+    ctx.renderer = this.#activeRenderer = activeRenderer;
+    svg.setAttribute('data-renderer', activeRenderer);
+    containerEl?.setAttribute('data-renderer', activeRenderer);
+
     if (
       this.supportsMarkers &&
       ctx.markers.length === 0 &&
@@ -1897,12 +2007,20 @@ export abstract class MCBaseChart<
       );
       this.#viewController?.bindControls();
       this.#viewController?.configure(svg, viewportGroup, viewConfig, dims);
+      if (this.#activeRenderer === 'webgl' && this.#webglSurface?.isAvailable) {
+        this.#webglSurface.setTransform(
+          this.#viewController?.getTransform() ?? { k: 1, x: 0, y: 0 }
+        );
+      }
     } else {
       this.#viewController?.destroy();
       viewportGroup.removeAttribute('transform');
       this.shadowRoot.querySelector('.mc-view-slider')?.remove();
       svg.querySelector('.mc-view-brush')?.remove();
       this.#setCustomState('zoomed', false);
+      if (this.#activeRenderer === 'webgl' && this.#webglSurface?.isAvailable) {
+        this.#webglSurface.setTransform({ k: 1, x: 0, y: 0 });
+      }
     }
     this.#setCustomState('rendered', true);
     this.#commitChartState('ready');

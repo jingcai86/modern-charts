@@ -12,6 +12,8 @@ import {
   retractRectangularItem
 } from './rectangular-item-motion';
 
+const MAX_WEBGL_SVG_LABELS = 500;
+
 function parseFill(raw: string): [number, number, number, number] | null {
   const fill = raw.trim();
   if (fill.toLowerCase() === 'transparent') return [0, 0, 0, 0];
@@ -47,6 +49,16 @@ export function renderHeatmapCellsLayer(
   model: HeatmapChartModel,
   ctx: ChartRenderContext<HeatmapRow[]>
 ): void {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return;
+  }
+  if (ctx.renderer === 'webgl' && ctx.webgl?.renderHeatmapLayer(model, ctx)) {
+    return;
+  }
+
+  ctx.layerGroup.querySelector('.mc-heatmap-webgl-hit')?.remove();
+  ctx.layerGroup.querySelector('.mc-heatmap-webgl-highlight')?.remove();
   const updateContext: typeof ctx = {
     ...ctx,
     animateItem: (mark) => mark.setAttribute('data-animated', 'false')
@@ -74,6 +86,9 @@ export function renderHeatmapCellLabelsLayer(
   ctx: ChartRenderContext<HeatmapRow[]>
 ): void {
   if (!model.enableLabels) return;
+  if (ctx.renderer === 'webgl' && model.cells.length > MAX_WEBGL_SVG_LABELS) {
+    return;
+  }
 
   model.cells.forEach((cell, idx) => {
     if (

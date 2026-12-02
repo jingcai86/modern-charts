@@ -1,4 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import { getHeatmapLegendAxisClearance, isHeatmapColorLegend } from '../core/heatmap-legend-layout';
 import {
   createDefaultScaleConfig,
@@ -62,6 +63,20 @@ export class MCHeatmapChart extends MCBaseChart<
 
   protected override get retainedItemLayer(): string {
     return 'cells';
+  }
+
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(
+    ctx: ChartRenderContext<HeatmapRow[]>
+  ): number {
+    return (ctx.state.model as HeatmapChartModel | undefined)?.cells.length ?? 0;
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
   }
 
   protected getDefaultMargin(): ChartMargin {

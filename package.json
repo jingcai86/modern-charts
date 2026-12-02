@@ -55,6 +55,10 @@
       "types": "./dist/entries/gauge.d.ts",
       "import": "./dist/gauge.js"
     },
+    "./webgl": {
+      "types": "./dist/entries/webgl.d.ts",
+      "import": "./dist/webgl.js"
+    },
     "./context/schema": "./dist/context/charts.schema.json",
     "./context/*": "./dist/context/*"
   },
@@ -75,7 +79,8 @@
     "./dist/sankey.js",
     "./dist/scatter.js",
     "./dist/treemap.js",
-    "./dist/gauge.js"
+    "./dist/gauge.js",
+    "./dist/webgl.js"
   ],
   "homepage": "https://jingcai86.github.io/modern-charts/",
   "repository": {

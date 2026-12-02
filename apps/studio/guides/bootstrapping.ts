@@ -213,7 +213,8 @@ function createBootstrapPlayground(
     csvExport: csvExport.checked,
     selection: selection.checked,
     chartState: chartState.checked,
-    tooltip: tooltip.checked
+    tooltip: tooltip.checked,
+    webgl: false
   });
 
   const bootstrapCode = () => formatBootstrap(

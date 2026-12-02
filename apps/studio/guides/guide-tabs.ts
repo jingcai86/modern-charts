@@ -8,7 +8,7 @@ export interface GuideTabSpec {
 }
 
 interface GuideTabsOptions {
-  name: 'Layers' | 'Events' | 'Accessibility' | 'Internationalization';
+  name: 'Layers' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL';
   id?: string;
   tabs: readonly GuideTabSpec[];
   legacyIds: Record<string, string>;

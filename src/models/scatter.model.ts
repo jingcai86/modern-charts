@@ -162,6 +162,7 @@ export function computeScatterChartModel(
       : () => input.minNodeSize;
 
   const rawNodes: Omit<ComputedScatterNodeModel, 'index' | 'totalNodes'>[] = [];
+  const hasMarkers = ctx.markers.length > 0;
   let globalIdx = 0;
 
   seriesList.forEach((s) => {
@@ -170,6 +171,15 @@ export function computeScatterChartModel(
     const seriesRotate = Number.isFinite(s.symbolRotate)
       ? Number(s.symbolRotate)
       : defaultRotate;
+    const defaultEvalResult: ThresholdEvaluationResult = {
+      matched: false,
+      isUnderThreshold: false,
+      isAboveThreshold: false,
+      matchedMarkerIds: [],
+      matchedMarkers: [],
+      effectiveColor: baseColor,
+      style: {}
+    };
 
     (s.data ?? []).forEach((pt, idx) => {
       let px = getScalePosition(ctx.xScale, pt.x);
@@ -191,27 +201,31 @@ export function computeScatterChartModel(
         ? Number(pt.symbolRotate)
         : seriesRotate;
 
-      const evalResult = ctx.evaluateThresholds(
-        Number(pt.y),
-        { seriesId: s.id, ...pt },
-        'y',
-        baseColor
-      );
+      const evalResult = hasMarkers
+        ? ctx.evaluateThresholds(
+            Number(pt.y),
+            { seriesId: s.id, ...pt },
+            'y',
+            baseColor
+          )
+        : defaultEvalResult;
       const color = evalResult.effectiveColor || baseColor;
 
-      input.recordThresholdItem?.(
-        {
-          id: pt.label || `${s.id}-${idx}`,
-          seriesId: s.id,
-          category: String(pt.x),
-          value: Number(pt.y),
-          px,
-          py,
-          originalColor: baseColor,
-          datum: { seriesId: s.id, ...pt }
-        },
-        evalResult
-      );
+      if (hasMarkers && input.recordThresholdItem) {
+        input.recordThresholdItem(
+          {
+            id: pt.label || `${s.id}-${idx}`,
+            seriesId: s.id,
+            category: String(pt.x),
+            value: Number(pt.y),
+            px,
+            py,
+            originalColor: baseColor,
+            datum: { seriesId: s.id, ...pt }
+          },
+          evalResult
+        );
+      }
 
       rawNodes.push({
         seriesId: s.id,

@@ -8,7 +8,8 @@ export const STUDIO_BOOTSTRAP_OPTIONS = {
     csvExport: true,
     selection: true,
     chartState: true,
-    tooltip: true
+    tooltip: true,
+    webgl: true
   }
 } satisfies ChartBootstrapOptions;
 
@@ -16,11 +17,11 @@ const chartModules = new Map<string, () => Promise<unknown>>([
   ['line', () => import('../../src/entries/line')],
   ['bar', () => import('../../src/entries/bar')],
   ['pie', () => import('../../src/entries/pie')],
-  ['heatmap', () => import('../../src/entries/heatmap')],
+  ['heatmap', () => Promise.all([import('../../src/entries/heatmap'), import('../../src/entries/webgl')])],
   ['radar', () => import('../../src/entries/radar')],
   ['sunburst', () => import('../../src/entries/sunburst')],
   ['sankey', () => import('../../src/entries/sankey')],
-  ['scatter', () => import('../../src/entries/scatter')],
+  ['scatter', () => Promise.all([import('../../src/entries/scatter'), import('../../src/entries/webgl')])],
   ['treemap', () => import('../../src/entries/treemap')],
   ['gauge', () => import('../../src/entries/gauge')]
 ]);

@@ -49,6 +49,8 @@ export interface HeatmapColorBin {
 
 export interface HeatmapChartModel {
   cells: ComputedHeatmapCellModel[];
+  rowIds: string[];
+  colIds: string[];
   bins: HeatmapColorBin[];
   minVal: number;
   maxVal: number;
@@ -251,6 +253,10 @@ export function computeHeatmapChartModel(
 
   const baseCellW = forceSquare ? Math.min(bandW, bandH) : bandW;
   const baseCellH = forceSquare ? Math.min(bandW, bandH) : bandH;
+  const minCellW = Math.min(4, Math.max(0.5, baseCellW));
+  const minCellH = Math.min(4, Math.max(0.5, baseCellH));
+  const computeTextContrast =
+    input.enableLabels && baseCellW >= 22 && baseCellH >= 16;
 
   const rawCells: Omit<ComputedHeatmapCellModel, 'index' | 'totalCount'>[] = [];
   rows.forEach((row) => {
@@ -275,15 +281,17 @@ export function computeHeatmapChartModel(
           ? 1
           : 1 - sizeVariation + sizeVariation * norm;
 
-      const w = Math.max(4, baseCellW * scaleFactor);
-      const h = Math.max(4, baseCellH * scaleFactor);
+      const w = Math.max(minCellW, baseCellW * scaleFactor);
+      const h = Math.max(minCellH, baseCellH * scaleFactor);
       const x = bandX + (bandW - w) / 2;
       const y = bandY + (bandH - h) / 2;
 
       const color = isEmpty ? emptyColor : getColor(val);
       const textColor = isEmpty
         ? ctx.theme.mutedTextColor
-        : getContrastingCellTextColor(color);
+        : computeTextContrast
+          ? getContrastingCellTextColor(color)
+          : ctx.theme.textColor;
 
       rawCells.push({
         rowId: row.id,
@@ -311,6 +319,8 @@ export function computeHeatmapChartModel(
 
   return {
     cells,
+    rowIds,
+    colIds,
     bins,
     minVal,
     maxVal,

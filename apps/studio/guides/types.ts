@@ -16,7 +16,8 @@ export type GuideId =
   | 'view-zoom'
   | 'csv-export'
   | 'selection'
-  | 'bootstrapping';
+  | 'bootstrapping'
+  | 'webgl';
 
 export interface GuideMeta {
   id: GuideId;
@@ -176,6 +177,15 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     icon: '🚀',
     summary:
       'Choose which feature chunks to load at registration so the browser only downloads the code you need and saves runtime memory by skipping controllers and DOM hosts for unused features.'
+  },
+  {
+    id: 'webgl',
+    title: 'Canvas WebGL2 Rendering',
+    featureDefault: false,
+    shortLabel: 'Canvas WebGL',
+    icon: '🧊',
+    summary:
+      'GPU-accelerated instanced WebGL2 rendering for large scatter and heatmap datasets with automatic lazy loading, SVG chrome overlay, side-by-side benchmarks, and live comparison.'
   }
 ];
 
@@ -238,7 +248,7 @@ const GUIDE_GROUP_ORDER = [
   ['colors-patterns-and-gradients', 'Colors, Patterns & Gradients', ['themes', 'patterns']],
   ['labels-and-layout', 'Labels & Layout', ['auto-size', 'custom-labels', 'truncation']],
   ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'chart-state', 'tooltips', 'events']],
-  ['optional-features', 'Optional Features', ['bootstrapping', 'view-zoom', 'csv-export', 'selection']],
+  ['optional-features', 'Optional Features', ['bootstrapping', 'webgl', 'view-zoom', 'csv-export', 'selection']],
   ['accessibility-and-localization', 'Accessibility & Localization', ['accessibility', 'i18n']]
 ] satisfies Array<[id: string, title: string, guides: GuideId[]]>;
 

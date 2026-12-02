@@ -14,6 +14,7 @@ import type {
   ViewConfig
 } from './types';
 import type { ChartI18n } from './i18n';
+import { isWebGLSurfaceRegistered } from './webgl-registry';
 import { loadChartStateView } from '../components/chart-state-loader';
 import { loadTooltipView } from '../components/tooltip-loader';
 
@@ -106,7 +107,8 @@ const activeFeatures: Required<ChartFeaturesConfig> = {
   csvExport: false,
   selection: false,
   chartState: true,
-  tooltip: true
+  tooltip: true,
+  webgl: false
 };
 
 let zoomControllerFactory: ZoomControllerFactory | null = null;
@@ -160,11 +162,16 @@ export function getSelectionEngine(): SelectionEngineImplementation | null {
 export function isChartFeatureEnabled(
   feature: keyof ChartFeaturesConfig
 ): boolean {
-  return Boolean(activeFeatures[feature]);
+  return feature === 'webgl'
+    ? Boolean(activeFeatures.webgl || isWebGLSurfaceRegistered())
+    : Boolean(activeFeatures[feature]);
 }
 
 export function getChartFeatures(): Readonly<Required<ChartFeaturesConfig>> {
-  return Object.freeze({ ...activeFeatures });
+  return Object.freeze({
+    ...activeFeatures,
+    webgl: Boolean(activeFeatures.webgl || isWebGLSurfaceRegistered())
+  });
 }
 
 export function subscribeChartFeatures(listener: () => void): () => void {
@@ -187,12 +194,14 @@ function extractFeatureFlags(
     nested.selection ?? (options as ChartFeaturesConfig).selection;
   const chartState = nested.chartState ?? asBootstrap.chartState;
   const tooltip = nested.tooltip ?? asBootstrap.tooltip;
+  const webgl = nested.webgl ?? (options as ChartFeaturesConfig).webgl;
   return {
     ...(zoom !== undefined ? { zoom: Boolean(zoom) } : {}),
     ...(csvExport !== undefined ? { csvExport: Boolean(csvExport) } : {}),
     ...(selection !== undefined ? { selection: Boolean(selection) } : {}),
     ...(chartState !== undefined ? { chartState: Boolean(chartState) } : {}),
-    ...(tooltip !== undefined ? { tooltip: Boolean(tooltip) } : {})
+    ...(tooltip !== undefined ? { tooltip: Boolean(tooltip) } : {}),
+    ...(webgl !== undefined ? { webgl: Boolean(webgl) } : {})
   };
 }
 
@@ -207,7 +216,8 @@ export function configureChartFeatures(
     'csvExport',
     'selection',
     'chartState',
-    'tooltip'
+    'tooltip',
+    'webgl'
   ] as const) {
     if (flags[key] !== undefined && activeFeatures[key] !== flags[key]) {
       activeFeatures[key] = flags[key]!;

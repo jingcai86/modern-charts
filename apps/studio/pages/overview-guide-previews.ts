@@ -167,6 +167,20 @@ export const GUIDE_PREVIEW_SVGS: Record<GuideId | 'ai-context', string> = {
       <rect x="134" y="20" width="64" height="56" rx="8" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
       <path d="M152 54L164 38L176 46L184 34" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
+  webgl: `
+    <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
+      <rect x="22" y="16" width="176" height="64" rx="8" fill="#0f172a" stroke="#22c55e" stroke-opacity="0.6" stroke-width="1.5"/>
+      <circle cx="56" cy="52" r="4" fill="#38bdf8" fill-opacity="0.85"/>
+      <circle cx="68" cy="44" r="3.5" fill="#38bdf8" fill-opacity="0.75"/>
+      <circle cx="62" cy="60" r="3" fill="#38bdf8" fill-opacity="0.8"/>
+      <circle cx="78" cy="54" r="4.5" fill="#38bdf8" fill-opacity="0.85"/>
+      <polygon points="118,28 124,34 118,40 112,34" fill="#a855f7" fill-opacity="0.85"/>
+      <polygon points="130,36 135,41 130,46 125,41" fill="#a855f7" fill-opacity="0.8"/>
+      <polygon points="108,38 113,43 108,48 103,43" fill="#a855f7" fill-opacity="0.75"/>
+      <polygon points="154,50 160,60 148,60" fill="#22c55e" fill-opacity="0.9"/>
+      <polygon points="168,46 174,56 162,56" fill="#22c55e" fill-opacity="0.8"/>
+      <polygon points="142,56 147,65 137,65" fill="#22c55e" fill-opacity="0.85"/>
+    </svg>`,
   'ai-context': `
     <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
       <rect x="34" y="18" width="152" height="60" rx="10" fill="currentColor" fill-opacity="0.06" stroke="#a855f7" stroke-opacity="0.6" stroke-width="1.5"/>

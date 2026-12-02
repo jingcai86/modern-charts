@@ -23,6 +23,7 @@ import { renderViewZoomGuide } from './view-zoom';
 import { renderCsvExportGuide } from './csv-export';
 import { renderSelectionGuide } from './selection';
 import { renderBootstrappingGuide } from './bootstrapping';
+import { renderWebGLGuide } from './webgl';
 import type { GuideId } from './types';
 
 export { GUIDES_CATALOG, type GuideId, type GuideMeta } from './types';
@@ -76,5 +77,7 @@ export function renderGuidePage(
       return renderSelectionGuide(body, themeMode);
     case 'bootstrapping':
       return renderBootstrappingGuide(body, themeMode);
+    case 'webgl':
+      return renderWebGLGuide(body, themeMode);
   }
 }

@@ -8,6 +8,7 @@ import {
   registerChartComponents
 } from '../core/registry';
 import { registerComponentDefinitions } from '../core/dom';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import type { ChartBootstrapOptions, ChartFeaturesConfig } from '../core/types';
 
 export { configureChartFeatures, getChartFeatures, isChartFeatureEnabled };
@@ -36,13 +37,21 @@ export const HEATMAP_COMPONENT_REGISTRY: Record<
 export function registerHeatmapChart(
   options?: ChartBootstrapOptions | ChartFeaturesConfig
 ): Promise<void> {
-  return registerChartComponents(
+  const ready = registerChartComponents(
     {
       'mc-cell-item': MCCellItem,
       'mc-heatmap-chart': MCHeatmapChart
     },
     options
   );
+  const preloadWebGL =
+    (options as ChartBootstrapOptions | undefined)?.features?.webgl ??
+    (options as ChartFeaturesConfig | undefined)?.webgl;
+  if (preloadWebGL) {
+    const load = loadWebGLRendererChunk();
+    if (load) return Promise.all([ready, load]).then(() => undefined);
+  }
+  return ready;
 }
 
 registerComponentDefinitions(HEATMAP_COMPONENT_REGISTRY);

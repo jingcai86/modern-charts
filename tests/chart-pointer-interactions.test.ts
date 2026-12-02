@@ -10,6 +10,12 @@ import {
 } from '../src/index';
 import { baseChartStyles } from '../src/core/chart-styles';
 import { SAMPLE_BAR_DATA, SAMPLE_LINE_DATA, SAMPLE_SCATTER_DATA } from '../apps/studio/sample-data';
+import {
+  RENDERER_MODES,
+  dispatchPlotPointerEvent,
+  installRendererHarness,
+  readRenderedScatterNodes
+} from './helpers/renderer-harness';
 
 beforeAll(async () => {
   await registerModernCharts({ features: { zoom: true } });
@@ -109,37 +115,49 @@ describe('Chart pointer interactions', () => {
     const lineTooltip = line.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
     expect(lineTooltip.hidden).toBe(false);
 
-    // 3. Scatter Chart: markers layer placed above nodes
-    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
-    document.body.appendChild(scatter);
-    scatter.config = {
-      data: SAMPLE_SCATTER_DATA,
-      width: 600,
-      height: 360,
-      markers: [
-        {
-          id: 'scatter-band',
-          type: 'area',
-          axis: 'y',
-          from: 0,
-          to: 75,
-          label: 'Target Band'
-        }
-      ],
-      layers: ['grid', 'axes', 'nodes', 'markers', 'labels', 'legends']
-    };
+    // 3. Scatter Chart: markers layer placed above nodes (both SVG and WebGL)
+    for (const renderer of RENDERER_MODES) {
+      const harness = installRendererHarness(renderer);
+      try {
+        const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+        document.body.appendChild(scatter);
+        scatter.config = {
+          data: SAMPLE_SCATTER_DATA,
+          width: 600,
+          height: 360,
+          renderer,
+          markers: [
+            {
+              id: 'scatter-band',
+              type: 'area',
+              axis: 'y',
+              from: 0,
+              to: 75,
+              label: 'Target Band'
+            }
+          ],
+          layers: ['grid', 'axes', 'nodes', 'markers', 'labels', 'legends']
+        };
 
-    const scatterMarkerLayer = scatter.shadowRoot?.querySelector('.mc-layer--markers');
-    expect(scatterMarkerLayer?.getAttribute('pointer-events')).toBe('none');
-    const scatterNode = scatter.shadowRoot?.querySelector(
-      '.mc-scatter-node'
-    ) as SVGCircleElement | null;
-    expect(scatterNode).not.toBeNull();
-    scatterNode!.dispatchEvent(
-      new MouseEvent('mouseenter', { bubbles: true, clientX: 160, clientY: 160 })
-    );
-    const scatterTooltip = scatter.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
-    expect(scatterTooltip.hidden).toBe(false);
+        const scatterMarkerLayer = scatter.shadowRoot?.querySelector('.mc-layer--markers');
+        expect(scatterMarkerLayer?.getAttribute('pointer-events')).toBe('none');
+        const nodes = readRenderedScatterNodes(scatter, harness);
+        expect(nodes.length).toBeGreaterThan(0);
+        dispatchPlotPointerEvent(
+          scatter,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          nodes[0].px,
+          nodes[0].py,
+          scatter.shadowRoot?.querySelector('.mc-scatter-node')
+        );
+        const scatterTooltip = scatter.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
+        expect(scatterTooltip.hidden).toBe(false);
+        scatter.remove();
+      } finally {
+        harness.restore();
+      }
+    }
   });
 
   it('does not hijack clicks via setPointerCapture when view.pannable is enabled (only captures after drag threshold)', () => {
