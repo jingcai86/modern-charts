@@ -4,14 +4,17 @@ import {
   getChartFeatures,
   isChartFeatureEnabled
 } from '../src/core/features';
+import { registerBarChart } from '../src/entries/bar';
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerHeatmapChart } from '../src/entries/heatmap';
 import { registerTreemapChart } from '../src/entries/treemap';
 import { registerWebGLRenderer } from '../src/entries/webgl';
+import type { MCBarChart } from '../src/charts/mc-bar-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
 import type { MCTreemapChart } from '../src/charts/mc-treemap-chart';
 import type {
+  BarDatum,
   HeatmapRow,
   HierarchyNode,
   ScatterSeries
@@ -82,12 +85,19 @@ const SAMPLE_TREEMAP: HierarchyNode = {
   ]
 };
 
-describe('WebGL2 Instanced Renderer (Scatter, Heatmap & Treemap)', () => {
+const SAMPLE_BARS: BarDatum[] = [
+  { quarter: 'Q1', Cloud: 120, Edge: 80 },
+  { quarter: 'Q2', Cloud: 150, Edge: -40 },
+  { quarter: 'Q3', Cloud: 95, Edge: 110 }
+];
+
+describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap & Bar)', () => {
   let getContextSpy: ReturnType<typeof vi.spyOn> | null = null;
 
   beforeEach(async () => {
     document.body.innerHTML = '';
     registerWebGLRenderer();
+    await registerBarChart({ features: { webgl: true, zoom: true } });
     await registerScatterChart({ features: { webgl: true, zoom: true } });
     await registerHeatmapChart({ features: { webgl: true, zoom: true } });
     await registerTreemapChart({ features: { webgl: true, zoom: true } });
@@ -723,5 +733,245 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap & Treemap)', () => {
     expect(mock.deletedBuffers).toBeGreaterThanOrEqual(4);
     expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
     expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
+  });
+
+  it('gracefully falls back to SVG on <mc-bar-chart> when WebGL2 context is unavailable', () => {
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      width: 560,
+      height: 320,
+      renderer: 'webgl',
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      data: SAMPLE_BARS
+    };
+
+    expect(bar.activeRenderer).toBe('svg');
+    expect(bar.shadowRoot!.querySelector('.mc-chart-webgl')).toBeNull();
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(6);
+  });
+
+  it('renders vertical, horizontal, grouped, stacked, and negative bars in WebGL2 with hover/click hit-testing and SVG switchback', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+
+    const clicked: any[] = [];
+    const hovered: string[] = [];
+    const unhovered: string[] = [];
+    bar.on('barItem:click', (ev) => clicked.push(ev.data));
+    bar.on('barItem:mouseenter', (ev) => hovered.push(ev.data.id));
+    bar.on('barItem:mouseleave', (ev) => unhovered.push(ev.data.id));
+
+    bar.config = {
+      width: 600,
+      height: 360,
+      renderer: 'webgl',
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      groupMode: 'grouped',
+      layout: 'vertical',
+      enableLabels: true,
+      outerLabels: { enabled: true },
+      data: SAMPLE_BARS
+    };
+
+    expect(bar.activeRenderer).toBe('webgl');
+    const svg = bar.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    const canvas = bar.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    expect(svg.getAttribute('data-renderer')).toBe('webgl');
+    expect(canvas.hidden).toBe(false);
+    expect(svg.style.background).toBe('transparent');
+
+    // Zero SVG bar rects, but axes, grid, legends, and inner/outer labels stay in SVG
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(bar.shadowRoot!.querySelector('.mc-layer--axes')).not.toBeNull();
+    expect(bar.shadowRoot!.querySelector('.mc-layer--legends')).not.toBeNull();
+    expect(bar.shadowRoot!.querySelectorAll('.mc-label--bar-outer').length).toBe(6);
+    expect(bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')).not.toBeNull();
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+
+    // Hit-test negative bar (Q2 Edge = -40)
+    const computedBars = (bar as any)._chartState.computedBars as Array<{
+      id: string;
+      key: string;
+      indexValue: string;
+      value: number;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }>;
+    const negBar = computedBars.find((b) => b.indexValue === 'Q2' && b.key === 'Edge')!;
+    const margin = (bar as any)._lastMargin;
+    const hitRect = bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')!;
+    const highlight = bar.shadowRoot!.querySelector('.mc-bar-webgl-highlight')!;
+
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 600,
+      height: 360,
+      right: 600,
+      bottom: 360,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+
+    const cx = margin.left + negBar.x + negBar.width / 2;
+    const cy = margin.top + negBar.y + negBar.height / 2;
+
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: cx, clientY: cy })
+    );
+    expect(highlight.getAttribute('display')).toBeNull();
+    expect(highlight.getAttribute('data-key')).toBe('Edge');
+    expect(highlight.getAttribute('data-index')).toBe('Q2');
+    expect(hovered).toEqual(['Edge-Q2']);
+
+    hitRect.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientX: cx, clientY: cy })
+    );
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0].key).toBe('Edge');
+    expect(clicked[0].category).toBe('Q2');
+    expect(clicked[0].value).toBe(-40);
+
+    hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(highlight.getAttribute('display')).toBe('none');
+    expect(unhovered).toEqual(['Edge-Q2']);
+
+    // Horizontal stacked mode in WebGL2
+    bar.config = {
+      ...bar.config,
+      layout: 'horizontal',
+      groupMode: 'stacked'
+    };
+    expect(bar.activeRenderer).toBe('webgl');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+
+    const hBars = (bar as any)._chartState.computedBars as typeof computedBars;
+    const hTarget = hBars.find((b) => b.indexValue === 'Q1' && b.key === 'Cloud')!;
+    const hHitRect = bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')!;
+    const hMargin = (bar as any)._lastMargin;
+    hHitRect.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: hMargin.left + hTarget.x + hTarget.width / 2,
+        clientY: hMargin.top + hTarget.y + hTarget.height / 2
+      })
+    );
+    expect(clicked).toHaveLength(2);
+    expect(clicked[1].key).toBe('Cloud');
+    expect(clicked[1].category).toBe('Q1');
+    expect(clicked[1].isHorizontal).toBe(true);
+    expect(clicked[1].groupMode).toBe('stacked');
+
+    // Runtime switch back to SVG cleanly restores SVG bar rects and hides WebGL canvas
+    bar.renderer = 'svg';
+    expect(bar.activeRenderer).toBe('svg');
+    expect(canvas.hidden).toBe(true);
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(6);
+    expect(bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')).toBeNull();
+  });
+
+  it('auto-switches bar chart between SVG and WebGL based on webglThreshold and redraws on zoom without re-uploading VBOs', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+
+    bar.config = {
+      width: 600,
+      height: 360,
+      renderer: 'auto',
+      webglThreshold: 10,
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      view: { enabled: true, zoomable: true, pannable: true },
+      data: SAMPLE_BARS
+    };
+    expect(bar.activeRenderer).toBe('svg');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(6);
+
+    bar.webglThreshold = 5;
+    expect(bar.activeRenderer).toBe('webgl');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
+
+    const uploadsBeforeZoom = mock.bufferUploads.length;
+    const drawsBeforeZoom = mock.drawCalls.length;
+    bar.zoomIn(2);
+
+    expect(mock.drawCalls.length).toBeGreaterThan(drawsBeforeZoom);
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeZoom);
+    expect(mock.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
+
+    // Context loss & restoration + disconnect cleanup
+    const canvas = bar.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    mock.lost = true;
+    canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    bar.render();
+    expect(bar.activeRenderer).toBe('svg');
+
+    mock.lost = false;
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(bar.activeRenderer).toBe('webgl');
+
+    bar.remove();
+    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(4);
+    expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
+    expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
+  });
+
+  it('handles a 10,000-bar dataset cleanly in WebGL2 auto mode with zero SVG bar rects', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const largeBarData: BarDatum[] = Array.from({ length: 5_000 }, (_, i) => ({
+      bin: `B${i}`,
+      a: 20 + (i % 80),
+      b: 15 + ((i * 7) % 60)
+    }));
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      width: 900,
+      height: 420,
+      renderer: 'auto',
+      indexBy: 'bin',
+      keys: ['a', 'b'],
+      groupMode: 'stacked',
+      animate: false,
+      data: largeBarData
+    };
+
+    expect(bar.activeRenderer).toBe('webgl');
+    expect(bar.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+    expect(bar.shadowRoot!.querySelectorAll('.mc-label--data').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(10_000);
   });
 });

@@ -345,7 +345,12 @@ export class EventEngine {
     const resolved = this.resolveTarget(nativeEvent.target, nativeEvent);
     if (!resolved) return;
 
-    if (resolved.element === this.activeHoverEl && this.activeHoverReg) {
+    if (
+      (nativeEvent.target === this.activeHoverEl ||
+        resolved.element === this.activeHoverEl) &&
+      this.activeHoverEl &&
+      this.activeHoverReg
+    ) {
       this.emit(
         'mouseleave',
         { element: this.activeHoverEl, reg: this.activeHoverReg },

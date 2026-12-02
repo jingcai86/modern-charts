@@ -27,6 +27,7 @@ import {
   RENDERER_MODES,
   dispatchPlotPointerEvent,
   installRendererHarness,
+  readRenderedBars,
   readRenderedHeatmapCells,
   readRenderedScatterNodes,
   readRenderedTreemapTiles
@@ -403,7 +404,7 @@ describe('Unified chart events', () => {
   });
 
   it.each(RENDERER_MODES)(
-    'emits matching unified item and empty-canvas events on scatter, heatmap, and treemap in %s mode',
+    'emits matching unified item and empty-canvas events on scatter, heatmap, treemap, and bar in %s mode',
     (renderer) => {
       const harness = installRendererHarness(renderer);
       try {
@@ -510,6 +511,56 @@ describe('Unified chart events', () => {
           `enter:${firstTile.name}`,
           `leave:${firstTile.name}`
         ]);
+
+        const bar = document.createElement('mc-bar-chart') as MCBarChart;
+        document.body.appendChild(bar);
+        bar.config = {
+          data: SAMPLE_BAR_DATA,
+          indexBy: 'quarter',
+          keys: ['Cloud', 'Edge'],
+          groupMode: 'stacked',
+          width: 640,
+          height: 360,
+          renderer
+        };
+
+        const barClicks: ChartEventPayload[] = [];
+        const barCanvasClicks: ChartEventPayload[] = [];
+        bar.on('barItem:click', (ev) => barClicks.push(ev));
+        bar.on('canvas:click', (ev) => barCanvasClicks.push(ev));
+        const bars = readRenderedBars(bar, harness);
+        const firstBar = bars[0];
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          'click',
+          firstBar.x + firstBar.width / 2,
+          firstBar.y + firstBar.height / 2,
+          bar.shadowRoot?.querySelector('.mc-bar-rect')
+        );
+        expect(barClicks).toHaveLength(1);
+        expect(barClicks[0].target).toBe('barItem');
+        expect(barClicks[0].category).toBe('item');
+        expect(barClicks[0].data.key).toBe('Cloud');
+        expect(barClicks[0].data.category).toBe('Q1');
+        expect(barClicks[0].data.value).toBe(SAMPLE_BAR_DATA[0].Cloud);
+        expect(barClicks[0].data.stackTotal).toBe(
+          Number(SAMPLE_BAR_DATA[0].Cloud) + Number(SAMPLE_BAR_DATA[0].Edge)
+        );
+        expect(barClicks[0].data.datum).toEqual(SAMPLE_BAR_DATA[0]);
+
+        // Empty canvas click returns canvas event with no data
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          'click',
+          1,
+          1,
+          bar.shadowRoot?.querySelector('.mc-chart-svg')
+        );
+        expect(barCanvasClicks).toHaveLength(1);
+        expect(barCanvasClicks[0].target).toBe('canvas');
+        expect(barCanvasClicks[0].data).toBeUndefined();
       } finally {
         harness.restore();
       }

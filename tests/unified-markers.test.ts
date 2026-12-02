@@ -8,6 +8,7 @@ import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import {
   RENDERER_MODES,
   installRendererHarness,
+  readRenderedBars,
   readRenderedHeatmapCells,
   readRenderedScatterNodes
 } from './helpers/renderer-harness';
@@ -143,6 +144,34 @@ describe('Unified <mc-marker> & <mc-marker-layer> Across Charts (Issue #73)', ()
           )
         ).not.toBeNull();
         scatter.remove();
+
+        const bar = document.createElement('mc-bar-chart') as MCBarChart;
+        bar.innerHTML = `
+          <mc-marker id="bar-floor" axis="y" value="50" condition="below" match-scope="item" match-color="#ef4444" label="Floor"></mc-marker>
+        `;
+        bar.config = {
+          width: 480,
+          height: 280,
+          renderer,
+          indexBy: 'q',
+          keys: ['v'],
+          data: [
+            { q: 'Q1', v: 20 },
+            { q: 'Q2', v: 85 }
+          ]
+        };
+        document.body.appendChild(bar);
+
+        expect(
+          bar.shadowRoot?.querySelector(
+            '.mc-marker[data-marker-id="bar-floor"] .mc-marker-line'
+          )
+        ).not.toBeNull();
+        const bars = readRenderedBars(bar, harness);
+        expect(bars).toHaveLength(2);
+        const lowBar = bars.find((b) => b.indexValue === 'Q1');
+        expect(lowBar?.fillRgb).toEqual(parseColorToRgb('#ef4444'));
+        bar.remove();
       } finally {
         harness.restore();
       }
