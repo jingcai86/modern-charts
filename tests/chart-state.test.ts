@@ -486,7 +486,7 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
   });
 
   it.each(RENDERER_MODES)(
-    'transitions scatter, heatmap, treemap, and bar cleanly across ready, empty, and loading states in %s mode',
+    'transitions scatter, heatmap, treemap, sunburst, and bar cleanly across ready, empty, and loading states in %s mode',
     async (renderer) => {
       await registerModernCharts({ features: { chartState: true } });
       const harness = installRendererHarness(renderer);
@@ -496,6 +496,12 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
           { tag: 'mc-heatmap-chart', data: SAMPLE_HEATMAP_DATA, emptyData: [], extra: {} },
           {
             tag: 'mc-treemap-chart',
+            data: SAMPLE_SUNBURST_DATA,
+            emptyData: { name: 'Root', children: [] },
+            extra: {}
+          },
+          {
+            tag: 'mc-sunburst-chart',
             data: SAMPLE_SUNBURST_DATA,
             emptyData: { name: 'Root', children: [] },
             extra: {}

@@ -23,7 +23,7 @@ const comparisonPoster = new URL(
   import.meta.url
 ).href;
 
-const autoLazySnippet = `import 'modern-charts/scatter'; // or 'modern-charts/heatmap' / 'modern-charts/treemap' / 'modern-charts/bar'
+const autoLazySnippet = `import 'modern-charts/scatter'; // or heatmap, treemap, sunburst, or bar
 
 const chart = document.querySelector('mc-scatter-chart');
 chart.config = {
@@ -384,7 +384,8 @@ export function renderWebGLGuide(
     <p class="guide-prose">
       Set <code>renderer: 'auto'</code> in <code>chart.config</code>. Charts below <code>webglThreshold</code> (default <code>2000</code>)
       stay in pure SVG; once the dataset reaches or exceeds the threshold, <code>&lt;mc-scatter-chart&gt;</code>,
-      <code>&lt;mc-heatmap-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, and <code>&lt;mc-bar-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
+      <code>&lt;mc-heatmap-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>,
+      and <code>&lt;mc-bar-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
     </p>
   `;
   activateAutoCard.append(
@@ -453,6 +454,11 @@ export function renderWebGLGuide(
             <td>Instanced SDF rounded tiles with <code>borderRadius</code> &amp; <code>nodeOpacity</code>, SVG parent frames, visible labels &amp; clickable breadcrumb drilldown, 2D spatial grid picking</td>
           </tr>
           <tr>
+            <th scope="row"><code>&lt;mc-sunburst-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced polar-arc SDF shader with tight sector bounds, <code>padAngle</code>, full-circle &amp; stroke support, <code>focusMode</code> dimming, polar ring hit-testing, interactive drilldown &amp; SVG center drill-up</td>
+          </tr>
+          <tr>
             <th scope="row"><code>&lt;mc-bar-chart&gt;</code></th>
             <td><strong>Supported</strong></td>
             <td>Instanced rounded-quad bars for vertical, horizontal, grouped, stacked, and negative series, partial &amp; full threshold coloring, crisp thin-bar fast path, and spatial-bucket hit-testing</td>
@@ -463,7 +469,7 @@ export function renderWebGLGuide(
             <td>Currently renders in SVG; strong future candidate for high-frequency time series</td>
           </tr>
           <tr>
-            <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
+            <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
             <td>SVG</td>
             <td>Low-to-medium element counts where vector SVG + DOM animations remain optimal</td>
           </tr>

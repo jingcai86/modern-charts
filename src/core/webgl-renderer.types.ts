@@ -5,6 +5,7 @@ import type { BarChartModel } from '../models/bar.model';
 import type { HeatmapChartModel } from '../models/heatmap.model';
 import type { ScatterChartModel } from '../models/scatter.model';
 import type { TreemapChartModel } from '../models/treemap.model';
+import type { SunburstChartModel } from '../models/sunburst.model';
 
 export type ChartRendererMode = 'svg' | 'webgl' | 'auto';
 export type ActiveChartRenderer = 'svg' | 'webgl';
@@ -13,6 +14,10 @@ export interface WebGLViewportTransform {
   k: number;
   x: number;
   y: number;
+}
+
+export interface SunburstWebGLCallbacks {
+  onDrilldown?: (pathNames: string[]) => void;
 }
 
 export interface WebGLChartSurface {
@@ -43,6 +48,11 @@ export interface WebGLChartSurface {
     model: TreemapChartModel,
     ctx: ChartRenderContext<any>,
     callbacks?: { onDrilldown?: (pathNames: string[]) => void }
+  ): boolean;
+  renderSunburstLayer(
+    model: SunburstChartModel,
+    ctx: ChartRenderContext<any>,
+    callbacks?: SunburstWebGLCallbacks
   ): boolean;
   renderBarLayer(
     model: BarChartModel,

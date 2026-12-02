@@ -5,6 +5,7 @@ import {
   MCPieChart,
   MCScatterChart,
   MCTreemapChart,
+  MCSunburstChart,
   MCTooltipElement,
   registerModernCharts,
   type ChartEventPayload
@@ -22,7 +23,8 @@ import {
   installRendererHarness,
   readRenderedBars,
   readRenderedScatterNodes,
-  readRenderedTreemapTiles
+  readRenderedTreemapTiles,
+  readRenderedSunburstArcs
 } from './helpers/renderer-harness';
 
 beforeAll(async () => {
@@ -351,6 +353,46 @@ describe('Chart pointer interactions', () => {
 
         breadcrumb!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(treemap.shadowRoot?.querySelector('.mc-treemap-breadcrumb')).toBeNull();
+      } finally {
+        harness.restore();
+      }
+    }
+  );
+
+  it.each(RENDERER_MODES)(
+    'keeps sunburst labels non-blocking, center drill-up interactive, and arc tooltips working in %s mode',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+        document.body.appendChild(sunburst);
+        sunburst.config = {
+          width: 480,
+          height: 360,
+          renderer,
+          enableLabels: true,
+          data: SAMPLE_SUNBURST_DATA
+        };
+
+        const labelsGroup = sunburst.shadowRoot?.querySelector('.mc-layer--labels g');
+        expect(labelsGroup?.getAttribute('pointer-events')).toBe('none');
+        const centerCircle = sunburst.shadowRoot?.querySelector('.mc-sunburst-center');
+        expect(centerCircle?.getAttribute('pointer-events')).toBe('auto');
+
+        const arcs = readRenderedSunburstArcs(sunburst, harness);
+        expect(arcs.length).toBeGreaterThan(0);
+        const target = arcs[0];
+        dispatchPlotPointerEvent(
+          sunburst,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          target.cx + target.centroid[0],
+          target.cy + target.centroid[1],
+          sunburst.shadowRoot?.querySelector('.mc-sunburst-arc')
+        );
+        const tooltip = sunburst.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
+        expect(tooltip.hidden).toBe(false);
+        sunburst.remove();
       } finally {
         harness.restore();
       }

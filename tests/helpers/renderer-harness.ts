@@ -5,6 +5,8 @@ import type { MCBarChart } from '../../src/charts/mc-bar-chart';
 import type { MCHeatmapChart } from '../../src/charts/mc-heatmap-chart';
 import type { MCScatterChart } from '../../src/charts/mc-scatter-chart';
 import type { MCTreemapChart } from '../../src/charts/mc-treemap-chart';
+import type { MCSunburstChart } from '../../src/charts/mc-sunburst-chart';
+import type { ComputedSunburstArcModel, SunburstChartModel } from '../../src/models/sunburst.model';
 import type { ScatterSymbolType } from '../../src/core/types';
 import { registerWebGLRenderer } from '../../src/entries/webgl';
 
@@ -527,6 +529,116 @@ export function readRenderedBars(
   return result;
 }
 
+export interface RenderedSunburstArcSnapshot {
+  name: string;
+  pathKey: string;
+  depth: number;
+  cx: number;
+  cy: number;
+  innerRadius: number;
+  outerRadius: number;
+  startAngle: number;
+  endAngle: number;
+  padAngle: number;
+  strokeWidth: number;
+  centroid: [number, number];
+  fillRgb: [number, number, number];
+  opacity: number;
+  focusState: 'active' | 'dimmed' | null;
+}
+
+export function readRenderedSunburstArcs(
+  chart: MCSunburstChart,
+  harness: RendererTestHarness
+): RenderedSunburstArcSnapshot[] {
+  expect(chart.activeRenderer).toBe(harness.mode);
+  const model = (chart as any)._chartState?.model as SunburstChartModel | undefined;
+  const modelArcs: ComputedSunburstArcModel[] = model?.arcs ?? [];
+
+  if (harness.mode === 'svg') {
+    const byPath = new Map(modelArcs.map((a) => [a.pathKey, a]));
+    return Array.from(
+      chart.shadowRoot!.querySelectorAll<SVGPathElement>('.mc-sunburst-arc')
+    )
+      .filter((el) => !el.closest('[data-item-transition="exit"]'))
+      .map((el, i) => {
+        const pathKey = el.getAttribute('data-path') ?? '';
+        const arc = byPath.get(pathKey) ?? modelArcs[i];
+        const rawFocus = el.getAttribute('data-focus-state');
+        const focusState =
+          rawFocus === 'active' || rawFocus === 'dimmed' ? rawFocus : null;
+        return {
+          name: el.getAttribute('data-name') ?? arc?.name ?? '',
+          pathKey,
+          depth: Number(el.getAttribute('data-depth') ?? arc?.depth ?? 0),
+          cx: model?.cx ?? 0,
+          cy: model?.cy ?? 0,
+          innerRadius: arc?.geometry.innerRadius ?? 0,
+          outerRadius: arc?.geometry.outerRadius ?? 0,
+          startAngle: arc?.geometry.startAngle ?? 0,
+          endAngle: arc?.geometry.endAngle ?? 0,
+          padAngle: arc?.geometry.padAngle ?? 0,
+          strokeWidth: 0,
+          centroid: arc?.centroid ?? [0, 0],
+          fillRgb: parseColorToRgb(el.getAttribute('fill') ?? '') ?? [0, 0, 0],
+          opacity: el.style.opacity ? Number(el.style.opacity) : 1,
+          focusState
+        };
+      });
+  }
+
+  expect(chart.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(0);
+  const capture = harness.getCapture(chart);
+  expect(capture).toBeDefined();
+  const lastDraw = capture!.drawCalls.at(-1);
+  const count = lastDraw?.instanceCount ?? 0;
+  const centerRadii = capture!.getAttributeBuffer(1)!;
+  const anglesPadStroke = capture!.getAttributeBuffer(2)!;
+  const fillColors = capture!.getAttributeBuffer(3)!;
+
+  let hasAnyDimmed = false;
+  for (let i = 0; i < count; i++) {
+    if ((fillColors[i * 4 + 3] ?? 1) < 0.5) {
+      hasAnyDimmed = true;
+      break;
+    }
+  }
+
+  const result: RenderedSunburstArcSnapshot[] = [];
+  for (let i = 0; i < count; i++) {
+    const o4 = i * 4;
+    const arc = modelArcs[i];
+    const opacity = fillColors[o4 + 3] ?? 1;
+    const focusState = hasAnyDimmed
+      ? opacity < 0.5
+        ? 'dimmed'
+        : 'active'
+      : null;
+    result.push({
+      name: arc?.name ?? '',
+      pathKey: arc?.pathKey ?? '',
+      depth: arc?.depth ?? 0,
+      cx: centerRadii[o4],
+      cy: centerRadii[o4 + 1],
+      innerRadius: centerRadii[o4 + 2],
+      outerRadius: centerRadii[o4 + 3],
+      startAngle: anglesPadStroke[o4],
+      endAngle: anglesPadStroke[o4 + 1],
+      padAngle: anglesPadStroke[o4 + 2],
+      strokeWidth: anglesPadStroke[o4 + 3],
+      centroid: arc?.centroid ?? [0, 0],
+      fillRgb: [
+        Math.round(fillColors[o4] * 255),
+        Math.round(fillColors[o4 + 1] * 255),
+        Math.round(fillColors[o4 + 2] * 255)
+      ],
+      opacity,
+      focusState
+    });
+  }
+  return result;
+}
+
 export function stubSvgBoundingRect(chart: MCBaseChart<any>): SVGSVGElement {
   const svg = chart.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
   const dims = chart.resolveDimensions();
@@ -566,7 +678,7 @@ export function dispatchPlotPointerEvent(
 
   stubSvgBoundingRect(chart);
   const hit = chart.shadowRoot!.querySelector(
-    '.mc-scatter-webgl-hit, .mc-heatmap-webgl-hit, .mc-treemap-webgl-hit, .mc-bar-webgl-hit'
+    '.mc-scatter-webgl-hit, .mc-heatmap-webgl-hit, .mc-treemap-webgl-hit, .mc-sunburst-webgl-hit, .mc-bar-webgl-hit'
   );
   expect(hit).not.toBeNull();
   hit!.dispatchEvent(
