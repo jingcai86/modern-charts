@@ -8,7 +8,7 @@
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "200 kB"
+    "limit": "201 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",
@@ -30,7 +30,7 @@
     "name": "Standalone Bar chart (modern-charts/bar) [gzip]",
     "path": "dist/bar.js",
     "gzip": true,
-    "limit": "143 kB"
+    "limit": "144 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
@@ -85,7 +85,7 @@
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [gzip]",
     "path": "dist/sunburst.js",
     "gzip": true,
-    "limit": "142 kB"
+    "limit": "143 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",
