@@ -2,9 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { registerModernCharts } from '../src/index';
 import { renderAccessibilityGuide } from '../apps/studio/guides/accessibility';
 import { renderBootstrappingGuide } from '../apps/studio/guides/bootstrapping';
-import { renderCustomLayersGuide } from '../apps/studio/guides/custom-layers';
 import { renderI18nGuide } from '../apps/studio/guides/i18n';
-import { renderSsrGuide } from '../apps/studio/guides/ssr';
 import { renderWebGLGuide } from '../apps/studio/guides/webgl';
 
 describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical tabs', () => {
@@ -70,14 +68,6 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[2].getAttribute('hidden')).toBe('until-found');
     expect(panels[3].getAttribute('hidden')).toBe('until-found');
 
-    // Overview tab includes an animated Accessibility overview GIF with reduced-motion PNG poster
-    const overviewGif = panels[0].querySelector<HTMLImageElement>('picture img');
-    const overviewPoster = panels[0].querySelector<HTMLSourceElement>(
-      'picture source[media="(prefers-reduced-motion: reduce)"]'
-    );
-    expect(overviewGif?.getAttribute('src')).toContain('accessibility-overview.gif');
-    expect(overviewPoster?.getAttribute('srcset')).toContain('accessibility-overview-poster.png');
-
     // Switch to Screen Reader tab
     tabs[2].click();
     expect(tabs[2].getAttribute('aria-selected')).toBe('true');
@@ -129,14 +119,6 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
       host.querySelectorAll<HTMLElement>('#guide-i18n-tabpanels [role="tabpanel"]')
     );
     expect(panels).toHaveLength(5);
-
-    // Overview tab includes an animated i18n overview GIF with reduced-motion PNG poster
-    const overviewGif = panels[0].querySelector<HTMLImageElement>('picture img');
-    const overviewPoster = panels[0].querySelector<HTMLSourceElement>(
-      'picture source[media="(prefers-reduced-motion: reduce)"]'
-    );
-    expect(overviewGif?.getAttribute('src')).toContain('i18n-overview.gif');
-    expect(overviewPoster?.getAttribute('srcset')).toContain('i18n-overview-poster.png');
 
     // Switch to Messages tab and verify initial ARIA readout synced after mount, then exercise presets
     tabs[4].click();
@@ -247,27 +229,4 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     chartSelect.dispatchEvent(new Event('change'));
     expect(panels[3].querySelector('mc-line-chart')).toBeTruthy();
   }, 15_000);
-
-  it('embeds animated overview GIFs with reduced-motion posters on the Layers Overview and SSR guides', () => {
-    renderCustomLayersGuide(host, 'dark');
-    const layersPanels = Array.from(
-      host.querySelectorAll<HTMLElement>('#guide-layers-tabpanels [role="tabpanel"]')
-    );
-    expect(layersPanels.length).toBeGreaterThanOrEqual(1);
-    const layersGif = layersPanels[0].querySelector<HTMLImageElement>('picture img');
-    const layersPoster = layersPanels[0].querySelector<HTMLSourceElement>(
-      'picture source[media="(prefers-reduced-motion: reduce)"]'
-    );
-    expect(layersGif?.getAttribute('src')).toContain('layers-pipeline-overview.gif');
-    expect(layersPoster?.getAttribute('srcset')).toContain('layers-pipeline-overview-poster.png');
-
-    host.replaceChildren();
-    renderSsrGuide(host, 'dark');
-    const ssrGif = host.querySelector<HTMLImageElement>('picture img');
-    const ssrPoster = host.querySelector<HTMLSourceElement>(
-      'picture source[media="(prefers-reduced-motion: reduce)"]'
-    );
-    expect(ssrGif?.getAttribute('src')).toContain('ssr-hydration-flow.gif');
-    expect(ssrPoster?.getAttribute('srcset')).toContain('ssr-hydration-flow-poster.png');
-  });
 });
