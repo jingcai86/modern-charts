@@ -6,6 +6,7 @@ import {
   MCSankeyChart,
   MCScatterChart,
   MCTreemapChart,
+  MCSunburstChart,
   MCTooltipElement,
   registerModernCharts,
   type ChartEventPayload
@@ -22,9 +23,12 @@ import {
   RENDERER_MODES,
   dispatchPlotPointerEvent,
   installRendererHarness,
+  readRenderedBars,
+  readRenderedLineChart,
   readRenderedSankey,
   readRenderedScatterNodes,
-  readRenderedTreemapTiles
+  readRenderedTreemapTiles,
+  readRenderedSunburstArcs
 } from './helpers/renderer-harness';
 
 beforeAll(async () => {
@@ -37,93 +41,123 @@ describe('Chart pointer interactions', () => {
   });
 
   it('keeps markers non-blocking (pointer-events: none) so tooltips work on items under markers across bar, line, and scatter charts', () => {
-    // 1. Bar Chart: markers layer sits on top of bars
-    const bar = document.createElement('mc-bar-chart') as MCBarChart;
-    document.body.appendChild(bar);
-    bar.config = {
-      data: SAMPLE_BAR_DATA,
-      width: 600,
-      height: 360,
-      indexBy: 'quarter',
-      keys: ['Cloud', 'Edge', 'OnPrem'],
-      markers: [
-        {
-          id: 'floor-area',
-          type: 'area',
-          axis: 'y',
-          from: 0,
-          to: 100,
-          label: 'Risk Zone',
-          fill: '#ef4444'
-        },
-        {
-          id: 'floor-line',
-          type: 'line',
-          axis: 'y',
-          value: 100,
-          label: 'Floor $100K',
-          condition: 'below',
-          matchStyle: { fill: '#ef4444' }
-        }
-      ],
-      layers: ['grid', 'axes', 'bars', 'markers', 'labels', 'legends']
-    };
+    // 1. Bar Chart: markers layer sits on top of bars (both SVG and WebGL)
+    for (const renderer of RENDERER_MODES) {
+      const harness = installRendererHarness(renderer);
+      try {
+        const bar = document.createElement('mc-bar-chart') as MCBarChart;
+        document.body.appendChild(bar);
+        bar.config = {
+          data: SAMPLE_BAR_DATA,
+          width: 600,
+          height: 360,
+          renderer,
+          indexBy: 'quarter',
+          keys: ['Cloud', 'Edge', 'OnPrem'],
+          markers: [
+            {
+              id: 'floor-area',
+              type: 'area',
+              axis: 'y',
+              from: 0,
+              to: 100,
+              label: 'Risk Zone',
+              fill: '#ef4444'
+            },
+            {
+              id: 'floor-line',
+              type: 'line',
+              axis: 'y',
+              value: 100,
+              label: 'Floor $100K',
+              condition: 'below',
+              matchStyle: { fill: '#ef4444' }
+            }
+          ],
+          layers: ['grid', 'axes', 'bars', 'markers', 'labels', 'legends']
+        };
 
-    const barMarkerLayer = bar.shadowRoot?.querySelector('.mc-layer--markers');
-    expect(barMarkerLayer?.getAttribute('pointer-events')).toBe('none');
-    bar.shadowRoot
-      ?.querySelectorAll('.mc-marker, .mc-marker-area, .mc-marker-line, .mc-label--marker')
-      .forEach((el) => {
-        expect(el.getAttribute('pointer-events')).toBe('none');
-      });
+        const barMarkerLayer = bar.shadowRoot?.querySelector('.mc-layer--markers');
+        expect(barMarkerLayer?.getAttribute('pointer-events')).toBe('none');
+        bar.shadowRoot
+          ?.querySelectorAll('.mc-marker, .mc-marker-area, .mc-marker-line, .mc-label--marker')
+          .forEach((el) => {
+            expect(el.getAttribute('pointer-events')).toBe('none');
+          });
 
-    const underBar = bar.shadowRoot?.querySelector(
-      '.mc-bar-rect[data-under-threshold="true"]'
-    ) as SVGRectElement | null;
-    expect(underBar).not.toBeNull();
-    underBar!.dispatchEvent(
-      new MouseEvent('mouseenter', { bubbles: true, clientX: 120, clientY: 220 })
-    );
-    const barTooltip = bar.shadowRoot?.querySelector(
-      '.mc-tooltip'
-    ) as MCTooltipElement;
-    expect(barTooltip.hidden).toBe(false);
-    expect(barTooltip.renderedHtml).toContain('Under Threshold');
+        const underBarModel = ((bar as any)._chartState.computedBars as Array<{
+          x: number;
+          y: number;
+          width: number;
+          height: number;
+          threshold?: { isUnderThreshold?: boolean };
+        }>).find((b) => b.threshold?.isUnderThreshold)!;
+        expect(underBarModel).toBeDefined();
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          underBarModel.x + underBarModel.width / 2,
+          underBarModel.y + underBarModel.height / 2,
+          bar.shadowRoot?.querySelector('.mc-bar-rect[data-under-threshold="true"]')
+        );
+        const barTooltip = bar.shadowRoot?.querySelector(
+          '.mc-tooltip'
+        ) as MCTooltipElement;
+        expect(barTooltip.hidden).toBe(false);
+        expect(barTooltip.renderedHtml).toContain('Under Threshold');
+        bar.remove();
+      } finally {
+        harness.restore();
+      }
+    }
 
-    // 2. Line Chart: markers layer placed above points & slices
-    const line = document.createElement('mc-line-chart') as MCLineChart;
-    document.body.appendChild(line);
-    line.config = {
-      data: SAMPLE_LINE_DATA,
-      width: 600,
-      height: 360,
-      enableSlices: false,
-      markers: [
-        {
-          id: 'line-zone',
-          type: 'area',
-          axis: 'y',
-          from: 0,
-          to: 120,
-          label: 'Below Target',
-          condition: 'below',
-          matchStyle: { color: '#ef4444' }
-        }
-      ],
-      layers: ['grid', 'axes', 'areas', 'lines', 'points', 'markers', 'legends']
-    };
+    // 2. Line Chart: markers layer placed above points & slices (both SVG and WebGL)
+    for (const renderer of RENDERER_MODES) {
+      const harness = installRendererHarness(renderer);
+      try {
+        const line = document.createElement('mc-line-chart') as MCLineChart;
+        document.body.appendChild(line);
+        line.config = {
+          data: SAMPLE_LINE_DATA,
+          width: 600,
+          height: 360,
+          renderer,
+          enableSlices: false,
+          markers: [
+            {
+              id: 'line-zone',
+              type: 'area',
+              axis: 'y',
+              from: 0,
+              to: 120,
+              label: 'Below Target',
+              condition: 'below',
+              matchStyle: { color: '#ef4444' }
+            }
+          ],
+          layers: ['grid', 'axes', 'areas', 'lines', 'points', 'markers', 'legends']
+        };
 
-    const lineMarkerLayer = line.shadowRoot?.querySelector('.mc-layer--markers');
-    expect(lineMarkerLayer?.getAttribute('pointer-events')).toBe('none');
-    const linePoint = line.shadowRoot?.querySelector(
-      '.mc-line-point'
-    ) as SVGCircleElement | null;
-    expect(linePoint).not.toBeNull();
-    linePoint!.dispatchEvent(
-      new MouseEvent('mouseenter', { bubbles: true, clientX: 140, clientY: 180 })
-    );
-    const lineTooltip = line.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
-    expect(lineTooltip.hidden).toBe(false);
+        const lineMarkerLayer = line.shadowRoot?.querySelector('.mc-layer--markers');
+        expect(lineMarkerLayer?.getAttribute('pointer-events')).toBe('none');
+        const snap = readRenderedLineChart(line, harness);
+        expect(snap.points.length).toBeGreaterThan(0);
+        dispatchPlotPointerEvent(
+          line,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          snap.points[0].px,
+          snap.points[0].py,
+          line.shadowRoot?.querySelector('.mc-line-point')
+        );
+        const lineTooltip = line.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
+        expect(lineTooltip.hidden).toBe(false);
+        line.remove();
+      } finally {
+        harness.restore();
+      }
+    }
 
     // 3. Scatter Chart: markers layer placed above nodes (both SVG and WebGL)
     for (const renderer of RENDERER_MODES) {
@@ -170,84 +204,98 @@ describe('Chart pointer interactions', () => {
     }
   });
 
-  it('does not hijack clicks via setPointerCapture when view.pannable is enabled (only captures after drag threshold)', () => {
-    const bar = document.createElement('mc-bar-chart') as MCBarChart;
-    document.body.appendChild(bar);
+  it.each(RENDERER_MODES)(
+    'does not hijack clicks via setPointerCapture when view.pannable is enabled (only captures after drag threshold) [%s]',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const bar = document.createElement('mc-bar-chart') as MCBarChart;
+        document.body.appendChild(bar);
 
-    bar.config = {
-      data: SAMPLE_BAR_DATA,
-      width: 560,
-      height: 320,
-      indexBy: 'quarter',
-      keys: ['Cloud'],
-      view: { zoomable: true, pannable: true }
-    };
+        bar.config = {
+          data: SAMPLE_BAR_DATA,
+          width: 560,
+          height: 320,
+          renderer,
+          indexBy: 'quarter',
+          keys: ['Cloud'],
+          view: { zoomable: true, pannable: true }
+        };
 
-    const svg = bar.shadowRoot?.querySelector('.mc-chart-svg') as SVGSVGElement;
-    let captureCalls = 0;
-    (svg as any).setPointerCapture = () => {
-      captureCalls += 1;
-    };
-    (svg as any).releasePointerCapture = () => {};
+        const svg = bar.shadowRoot?.querySelector('.mc-chart-svg') as SVGSVGElement;
+        let captureCalls = 0;
+        (svg as any).setPointerCapture = () => {
+          captureCalls += 1;
+        };
+        (svg as any).releasePointerCapture = () => {};
 
-    const barEl = bar.shadowRoot?.querySelector(
-      '.mc-bar-rect'
-    ) as SVGRectElement;
-    const clicks: ChartEventPayload[] = [];
-    bar.on('barItem:click', (ev) => clicks.push(ev));
+        const bars = readRenderedBars(bar, harness);
+        const firstBar = bars[0];
+        const clicks: ChartEventPayload[] = [];
+        bar.on('barItem:click', (ev) => clicks.push(ev));
 
-    // Simple click without dragging must NOT engage pointer capture
-    barEl.dispatchEvent(
-      new MouseEvent('pointerdown', {
-        bubbles: true,
-        button: 0,
-        clientX: 100,
-        clientY: 100
-      })
-    );
-    barEl.dispatchEvent(
-      new MouseEvent('pointerup', {
-        bubbles: true,
-        button: 0,
-        clientX: 100,
-        clientY: 100
-      })
-    );
-    barEl.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, clientX: 100, clientY: 100 })
-    );
+        // Simple click without dragging must NOT engage pointer capture
+        const svgTarget = bar.shadowRoot?.querySelector('.mc-bar-rect');
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          'pointerdown',
+          firstBar.x + firstBar.width / 2,
+          firstBar.y + firstBar.height / 2,
+          svgTarget
+        );
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          'pointerup',
+          firstBar.x + firstBar.width / 2,
+          firstBar.y + firstBar.height / 2,
+          svgTarget
+        );
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          'click',
+          firstBar.x + firstBar.width / 2,
+          firstBar.y + firstBar.height / 2,
+          svgTarget
+        );
 
-    expect(captureCalls).toBe(0);
-    expect(clicks.length).toBe(1);
-    expect(clicks[0].target).toBe('barItem');
+        expect(captureCalls).toBe(0);
+        expect(clicks.length).toBe(1);
+        expect(clicks[0].target).toBe('barItem');
 
-    // Dragging beyond 4px engages pointer capture for smooth panning
-    svg.dispatchEvent(
-      new MouseEvent('pointerdown', {
-        bubbles: true,
-        button: 0,
-        clientX: 100,
-        clientY: 100
-      })
-    );
-    svg.dispatchEvent(
-      new MouseEvent('pointermove', {
-        bubbles: true,
-        button: 0,
-        clientX: 120,
-        clientY: 100
-      })
-    );
-    svg.dispatchEvent(
-      new MouseEvent('pointerup', {
-        bubbles: true,
-        button: 0,
-        clientX: 120,
-        clientY: 100
-      })
-    );
-    expect(captureCalls).toBe(1);
-  });
+        // Dragging beyond 4px engages pointer capture for smooth panning
+        svg.dispatchEvent(
+          new MouseEvent('pointerdown', {
+            bubbles: true,
+            button: 0,
+            clientX: 100,
+            clientY: 100
+          })
+        );
+        svg.dispatchEvent(
+          new MouseEvent('pointermove', {
+            bubbles: true,
+            button: 0,
+            clientX: 120,
+            clientY: 100
+          })
+        );
+        svg.dispatchEvent(
+          new MouseEvent('pointerup', {
+            bubbles: true,
+            button: 0,
+            clientX: 120,
+            clientY: 100
+          })
+        );
+        expect(captureCalls).toBe(1);
+      } finally {
+        harness.restore();
+      }
+    }
+  );
 
   it('keeps pie/donut arcLabels non-blocking (pointer-events: none) so hovering sector text preserves arc tooltips', () => {
     const pie = document.createElement('mc-pie-chart') as MCPieChart;
@@ -321,6 +369,46 @@ describe('Chart pointer interactions', () => {
 
         breadcrumb!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(treemap.shadowRoot?.querySelector('.mc-treemap-breadcrumb')).toBeNull();
+      } finally {
+        harness.restore();
+      }
+    }
+  );
+
+  it.each(RENDERER_MODES)(
+    'keeps sunburst labels non-blocking, center drill-up interactive, and arc tooltips working in %s mode',
+    (renderer) => {
+      const harness = installRendererHarness(renderer);
+      try {
+        const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+        document.body.appendChild(sunburst);
+        sunburst.config = {
+          width: 480,
+          height: 360,
+          renderer,
+          enableLabels: true,
+          data: SAMPLE_SUNBURST_DATA
+        };
+
+        const labelsGroup = sunburst.shadowRoot?.querySelector('.mc-layer--labels g');
+        expect(labelsGroup?.getAttribute('pointer-events')).toBe('none');
+        const centerCircle = sunburst.shadowRoot?.querySelector('.mc-sunburst-center');
+        expect(centerCircle?.getAttribute('pointer-events')).toBe('auto');
+
+        const arcs = readRenderedSunburstArcs(sunburst, harness);
+        expect(arcs.length).toBeGreaterThan(0);
+        const target = arcs[0];
+        dispatchPlotPointerEvent(
+          sunburst,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          target.cx + target.centroid[0],
+          target.cy + target.centroid[1],
+          sunburst.shadowRoot?.querySelector('.mc-sunburst-arc')
+        );
+        const tooltip = sunburst.shadowRoot?.querySelector('.mc-tooltip') as HTMLElement;
+        expect(tooltip.hidden).toBe(false);
+        sunburst.remove();
       } finally {
         harness.restore();
       }

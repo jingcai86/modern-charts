@@ -27,10 +27,13 @@ import {
   RENDERER_MODES,
   dispatchPlotPointerEvent,
   installRendererHarness,
+  readRenderedBars,
   readRenderedHeatmapCells,
+  readRenderedLineChart,
   readRenderedSankey,
   readRenderedScatterNodes,
-  readRenderedTreemapTiles
+  readRenderedTreemapTiles,
+  readRenderedSunburstArcs
 } from './helpers/renderer-harness';
 
 beforeAll(async () => {
@@ -404,7 +407,7 @@ describe('Unified chart events', () => {
   });
 
   it.each(RENDERER_MODES)(
-    'emits matching unified item and empty-canvas events on scatter, heatmap, treemap, and sankey in %s mode',
+    'emits matching unified item and empty-canvas events on scatter, heatmap, treemap, sunburst, bar, line, and sankey in %s mode',
     (renderer) => {
       const harness = installRendererHarness(renderer);
       try {
@@ -511,6 +514,109 @@ describe('Unified chart events', () => {
           `enter:${firstTile.name}`,
           `leave:${firstTile.name}`
         ]);
+
+        const sunburst = document.createElement('mc-sunburst-chart') as MCSunburstChart;
+        document.body.appendChild(sunburst);
+        sunburst.config = {
+          data: SAMPLE_SUNBURST_DATA,
+          width: 480,
+          height: 360,
+          renderer,
+          interactiveDrilldown: false
+        };
+
+        const sunburstHits: ChartEventPayload[] = [];
+        sunburst.on('click', (ev) => sunburstHits.push(ev));
+        const sunburstArcs = readRenderedSunburstArcs(sunburst, harness);
+        const firstArc = sunburstArcs[0];
+        dispatchPlotPointerEvent(
+          sunburst,
+          renderer,
+          'click',
+          firstArc.cx + firstArc.centroid[0],
+          firstArc.cy + firstArc.centroid[1],
+          sunburst.shadowRoot?.querySelector('.mc-sunburst-arc')
+        );
+        expect(sunburstHits[0].target).toBe('sunburstArc');
+        expect(sunburstHits[0].category).toBe('item');
+        expect(sunburstHits[0].data.name).toBe(firstArc.name);
+        expect(sunburstHits[0].data.depth).toBe(firstArc.depth);
+
+        const bar = document.createElement('mc-bar-chart') as MCBarChart;
+        document.body.appendChild(bar);
+        bar.config = {
+          data: SAMPLE_BAR_DATA,
+          indexBy: 'quarter',
+          keys: ['Cloud', 'Edge'],
+          groupMode: 'stacked',
+          width: 640,
+          height: 360,
+          renderer
+        };
+
+        const barClicks: ChartEventPayload[] = [];
+        const barCanvasClicks: ChartEventPayload[] = [];
+        bar.on('barItem:click', (ev) => barClicks.push(ev));
+        bar.on('canvas:click', (ev) => barCanvasClicks.push(ev));
+        const bars = readRenderedBars(bar, harness);
+        const firstBar = bars[0];
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          'click',
+          firstBar.x + firstBar.width / 2,
+          firstBar.y + firstBar.height / 2,
+          bar.shadowRoot?.querySelector('.mc-bar-rect')
+        );
+        expect(barClicks).toHaveLength(1);
+        expect(barClicks[0].target).toBe('barItem');
+        expect(barClicks[0].category).toBe('item');
+        expect(barClicks[0].data.key).toBe('Cloud');
+        expect(barClicks[0].data.category).toBe('Q1');
+        expect(barClicks[0].data.value).toBe(SAMPLE_BAR_DATA[0].Cloud);
+        expect(barClicks[0].data.stackTotal).toBe(
+          Number(SAMPLE_BAR_DATA[0].Cloud) + Number(SAMPLE_BAR_DATA[0].Edge)
+        );
+        expect(barClicks[0].data.datum).toEqual(SAMPLE_BAR_DATA[0]);
+
+        // Empty canvas click returns canvas event with no data
+        dispatchPlotPointerEvent(
+          bar,
+          renderer,
+          'click',
+          1,
+          1,
+          bar.shadowRoot?.querySelector('.mc-chart-svg')
+        );
+        expect(barCanvasClicks).toHaveLength(1);
+        expect(barCanvasClicks[0].target).toBe('canvas');
+        expect(barCanvasClicks[0].data).toBeUndefined();
+
+        const line = document.createElement('mc-line-chart') as MCLineChart;
+        document.body.appendChild(line);
+        line.config = {
+          data: SAMPLE_LINE_DATA,
+          width: 520,
+          height: 320,
+          renderer
+        };
+
+        const lineHits: ChartEventPayload[] = [];
+        line.on('click', (ev) => lineHits.push(ev));
+        const lineSnap = readRenderedLineChart(line, harness);
+        const firstPoint = lineSnap.points[0];
+        dispatchPlotPointerEvent(
+          line,
+          renderer,
+          'click',
+          firstPoint.px,
+          firstPoint.py,
+          line.shadowRoot?.querySelector('.mc-line-point')
+        );
+        expect(lineHits[0].target).toBe('linePoint');
+        expect(lineHits[0].category).toBe('item');
+        expect(lineHits[0].data.seriesId).toBeDefined();
+        expect(lineHits[0].data.y).toBeDefined();
 
         const sankey = document.createElement('mc-sankey-chart') as MCSankeyChart;
         document.body.appendChild(sankey);

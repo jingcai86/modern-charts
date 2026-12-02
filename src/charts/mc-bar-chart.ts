@@ -1,5 +1,6 @@
 import { MCBaseChart } from '../core/base-chart';
 import { getChartItemMotion } from '../core/chart-item-join';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import {
   createDefaultScaleConfig,
   renderCartesianAxes,
@@ -82,6 +83,20 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
 
   protected override get retainedItemLayer(): string {
     return 'bars';
+  }
+
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(
+    ctx: ChartRenderContext<BarDatum[]>
+  ): number {
+    return (ctx.state.model as BarChartModel | undefined)?.bars.length ?? 0;
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {
@@ -322,7 +337,6 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
         (el) => el.tagName.toLowerCase() === 'mc-chart-layer'
       )
     );
-    const hasExplicitOuterLayer = this.layers.some((l) => l === 'outerLabels');
     return {
       grid: (ctx) =>
         renderCartesianGrid(ctx, {
@@ -345,8 +359,7 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
       },
       labels: (ctx) =>
         renderBarLabelsLayer(ctx.state.model as BarChartModel, ctx, {
-          includeOuterLabels: !hasExplicitLayers,
-          avoidOuterLabelCollision: !hasExplicitLayers || hasExplicitOuterLayer
+          includeOuterLabels: !hasExplicitLayers
         }),
       outerLabels: (ctx) =>
         renderBarOuterLabelsLayer(ctx.state.model as BarChartModel, ctx),

@@ -486,33 +486,48 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
   });
 
   it.each(RENDERER_MODES)(
-    'transitions scatter, heatmap, treemap, and sankey cleanly across ready, empty, and loading states in %s mode',
+    'transitions scatter, heatmap, treemap, sunburst, bar, line, and sankey cleanly across ready, empty, and loading states in %s mode',
     async (renderer) => {
       await registerModernCharts({ features: { chartState: true } });
       const harness = installRendererHarness(renderer);
       try {
         for (const entry of [
-          { tag: 'mc-scatter-chart', data: SAMPLE_SCATTER_DATA, emptyData: [] as any },
-          { tag: 'mc-heatmap-chart', data: SAMPLE_HEATMAP_DATA, emptyData: [] as any },
+          { tag: 'mc-scatter-chart', data: SAMPLE_SCATTER_DATA, emptyData: [], extra: {} },
+          { tag: 'mc-heatmap-chart', data: SAMPLE_HEATMAP_DATA, emptyData: [], extra: {} },
           {
             tag: 'mc-treemap-chart',
             data: SAMPLE_SUNBURST_DATA,
-            emptyData: { name: 'Root', children: [] } as any
+            emptyData: { name: 'Root', children: [] },
+            extra: {}
           },
+          {
+            tag: 'mc-sunburst-chart',
+            data: SAMPLE_SUNBURST_DATA,
+            emptyData: { name: 'Root', children: [] },
+            extra: {}
+          },
+          {
+            tag: 'mc-bar-chart',
+            data: SAMPLE_BAR_DATA,
+            emptyData: [],
+            extra: { indexBy: 'quarter', keys: ['Cloud', 'Edge'] }
+          },
+          { tag: 'mc-line-chart', data: SAMPLE_LINE_DATA, emptyData: [], extra: {} },
           {
             tag: 'mc-sankey-chart',
             data: SAMPLE_SANKEY_DATA,
-            emptyData: { nodes: [], links: [] } as any
+            emptyData: { nodes: [], links: [] },
+            extra: {}
           }
         ]) {
           const chart = document.createElement(entry.tag) as any;
           document.body.appendChild(chart);
-          chart.config = { width: 480, height: 300, renderer, data: entry.data };
+          chart.config = { width: 480, height: 300, renderer, ...entry.extra, data: entry.data };
           expect(chart.chartState).toBe('ready');
           expect(chart.activeRenderer).toBe(renderer);
 
           // Empty state hides WebGL canvas and shows empty overlay
-          chart.config = { width: 480, height: 300, renderer, data: entry.emptyData };
+          chart.config = { width: 480, height: 300, renderer, ...entry.extra, data: entry.emptyData };
           expect(chart.chartState).toBe('empty');
           if (renderer === 'webgl') {
             const canvas = chart.shadowRoot?.querySelector('.mc-chart-webgl') as HTMLCanvasElement | null;
@@ -520,11 +535,11 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
           }
 
           // Loading state keeps overlay active
-          chart.config = { width: 480, height: 300, renderer, loading: true, data: entry.data };
+          chart.config = { width: 480, height: 300, renderer, ...entry.extra, loading: true, data: entry.data };
           expect(chart.chartState).toBe('loading');
 
           // Recovery restores ready state and re-activates requested renderer
-          chart.config = { width: 480, height: 300, renderer, loading: false, data: entry.data };
+          chart.config = { width: 480, height: 300, renderer, ...entry.extra, loading: false, data: entry.data };
           expect(chart.chartState).toBe('ready');
           expect(chart.activeRenderer).toBe(renderer);
           if (renderer === 'webgl') {

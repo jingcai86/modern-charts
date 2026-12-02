@@ -1,6 +1,5 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
 import { recordLayerItem } from '../../core/chart-layers';
-import { physicalTextAnchor } from '../../core/i18n';
 import { renderLegendLayer } from '../../core/scale-manager';
 import type {
   BarDatum,
@@ -9,6 +8,8 @@ import type {
 } from '../../core/types';
 import type { BarChartModel, ComputedBarItemModel } from '../../models/bar.model';
 import { renderBarItem } from '../items/bar.item';
+
+const MAX_WEBGL_SVG_LABELS = 500;
 
 type BarGeometry = Pick<ComputedBarItemModel, 'x' | 'y' | 'width' | 'height'>;
 
@@ -177,6 +178,17 @@ export function renderBarsLayer(
   model: BarChartModel,
   ctx: ChartRenderContext<BarDatum[]>
 ): void {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return;
+  }
+  if (ctx.renderer === 'webgl' && ctx.webgl?.renderBarLayer(model, ctx)) {
+    return;
+  }
+
+  ctx.layerGroup.querySelector('.mc-bar-webgl-hit')?.remove();
+  ctx.layerGroup.querySelector('.mc-bar-webgl-highlight')?.remove();
+
   const isHorizontal = model.layout === 'horizontal';
   const span = isHorizontal ? ctx.innerHeight : ctx.innerWidth;
   const previousBands = new Map<string, BandExtent>();
@@ -250,6 +262,12 @@ export function renderBarOuterLabelsLayer(
 ): void {
   const cfg = model.outerLabels;
   if (!cfg.enabled) return;
+  if (
+    (ctx.renderer === 'webgl' || ctx.state.__webglPending) &&
+    model.outerLabelItems.length > MAX_WEBGL_SVG_LABELS
+  ) {
+    return;
+  }
 
   const fontSize = cfg.fontSize ?? Math.max(11, ctx.theme.fontSize);
   const fontWeight = cfg.fontWeight ?? 700;
@@ -406,67 +424,51 @@ export function renderBarOuterLabelsLayer(
 export function renderBarLabelsLayer(
   model: BarChartModel,
   ctx: ChartRenderContext<BarDatum[]>,
-  options: { includeOuterLabels?: boolean; avoidOuterLabelCollision?: boolean } = {}
+  options: {
+    includeOuterLabels?: boolean;
+    /** @deprecated Inner labels now fit inside each bar. */
+    avoidOuterLabelCollision?: boolean;
+  } = {}
 ): void {
   const includeOuter = options.includeOuterLabels ?? true;
-  const avoidOuterCollision = options.avoidOuterLabelCollision ?? includeOuter;
+  const skipDenseInnerLabels =
+    (ctx.renderer === 'webgl' || ctx.state.__webglPending) &&
+    model.bars.length > MAX_WEBGL_SVG_LABELS;
 
-  if (model.enableLabels) {
+  if (model.enableLabels && !skipDenseInnerLabels) {
+    const defaultFontSize = Math.max(10, ctx.theme.fontSize - 1);
     model.bars.forEach((b, idx) => {
+      const maxWidth = b.width - 2;
+      const maxHeight = b.height - 2;
+      if (maxWidth <= 0 || maxHeight <= 0) return;
+
       const text = ctx.i18n.formatNumber(b.value, { useGrouping: false });
-      const measured = ctx.measureText(text, {
-        fontSize: Math.max(10, ctx.theme.fontSize - 1),
+      const style = {
+        fontSize: defaultFontSize,
+        fontWeight: 600,
         icon: b.threshold.style.icon
-      });
+      };
+      const measured = ctx.measureText(text, style);
+      if (measured.boxWidth > maxWidth || measured.boxHeight > maxHeight) {
+        const scale = Math.min(maxWidth / measured.boxWidth, maxHeight / measured.boxHeight);
+        style.fontSize = Math.floor(defaultFontSize * scale);
+        if (style.fontSize < 8) return;
 
-      const fitsInside =
-        b.height >= measured.boxHeight + 6 && b.width >= measured.boxWidth + 6;
-
-      // When outer labels are simultaneously visible, keep inner labels strictly
-      // inside fitting bars so tiny bars do not collide with the outer label above/below.
-      if (avoidOuterCollision && model.outerLabels.enabled && !fitsInside) {
-        return;
-      }
-
-      let labelX = b.x + b.width / 2;
-      let labelY = b.y + b.height / 2;
-      let anchor: 'start' | 'middle' | 'end' = 'middle';
-      let maxWidth = Math.max(36, b.width + 12);
-
-      if (!fitsInside) {
-        if (b.isHorizontal) {
-          labelY = b.y + b.height / 2;
-          if (b.value < 0) {
-            labelX = b.x - 6;
-            anchor = 'end';
-            maxWidth = Math.max(36, labelX + ctx.margin.left - 6);
-          } else {
-            labelX = b.x + b.width + 6;
-            anchor = 'start';
-            maxWidth = Math.max(36, ctx.innerWidth - labelX + ctx.margin.right - 6);
-          }
-        } else if (b.value < 0) {
-          labelY = b.y + b.height + 10;
-        } else {
-          labelY = Math.max(10, b.y - 10);
-        }
+        const fitted = ctx.measureText(text, style);
+        if (fitted.boxWidth > maxWidth || fitted.boxHeight > maxHeight) return;
       }
 
       const rendered = ctx.renderLabel(ctx.layerGroup, {
+        ...style,
         id: `bar-label-${idx}`,
         text,
-        x: labelX,
-        y: labelY,
+        x: b.x + b.width / 2,
+        y: b.y + b.height / 2,
         type: 'data',
-        anchor: physicalTextAnchor(anchor, ctx.i18n.direction),
+        anchor: 'middle',
         baseline: 'middle',
         maxWidth,
-        fontSize: Math.max(10, ctx.theme.fontSize - 1),
-        fontWeight: 600,
-        color:
-          b.threshold.style.labelColor ??
-          (fitsInside ? '#ffffff' : ctx.theme.textColor),
-        icon: b.threshold.style.icon,
+        color: b.threshold.style.labelColor ?? '#ffffff',
         datum: {
           id: b.key,
           category: b.indexValue,
