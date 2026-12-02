@@ -8,7 +8,7 @@ export interface GuideTabSpec {
 }
 
 interface GuideTabsOptions {
-  name: 'Layers' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL';
+  name: 'Layers' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL' | 'Bootstrapping';
   id?: string;
   tabs: readonly GuideTabSpec[];
   legacyIds: Record<string, string>;
@@ -24,7 +24,7 @@ function readStoredTab(storageKey: string, tabs: readonly GuideTabSpec[], legacy
   } catch {
     // Use the default tab when storage is unavailable.
   }
-  return 'overview';
+  return tabs[0]?.id ?? 'overview';
 }
 
 function resizeChartsIn(container: ParentNode): void {
