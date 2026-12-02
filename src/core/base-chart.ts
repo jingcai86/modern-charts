@@ -272,7 +272,7 @@ export abstract class MCBaseChart<
   }
 
   get webglThreshold(): number {
-    const raw = this._config.webglThreshold ?? Number(this.getAttribute('webgl-threshold') ?? NaN);
+    const raw = this._config.webglThreshold ?? Number(this.getAttribute('webgl-threshold') ?? Number.NaN);
     return Number.isFinite(raw) && raw >= 0 ? raw : 2000;
   }
   set webglThreshold(val: number) {
