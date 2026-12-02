@@ -28,7 +28,8 @@ import {
   dispatchPlotPointerEvent,
   installRendererHarness,
   readRenderedHeatmapCells,
-  readRenderedScatterNodes
+  readRenderedScatterNodes,
+  readRenderedTreemapTiles
 } from './helpers/renderer-harness';
 
 beforeAll(async () => {
@@ -402,7 +403,7 @@ describe('Unified chart events', () => {
   });
 
   it.each(RENDERER_MODES)(
-    'emits matching unified item and empty-canvas events on scatter and heatmap in %s mode',
+    'emits matching unified item and empty-canvas events on scatter, heatmap, and treemap in %s mode',
     (renderer) => {
       const harness = installRendererHarness(renderer);
       try {
@@ -457,6 +458,58 @@ describe('Unified chart events', () => {
         expect(heatHits[0].category).toBe('item');
         expect(heatHits[0].data.rowId).toBe(firstCell.rowId);
         expect(heatHits[0].data.colId).toBe(firstCell.colId);
+
+        const treemap = document.createElement('mc-treemap-chart') as MCTreemapChart;
+        document.body.appendChild(treemap);
+        treemap.config = {
+          data: SAMPLE_SUNBURST_DATA,
+          width: 520,
+          height: 320,
+          interactiveDrilldown: false,
+          renderer
+        };
+
+        const treemapClicks: ChartEventPayload[] = [];
+        const treemapHover: string[] = [];
+        treemap.on('treemapTile:click', (ev) => treemapClicks.push(ev));
+        treemap.on('treemapTile:mouseenter', (ev) => treemapHover.push(`enter:${ev.data.name}`));
+        treemap.on('treemapTile:mouseleave', (ev) => treemapHover.push(`leave:${ev.data.name}`));
+        const tiles = readRenderedTreemapTiles(treemap, harness);
+        const firstTile = tiles[0];
+        const tileEl = treemap.shadowRoot?.querySelector('.mc-treemap-tile');
+        dispatchPlotPointerEvent(
+          treemap,
+          renderer,
+          renderer === 'svg' ? 'mouseenter' : 'mousemove',
+          firstTile.x + firstTile.width / 2,
+          firstTile.y + firstTile.height / 2,
+          tileEl
+        );
+        dispatchPlotPointerEvent(
+          treemap,
+          renderer,
+          'click',
+          firstTile.x + firstTile.width / 2,
+          firstTile.y + firstTile.height / 2,
+          tileEl
+        );
+        dispatchPlotPointerEvent(
+          treemap,
+          renderer,
+          'mouseleave',
+          firstTile.x + firstTile.width / 2,
+          firstTile.y + firstTile.height / 2,
+          tileEl
+        );
+        expect(treemapClicks).toHaveLength(1);
+        expect(treemapClicks[0].target).toBe('treemapTile');
+        expect(treemapClicks[0].category).toBe('item');
+        expect(treemapClicks[0].data.name).toBe(firstTile.name);
+        expect(treemapClicks[0].data.category).toBe(firstTile.category);
+        expect(treemapHover).toEqual([
+          `enter:${firstTile.name}`,
+          `leave:${firstTile.name}`
+        ]);
       } finally {
         harness.restore();
       }

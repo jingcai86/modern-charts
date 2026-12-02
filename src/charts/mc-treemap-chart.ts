@@ -1,4 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import type {
   ChartMargin,
   ChartRenderContext,
@@ -51,6 +52,20 @@ export class MCTreemapChart extends MCBaseChart<
 
   protected override get retainedItemLayer(): string {
     return 'tiles';
+  }
+
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(
+    ctx: ChartRenderContext<HierarchyNode>
+  ): number {
+    return (ctx.state.model as TreemapChartModel | undefined)?.leaves.length ?? 0;
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
   }
 
   protected getDefaultMargin(): ChartMargin {

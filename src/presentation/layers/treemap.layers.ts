@@ -13,7 +13,103 @@ import {
 } from './rectangular-item-motion';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MAX_WEBGL_SVG_LABELS = 500;
 const tileLayers = new WeakMap<SVGGElement, { focus: string; leaves: SVGGElement }>();
+
+function renderTreemapBreadcrumb(
+  model: TreemapChartModel,
+  ctx: ChartRenderContext<HierarchyNode>,
+  onDrillUp?: () => void
+): void {
+  if (!model.isDrilledDown || model.breadcrumbHeight <= 0) return;
+
+  const bcG = document.createElementNS(SVG_NS, 'g');
+  bcG.setAttribute('class', 'mc-treemap-breadcrumb');
+  bcG.setAttribute('pointer-events', 'auto');
+  bcG.style.pointerEvents = 'auto';
+  const bcRect = document.createElementNS(SVG_NS, 'rect');
+  bcRect.setAttribute('x', '2');
+  bcRect.setAttribute('y', '0');
+  bcRect.setAttribute('width', String(Math.max(40, ctx.innerWidth - 4)));
+  bcRect.setAttribute('height', String(model.breadcrumbHeight - 4));
+  bcRect.setAttribute('rx', '6');
+  bcRect.setAttribute(
+    'fill',
+    ctx.theme.mode === 'dark' ? '#1e293b' : '#f1f5f9'
+  );
+  bcRect.setAttribute('stroke', ctx.theme.axisColor);
+  bcRect.setAttribute('stroke-width', '1');
+  if (ctx.isInteractive !== false && onDrillUp) {
+    bcG.style.cursor = 'pointer';
+    bcG.addEventListener('click', onDrillUp);
+  }
+  bcG.appendChild(bcRect);
+
+  ctx.renderLabel(bcG, {
+    id: 'treemap-breadcrumb-label',
+    text: `↩ ${model.breadcrumbText}`,
+    x: 12,
+    y: (model.breadcrumbHeight - 4) / 2,
+    type: 'title',
+    anchor: physicalTextAnchor('start', ctx.i18n.direction),
+    baseline: 'middle',
+    maxWidth: Math.max(80, ctx.innerWidth - 28),
+    fontSize: Math.max(11, ctx.theme.fontSize - 1),
+    fontWeight: 700,
+    color: ctx.theme.textColor,
+    datum: { name: model.activeRootName }
+  });
+
+  ctx.layerGroup.appendChild(bcG);
+}
+
+function renderTreemapParents(
+  model: TreemapChartModel,
+  ctx: ChartRenderContext<HierarchyNode>,
+  onDrilldown?: (pathNames: string[]) => void,
+  webglMode = false,
+  insertBeforeNode: Element | null = null
+): void {
+  model.parents.forEach((parent) => {
+    if (parent.width <= 2 || parent.height <= 2) return;
+    const rect = document.createElementNS(SVG_NS, 'rect');
+    rect.setAttribute('class', 'mc-treemap-parent');
+    rect.setAttribute('data-parent-name', parent.name);
+    rect.setAttribute('x', String(parent.x0));
+    rect.setAttribute('y', String(parent.y0));
+    rect.setAttribute('width', String(parent.width));
+    rect.setAttribute('height', String(parent.height));
+    rect.setAttribute('rx', String(parent.rx));
+    if (webglMode) {
+      rect.setAttribute('fill', 'none');
+      rect.setAttribute('pointer-events', 'none');
+    } else {
+      rect.setAttribute('fill', parent.color);
+      rect.setAttribute('fill-opacity', '0.14');
+    }
+    rect.setAttribute('stroke', parent.color);
+    rect.setAttribute('stroke-opacity', '0.45');
+    rect.setAttribute('stroke-width', '1.25');
+    if (
+      ctx.isInteractive !== false &&
+      model.interactiveDrilldown &&
+      onDrilldown
+    ) {
+      if (!webglMode) rect.style.cursor = 'pointer';
+      rect.addEventListener('click', () => {
+        if (ctx.isSelectionEnabled) return;
+        ctx.hideTooltip();
+        onDrilldown(parent.pathNames);
+      });
+    }
+    if (insertBeforeNode && insertBeforeNode.parentNode === ctx.layerGroup) {
+      ctx.layerGroup.insertBefore(rect, insertBeforeNode);
+    } else {
+      ctx.layerGroup.appendChild(rect);
+    }
+    recordLayerItem(ctx, { kind: 'parent' as const, ...parent }, rect, ctx.layerGroup);
+  });
+}
 
 export function renderTreemapTilesLayer(
   model: TreemapChartModel,
@@ -21,6 +117,24 @@ export function renderTreemapTilesLayer(
   onDrilldown?: (pathNames: string[]) => void,
   onDrillUp?: () => void
 ): void {
+  if (ctx.state.__webglPending) {
+    tileLayers.delete(ctx.layerGroup);
+    ctx.layerGroup.replaceChildren();
+    renderTreemapBreadcrumb(model, ctx, onDrillUp);
+    return;
+  }
+
+  if (
+    ctx.renderer === 'webgl' &&
+    ctx.webgl?.renderTreemapLayer(model, ctx, { onDrilldown })
+  ) {
+    tileLayers.delete(ctx.layerGroup);
+    const highlight = ctx.layerGroup.querySelector('.mc-treemap-webgl-highlight');
+    renderTreemapParents(model, ctx, onDrilldown, true, highlight);
+    renderTreemapBreadcrumb(model, ctx, onDrillUp);
+    return;
+  }
+
   // Drilldown changes the displayed subtree and breadcrumb immediately. Data edits within
   // that subtree keep their keyed leaf geometry, including values updated during motion.
   const focus = JSON.stringify([ctx.data?.name, ...model.focusPath]);
@@ -32,76 +146,10 @@ export function renderTreemapTilesLayer(
   ctx.layerGroup.replaceChildren();
 
   // 1. Breadcrumb bar when drilled down
-  if (model.isDrilledDown && model.breadcrumbHeight > 0) {
-    const bcG = document.createElementNS(SVG_NS, 'g');
-    bcG.setAttribute('class', 'mc-treemap-breadcrumb');
-    const bcRect = document.createElementNS(SVG_NS, 'rect');
-    bcRect.setAttribute('x', '2');
-    bcRect.setAttribute('y', '0');
-    bcRect.setAttribute('width', String(Math.max(40, ctx.innerWidth - 4)));
-    bcRect.setAttribute('height', String(model.breadcrumbHeight - 4));
-    bcRect.setAttribute('rx', '6');
-    bcRect.setAttribute(
-      'fill',
-      ctx.theme.mode === 'dark' ? '#1e293b' : '#f1f5f9'
-    );
-    bcRect.setAttribute('stroke', ctx.theme.axisColor);
-    bcRect.setAttribute('stroke-width', '1');
-    if (ctx.isInteractive !== false && onDrillUp) {
-      bcG.style.cursor = 'pointer';
-      bcG.addEventListener('click', onDrillUp);
-    }
-    bcG.appendChild(bcRect);
-
-    ctx.renderLabel(bcG, {
-      id: 'treemap-breadcrumb-label',
-      text: `↩ ${model.breadcrumbText}`,
-      x: 12,
-      y: (model.breadcrumbHeight - 4) / 2,
-      type: 'title',
-      anchor: physicalTextAnchor('start', ctx.i18n.direction),
-      baseline: 'middle',
-      maxWidth: Math.max(80, ctx.innerWidth - 28),
-      fontSize: Math.max(11, ctx.theme.fontSize - 1),
-      fontWeight: 700,
-      color: ctx.theme.textColor,
-      datum: { name: model.activeRootName }
-    });
-
-    ctx.layerGroup.appendChild(bcG);
-  }
+  renderTreemapBreadcrumb(model, ctx, onDrillUp);
 
   // 2. Parent group container boxes (when leavesOnly is false)
-  model.parents.forEach((parent) => {
-    if (parent.width <= 2 || parent.height <= 2) return;
-    const rect = document.createElementNS(SVG_NS, 'rect');
-    rect.setAttribute('class', 'mc-treemap-parent');
-    rect.setAttribute('data-parent-name', parent.name);
-    rect.setAttribute('x', String(parent.x0));
-    rect.setAttribute('y', String(parent.y0));
-    rect.setAttribute('width', String(parent.width));
-    rect.setAttribute('height', String(parent.height));
-    rect.setAttribute('rx', String(parent.rx));
-    rect.setAttribute('fill', parent.color);
-    rect.setAttribute('fill-opacity', '0.14');
-    rect.setAttribute('stroke', parent.color);
-    rect.setAttribute('stroke-opacity', '0.45');
-    rect.setAttribute('stroke-width', '1.25');
-    if (
-      ctx.isInteractive !== false &&
-      model.interactiveDrilldown &&
-      onDrilldown
-    ) {
-      rect.style.cursor = 'pointer';
-      rect.addEventListener('click', () => {
-        if (ctx.isSelectionEnabled) return;
-        ctx.hideTooltip();
-        onDrilldown(parent.pathNames);
-      });
-    }
-    ctx.layerGroup.appendChild(rect);
-    recordLayerItem(ctx, { kind: 'parent' as const, ...parent }, rect, ctx.layerGroup);
-  });
+  renderTreemapParents(model, ctx, onDrilldown, false);
 
   // 3. Leaf tiles
   ctx.layerGroup.appendChild(leaves);
@@ -132,7 +180,8 @@ export function renderTreemapLabelsLayer(
   model: TreemapChartModel,
   ctx: ChartRenderContext<HierarchyNode>
 ): void {
-  if (!model.enableLabels) return;
+  if (!model.enableLabels || ctx.state.__webglPending) return;
+  ctx.layerGroup.setAttribute('pointer-events', 'none');
 
   // 1. Parent header labels
   if (!model.leavesOnly && model.parents.length > 0) {
@@ -162,11 +211,15 @@ export function renderTreemapLabelsLayer(
   }
 
   // 2. Leaf tile labels (supports orientLabel -90° vertical rotation for narrow tiles)
-  model.leaves.forEach((leaf, idx) => {
+  const isWebGL = ctx.renderer === 'webgl';
+  let renderedLeafLabels = 0;
+  for (let idx = 0; idx < model.leaves.length; idx++) {
+    if (isWebGL && renderedLeafLabels >= MAX_WEBGL_SVG_LABELS) break;
+    const leaf = model.leaves[idx];
     const isVertical = (leaf.labelRotation ?? 0) !== 0;
     const majorSpan = isVertical ? leaf.height : leaf.width;
     const minorSpan = isVertical ? leaf.width : leaf.height;
-    if (majorSpan < 34 || minorSpan < 18) return;
+    if (majorSpan < 34 || minorSpan < 18) continue;
 
     const text =
       minorSpan >= 42 ? `${leaf.name} (${leaf.value})` : leaf.name;
@@ -191,9 +244,10 @@ export function renderTreemapLabelsLayer(
         value: leaf.value
       }
     });
+    if (label) renderedLeafLabels++;
     bindRectangularItemLabel(leaf, label);
     recordLayerItem(ctx, { kind: 'leaf' as const, ...leaf }, label, ctx.layerGroup);
-  });
+  }
 }
 
 export function renderTreemapLegendsLayer(

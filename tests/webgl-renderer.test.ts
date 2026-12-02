@@ -6,10 +6,16 @@ import {
 } from '../src/core/features';
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerHeatmapChart } from '../src/entries/heatmap';
+import { registerTreemapChart } from '../src/entries/treemap';
 import { registerWebGLRenderer } from '../src/entries/webgl';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
-import type { HeatmapRow, ScatterSeries } from '../src/core/types';
+import type { MCTreemapChart } from '../src/charts/mc-treemap-chart';
+import type {
+  HeatmapRow,
+  HierarchyNode,
+  ScatterSeries
+} from '../src/core/types';
 import { createMockWebGL2Capture } from './helpers/renderer-harness';
 
 const createMockWebGL2Context = createMockWebGL2Capture;
@@ -55,7 +61,28 @@ const SAMPLE_HEATMAP: HeatmapRow[] = [
   }
 ];
 
-describe('WebGL2 Instanced Renderer (Scatter & Heatmap)', () => {
+const SAMPLE_TREEMAP: HierarchyNode = {
+  name: 'Platform',
+  children: [
+    {
+      name: 'Core',
+      children: [
+        { name: 'Scales', value: 45 },
+        { name: 'Labels', value: 65 },
+        { name: 'Events', value: 30 }
+      ]
+    },
+    {
+      name: 'Charts',
+      children: [
+        { name: 'Bar', value: 50 },
+        { name: 'Line', value: 40 }
+      ]
+    }
+  ]
+};
+
+describe('WebGL2 Instanced Renderer (Scatter, Heatmap & Treemap)', () => {
   let getContextSpy: ReturnType<typeof vi.spyOn> | null = null;
 
   beforeEach(async () => {
@@ -63,6 +90,7 @@ describe('WebGL2 Instanced Renderer (Scatter & Heatmap)', () => {
     registerWebGLRenderer();
     await registerScatterChart({ features: { webgl: true, zoom: true } });
     await registerHeatmapChart({ features: { webgl: true, zoom: true } });
+    await registerTreemapChart({ features: { webgl: true, zoom: true } });
   });
 
   afterEach(() => {
@@ -424,6 +452,275 @@ describe('WebGL2 Instanced Renderer (Scatter & Heatmap)', () => {
     // Disconnecting deletes GPU buffers, VAOs, and shader programs
     scatter.remove();
     expect(mock.deletedBuffers).toBeGreaterThanOrEqual(5);
+    expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
+    expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
+  });
+
+  it('gracefully falls back to SVG on treemap when WebGL2 context is unavailable', () => {
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+
+    const treemap = document.createElement('mc-treemap-chart') as MCTreemapChart;
+    document.body.appendChild(treemap);
+    treemap.config = {
+      width: 560,
+      height: 360,
+      renderer: 'webgl',
+      data: SAMPLE_TREEMAP
+    };
+
+    expect(treemap.activeRenderer).toBe('svg');
+    expect(treemap.shadowRoot!.querySelector('.mc-chart-webgl')).toBeNull();
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(5);
+  });
+
+  it('renders treemap tiles via WebGL2 instancing with hover/click hit-testing, drilldown, breadcrumb drill-up, and SVG fallback switch', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const treemap = document.createElement('mc-treemap-chart') as MCTreemapChart;
+    document.body.appendChild(treemap);
+
+    const clickedTiles: any[] = [];
+    treemap.on('treemapTile:click', (ev) => clickedTiles.push(ev.data));
+
+    treemap.config = {
+      width: 600,
+      height: 380,
+      renderer: 'webgl',
+      borderRadius: 5,
+      nodeOpacity: 0.9,
+      interactiveDrilldown: true,
+      data: SAMPLE_TREEMAP
+    };
+
+    expect(treemap.activeRenderer).toBe('webgl');
+    const svg = treemap.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    const canvas = treemap.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    expect(svg.getAttribute('data-renderer')).toBe('webgl');
+    expect(canvas.hidden).toBe(false);
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(0);
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-parent').length).toBe(2);
+    expect(treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')).not.toBeNull();
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-layer--labels .mc-label').length).toBeGreaterThan(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5);
+
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 600,
+      height: 380,
+      right: 600,
+      bottom: 380,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+
+    const leaves = (treemap as any)._chartState.leaves as Array<{
+      name: string;
+      category: string;
+      value: number;
+      x0: number;
+      y0: number;
+      width: number;
+      height: number;
+    }>;
+    const margin = (treemap as any)._lastMargin;
+    const target = leaves.find((l) => l.name === 'Labels')!;
+    const hitRect = treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')!;
+    const highlight = treemap.shadowRoot!.querySelector('.mc-treemap-webgl-highlight')!;
+
+    const cx = margin.left + target.x0 + target.width / 2;
+    const cy = margin.top + target.y0 + target.height / 2;
+
+    // Hover shows highlight + tooltip
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: cx, clientY: cy })
+    );
+    expect(highlight.getAttribute('display')).toBeNull();
+    const tooltip = treemap.shadowRoot!.querySelector<HTMLElement>('.mc-tooltip')!;
+    expect(tooltip.hidden).toBe(false);
+
+    // Click emits treemapTile:click and triggers drilldown into Core (3 leaves)
+    hitRect.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientX: cx, clientY: cy })
+    );
+    expect(clickedTiles).toHaveLength(1);
+    expect(clickedTiles[0].name).toBe('Labels');
+    expect(clickedTiles[0].category).toBe('Core');
+    expect(clickedTiles[0].value).toBe(65);
+
+    // Breadcrumb appears in SVG and WebGL draws 3 drilled-down leaves
+    const breadcrumb = treemap.shadowRoot!.querySelector<SVGGElement>('.mc-treemap-breadcrumb')!;
+    expect(breadcrumb).not.toBeNull();
+    expect(breadcrumb.textContent).toContain('Platform › Core');
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(3);
+
+    // Clicking SVG breadcrumb drills back up to all 5 leaves
+    breadcrumb.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(treemap.shadowRoot!.querySelector('.mc-treemap-breadcrumb')).toBeNull();
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5);
+
+    // Clicking a parent header area also triggers drilldown
+    const parents = (treemap as any)._chartState.parents as Array<{
+      name: string;
+      x0: number;
+      y0: number;
+      width: number;
+      headerHeight: number;
+    }>;
+    const chartsParent = parents.find((p) => p.name === 'Charts')!;
+    const freshHitRect = treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')!;
+    freshHitRect.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: margin.left + chartsParent.x0 + chartsParent.width / 2,
+        clientY: margin.top + chartsParent.y0 + Math.min(8, chartsParent.headerHeight / 2)
+      })
+    );
+    expect(treemap.shadowRoot!.querySelector('.mc-treemap-breadcrumb')?.textContent).toContain(
+      'Platform › Charts'
+    );
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(2);
+
+    // Runtime switch back to SVG cleanly restores SVG tiles and hides WebGL canvas
+    treemap.resetDrilldown();
+    treemap.renderer = 'svg';
+    expect(treemap.activeRenderer).toBe('svg');
+    expect(canvas.hidden).toBe(true);
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(5);
+    expect(treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')).toBeNull();
+  });
+
+  it('auto-switches treemap between SVG and WebGL based on webglThreshold and redraws on zoom without VBO re-upload', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const treemap = document.createElement('mc-treemap-chart') as MCTreemapChart;
+    document.body.appendChild(treemap);
+
+    treemap.config = {
+      width: 560,
+      height: 360,
+      renderer: 'auto',
+      webglThreshold: 10,
+      view: { enabled: true, zoomable: true, pannable: true },
+      data: SAMPLE_TREEMAP
+    };
+    expect(treemap.activeRenderer).toBe('svg');
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(5);
+
+    treemap.webglThreshold = 4;
+    expect(treemap.activeRenderer).toBe('webgl');
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(0);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5);
+
+    const uploadsBeforeZoom = mock.bufferUploads.length;
+    const drawsBeforeZoom = mock.drawCalls.length;
+
+    treemap.zoomIn(2);
+
+    expect(mock.drawCalls.length).toBeGreaterThan(drawsBeforeZoom);
+    expect(mock.bufferUploads.length).toBe(uploadsBeforeZoom);
+    expect(mock.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
+  });
+
+  it('handles a 5,000-leaf hierarchy stress test cleanly in WebGL2 mode with spatial hit-testing and resource cleanup', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+
+    const largeHierarchy: HierarchyNode = {
+      name: 'Enterprise',
+      children: Array.from({ length: 50 }, (_, g) => ({
+        name: `Group-${g}`,
+        children: Array.from({ length: 100 }, (_, i) => ({
+          name: `Leaf-${g}-${i}`,
+          value: 10 + ((g * 17 + i * 31) % 90)
+        }))
+      }))
+    };
+
+    const treemap = document.createElement('mc-treemap-chart') as MCTreemapChart;
+    document.body.appendChild(treemap);
+    treemap.config = {
+      width: 1200,
+      height: 700,
+      renderer: 'auto',
+      tilePadding: 0,
+      leavesOnly: true,
+      interactiveDrilldown: false,
+      data: largeHierarchy
+    };
+
+    expect(treemap.activeRenderer).toBe('webgl');
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(0);
+    expect(treemap.shadowRoot!.querySelectorAll('.mc-layer--labels .mc-label').length).toBeLessThanOrEqual(500);
+    const renderedLeaves = (treemap as any)._chartState.renderedLeaves as Array<{
+      name: string;
+      x0: number;
+      y0: number;
+      width: number;
+      height: number;
+    }>;
+    expect(renderedLeaves.length).toBe(5_000);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5_000);
+
+    // Verify 2D spatial grid hit-testing picks a specific leaf accurately
+    const svg = treemap.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 1200,
+      height: 700,
+      right: 1200,
+      bottom: 700,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    });
+    const clicked: any[] = [];
+    treemap.on('treemapTile:click', (ev) => clicked.push(ev.data));
+    const sample = renderedLeaves[1234];
+    const margin = (treemap as any)._lastMargin;
+    const hitRect = treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')!;
+    hitRect.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: margin.left + sample.x0 + sample.width / 2,
+        clientY: margin.top + sample.y0 + sample.height / 2
+      })
+    );
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0].name).toBe(sample.name);
+
+    // Context loss falls back to SVG and restoration re-activates WebGL
+    const canvas = treemap.shadowRoot!.querySelector<HTMLCanvasElement>('.mc-chart-webgl')!;
+    mock.lost = true;
+    canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+    treemap.render();
+    expect(treemap.activeRenderer).toBe('svg');
+
+    mock.lost = false;
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(treemap.activeRenderer).toBe('webgl');
+
+    // Disconnecting cleans up GPU resources
+    treemap.remove();
+    expect(mock.deletedBuffers).toBeGreaterThanOrEqual(4);
     expect(mock.deletedVaos).toBeGreaterThanOrEqual(1);
     expect(mock.deletedPrograms).toBeGreaterThanOrEqual(1);
   });
