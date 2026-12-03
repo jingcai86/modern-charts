@@ -251,13 +251,13 @@ export function renderImageExportGuide(
         <div class="guide-chart-stage" id="ie-chart-stage"></div>
       </div>
       <div class="guide-body-stack">
-        <div class="bs-metric-card" style="height: 100%; justify-content: space-between;">
+        <div class="bs-metric-card" style="height: 100%; gap: 8px;">
           <div>
             <span class="bs-metric-label">Exported Image Preview</span>
-            <p class="bs-metric-sub" id="ie-meta" style="margin: 4px 0 8px;">Click “Preview Export” to generate a live snapshot.</p>
+            <p class="bs-metric-sub" id="ie-meta" style="margin: 4px 0 8px;" role="status" hidden></p>
           </div>
-          <div id="ie-preview-frame" style="display:flex;align-items:center;justify-content:center;min-height:240px;border-radius:10px;border:1px dashed var(--border-subtle);background:repeating-conic-gradient(rgba(148,163,184,0.12) 0% 25%, transparent 0% 50%) 50% / 16px 16px;padding:8px;overflow:hidden;">
-            <img id="ie-preview-img" alt="Exported chart preview" hidden style="max-width:100%;max-height:290px;height:auto;border-radius:6px;display:block;" />
+          <div id="ie-preview-frame" style="display:flex;flex:1;align-items:center;justify-content:center;min-height:240px;border-radius:10px;border:1px dashed var(--border-subtle);background:repeating-conic-gradient(rgba(148,163,184,0.12) 0% 25%, transparent 0% 50%) 50% / 16px 16px;padding:8px;overflow:hidden;">
+            <img id="ie-preview-img" alt="Exported chart preview" hidden style="max-width:100%;max-height:290px;height:auto;border-radius:6px;" />
             <span id="ie-preview-placeholder" class="guide-prose">No snapshot generated yet.</span>
           </div>
         </div>
@@ -369,6 +369,8 @@ export function renderImageExportGuide(
 
   const runExport = async (download: boolean) => {
     if (!activeChart) return;
+    placeholder.hidden = true;
+    metaEl.hidden = false;
     metaEl.textContent = 'Exporting image…';
     try {
       await configureChartFeatures({ features: { imageExport: true } });
@@ -401,7 +403,6 @@ export function renderImageExportGuide(
       if (payload.dataUrl) {
         previewImg.src = payload.dataUrl;
         previewImg.hidden = false;
-        placeholder.hidden = true;
       }
     } catch (error) {
       if (error instanceof Error) {
