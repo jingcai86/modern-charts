@@ -26,6 +26,7 @@ export interface ChartVirtualState {
   __markerAnnotationPadding: number;
   __markerAnnotationTooltip: boolean;
   __labelIconPreset: string;
+  heatmapDatasetMode?: 'normal' | 'large';
 }
 
 // Per-chart active config state so user customizations persist across route changes
@@ -73,6 +74,10 @@ export function getOrInitChartConfig(entry: ChartCatalogEntry): ChartConfig<any>
 
 export function getChartVirtualState(entryId: string): ChartVirtualState {
   return chartVirtualState.get(entryId)!;
+}
+
+export function getStoredChartConfig(entryId: string): ChartConfig<any> | undefined {
+  return chartConfigState.get(entryId);
 }
 
 export function setStoredChartConfig(

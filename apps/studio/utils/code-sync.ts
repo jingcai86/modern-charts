@@ -103,13 +103,16 @@ export function generateWebComponentHtmlSnippet(
   config: ChartConfig<any>,
   fallbackThemeMode: ThemeModePreference,
   bootstrap: string,
-  formatCallback?: FormatCallback
+  formatCallback?: FormatCallback,
+  script?: { beforeConfig: string; afterConfig: string }
 ): string {
   const themeMode = config.themeMode ?? fallbackThemeMode;
   const palette = config.palette ?? 'shadcn';
   const motion =
     typeof config.motionConfig === 'string' ? config.motionConfig : 'default';
   const labelMode = config.labelMode ?? 'svg';
+
+  const indentScript = (code: string) => code.split('\n').map(line => line ? `  ${line}` : '');
 
   const lines: string[] = [
     `<!-- 1. Place the Web Component tag in HTML -->`,
@@ -128,13 +131,15 @@ export function generateWebComponentHtmlSnippet(
     ``,
     `<!-- 2. Or configure everything via a single chart.config object -->`,
     `<script type="module">`,
-    ...bootstrap.split('\n').map(line => line ? `  ${line}` : ''),
+    ...indentScript(bootstrap),
     ``,
     `  const chart = document.getElementById('my-${entry.id}-chart');`,
+    ...(script ? indentScript(script.beforeConfig) : []),
     `  chart.config = ${formatConfigAsJsObject(config, 0, formatCallback)
       .split('\n')
       .map((l, idx) => (idx === 0 ? l : `  ${l}`))
       .join('\n')};`,
+    ...(script ? indentScript(script.afterConfig) : []),
     `</script>`
   ];
   return lines.join('\n');
@@ -241,8 +246,8 @@ export function extractChartConfigBlock(markup: string): string | null {
 export function extractTagAttributes(
   markup: string,
   tagName: string
-): Record<string, string> {
-  const attrs: Record<string, string> = {};
+): Map<string, string> {
+  const attrs = new Map<string, string>();
   // HTML tag names fold ASCII only; Unicode case conversion can change source offsets.
   const lower = markup.replace(/[A-Z]/g, (char) => char.toLowerCase());
   const openToken = `<${tagName.toLowerCase()}`;
@@ -269,7 +274,7 @@ export function extractTagAttributes(
 
     while (i < len && /\s/.test(markup[i])) i++;
     if (markup[i] !== '=') {
-      if (!isUnsafePathKey(name)) attrs[name] = 'true';
+      if (!isUnsafePathKey(name)) attrs.set(name, 'true');
       continue;
     }
     i++;
@@ -290,7 +295,7 @@ export function extractTagAttributes(
     }
 
     if (!isUnsafePathKey(name)) {
-      attrs[name] = val;
+      attrs.set(name, val);
     }
   }
   return attrs;
@@ -321,8 +326,8 @@ export function applyHtmlAttributeToConfig(
   rawVal: string,
   allAttributes: ChartAttributeSpec[]
 ): void {
-  const std = STANDARD_HTML_ATTR_TO_CONFIG[attrName];
-  if (std) {
+  if (Object.hasOwn(STANDARD_HTML_ATTR_TO_CONFIG, attrName)) {
+    const std = STANDARD_HTML_ATTR_TO_CONFIG[attrName];
     const coerced =
       std.type === 'boolean' ? rawVal !== 'false' && rawVal !== '0' : rawVal;
     setByPath(targetConfig, std.path, coerced);

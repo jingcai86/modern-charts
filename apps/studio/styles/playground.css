@@ -717,3 +717,49 @@
   margin: 0;
   white-space: pre-wrap;
 }
+
+.heatmap-dataset-toolbar {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.heatmap-dataset-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background: var(--bg-code);
+}
+
+.heatmap-dataset-switch button {
+  min-block-size: 28px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.heatmap-dataset-switch button:hover {
+  color: var(--text-main);
+}
+
+.heatmap-dataset-switch button[aria-pressed='true'] {
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+  background: var(--bg-card);
+}
+
+.heatmap-dataset-count {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
