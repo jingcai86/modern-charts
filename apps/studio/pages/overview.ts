@@ -115,16 +115,13 @@ function createGuideGroups(): DocumentFragment {
  * - Tab 2: Guides & Resources (all documentation guides + AI Context)
  * The returned array is populated as previews mount so the theme switcher can update them in-place.
  */
-export function renderOverviewPage(root: HTMLElement): MCBaseChart<any>[] {
+export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MCBaseChart<any>[] {
   const mountedCharts: MCBaseChart<any>[] = [];
   disposeOverviewPage(root);
   root.replaceChildren();
 
   const initialTab = readStoredHomeTab();
   const guideCount = GUIDES_CATALOG.length + 1;
-
-  const tabsWrapper = document.createElement('div');
-  tabsWrapper.className = 'overview-tabs';
 
   // Tablist bar
   const tablist = document.createElement('div');
@@ -144,6 +141,7 @@ export function renderOverviewPage(root: HTMLElement): MCBaseChart<any>[] {
     btn.id = `overview-tab-${id}`;
     btn.className = 'overview-tab';
     btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-controls', `overview-panel-${id}`);
     btn.setAttribute('aria-selected', String(selected));
     btn.tabIndex = selected ? 0 : -1;
     if (selected) {
@@ -178,6 +176,7 @@ export function renderOverviewPage(root: HTMLElement): MCBaseChart<any>[] {
   // Panel 1: Chart Examples
   const examplesPanel = document.createElement('div');
   examplesPanel.className = 'overview-tabpanel';
+  examplesPanel.id = 'overview-panel-examples';
   examplesPanel.setAttribute('role', 'tabpanel');
   examplesPanel.setAttribute('aria-labelledby', examplesTab.id);
   if (initialTab !== 'examples') {
@@ -313,6 +312,8 @@ export function renderOverviewPage(root: HTMLElement): MCBaseChart<any>[] {
       : null;
   overviewCleanups.set(root, () => {
     disposed = true;
+    tablist.remove();
+    tabsHost.hidden = true;
     readyCards.clear();
     nearbyCards.clear();
     loadingCards.clear();
@@ -357,6 +358,7 @@ export function renderOverviewPage(root: HTMLElement): MCBaseChart<any>[] {
   // Panel 2: Guides & Resources
   const guidesPanel = document.createElement('div');
   guidesPanel.className = 'overview-tabpanel';
+  guidesPanel.id = 'overview-panel-guides';
   guidesPanel.setAttribute('role', 'tabpanel');
   guidesPanel.setAttribute('aria-labelledby', guidesTab.id);
   if (initialTab !== 'guides') {
@@ -365,8 +367,9 @@ export function renderOverviewPage(root: HTMLElement): MCBaseChart<any>[] {
   guidesPanel.appendChild(createGuideGroups());
 
   panelsContainer.append(examplesPanel, guidesPanel);
-  tabsWrapper.append(tablist, panelsContainer);
-  root.appendChild(tabsWrapper);
+  root.appendChild(panelsContainer);
+  tabsHost.append(tablist);
+  tabsHost.hidden = false;
   if (initialTab === 'examples') observePreviews();
 
   const tabs: Array<{ id: HomeTabId; btn: HTMLButtonElement; panel: HTMLElement }> = [

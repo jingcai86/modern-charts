@@ -54,6 +54,7 @@ const navCurrentLabel = document.getElementById(
   'nav-pages-current-label'
 ) as HTMLSpanElement | null;
 const navMenu = document.getElementById('studio-pages-menu') as HTMLElement | null;
+const homeTabs = document.getElementById('studio-home-tabs');
 
 function openGuideMenuGroup(link: Element | null): void {
   const group = link?.closest<HTMLDetailsElement>('details.nav-dropdown-group');
@@ -226,7 +227,7 @@ function showChartDetailPage(root: HTMLElement, entry: ChartCatalogEntry, hash: 
 
 function handleRoute(): void {
   const root = document.getElementById('app-root');
-  if (!root) return;
+  if (!root || !homeTabs) return;
 
   const hash = window.location.hash || '#/';
 
@@ -273,7 +274,7 @@ function handleRoute(): void {
   }
   activeDetailEntry = null;
   activeGuide = null;
-  activeOverviewCharts = renderOverviewPage(root);
+  activeOverviewCharts = renderOverviewPage(root, homeTabs);
   syncTopNavActiveState('overview', false);
 }
 
