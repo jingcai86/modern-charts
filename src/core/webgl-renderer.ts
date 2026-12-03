@@ -391,7 +391,7 @@ function parseAlpha(raw: string): number {
   return 1;
 }
 
-function parseRgbChannels(raw: string): [number, number, number] {
+function parseRgbChannels(raw: string): [number, number, number] | undefined {
   const s = raw.trim();
   if (s.startsWith('#')) {
     const hex = s.slice(1);
@@ -410,7 +410,7 @@ function parseRgbChannels(raw: string): [number, number, number] {
       ];
     }
   }
-  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(s);
+  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?=[\s/,)])/i.exec(s);
   if (m) return [+m[1], +m[2], +m[3]];
   const h = /^hsla?\(\s*([\d.]+)(?:deg)?[,\s]+([\d.]+)%[,\s]+([\d.]+)%/i.exec(s);
   if (h) {
@@ -425,7 +425,21 @@ function parseRgbChannels(raw: string): [number, number, number] {
       hue < 4 ? [0, x, c] : hue < 5 ? [x, 0, c] : [c, 0, x];
     return [Math.round((r + m0) * 255), Math.round((g + m0) * 255), Math.round((b + m0) * 255)];
   }
-  return [100, 116, 139];
+  return undefined;
+}
+
+let colorContext: CanvasRenderingContext2D | null | undefined;
+
+function normalizeCanvasColor(color: string): string {
+  if (colorContext === undefined && typeof document !== 'undefined') {
+    colorContext = document.createElement('canvas').getContext('2d');
+  }
+  if (!colorContext) return color;
+
+  // Invalid CSS leaves fillStyle unchanged. Reset it so colors cannot inherit a prior input.
+  colorContext.fillStyle = '#64748b';
+  colorContext.fillStyle = color;
+  return colorContext.fillStyle;
 }
 
 function resolveHighlightAnchor(
@@ -449,12 +463,17 @@ function resolveNormalizedRgba(
 
   let base = cache.get(rawColor);
   if (!base) {
-    const trimmed = rawColor.trim();
-    if (trimmed.toLowerCase() === 'transparent') {
+    let color = rawColor.trim();
+    const lowerColor = color.toLowerCase();
+    if (lowerColor === 'transparent' || lowerColor === 'none') {
       base = [0, 0, 0, 0];
     } else {
-      const rgb = parseRgbChannels(trimmed);
-      base = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, parseAlpha(trimmed)];
+      let rgb = parseRgbChannels(color);
+      if (!rgb) {
+        color = normalizeCanvasColor(color);
+        rgb = parseRgbChannels(color) ?? [100, 116, 139];
+      }
+      base = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, parseAlpha(color)];
     }
     cache.set(rawColor, base);
   }
