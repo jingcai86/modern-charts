@@ -134,7 +134,24 @@ export function renderChartDetailPage(
 
   // Mount live chart element & live memory/footprint inspector
   const stage = chartCard.querySelector('#detail-chart-stage') as HTMLElement;
-  const memoryInspector = createMemoryInspector(entry.id, entry.tagName);
+  const memoryInspector = createMemoryInspector(
+    entry.id,
+    entry.tagName,
+    async (nextRenderer) => {
+      if (nextRenderer === 'webgl') {
+        await import('../../../../src/entries/webgl');
+        if (!features.webgl) {
+          updateFeatures({ ...features, webgl: true });
+        }
+      }
+      config.renderer = nextRenderer;
+      applyConfigUpdate(config, 'controls');
+      attrPanel.syncAllControls();
+      requestAnimationFrame(() => {
+        memoryInspector.update(chartEl, features);
+      });
+    }
+  );
   chartCard.appendChild(memoryInspector.element);
 
   let lastMountRenderMs = 0;

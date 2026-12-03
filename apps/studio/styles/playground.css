@@ -208,6 +208,46 @@
   border-color: rgba(99, 102, 241, 0.42);
 }
 
+.memory-renderer-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.memory-renderer-opt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  min-block-size: 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.memory-renderer-opt:hover {
+  color: var(--text-main);
+}
+
+.memory-renderer-opt.is-active[data-renderer="svg"] {
+  background: var(--pill-cyan-bg);
+  color: var(--pill-cyan-fg);
+  border-color: rgba(6, 182, 212, 0.38);
+}
+
+.memory-renderer-opt.is-active[data-renderer="webgl"] {
+  background: var(--pill-purple-bg);
+  color: var(--pill-purple-fg);
+  border-color: rgba(99, 102, 241, 0.48);
+}
+
 .memory-refresh-btn {
   font-size: 0.72rem;
   padding: 3px 9px;

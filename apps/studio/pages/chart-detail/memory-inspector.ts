@@ -1,6 +1,16 @@
-import type { MCBaseChart } from '../../../../src/index';
+import type { ActiveChartRenderer, MCBaseChart } from '../../../../src/index';
 import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { renderSectionInfoTooltip } from './section-info';
+
+const WEBGL_CAPABLE_CHARTS = new Set([
+  'bar',
+  'line',
+  'scatter',
+  'heatmap',
+  'treemap',
+  'sunburst',
+  'sankey'
+]);
 
 interface ChromiumPerformanceMemory {
   readonly jsHeapSizeLimit: number;
@@ -109,10 +119,19 @@ export interface MemoryInspectorController {
 
 export function createMemoryInspector(
   chartId: string,
-  tagName: string
+  tagName: string,
+  onRendererChange?: (renderer: ActiveChartRenderer) => void | Promise<void>
 ): MemoryInspectorController {
   const perf = typeof performance !== 'undefined' ? (performance as PerformanceWithMemory) : null;
   const initialHeapBytes = perf?.memory?.usedJSHeapSize ?? null;
+  const supportsWebGL = WEBGL_CAPABLE_CHARTS.has(chartId);
+
+  const rendererControlHtml = supportsWebGL
+    ? `<div class="memory-renderer-toggle" role="group" aria-label="Switch chart renderer between SVG and WebGL2">
+         <button type="button" class="memory-renderer-opt" data-renderer="svg" aria-pressed="true">SVG</button>
+         <button type="button" class="memory-renderer-opt" data-renderer="webgl" aria-pressed="false">WebGL2</button>
+       </div>`
+    : `<span class="memory-renderer-pill" id="mem-renderer-pill" title="This chart renders in SVG">SVG only</span>`;
 
   const box = document.createElement('div');
   box.className = 'memory-inspector-box';
@@ -129,7 +148,7 @@ export function createMemoryInspector(
         )}
       </div>
       <div class="memory-inspector-actions">
-        <span class="memory-renderer-pill" id="mem-renderer-pill">SVG</span>
+        ${rendererControlHtml}
         <button type="button" class="memory-refresh-btn" id="mem-refresh-btn" title="Refresh live browser memory snapshot">Refresh</button>
       </div>
     </div>
@@ -162,7 +181,10 @@ export function createMemoryInspector(
     </div>
   `;
 
-  const rendererPill = box.querySelector('#mem-renderer-pill') as HTMLElement;
+  const rendererPill = box.querySelector('#mem-renderer-pill') as HTMLElement | null;
+  const rendererBtns = Array.from(
+    box.querySelectorAll<HTMLButtonElement>('.memory-renderer-opt')
+  );
   const refreshBtn = box.querySelector('#mem-refresh-btn') as HTMLButtonElement;
   const heapVal = box.querySelector('#mem-heap-val') as HTMLElement;
   const heapSub = box.querySelector('#mem-heap-sub') as HTMLElement;
@@ -213,8 +235,15 @@ export function createMemoryInspector(
     const totalNodes = shadow ? shadow.querySelectorAll('*').length : 0;
     const svgNodes = shadow ? shadow.querySelectorAll('svg *').length : 0;
     const activeRenderer = latestChart.activeRenderer ?? 'svg';
-    rendererPill.textContent = activeRenderer === 'webgl' ? 'WebGL2 + SVG' : 'SVG';
-    rendererPill.classList.toggle('memory-renderer-pill--webgl', activeRenderer === 'webgl');
+    if (rendererPill) {
+      rendererPill.textContent = activeRenderer === 'webgl' ? 'WebGL2 + SVG' : 'SVG only';
+      rendererPill.classList.toggle('memory-renderer-pill--webgl', activeRenderer === 'webgl');
+    }
+    for (const btn of rendererBtns) {
+      const selected = btn.dataset.renderer === activeRenderer;
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.classList.toggle('is-active', selected);
+    }
 
     const glCanvas = shadow?.querySelector<HTMLCanvasElement>('.mc-chart-webgl');
     const glBytes =
@@ -251,6 +280,13 @@ export function createMemoryInspector(
   };
 
   refreshBtn.addEventListener('click', sampleNow);
+  for (const btn of rendererBtns) {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.renderer as ActiveChartRenderer | undefined;
+      if (!next || !onRendererChange) return;
+      void onRendererChange(next);
+    });
+  }
 
   // Poll every 2.5s while visible so live JS heap changes reflect after GC / interactions
   pollTimer = setInterval(sampleNow, 2500);
