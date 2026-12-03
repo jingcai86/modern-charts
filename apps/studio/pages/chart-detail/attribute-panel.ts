@@ -235,20 +235,23 @@ export function createAttributePanel(opts: {
       (vState as any)[spec.configPath] = rawVal;
       if (spec.configPath === '__labelIconPreset') {
         const iconSvg = SVG_ICON_PRESETS[String(rawVal)];
-        const prevLabel = !Array.isArray(config.label) ? config.label ?? {} : {};
+        const labels = Array.isArray(config.label) ? [...config.label] : [config.label ?? {}];
+        const index = labels.findIndex(label => !label.target || label.target === 'all');
+        const nextLabel = { ...labels[index] };
         if (iconSvg) {
           config.labelMode = 'foreignObject';
-          config.label = {
-            ...prevLabel,
-            renderMode: 'foreignObject',
-            icon: iconSvg,
-            iconPosition: 'start'
-          };
+          nextLabel.renderMode = 'foreignObject';
+          nextLabel.icon = iconSvg;
+          nextLabel.iconPosition = 'start';
         } else {
-          const copy = { ...prevLabel };
-          delete copy.icon;
-          config.label = copy;
+          delete nextLabel.icon;
         }
+        if (index !== -1) {
+          labels[index] = nextLabel;
+        } else if (iconSvg) {
+          labels.unshift({ ...nextLabel, target: 'all' });
+        }
+        config.label = Array.isArray(config.label) || labels.length > 1 ? labels : labels[0];
         controlSyncCallbacks.get('labelMode')?.();
       } else {
         config.markers = buildMarkersForVirtualState(entry, vState);

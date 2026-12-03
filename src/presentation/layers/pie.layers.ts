@@ -309,7 +309,7 @@ export function renderPieCenterLayer(
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
 
-  const text = model.centerLabel || `${ctx.i18n.messages.total}\n${formatGroupedNumber(model.total, ctx.i18n)}`;
+  const text = model.centerLabel ?? '';
   const centerLabel = ctx.renderLabel(g, {
     id: 'pie-center-label',
     text,
@@ -322,7 +322,11 @@ export function renderPieCenterLayer(
     fontSize: ctx.theme.fontSize + 2,
     fontWeight: 700,
     color: ctx.theme.textColor,
-    datum: { total: model.total }
+    datum: {
+      total: model.total,
+      formattedTotal: formatGroupedNumber(model.total, ctx.i18n),
+      totalLabel: ctx.i18n.messages.total
+    }
   });
 
   ctx.layerGroup.appendChild(g);
