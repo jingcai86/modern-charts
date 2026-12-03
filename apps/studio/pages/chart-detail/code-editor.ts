@@ -143,7 +143,7 @@ export function createCodeEditorPanel(opts: {
   runButton.hidden = true;
   if (isHeatmap) editorHelperDesc.before(runButton);
 
-  let lastSyncedTagAttrs: Record<string, string> = {};
+  let lastSyncedTagAttrs: Map<string, string>;
   let editVersion = 0;
   let callbackParser: typeof import('../../guides/callback-config') | undefined;
 
@@ -261,13 +261,13 @@ export function createCodeEditorPanel(opts: {
     }
 
     const currentTagAttrs = extractTagAttributes(rawMarkup, entry.tagName);
-    for (const [attrName, attrVal] of Object.entries(currentTagAttrs)) {
+    for (const [attrName, attrVal] of currentTagAttrs) {
       if (attrName === 'id') continue;
-      if (lastSyncedTagAttrs[attrName] !== attrVal) {
+      if (lastSyncedTagAttrs.get(attrName) !== attrVal) {
         applyHtmlAttributeToConfig(nextCfg, attrName, attrVal, allAttributes);
       }
     }
-    if ('loading' in lastSyncedTagAttrs && !('loading' in currentTagAttrs)) {
+    if (lastSyncedTagAttrs.has('loading') && !currentTagAttrs.has('loading')) {
       delete nextCfg.loading;
     }
     if (nextCfg.layers !== undefined && !Array.isArray(nextCfg.layers)) {
