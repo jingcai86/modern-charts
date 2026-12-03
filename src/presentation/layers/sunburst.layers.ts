@@ -147,10 +147,15 @@ export function renderSunburstLabelsLayer(
         percentage: Math.round(arc.percentage)
       }
     });
-    if (label) renderedLabels++;
+    if (!label) continue;
+    renderedLabels++;
+    if (!isWebGL && ctx.isSelectionEnabled && label.classList.contains('mc-label--interactive')) {
+      // Full-text tooltips receive pointer events above their SVG sectors.
+      label.setAttribute('data-selection-id', arc.name);
+    }
     recordLayerItem(ctx, arc, label, g);
     const transition = moving.get(arc);
-    if (!label || !transition) continue;
+    if (!transition) continue;
     const transform = label.getAttribute('transform') ?? '';
     transition.motion(() => {
       const [x, y] = sunburstArcCentroid(transition.frame);
