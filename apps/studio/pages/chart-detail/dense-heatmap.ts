@@ -15,7 +15,7 @@ export function createLargeHeatmapData(phase = 0): HeatmapRow[] {
 export function createLargeHeatmapConfig(defaults: ChartConfig<any>): ChartConfig<HeatmapRow[]> {
   return {
     ...defaults,
-    renderer: 'auto',
+    renderer: 'webgl',
     animate: false,
     cellPadding: 0,
     borderRadius: 0,

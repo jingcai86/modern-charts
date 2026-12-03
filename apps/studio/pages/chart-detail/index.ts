@@ -717,6 +717,7 @@ export function renderChartDetailPage(
       replaceConfig(mode === 'large'
         ? getStoredChartConfig(LARGE_HEATMAP_CONFIG_KEY) ?? largeHeatmapDefaults()
         : getOrInitChartConfig(entry));
+      if (mode === 'large') config.renderer = 'webgl';
       applyConfigUpdate(config, 'reset');
     });
   }

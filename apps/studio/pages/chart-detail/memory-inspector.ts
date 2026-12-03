@@ -282,12 +282,14 @@ export function createMemoryInspector(
     const totalNodes = shadow ? shadow.querySelectorAll('*').length : 0;
     const svgNodes = shadow ? shadow.querySelectorAll('svg *').length : 0;
     const activeRenderer = latestChart.activeRenderer ?? 'svg';
+    const preferredRenderer = latestChart.renderer;
+    const selectedRenderer = preferredRenderer === 'auto' ? activeRenderer : preferredRenderer;
     if (rendererPill) {
       rendererPill.textContent = activeRenderer === 'webgl' ? 'WebGL2 + SVG' : 'SVG only';
       rendererPill.classList.toggle('memory-renderer-pill--webgl', activeRenderer === 'webgl');
     }
     for (const btn of rendererBtns) {
-      const selected = btn.dataset.renderer === activeRenderer;
+      const selected = btn.dataset.renderer === selectedRenderer;
       btn.setAttribute('aria-pressed', String(selected));
       btn.classList.toggle('is-active', selected);
     }
