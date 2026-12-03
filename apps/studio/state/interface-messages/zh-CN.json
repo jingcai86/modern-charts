@@ -2246,5 +2246,14 @@
   "Bar label config": "柱状图标签配置",
   "Live editable Bar label config": "可实时编辑的柱状图标签配置",
   "Edit the formatter or color to change the label.": "编辑格式化函数或颜色来更改标签。",
-  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "使用 {{0}} 选择所有标签的外层容器，或使用 {{1}} 选择扇区标签的外层容器。要直接选择生成的文本，请使用 {{2}}。"
+  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "使用 {{0}} 选择所有标签的外层容器，或使用 {{1}} 选择扇区标签的外层容器。要直接选择生成的文本，请使用 {{2}}。",
+  "Label attributes": "标签属性",
+  "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "将这些属性用在图表的直接子元素 {{0}} 上。{{1}} 属性用于设置标签背景，对应配置中的 {{2}}。",
+  "Purpose": "用途",
+  "Attributes": "属性",
+  "Target and mode": "目标和模式",
+  "Text appearance": "文本外观",
+  "Label box": "标签框",
+  "Icons": "图标",
+  "The Studio preview accepts a subset of the attributes in this table.": "Studio 预览支持此表中的部分属性。"
 }

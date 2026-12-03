@@ -2246,5 +2246,14 @@
   "Bar label config": "棒グラフのラベル設定",
   "Live editable Bar label config": "棒グラフのラベル設定をライブ編集",
   "Edit the formatter or color to change the label.": "フォーマッターや色を編集して、ラベルを変更します。",
-  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "すべてのラベルのラッパーには {{0}} を、スライスラベルのラッパーには {{1}} を使います。生成されたテキストを直接指定するには {{2}} を使います。"
+  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "すべてのラベルのラッパーには {{0}} を、スライスラベルのラッパーには {{1}} を使います。生成されたテキストを直接指定するには {{2}} を使います。",
+  "Label attributes": "ラベル属性",
+  "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "チャート要素の直下に置いた {{0}} に、これらの属性を指定します。{{1}} 属性はラベルの背景を設定し、設定オブジェクトの {{2}} に対応します。",
+  "Purpose": "目的",
+  "Attributes": "属性",
+  "Target and mode": "対象とモード",
+  "Text appearance": "テキストの外観",
+  "Label box": "ラベルのボックス",
+  "Icons": "アイコン",
+  "The Studio preview accepts a subset of the attributes in this table.": "Studio のプレビューでは、この表の一部の属性を使用できます。"
 }

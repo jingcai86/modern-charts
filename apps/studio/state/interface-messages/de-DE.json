@@ -2246,5 +2246,14 @@
   "Bar label config": "Balkenbeschriftung konfigurieren",
   "Live editable Bar label config": "Live bearbeitbare Konfiguration der Balkenbeschriftung",
   "Edit the formatter or color to change the label.": "Ändere den Formatierer oder die Farbe, um die Beschriftung anzupassen.",
-  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Verwende {{0}} für die Container aller Beschriftungen oder {{1}} für die Beschriftungscontainer der Segmente. Mit {{2}} sprichst du den erzeugten Text direkt an."
+  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Verwende {{0}} für die Container aller Beschriftungen oder {{1}} für die Beschriftungscontainer der Segmente. Mit {{2}} sprichst du den erzeugten Text direkt an.",
+  "Label attributes": "Beschriftungsattribute",
+  "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "Verwende diese Attribute auf {{0}} direkt im Diagramm. Das Attribut {{1}} setzt den Hintergrund der Beschriftung und entspricht {{2}} in der Konfiguration.",
+  "Purpose": "Zweck",
+  "Attributes": "Attribute",
+  "Target and mode": "Ziel und Modus",
+  "Text appearance": "Textgestaltung",
+  "Label box": "Beschriftungsfeld",
+  "Icons": "Symbole",
+  "The Studio preview accepts a subset of the attributes in this table.": "Die Studio-Vorschau unterstützt einen Teil der Attribute in dieser Tabelle."
 }

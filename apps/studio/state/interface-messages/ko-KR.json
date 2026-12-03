@@ -2246,5 +2246,14 @@
   "Bar label config": "막대 레이블 설정",
   "Live editable Bar label config": "실시간으로 편집할 수 있는 막대 레이블 설정",
   "Edit the formatter or color to change the label.": "포맷터나 색상을 편집해 레이블을 바꿉니다.",
-  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "모든 레이블의 래퍼에는 {{0}}을, 조각 레이블의 래퍼에는 {{1}}을 사용합니다. 생성된 텍스트를 직접 선택하려면 {{2}}을 사용합니다."
+  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "모든 레이블의 래퍼에는 {{0}}을, 조각 레이블의 래퍼에는 {{1}}을 사용합니다. 생성된 텍스트를 직접 선택하려면 {{2}}을 사용합니다.",
+  "Label attributes": "레이블 속성",
+  "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "차트 바로 안의 {{0}}에 이 속성을 지정합니다. {{1}} 속성은 레이블 배경을 설정하며 구성의 {{2}}에 해당합니다.",
+  "Purpose": "용도",
+  "Attributes": "속성",
+  "Target and mode": "대상과 모드",
+  "Text appearance": "텍스트 모양",
+  "Label box": "레이블 상자",
+  "Icons": "아이콘",
+  "The Studio preview accepts a subset of the attributes in this table.": "Studio 미리보기는 이 표에 나열된 속성 중 일부를 지원합니다."
 }

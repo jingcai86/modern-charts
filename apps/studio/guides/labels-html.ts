@@ -1,5 +1,6 @@
 import type { MCBaseChart, PieDatum, ThemeModePreference } from '../../../src/index';
 import { getGlobalPalette } from '../state/theme';
+import { renderHtmlLabelAttributes } from './html-label-attributes';
 import { renderHtmlLabelPlaceholders } from './html-label-placeholders';
 import { createLiveHtmlEditor } from './shared';
 
@@ -89,6 +90,6 @@ export function renderHtmlLabelsGuide(
   });
   editor.applyCurrent();
   card.querySelector('[data-html-labels-editor]')!.append(editor.element);
-  container.append(card, renderHtmlLabelPlaceholders());
+  container.append(card, renderHtmlLabelAttributes(), renderHtmlLabelPlaceholders());
   return [chart];
 }

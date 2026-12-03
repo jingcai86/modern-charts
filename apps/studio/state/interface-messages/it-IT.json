@@ -2246,5 +2246,14 @@
   "Bar label config": "Configurazione dell’etichetta della barra",
   "Live editable Bar label config": "Configurazione modificabile in tempo reale dell’etichetta della barra",
   "Edit the formatter or color to change the label.": "Modifica il formatter o il colore per cambiare l’etichetta.",
-  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Usa {{0}} per i contenitori di tutte le etichette o {{1}} per quelli delle etichette dei settori. Usa {{2}} per selezionare direttamente il testo generato."
+  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Usa {{0}} per i contenitori di tutte le etichette o {{1}} per quelli delle etichette dei settori. Usa {{2}} per selezionare direttamente il testo generato.",
+  "Label attributes": "Attributi delle etichette",
+  "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "Usa questi attributi su {{0}} direttamente all’interno del grafico. L’attributo {{1}} imposta lo sfondo dell’etichetta e corrisponde a {{2}} nella configurazione.",
+  "Purpose": "Funzione",
+  "Attributes": "Attributi",
+  "Target and mode": "Destinazione e modalità",
+  "Text appearance": "Aspetto del testo",
+  "Label box": "Riquadro dell’etichetta",
+  "Icons": "Icone",
+  "The Studio preview accepts a subset of the attributes in this table.": "L’anteprima di Studio supporta una parte degli attributi di questa tabella."
 }

@@ -2246,5 +2246,14 @@
   "Bar label config": "Configuração do rótulo da barra",
   "Live editable Bar label config": "Configuração do rótulo da barra editável ao vivo",
   "Edit the formatter or color to change the label.": "Edite o formatador ou a cor para alterar o rótulo.",
-  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Use {{0}} para os contêineres de todos os rótulos ou {{1}} para os rótulos das fatias. Use {{2}} para selecionar diretamente o texto gerado."
+  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Use {{0}} para os contêineres de todos os rótulos ou {{1}} para os rótulos das fatias. Use {{2}} para selecionar diretamente o texto gerado.",
+  "Label attributes": "Atributos dos rótulos",
+  "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "Use estes atributos em {{0}}, diretamente dentro do gráfico. O atributo {{1}} define o fundo do rótulo e corresponde a {{2}} na configuração.",
+  "Purpose": "Finalidade",
+  "Attributes": "Atributos",
+  "Target and mode": "Alvo e modo",
+  "Text appearance": "Aparência do texto",
+  "Label box": "Caixa do rótulo",
+  "Icons": "Ícones",
+  "The Studio preview accepts a subset of the attributes in this table.": "A prévia do Studio aceita parte dos atributos desta tabela."
 }

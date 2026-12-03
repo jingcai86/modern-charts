@@ -2246,5 +2246,14 @@
   "Bar label config": "إعدادات تسمية الشريط",
   "Live editable Bar label config": "إعدادات تسمية الشريط قابلة للتحرير مباشرةً",
   "Edit the formatter or color to change the label.": "عدّل دالة التنسيق أو اللون لتغيير التسمية.",
-  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "استخدم {{0}} لكل حاويات التسميات أو {{1}} لحاويات تسميات الشرائح. استخدم {{2}} لاستهداف النص المُولَّد مباشرةً."
+  "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "استخدم {{0}} لكل حاويات التسميات أو {{1}} لحاويات تسميات الشرائح. استخدم {{2}} لاستهداف النص المُولَّد مباشرةً.",
+  "Label attributes": "سمات التسميات",
+  "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "استخدم هذه السمات على {{0}} داخل المخطط مباشرةً. تضبط السمة {{1}} خلفية التسمية وتقابل {{2}} في الإعدادات.",
+  "Purpose": "الغرض",
+  "Attributes": "السمات",
+  "Target and mode": "الهدف والوضع",
+  "Text appearance": "مظهر النص",
+  "Label box": "مربع التسمية",
+  "Icons": "الأيقونات",
+  "The Studio preview accepts a subset of the attributes in this table.": "تقبل معاينة Studio مجموعة فرعية من السمات الواردة في هذا الجدول."
 }
