@@ -73,12 +73,19 @@
   color: var(--text-muted);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
 .global-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  justify-self: end;
   gap: 8px 12px;
   inline-size: fit-content;
   min-inline-size: 0;
@@ -87,13 +94,6 @@
   padding: 8px 12px;
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
-}
-
-.header-color-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-inline-size: 0;
 }
 
 .header-github-link {
@@ -145,10 +145,6 @@
   .global-controls .nav-dropdown-trigger {
     inline-size: 100%;
     min-inline-size: 0;
-  }
-
-  .header-color-controls {
-    flex: 1 1 13rem;
   }
 
   .global-controls .control-group {
