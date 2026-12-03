@@ -225,7 +225,8 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
       }
     }
 
-    const activeLayers = new Set(this.getActiveLayers());
+    const layerOrder = this.getActiveLayers();
+    const activeLayers = new Set(layerOrder);
     const explicitAreaLayer = Array.from(this.children).some(
       (el) =>
         el.tagName.toLowerCase() === 'mc-chart-layer' &&
@@ -245,7 +246,8 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
           ctx.scaleConfig.y.stacked === true),
       renderLines: activeLayers.has('lines'),
       renderPoints: activeLayers.has('points'),
-      enableSlices: model.enableSlices && activeLayers.has('slices')
+      enableSlices: model.enableSlices && activeLayers.has('slices'),
+      pointsAboveSlices: layerOrder.lastIndexOf('points') > layerOrder.lastIndexOf('slices')
     };
   }
 

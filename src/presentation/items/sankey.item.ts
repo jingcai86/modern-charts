@@ -1,9 +1,4 @@
 import { HTMLElementBase } from '../../core/dom';
-import { formatGroupedNumber } from '../../core/format';
-import {
-  resolveChartPointAnchor,
-  resolveElementAnchor
-} from '../../core/tooltip-anchor';
 import type { ChartRenderContext } from '../../core/types';
 import {
   computeSankeyFocusSet,
@@ -11,6 +6,7 @@ import {
   type ComputedSankeyNodeModel,
   type SankeyChartModel
 } from '../../models/sankey.model';
+import { showSankeyLinkTooltip, showSankeyNodeTooltip } from './sankey-tooltip';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -148,8 +144,6 @@ export function renderSankeyLinkItem(
   const midY = (link.sy + link.ty) / 2;
   const anchorW = link.isVertical ? Math.max(8, link.width) : 16;
   const anchorH = link.isVertical ? 16 : Math.max(8, link.width);
-  const getLinkAnchor = () =>
-    resolveChartPointAnchor(ctx, midX, midY, anchorW, anchorH);
 
   ctx.decorateAriaItem(path, {
     type: 'sankey-link',
@@ -187,25 +181,7 @@ export function renderSankeyLinkItem(
       path.setAttribute('fill-opacity', hoverOpacity);
       path.setAttribute('stroke-opacity', hoverOpacity);
       applySankeyFocusHighlight(ctx, { kind: 'link', id: link.id });
-      ctx.showTooltip(
-        {
-          title: `${link.source.name} → ${link.target.name}`,
-          label: ctx.i18n.messages.flow,
-          value: link.value,
-          formattedValue: formatGroupedNumber(link.value, ctx.i18n),
-          color: link.source.color,
-          anchor: getLinkAnchor(),
-          datum: {
-            source: link.source.id,
-            sourceName: link.source.name,
-            target: link.target.id,
-            targetName: link.target.name,
-            value: link.value
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+      showSankeyLinkTooltip(link, ctx, e);
     });
     path.addEventListener('mouseleave', () => {
       clearSankeyFocusHighlight(ctx);
@@ -319,24 +295,7 @@ export function renderSankeyNodeItem(
   if (interactive) {
     rect.addEventListener('mouseenter', (e) => {
       applySankeyFocusHighlight(ctx, { kind: 'node', id: node.id });
-      ctx.showTooltip(
-        {
-          title: node.name,
-          label: ctx.i18n.messages.totalFlow,
-          value: node.value,
-          formattedValue: formatGroupedNumber(node.value, ctx.i18n),
-          color: node.color,
-          anchor: resolveElementAnchor(rect, fallbackAnchor),
-          datum: {
-            id: node.id,
-            name: node.name,
-            column: node.column,
-            value: node.value
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+      showSankeyNodeTooltip(node, ctx, e, rect);
     });
     rect.addEventListener('mouseleave', () => {
       clearSankeyFocusHighlight(ctx);

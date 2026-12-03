@@ -194,10 +194,10 @@ export function renderScatterNodesLayer(
     meshRect.addEventListener('mousemove', (e) => {
       const { x, y } = resolveLocalCoords(e as MouseEvent);
       const nearestIdx = findNearestIndex(x, y);
-      if (nearestIdx !== activeMeshIdx) {
-        clearMeshActive();
-        activeMeshIdx = nearestIdx;
-      }
+      if (nearestIdx === activeMeshIdx) return;
+      if (activeMeshIdx >= 0) ctx.hideTooltip();
+      clearMeshActive();
+      activeMeshIdx = nearestIdx;
       const targetNode = model.nodes[nearestIdx];
       const targetEl = renderedNodes[nearestIdx]?.mark;
       if (targetNode && targetEl) {

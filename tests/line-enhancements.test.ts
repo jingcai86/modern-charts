@@ -165,6 +165,7 @@ describe.each(RENDERER_MODES)(
         height: 300,
         renderer,
         animate: false,
+        enableSlices: false,
         data: [{ id: 'Load', color: '#456', symbol: 'diamond', lineStyle: 'dashed', data: [
           { x: 'AM', y: 2 }, { x: 'PM', y: 9 }
         ] }],

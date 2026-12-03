@@ -58,7 +58,6 @@ export function renderHeatmapCellsLayer(
   }
 
   ctx.layerGroup.querySelector('.mc-heatmap-webgl-hit')?.remove();
-  ctx.layerGroup.querySelector('.mc-heatmap-webgl-highlight')?.remove();
   const updateContext: typeof ctx = {
     ...ctx,
     animateItem: (mark) => mark.setAttribute('data-animated', 'false')

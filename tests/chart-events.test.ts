@@ -598,7 +598,8 @@ describe('Unified chart events', () => {
           data: SAMPLE_LINE_DATA,
           width: 520,
           height: 320,
-          renderer
+          renderer,
+          enableSlices: false
         };
 
         const lineHits: ChartEventPayload[] = [];

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { MCSankeyChart } from '../src/charts/mc-sankey-chart';
+import type { TooltipPayload } from '../src/components/mc-tooltip.types';
 import type { SankeyData } from '../src/core/types';
 import { getSharedWebGLContextPool } from '../src/core/webgl-context-pool';
 import { SANKEY_RIBBON_VERTEX_COUNT } from '../src/core/webgl-sankey';
@@ -72,6 +73,78 @@ describe('Sankey WebGL layer and interaction parity', () => {
     expect(clicked).toHaveLength(0);
     dispatchPlotPointerEvent(chart, 'webgl', 'click', node.x + 8, node.y + 8);
     expect(clicked).toEqual([node.id]);
+  });
+
+  it('uses the SVG hover tooltip lifecycle and anchors without adding a WebGL outline', () => {
+    chart.config = { ...chart.config, tooltip: { position: 'item' } };
+    const { nodes: [node], links: [link] } = readRenderedSankey(chart, harness);
+    const marks = [
+      { selector: '.mc-sankey-node', x: node.x + node.width / 2, y: node.y + node.height / 2 },
+      { selector: '.mc-sankey-link', x: (link.sx + link.tx) / 2, y: (link.sy + link.ty) / 2 }
+    ];
+    const shown: TooltipPayload[] = [];
+    let hideCount = 0;
+    chart.addEventListener('mc-tooltip-show', event => {
+      shown.push((event as CustomEvent<TooltipPayload>).detail);
+    });
+    chart.addEventListener('mc-tooltip-hide', () => { hideCount++; });
+
+    const readTooltips = (renderer: 'svg' | 'webgl') => {
+      chart.renderer = renderer;
+      shown.length = hideCount = 0;
+      for (const [index, { selector, x, y }] of marks.entries()) {
+        const svgMark = chart.shadowRoot!.querySelector(selector);
+        const enterEvent = renderer === 'svg' ? 'mouseenter' : 'mousemove';
+        dispatchPlotPointerEvent(chart, renderer, enterEvent, x, y, svgMark);
+        dispatchPlotPointerEvent(chart, renderer, 'mousemove', x + 1, y, svgMark);
+        expect(chart.shadowRoot!.querySelector('.mc-sankey-webgl-highlight')).toBeNull();
+        if (renderer === 'svg' || index === marks.length - 1) {
+          dispatchPlotPointerEvent(chart, renderer, 'mouseleave', x, y, svgMark);
+        }
+      }
+      expect(shown).toHaveLength(marks.length);
+      expect(hideCount).toBe(marks.length);
+      expect(chart.getTooltipElement()?.hidden).toBe(true);
+      return shown.map(({ title, label, formattedValue, anchor, datum }) => ({
+        title, label, formattedValue, anchor, datum
+      }));
+    };
+
+    expect(readTooltips('webgl')).toEqual(readTooltips('svg'));
+  });
+
+  it('hovers the top Sankey layer where a node and ribbon overlap', () => {
+    chart.config = {
+      ...chart.config,
+      layers: ['links', 'nodes'],
+      data: {
+        nodes: [{ id: 'source' }, { id: 'bridge' }, { id: 'target' }],
+        links: [
+          { source: 'source', target: 'target', value: 8 },
+          { source: 'source', target: 'bridge', value: 2 },
+          { source: 'bridge', target: 'target', value: 2 }
+        ]
+      }
+    };
+    const { nodes } = readRenderedSankey(chart, harness);
+    const bridge = nodes.find(({ id }) => id === 'bridge')!;
+    const x = bridge.x + bridge.width / 2;
+    const y = bridge.y + bridge.height / 2;
+    const capture = harness.getCapture(chart)!;
+    const topMarks: (string | undefined)[] = [];
+    chart.addEventListener('mc-tooltip-show', event => {
+      topMarks.push((event as CustomEvent<TooltipPayload>).detail.title);
+    });
+
+    expect(capture.getLatestFrameDrawCalls().map(draw => draw.count))
+      .toEqual([SANKEY_RIBBON_VERTEX_COUNT, 6]);
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', x, y);
+
+    chart.config = { ...chart.config, layers: ['nodes', 'links'] };
+    expect(capture.getLatestFrameDrawCalls().map(draw => draw.count))
+      .toEqual([6, SANKEY_RIBBON_VERTEX_COUNT]);
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', x, y);
+    expect(topMarks).toEqual(['bridge', 'source → target']);
   });
 
   it.each(['none', 'adjacency'] as const)('preserves paint alpha on %s hover', (focusMode) => {
