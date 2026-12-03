@@ -199,7 +199,7 @@
 .guide-label-css-setup fieldset:disabled .guide-code-wrap {
   border-color: var(--text-muted);
   border-style: dashed;
-  opacity: 0.1;
+  opacity: 0.2;
 }
 
 @media (prefers-reduced-motion: no-preference) {
