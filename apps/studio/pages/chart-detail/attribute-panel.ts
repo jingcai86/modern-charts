@@ -257,7 +257,6 @@ export function createAttributePanel(opts: {
         const index = labels.findIndex(label => !label.target || label.target === 'all');
         const nextLabel = { ...labels[index] };
         if (iconSvg) {
-          config.labelMode = 'foreignObject';
           nextLabel.renderMode = 'foreignObject';
           nextLabel.icon = iconSvg;
           nextLabel.iconPosition = 'start';
@@ -270,7 +269,6 @@ export function createAttributePanel(opts: {
           labels.unshift({ ...nextLabel, target: 'all' });
         }
         config.labels = labels;
-        controlSyncCallbacks.get('labelMode')?.();
       } else {
         config.markers = buildMarkersForVirtualState(entry, vState);
       }

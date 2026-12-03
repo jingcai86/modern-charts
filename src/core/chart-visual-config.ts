@@ -4,7 +4,7 @@ import type { MCLabelElement } from '../components/mc-label';
 import type { MCMarkerElement, MCMarkerLayer } from '../components/mc-marker';
 import type { MCTruncateElement } from '../components/mc-truncate';
 import type { MCBaseChart } from './base-chart';
-import { readLabelTextOptions } from './label-markup';
+import { normalizeLabelRenderMode, readLabelTextOptions } from './label-markup';
 import { normalizeOverflowInput, normalizeOverflowStrategy } from './label-truncate';
 import { createDefaultTheme, generateGradientPalette, resolvePaletteColors } from './theme';
 import type {
@@ -90,14 +90,6 @@ chart: ThemeHost,
     !(chartConfig.colors && chartConfig.colors.length > 0)
   ) {
     theme.colors = resolvePaletteColors(theme.palette, gradCfg.count);
-  }
-
-  if (chartConfig.labelMode) {
-    theme.labelRenderMode = chartConfig.labelMode as 'svg' | 'foreignObject';
-  } else if (chart.hasAttribute('label-mode')) {
-    theme.labelRenderMode = chart.getAttribute('label-mode') as
-      | 'svg'
-      | 'foreignObject';
   }
 
   if (chartConfig.theme) {
@@ -289,7 +281,7 @@ export function resolveChartLabelOverrides(
     } else {
       overrides.push({
         ...fallback,
-        renderMode: (el.getAttribute('mode') as LabelStyleOverride['renderMode']) || undefined,
+        renderMode: normalizeLabelRenderMode(el.getAttribute('mode')),
         color: el.getAttribute('color') || undefined,
         ...readLabelTextOptions(el),
         background: el.getAttribute('bg-color') || undefined

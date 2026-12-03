@@ -66,11 +66,6 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
   tooltip.range('tooltip.offsetY', 'mc-tooltip[offset-y]', 14,
     'Vertical pixel offset from the cursor in "follow" mode.', { min: 0, max: 40, step: 2 }),
 
-  label.select('labelMode', 'label-mode / mc-label[mode]', 'svg',
-    'Switches every label in the chart between SVG <text> and Pretext-sized SVG <foreignObject>.', [
-      { label: 'svg (<text> + <tspan>)', value: 'svg' },
-      { label: 'foreignObject (HTML + Icons)', value: 'foreignObject' }
-    ]),
   label.select('__labelIconPreset', 'mc-label[icon]', 'none',
     'Embeds an inline SVG icon inside every chart label <foreignObject>, measured via @chenglou/pretext.', [
       { label: 'None', value: 'none' },

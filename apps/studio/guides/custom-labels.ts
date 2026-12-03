@@ -120,7 +120,6 @@ export function renderCustomLabelsGuide(
         cfg: {
           title: 'Mode 1: SVG Formatter + Pill Background',
           data: defaultSalesData,
-          labelMode: 'svg',
           labels: [
             {
               target: 'data',
@@ -149,7 +148,6 @@ export function renderCustomLabelsGuide(
         cfg: {
           title: 'Mode 2: Pretext-Measured <foreignObject> with SVG Icons',
           data: defaultSalesData,
-          labelMode: 'foreignObject',
           labels: [
             {
               target: 'data',
@@ -176,7 +174,6 @@ export function renderCustomLabelsGuide(
       cfg: {
         title: 'Mode 3: Custom labelRenderer (Pretext Measured)',
         data: defaultSalesData,
-        labelMode: 'custom',
         labelRenderer: customPillRenderer
       }
     };

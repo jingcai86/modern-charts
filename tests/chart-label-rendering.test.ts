@@ -96,6 +96,51 @@ describe('Chart label text styling', () => {
     return chart;
   }
 
+  it('uses SVG by default and renders rich markup only for labels with foreignObject mode', () => {
+    const chart = mountBar();
+    chart.setAttribute('label-mode', 'foreignObject');
+    const label = { target: 'data', templateHtml: '<b class="rich-value">{{text}}</b>' } as const;
+    const dataLabel = () => chart.shadowRoot!.querySelector('.mc-label--data')!;
+    const axisLabel = () => chart.shadowRoot!.querySelector('[data-label-id="x-tick-0"]')!;
+
+    chart.setConfig({ ...chart.config, labels: [label] });
+    expect(dataLabel().getAttribute('data-label-mode')).toBe('svg');
+    expect(dataLabel().querySelector('text')).not.toBeNull();
+    expect(dataLabel().querySelector('foreignObject')).toBeNull();
+
+    chart.setConfig({ ...chart.config, labels: [{ ...label, renderMode: 'foreignObject' }] });
+    expect(dataLabel().getAttribute('data-label-mode')).toBe('foreignObject');
+    expect(dataLabel().querySelector('foreignObject .rich-value')).not.toBeNull();
+    expect(axisLabel().getAttribute('data-label-mode')).toBe('svg');
+  });
+
+  it('selects custom rendering by callback and preserves the built-in mode when delegated to defaultRender', () => {
+    const chart = mountBar();
+    chart.setConfig({
+      ...chart.config,
+      labelRenderer: (descriptor) => descriptor.type === 'axis-tick' ? '<span class="custom-axis">Axis</span>' : undefined,
+      labels: [
+        {
+          target: 'data',
+          renderer: (_descriptor, _measured, defaultRender) => {
+            const label = defaultRender();
+            label.classList.add('delegated');
+            return label;
+          }
+        },
+        { target: 'data', renderMode: 'foreignObject' }
+      ]
+    });
+    const axisLabel = chart.shadowRoot!.querySelector('[data-label-id="x-tick-0"]')!;
+    const dataLabel = chart.shadowRoot!.querySelector('.mc-label--data')!;
+    expect(axisLabel.getAttribute('data-label-mode')).toBe('custom');
+    expect(axisLabel.querySelector('foreignObject .custom-axis')).not.toBeNull();
+    expect(dataLabel.getAttribute('data-label-mode')).toBe('foreignObject');
+    expect(dataLabel.classList.contains('delegated')).toBe(true);
+    expect(dataLabel.querySelector('foreignObject .mc-fo-label-text')).not.toBeNull();
+    expect(dataLabel.querySelector('.mc-label')).toBeNull();
+  });
+
   it('applies labels in order between shared overflow and declarative overrides', () => {
     const chart = mountBar();
     const declarativeLabel = document.createElement('mc-label');
@@ -264,9 +309,12 @@ describe('Universal <mc-label> & @chenglou/pretext LabelEngine (Including <forei
     const svgIcon = `<svg class="alert-icon" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>`;
 
     const textOnly = engine.measure('Server Latency', {}, theme);
+    const ignoredIcon = engine.measure('Server Latency', { icon: svgIcon }, theme);
+    expect(ignoredIcon.boxWidth).toBe(textOnly.boxWidth);
+    expect(engine.renderLabel(svg, { text: '', x: 0, y: 0, type: 'data', icon: svgIcon }, theme)).toBeNull();
     const withIcon = engine.measure(
       'Server Latency',
-      { icon: svgIcon, iconSize: 14, iconGap: 6 },
+      { renderMode: 'foreignObject', icon: svgIcon, iconSize: 14, iconGap: 6 },
       theme
     );
     expect(withIcon.iconExtraWidth).toBe(20);
@@ -295,7 +343,7 @@ describe('Universal <mc-label> & @chenglou/pretext LabelEngine (Including <forei
     );
   });
 
-  it('allows injecting a raw <foreignObject> containing icons via <mc-label> or labelRenderer', () => {
+  it('renders a raw <foreignObject> containing icons from an explicit <mc-label> template', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 

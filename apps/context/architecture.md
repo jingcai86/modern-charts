@@ -157,7 +157,6 @@ interface SharedChartConfig<TData> {
 
   // Universal Labels & Truncation (<mc-label> & <mc-truncate>, powered by @chenglou/pretext)
   enableLabels?: boolean;
-  labelMode?: 'svg' | 'foreignObject' | 'custom';
   labels?: Partial<LabelStyleOverride>[];
   labelRenderer?: CustomLabelRenderer;
   labelOverflow?: 'truncate' | 'rotate' | 'both' | 'wrap' | 'wrap-truncate' | 'rotate-wrap-truncate' | 'none' | {
@@ -241,7 +240,7 @@ interface SharedChartConfig<TData> {
 
 ### Shared HTML Attributes (All `<mc-*-chart>` Elements)
 
-`width`, `height`, `auto-size`, `margin`, `theme-mode`, `palette`, `chart-title`, `layers`, `label-mode`, `label-overflow`, `tooltip-position`, `animate`, `motion-config`, `aria-label`, `is-interactive`, `is-focusable`, `loading`, `loading-text`, `empty-text`.
+`width`, `height`, `auto-size`, `margin`, `theme-mode`, `palette`, `chart-title`, `layers`, `label-overflow`, `tooltip-position`, `animate`, `motion-config`, `aria-label`, `is-interactive`, `is-focusable`, `loading`, `loading-text`, `empty-text`.
 
 ---
 
@@ -340,6 +339,10 @@ Full-text tooltips default to off. Set `enableTooltip: true` or `enable-tooltip=
 
 Use a `labels` array in chart config, even for a single override. Each entry can target its own label type.
 To migrate a config that used `label`, rename the key to `labels` and wrap a single override object in an array.
+
+Labels render as SVG by default. Set `renderMode: 'foreignObject'` on an entry in `labels` or `mode="foreignObject"` on `<mc-label>` to render HTML templates and markup icons. Pretext measures text in either mode.
+Use a `labelRenderer` callback for custom rendering across the chart or a `renderer` callback on a label entry for its target.
+Replace a chart-wide HTML mode with `labels: [{ target: 'all', renderMode: 'foreignObject' }]` or `<mc-label for="all" mode="foreignObject"></mc-label>`.
 
 Target types (`for` attribute on `<mc-label>` / `<mc-truncate>` or `target` in a `config.labels` entry):
 `'all' | 'axis-tick' | 'axis-title' | 'data' | 'bar-outer' | 'arc' | 'arc-link' | 'cell' | 'radar-axis' | 'radar-point' | 'node' | 'link' | 'legend' | 'title' | 'center' | 'marker' | 'custom'`.

@@ -209,7 +209,6 @@ export function renderOverviewPage(root: HTMLElement): MCBaseChart<any>[] {
       isInteractive: false,
       isFocusable: false,
       animate: false,
-      labelMode: 'svg',
       xTitle: undefined,
       yTitle: undefined,
       view: cfg.view ? { ...cfg.view, showControls: false } : undefined

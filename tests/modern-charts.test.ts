@@ -120,7 +120,7 @@ describe('Nivo-style Single Unified chart.config & Underlying Sub-Components', (
           matchStyle: { color: '#ef4444' }
         }
       ],
-      labelMode: 'foreignObject',
+      labels: [{ target: 'all', renderMode: 'foreignObject' }],
       ariaLabel: 'Unified Bar Chart Accessible Name',
       barAriaLabel: (d) =>
         `Custom Bar ARIA: ${d.seriesId} in ${d.category} is $${d.value}K`,

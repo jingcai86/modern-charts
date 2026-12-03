@@ -32,11 +32,11 @@ export function renderLabelsOverview(
     </p>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
-        <h3>SVG Mode (<code>'svg'</code>)</h3>
+        <h3>SVG Mode (<code>renderMode: 'svg'</code>)</h3>
         <p>Renders crisp SVG <code>&lt;text&gt;</code>/<code>&lt;tspan&gt;</code> with automatic Pretext line wrapping, custom <code>formatter</code> strings/functions, backgrounds, and padding.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>Rich HTML Mode (<code>'foreignObject'</code>)</h3>
+        <h3>Rich HTML Mode (<code>renderMode: 'foreignObject'</code>)</h3>
         <p>Renders Pretext-sized SVG <code>&lt;foreignObject&gt;</code> HTML pills with inline SVG icons (<code>icon</code>, <code>iconPosition</code>) and custom <code>templateHtml</code>.</p>
       </div>
       <div class="guide-pillar-card">

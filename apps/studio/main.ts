@@ -307,7 +307,6 @@ function syncActiveViewTheme(pref: ThemeModePreference): void {
         themeMode: pref,
         isInteractive: false,
         animate: false,
-        labelMode: 'svg',
         xTitle: undefined,
         yTitle: undefined,
         view: chart.config.view

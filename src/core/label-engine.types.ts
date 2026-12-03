@@ -21,7 +21,7 @@ export type LabelTargetType =
   | 'marker'
   | 'custom';
 
-export type LabelRenderMode = 'svg' | 'foreignObject' | 'custom';
+export type LabelRenderMode = 'svg' | 'foreignObject';
 
 export interface LabelPadding {
   top: number;
@@ -95,9 +95,10 @@ export interface LabelDescriptor {
   borderColor?: string;
   borderRadius?: number;
   padding?: LabelPadding;
+  /** Built-in rendering mode. Defaults to SVG text. */
   renderMode?: LabelRenderMode;
   templateHtml?: string;
-  /** Optional SVG/HTML/emoji icon to render inside the label (especially in `<foreignObject>` mode) */
+  /** Text icon, or SVG/HTML markup or element in foreignObject mode. */
   icon?: string | SVGElement | HTMLElement;
   iconPosition?: 'start' | 'end';
   iconSize?: number;
@@ -110,6 +111,7 @@ export interface LabelDescriptor {
 
 export interface LabelStyleOverride {
   target: LabelTargetType;
+  /** Built-in rendering mode. Use renderer for custom output. */
   renderMode?: LabelRenderMode;
   maxWidth?: number;
   maxChars?: number;

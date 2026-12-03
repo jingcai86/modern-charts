@@ -5,7 +5,7 @@ import { MCConfigBaseElement } from './mc-config-base';
 /**
  * `<mc-theme-layer>`
  * Nivo/ECharts-inspired theme component for palettes, light/dark mode, typography,
- * grid/axis styling, and default label render mode.
+ * and grid/axis styling.
  */
 export class MCThemeLayer extends MCConfigBaseElement {
   static observedAttributes = [
@@ -19,8 +19,7 @@ export class MCThemeLayer extends MCConfigBaseElement {
     'font-size',
     'axis-color',
     'grid-color',
-    'grid-dash',
-    'label-mode'
+    'grid-dash'
   ];
 
   #customColors?: string[];
@@ -67,8 +66,6 @@ export class MCThemeLayer extends MCConfigBaseElement {
     else this.removeAttribute('grid-color');
     if (theme.gridStrokeDasharray)
       this.setAttribute('grid-dash', theme.gridStrokeDasharray);
-    if (theme.labelRenderMode)
-      this.setAttribute('label-mode', theme.labelRenderMode);
   }
 
   public getTheme(baseMode?: 'light' | 'dark' | 'system'): ChartTheme {
@@ -98,10 +95,7 @@ export class MCThemeLayer extends MCConfigBaseElement {
       axisColor: this.getAttribute('axis-color') || base.axisColor,
       gridColor: this.getAttribute('grid-color') || base.gridColor,
       gridStrokeDasharray:
-        this.getAttribute('grid-dash') || base.gridStrokeDasharray,
-      labelRenderMode:
-        (this.getAttribute('label-mode') as 'svg' | 'foreignObject') ||
-        base.labelRenderMode
+        this.getAttribute('grid-dash') || base.gridStrokeDasharray
     };
   }
 }

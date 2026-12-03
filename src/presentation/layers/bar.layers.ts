@@ -315,6 +315,7 @@ export function renderBarOuterLabelsLayer(
       iconPosition: cfg.iconPosition,
       iconSize: cfg.iconSize,
       iconGap: cfg.iconGap,
+      renderMode: cfg.renderMode,
       templateHtml: cfg.templateHtml
     });
 

@@ -1,6 +1,6 @@
 import { HTMLElementBase } from '../core/dom';
 import { LabelEngine } from '../core/label-engine';
-import { readLabelTextOptions } from '../core/label-markup';
+import { normalizeLabelRenderMode, readLabelTextOptions } from '../core/label-markup';
 import {
   normalizeOverflowInput,
   normalizeOverflowStrategy
@@ -25,7 +25,7 @@ import { initializeLabelView, renderStandaloneLabel } from './label-standalone-v
  *
  * Supports:
  * - Standard SVG `<text>` / `<tspan>` wrapped via `@chenglou/pretext`
- * - SVG `<foreignObject>` containing arbitrary HTML, inline `<svg>` icons, `<img>` badges,
+ * - `mode="foreignObject"` containing HTML, inline `<svg>` icons, `<img>` badges,
  *   or a raw `<foreignObject>` inside `<template>`, with `@chenglou/pretext` computing
  *   exact icon + text bounding boxes without DOM reflow.
  */
@@ -124,7 +124,7 @@ export class MCLabelElement extends HTMLElementBase {
   }
 
   get mode(): LabelRenderMode {
-    return (this.getAttribute('mode') as LabelRenderMode) || 'svg';
+    return normalizeLabelRenderMode(this.getAttribute('mode')) ?? 'svg';
   }
   set mode(val: LabelRenderMode) {
     this.setAttribute('mode', val);
@@ -354,7 +354,7 @@ export class MCLabelElement extends HTMLElementBase {
 
     return {
       target: this.target,
-      renderMode: (this.getAttribute('mode') as LabelRenderMode) || undefined,
+      renderMode: normalizeLabelRenderMode(this.getAttribute('mode')),
       maxWidth: resolvedMaxWidth,
       maxChars: resolvedMaxChars,
       maxLines: resolvedMaxLines,

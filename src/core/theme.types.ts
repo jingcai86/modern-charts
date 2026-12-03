@@ -28,5 +28,4 @@ export interface ChartTheme {
   tooltipBackground: string;
   tooltipTextColor: string;
   tooltipBorderColor: string;
-  labelRenderMode: 'svg' | 'foreignObject';
 }

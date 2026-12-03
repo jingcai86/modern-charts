@@ -1,5 +1,5 @@
 import type { LabelEngine } from './label-engine';
-import type { ChartTheme, LabelDescriptor, LabelPadding, MeasuredLabel } from './types';
+import type { ChartTheme, LabelDescriptor, LabelPadding, LabelRenderMode, MeasuredLabel } from './types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XHTML_NS = 'http://www.w3.org/1999/xhtml';
@@ -16,11 +16,12 @@ export function physicalLabelAnchor(
   return (anchor === 'start') === (direction === 'ltr') ? 'left' : 'right';
 }
 
-export function needsForeignObject(descriptor: LabelDescriptor): boolean {
-  return Boolean(descriptor.templateHtml) ||
-    descriptor.icon instanceof HTMLElement ||
-    descriptor.icon instanceof SVGElement ||
-    (typeof descriptor.icon === 'string' && descriptor.icon.trim().startsWith('<'));
+export function normalizeLabelRenderMode(mode: unknown): LabelRenderMode | undefined {
+  return mode === 'svg' || mode === 'foreignObject' ? mode : undefined;
+}
+
+export function svgLabelIcon(icon: LabelDescriptor['icon']): string {
+  return typeof icon === 'string' && !icon.trim().startsWith('<') ? icon : '';
 }
 
 export function readLabelTextOptions(element: Element): Pick<LabelDescriptor, 'textStyle' | 'textPart'> {
@@ -71,11 +72,11 @@ function ensureForeignObjectDimensions(
 function createGroupWrapper(
   descriptor: LabelDescriptor,
   measured: MeasuredLabel,
-  direction: 'ltr' | 'rtl'
+  direction: 'ltr' | 'rtl',
+  mode: LabelRenderMode | 'custom' = descriptor.renderMode ?? 'svg'
 ): SVGGElement {
   const g = document.createElementNS(SVG_NS, 'g');
-  const modeClass =
-    descriptor.renderMode === 'foreignObject' ? 'mc-label-fo' : 'mc-label-svg';
+  const modeClass = mode === 'foreignObject' ? 'mc-label-fo' : `mc-label-${mode}`;
   g.setAttribute(
     'class',
     `mc-label ${modeClass} mc-label--${descriptor.type}${
@@ -84,7 +85,7 @@ function createGroupWrapper(
   );
   g.setAttribute('part', `label label-${descriptor.type}`);
   g.setAttribute('data-label-type', descriptor.type);
-  g.setAttribute('data-label-mode', descriptor.renderMode ?? 'svg');
+  g.setAttribute('data-label-mode', mode);
   g.setAttribute('direction', direction);
   if (descriptor.id) {
     g.setAttribute('data-label-id', descriptor.id);
@@ -179,23 +180,11 @@ function renderSvgTextLabel(
   textEl.setAttribute('font-family', fontFamily);
   applyTextStyle(textEl, descriptor);
 
-  const iconPrefix =
-    typeof descriptor.icon === 'string' &&
-    !descriptor.icon.trim().startsWith('<')
-      ? descriptor.iconPosition === 'end'
-        ? ''
-        : descriptor.text
-        ? `${descriptor.icon} `
-        : descriptor.icon
-      : '';
-  const iconSuffix =
-    typeof descriptor.icon === 'string' &&
-    !descriptor.icon.trim().startsWith('<') &&
-    descriptor.iconPosition === 'end'
-      ? descriptor.text
-        ? ` ${descriptor.icon}`
-        : descriptor.icon
-      : '';
+  const icon = svgLabelIcon(descriptor.icon);
+  const space = icon && descriptor.text ? ' ' : '';
+  const iconAtEnd = descriptor.iconPosition === 'end';
+  const iconPrefix = iconAtEnd ? '' : icon + space;
+  const iconSuffix = iconAtEnd ? space + icon : '';
 
   if (descriptor.svgLayout && descriptor.text) {
     descriptor.svgLayout.renderText(g, textEl, descriptor, measured, fontSize, iconPrefix, iconSuffix);
@@ -417,7 +406,7 @@ export function renderDefaultLabel(
   theme: ChartTheme,
   context: LabelMarkupContext
 ): SVGGElement {
-  if (descriptor.renderMode === 'foreignObject' || needsForeignObject(descriptor)) {
+  if (descriptor.renderMode === 'foreignObject') {
     return renderForeignObjectLabel(descriptor, measured, theme, context);
   }
   return renderSvgTextLabel(descriptor, measured, theme, context);
@@ -430,7 +419,7 @@ export function renderCustomLabel(
   theme: ChartTheme,
   context: LabelMarkupContext
 ): SVGGElement {
-  const wrapper = createGroupWrapper(descriptor, measured, context.getDirection());
+  const wrapper = createGroupWrapper(descriptor, measured, context.getDirection(), 'custom');
   if (typeof customNode === 'string') {
     const trimmed = customNode.trim();
     if (trimmed.toLowerCase().startsWith('<foreignobject')) {
