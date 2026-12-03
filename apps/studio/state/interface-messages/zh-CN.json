@@ -1372,6 +1372,7 @@
   "Wrap + truncate": "换行 + 截断",
   "Zoom": "放大",
   "Stream AI Layers": "依次显示 AI 图层",
+  "Copy HTML markup": "复制 HTML 代码",
   "Copy AI Context": "复制 AI 上下文",
   "Randomize Data": "生成随机数据",
   "Stream HTML layers for AI": "为 AI 流式输出 HTML 图层",
