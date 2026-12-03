@@ -14,31 +14,6 @@ export function renderCustomLabelsGuide(
   themeMode: ThemeModePreference
 ): MCBaseChart<any>[] {
 
-  const introCard = document.createElement('section');
-  introCard.className = 'panel-card guide-section';
-  introCard.innerHTML = `
-    <h2 class="panel-title">Universal Label Architecture (<code>&lt;mc-label&gt;</code> &amp; <code>@chenglou/pretext</code>)</h2>
-    <p class="guide-prose">
-      The shared label engine formats and measures chart labels with <code>@chenglou/pretext</code>.
-      Choose an SVG label, rich HTML, or a custom renderer.
-    </p>
-    <div class="guide-pillars-grid">
-      <div class="guide-pillar-card">
-        <h3>1. SVG Mode (<code>'svg'</code>)</h3>
-        <p>Renders crisp SVG <code>&lt;text&gt;</code>/<code>&lt;tspan&gt;</code> with automatic Pretext line wrapping, custom <code>formatter</code> strings/functions, backgrounds, and padding.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>2. Rich HTML Mode (<code>'foreignObject'</code>)</h3>
-        <p>Renders Pretext-sized SVG <code>&lt;foreignObject&gt;</code> HTML pills with inline SVG icons (<code>icon</code>, <code>iconPosition</code>) and custom <code>templateHtml</code>.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>3. Full Custom Renderer (<code>labelRenderer</code>)</h3>
-        <p>Take complete programmatic control via <code>(descriptor, measured, defaultRender) =&gt; SVGElement | HTMLElement</code> with exact Pretext dimensions pre-computed for you.</p>
-      </div>
-    </div>
-  `;
-  container.appendChild(introCard);
-
   // Example 1: Interactive 3-Mode Label Switcher on <mc-bar-chart>
   const ex1 = document.createElement('section');
   ex1.className = 'panel-card guide-section';
