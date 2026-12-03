@@ -142,7 +142,7 @@
   "Columns & Headers": "Columnas y encabezados",
   "Common": "Comunes",
   "Common Customizations": "personalizaciones comunes",
-  "Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "Biblioteca de gráficos de componentes web componible con tecnología de D3 y Pretext · Agentic AI Ready",
+  "Modular, Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "Biblioteca modular y componible de gráficos para componentes web, impulsada por D3 y Pretext · Agentic AI Ready",
   "Composable Web Component Charts": "Gráficos de componentes web componibles",
   "Composed custom events emitted when zoom is toggled ({{0}}) or when the viewport transform changes ({{1}}).": "Eventos personalizados compuestos que se emiten cuando se alterna el zoom ({{0}}) o cuando cambia la transformación de la ventana gráfica ({{1}}).",
   "Composed event emitting {{0}} on pointer, keyboard, or API changes.": "Evento compuesto que emite {{0}} en cambios de puntero, teclado o API.",

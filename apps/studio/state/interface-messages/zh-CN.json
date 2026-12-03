@@ -142,7 +142,7 @@
   "Columns & Headers": "列和标题",
   "Common": "通用",
   "Common Customizations": "常见的定制",
-  "Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "由 D3 & Pretext 支持的可组合 Web 组件图表库 · 代理 AI 就绪",
+  "Modular, Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "由 D3 和 Pretext 支持的模块化、可组合 Web 组件图表库 · 适用于 AI 智能体",
   "Composable Web Component Charts": "可组合的 Web 组件图表",
   "Composed custom events emitted when zoom is toggled ({{0}}) or when the viewport transform changes ({{1}}).": "切换缩放 ({{0}}) 或视口变换 ({{1}}) 时发出的组合自定义事件。",
   "Composed event emitting {{0}} on pointer, keyboard, or API changes.": "在指针、键盘或 API 更改上发出 {{0}} 的组合事件。",

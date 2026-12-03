@@ -142,7 +142,7 @@
   "Columns & Headers": "列とヘッダー",
   "Common": "共通",
   "Common Customizations": "一般的なカスタマイズ",
-  "Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "D3 と Pretext を利用した構成可能な Web コンポーネントのチャート作成ライブラリ · Agentic AI Ready",
+  "Modular, Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "D3 と Pretext を利用した、モジュール式で組み合わせ可能な Web コンポーネントのチャートライブラリ · Agentic AI Ready",
   "Composable Web Component Charts": "構成可能な Web コンポーネント チャート",
   "Composed custom events emitted when zoom is toggled ({{0}}) or when the viewport transform changes ({{1}}).": "ズームが切り替えられたとき ({{0}}) またはビューポートの変換が変更されたときに ({{1}}) に発行される、作成されたカスタム イベント",
   "Composed event emitting {{0}} on pointer, keyboard, or API changes.": "ポインタ、キーボード、または API の変更でイベントを生成する {{0}} を構成しました。",

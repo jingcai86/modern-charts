@@ -142,7 +142,7 @@
   "Columns & Headers": "الأعمدة والرؤوس",
   "Common": "مشتركة",
   "Common Customizations": "التخصيصات الشائعة",
-  "Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "مكتبة تخطيط مكونات الويب القابلة للتركيب المدعومة D3 & Pretext · Agentic AI Ready",
+  "Modular, Composable Web Component Charting Library powered by D3 & Pretext · Agentic AI Ready": "مكتبة رسوم بيانية لمكوّنات الويب مبنية على وحدات وقابلة للتركيب، مدعومة بـ D3 وPretext · Agentic AI Ready",
   "Composable Web Component Charts": "مخططات مكونات الويب القابلة للتركيب",
   "Composed custom events emitted when zoom is toggled ({{0}}) or when the viewport transform changes ({{1}}).": "يتم إصدار الأحداث المخصصة المتكونة عند تبديل التكبير ({{0}}) أو عند تغيير منفذ العرض ({{1}}).",
   "Composed event emitting {{0}} on pointer, keyboard, or API changes.": "حدث مؤلف ينبعث منه {{0}} على تغييرات المؤشر أو لوحة المفاتيح أو واجهة برمجة التطبيقات.",
