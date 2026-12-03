@@ -500,12 +500,6 @@
   line-height: 1;
 }
 
-.chart-action-button--text {
-  inline-size: auto;
-  padding-inline: 10px;
-  font-size: 0.78rem;
-}
-
 .chart-action-button[aria-pressed="true"] {
   background: var(--pill-purple-bg);
   border-color: var(--pill-purple-fg);

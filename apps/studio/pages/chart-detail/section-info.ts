@@ -181,14 +181,14 @@ export function renderSectionInfoTooltip(
   `;
 }
 
-/** Renders a labeled action or an icon action with trusted SVG markup or a glyph. */
+/** Renders an icon-only action. The icon is trusted SVG markup or a glyph. */
 export function renderChartActionButton({
   id, label, tooltip, icon, primary = false
 }: {
   id: string;
   label: string;
   tooltip: string;
-  icon?: string;
+  icon: string;
   primary?: boolean;
 }): string {
   const safeId = escapeHtmlAttribute(id);
@@ -197,12 +197,12 @@ export function renderChartActionButton({
     <button
       type="button"
       id="${safeId}"
-      class="chart-action-button${icon ? '' : ' chart-action-button--text'}${primary ? ' btn-primary' : ''}"
+      class="chart-action-button${primary ? ' btn-primary' : ''}"
       data-info-target="${tooltipId}"
       aria-label="${escapeHtmlAttribute(label)}"
       aria-describedby="${tooltipId}"
     >
-      ${icon ? `<span class="chart-action-icon" aria-hidden="true" translate="no">${icon}</span>` : escapeHtml(label)}
+      <span class="chart-action-icon" aria-hidden="true" translate="no">${icon}</span>
     </button>
     <div id="${tooltipId}" class="section-info-popover chart-action-tooltip" popover="hint" role="tooltip">
       ${escapeHtml(tooltip)}
