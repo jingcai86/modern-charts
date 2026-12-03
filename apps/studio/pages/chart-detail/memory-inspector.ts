@@ -12,29 +12,41 @@ interface PerformanceWithMemory extends Performance {
   memory?: ChromiumPerformanceMemory;
 }
 
-/** Exact measured static closure sizes (gzip transfer KB / uncompressed JS KB) from dist/. */
-const STANDALONE_CHART_KB: Readonly<Record<string, { dl: number; mem: number }>> = {
-  bar: { dl: 82.6, mem: 314.4 },
-  line: { dl: 81.4, mem: 316.4 },
-  pie: { dl: 79.2, mem: 299.7 },
-  scatter: { dl: 78.0, mem: 296.8 },
-  heatmap: { dl: 82.8, mem: 311.4 },
-  radar: { dl: 75.7, mem: 290.4 },
-  gauge: { dl: 80.3, mem: 303.5 },
-  sankey: { dl: 78.3, mem: 298.9 },
-  treemap: { dl: 77.5, mem: 294.1 },
-  sunburst: { dl: 78.1, mem: 295.0 }
+interface ChartPackageMetrics {
+  /** Standalone subpath static closure: brotli KB, gzip KB, uncompressed raw JS KB. */
+  readonly br: number;
+  readonly gz: number;
+  readonly raw: number;
+  /** Chart-specific chunk alone (gzip KB / raw JS KB) on top of shared modern-charts/core. */
+  readonly chartOnlyGz: number;
+  readonly chartOnlyRaw: number;
+}
+
+const FULL_LIBRARY_GZ_KB = 148.6;
+
+/** Exact measured package sizes from dist/ (brotli, gzip level 9, and uncompressed JS). */
+const STANDALONE_CHART_PKG: Readonly<Record<string, ChartPackageMetrics>> = {
+  bar: { br: 69.6, gz: 83.0, raw: 316.5, chartOnlyGz: 9.3, chartOnlyRaw: 30.7 },
+  line: { br: 68.5, gz: 81.9, raw: 318.4, chartOnlyGz: 9.4, chartOnlyRaw: 35.5 },
+  pie: { br: 66.8, gz: 79.7, raw: 301.8, chartOnlyGz: 4.6, chartOnlyRaw: 13.4 },
+  scatter: { br: 65.5, gz: 78.5, raw: 298.8, chartOnlyGz: 4.5, chartOnlyRaw: 12.5 },
+  heatmap: { br: 69.8, gz: 83.3, raw: 313.5, chartOnlyGz: 7.4, chartOnlyRaw: 20.2 },
+  radar: { br: 63.6, gz: 76.2, raw: 292.4, chartOnlyGz: 5.4, chartOnlyRaw: 16.7 },
+  gauge: { br: 67.7, gz: 80.7, raw: 305.6, chartOnlyGz: 6.2, chartOnlyRaw: 18.3 },
+  sankey: { br: 65.9, gz: 78.8, raw: 301.0, chartOnlyGz: 6.7, chartOnlyRaw: 22.2 },
+  treemap: { br: 65.2, gz: 78.0, raw: 296.1, chartOnlyGz: 4.1, chartOnlyRaw: 11.3 },
+  sunburst: { br: 65.7, gz: 78.6, raw: 297.0, chartOnlyGz: 3.1, chartOnlyRaw: 8.0 }
 };
 
 /** Exact measured dynamic feature chunk sizes (gzip transfer KB / uncompressed JS KB) from dist/chunks/. */
 const FEATURE_CHUNK_KB: Readonly<Record<keyof BootstrapFeatures, { dl: number; mem: number }>> = {
-  tooltip: { dl: 3.0, mem: 9.4 },
-  chartState: { dl: 2.3, mem: 9.0 },
-  zoom: { dl: 3.4, mem: 10.2 },
-  csvExport: { dl: 3.1, mem: 8.5 },
+  tooltip: { dl: 3.0, mem: 9.6 },
+  chartState: { dl: 2.4, mem: 9.2 },
+  zoom: { dl: 3.6, mem: 10.4 },
+  csvExport: { dl: 3.1, mem: 8.8 },
   imageExport: { dl: 3.9, mem: 10.7 },
-  selection: { dl: 2.4, mem: 7.0 },
-  webgl: { dl: 26.7, mem: 108.5 }
+  selection: { dl: 2.5, mem: 7.2 },
+  webgl: { dl: 27.7, mem: 111.2 }
 };
 
 function formatMb(bytes: number): string {
@@ -73,10 +85,10 @@ function readBrowserScriptResources(): {
 function computeStandaloneBundleKb(
   chartId: string,
   features: BootstrapFeatures
-): { dl: number; mem: number; activeChunks: number } {
-  const base = STANDALONE_CHART_KB[chartId] ?? STANDALONE_CHART_KB.bar;
-  let dl = base.dl;
-  let mem = base.mem;
+): { pkg: ChartPackageMetrics; dl: number; mem: number; activeChunks: number; savedPct: number } {
+  const pkg = STANDALONE_CHART_PKG[chartId] ?? STANDALONE_CHART_PKG.bar;
+  let dl = pkg.gz;
+  let mem = pkg.raw;
   let activeChunks = 0;
   (Object.keys(FEATURE_CHUNK_KB) as Array<keyof BootstrapFeatures>).forEach((key) => {
     if (features[key]) {
@@ -85,7 +97,8 @@ function computeStandaloneBundleKb(
       activeChunks += 1;
     }
   });
-  return { dl, mem, activeChunks };
+  const savedPct = Math.round(((FULL_LIBRARY_GZ_KB - pkg.gz) / FULL_LIBRARY_GZ_KB) * 100);
+  return { pkg, dl, mem, activeChunks, savedPct };
 }
 
 export interface MemoryInspectorController {
@@ -132,9 +145,14 @@ export function createMemoryInspector(
         <span class="memory-metric-sub" id="mem-dom-sub">Shadow DOM &amp; SVG nodes</span>
       </div>
       <div class="memory-metric-tile">
-        <span class="memory-metric-label">Chart Bundle (Est.)</span>
+        <span class="memory-metric-label">Package (modern-charts/${chartId})</span>
+        <span class="memory-metric-value" id="mem-pkg-val">—</span>
+        <span class="memory-metric-sub" id="mem-pkg-sub">Subpath entry size</span>
+      </div>
+      <div class="memory-metric-tile">
+        <span class="memory-metric-label">With Active Features</span>
         <span class="memory-metric-value" id="mem-bundle-val">—</span>
-        <span class="memory-metric-sub" id="mem-bundle-sub">Standalone + active features</span>
+        <span class="memory-metric-sub" id="mem-bundle-sub">Entry + enabled lazy chunks</span>
       </div>
       <div class="memory-metric-tile">
         <span class="memory-metric-label">Render / Scripts</span>
@@ -150,6 +168,8 @@ export function createMemoryInspector(
   const heapSub = box.querySelector('#mem-heap-sub') as HTMLElement;
   const domVal = box.querySelector('#mem-dom-val') as HTMLElement;
   const domSub = box.querySelector('#mem-dom-sub') as HTMLElement;
+  const pkgVal = box.querySelector('#mem-pkg-val') as HTMLElement;
+  const pkgSub = box.querySelector('#mem-pkg-sub') as HTMLElement;
   const bundleVal = box.querySelector('#mem-bundle-val') as HTMLElement;
   const bundleSub = box.querySelector('#mem-bundle-sub') as HTMLElement;
   const renderVal = box.querySelector('#mem-render-val') as HTMLElement;
@@ -207,10 +227,12 @@ export function createMemoryInspector(
         ? `${svgNodes.toLocaleString()} SVG · ${formatMb(glBytes)} GPU buffer`
         : `${svgNodes.toLocaleString()} SVG elements in Shadow DOM`;
 
-    // 3. Standalone chart bundle footprint (gzip dl vs parsed JS in memory)
+    // 3. Chart subpath package size & active feature bundle footprint
     const bundle = computeStandaloneBundleKb(chartId, latestFeatures);
-    bundleVal.textContent = `${bundle.dl.toFixed(1)} KB dl`;
-    bundleSub.textContent = `${bundle.mem.toFixed(1)} KB parsed JS · ${bundle.activeChunks} feature chunks`;
+    pkgVal.textContent = `${bundle.pkg.br.toFixed(1)} KB br · ${bundle.pkg.gz.toFixed(1)} KB gz`;
+    pkgSub.textContent = `Chart module +${bundle.pkg.chartOnlyGz.toFixed(1)} KB gz (${bundle.pkg.chartOnlyRaw.toFixed(1)} KB raw) · ${bundle.savedPct}% smaller vs. full pkg`;
+    bundleVal.textContent = `${bundle.dl.toFixed(1)} KB gz`;
+    bundleSub.textContent = `${bundle.mem.toFixed(1)} KB parsed JS · ${bundle.activeChunks} active chunks`;
 
     // 4. Last render timing & live page script Resource Timing
     const resources = readBrowserScriptResources();
