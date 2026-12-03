@@ -30,7 +30,7 @@
 
 .overview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 410px), 1fr));
   gap: 20px;
 }
 
@@ -67,20 +67,29 @@
   outline-offset: 2px;
 }
 
-.overview-grid:has(.overview-card:hover, .overview-card:focus-visible)
-  .overview-card:not(:hover):not(:focus-visible) {
-  filter: blur(1.2px);
-  opacity: 0.72;
-  transform: scale(0.992);
+@media (hover: hover) {
+  .overview-grid:has(.overview-card:hover, .overview-card:focus-visible)
+    .overview-card:not(:hover):not(:focus-visible) {
+    filter: blur(1.2px);
+    opacity: 0.72;
+    transform: scale(0.992);
+  }
+
+  .overview-card:hover,
+  .overview-card:focus-visible {
+    transform: translateY(-4px) scale(1.015);
+    border-color: var(--border-focus);
+    background: var(--bg-card-hover);
+    box-shadow: 0 20px 42px -12px rgba(99, 102, 241, 0.35);
+    z-index: 2;
+  }
 }
 
-.overview-card:hover,
-.overview-card:focus-visible {
-  transform: translateY(-4px) scale(1.015);
-  border-color: var(--border-focus);
-  background: var(--bg-card-hover);
-  box-shadow: 0 20px 42px -12px rgba(99, 102, 241, 0.35);
-  z-index: 2;
+@media (hover: none) {
+  .overview-card:focus-visible {
+    border-color: var(--border-focus);
+    background: var(--bg-card-hover);
+  }
 }
 
 .overview-card:nth-child(n+5) {

@@ -6,6 +6,21 @@ import type { AxisPosition, ChartRenderContext } from './types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+function resolveResponsiveTickCount(
+  availableSpan: number,
+  desktopDefault: number,
+  axis: 'x' | 'y'
+): number {
+  if (axis === 'x') {
+    if (availableSpan < 240) return Math.min(desktopDefault, 3);
+    if (availableSpan < 340) return Math.min(desktopDefault, 4);
+    return desktopDefault;
+  }
+  if (availableSpan < 140) return Math.min(desktopDefault, 3);
+  if (availableSpan < 200) return Math.min(desktopDefault, 4);
+  return desktopDefault;
+}
+
 export interface CartesianAxisOptions {
   xTitle?: string;
   yTitle?: string;
@@ -25,10 +40,13 @@ export function renderCartesianGrid(
 ): void {
   const enableX = options.enableX ?? true;
   const enableY = options.enableY ?? true;
-  const count = options.tickCount ?? 5;
+  const yCount =
+    options.tickCount ?? resolveResponsiveTickCount(ctx.innerHeight, 5, 'y');
+  const xCount =
+    options.tickCount ?? resolveResponsiveTickCount(ctx.innerWidth, 5, 'x');
 
   if (enableY && ctx.yScale) {
-    const yTicks = getScaleTicks(ctx.yScale, count);
+    const yTicks = getScaleTicks(ctx.yScale, yCount);
     for (const tick of yTicks) {
       const y = getScalePosition(ctx.yScale, tick);
       if (!Number.isFinite(y)) continue;
@@ -51,7 +69,7 @@ export function renderCartesianGrid(
   }
 
   if (enableX && ctx.xScale) {
-    const xTicks = getScaleTicks(ctx.xScale, count);
+    const xTicks = getScaleTicks(ctx.xScale, xCount);
     for (const tick of xTicks) {
       const x = getScalePosition(ctx.xScale, tick);
       if (!Number.isFinite(x)) continue;
@@ -96,9 +114,13 @@ export function renderCartesianAxes(
   const yTitle =
     options.yTitle ?? ctx.scaleConfig?.y?.title ?? ctx.config?.yTitle;
   const xTickCount =
-    options.xTickCount ?? ctx.scaleConfig?.x?.tickCount ?? 6;
+    options.xTickCount ??
+    ctx.scaleConfig?.x?.tickCount ??
+    resolveResponsiveTickCount(ctx.innerWidth, 6, 'x');
   const yTickCount =
-    options.yTickCount ?? ctx.scaleConfig?.y?.tickCount ?? 5;
+    options.yTickCount ??
+    ctx.scaleConfig?.y?.tickCount ??
+    resolveResponsiveTickCount(ctx.innerHeight, 5, 'y');
 
   const formatVal = (v: any, fmt?: (val: any) => string): string => {
     if (fmt) return fmt(v);
@@ -118,9 +140,10 @@ export function renderCartesianAxes(
         : ['bottom'];
 
     const xTicks = getScaleTicks(ctx.xScale, xTickCount);
+    const minTickFloor = ctx.innerWidth < 360 ? 28 : 40;
     const maxTickWidth =
       xTicks.length > 1
-        ? Math.max(40, Math.floor(ctx.innerWidth / xTicks.length) - 6)
+        ? Math.max(minTickFloor, Math.floor(ctx.innerWidth / xTicks.length) - 6)
         : 100;
 
     xSides.forEach((side) => {

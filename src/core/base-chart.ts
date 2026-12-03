@@ -182,6 +182,7 @@ export abstract class MCBaseChart<
   #unsubscribeFeatures?: () => void;
   #lastI18n?: ChartI18n;
   #tooltipMoveHandler: ((e: MouseEvent) => void) | null = null;
+  #tooltipTouchDismissHandler: ((e: PointerEvent) => void) | null = null;
   #tooltipVisible = { item: false, legend: false };
   #activeItemTooltipPayload: TooltipPayload | null = null;
   #imperativeLayerExtensions = new Map<
@@ -2602,7 +2603,47 @@ export abstract class MCBaseChart<
         svg.removeEventListener('mousemove', this.#tooltipMoveHandler);
         this.#tooltipMoveHandler = null;
       }
+      if (this.#tooltipTouchDismissHandler && typeof document !== 'undefined') {
+        document.removeEventListener(
+          'pointerdown',
+          this.#tooltipTouchDismissHandler,
+          true
+        );
+        this.#tooltipTouchDismissHandler = null;
+      }
       return;
+    }
+
+    if (!this.#tooltipTouchDismissHandler && typeof document !== 'undefined') {
+      this.#tooltipTouchDismissHandler = (e: PointerEvent) => {
+        if (e.pointerType !== 'touch') return;
+        if (!this.#tooltipVisible.item && !this.#tooltipVisible.legend) return;
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        const insideHost = path.length > 0 ? path.includes(this) : this.contains(e.target as Node);
+        if (!insideHost) {
+          this.hideTooltip();
+          this.hideLegendTooltip();
+          return;
+        }
+        // Tapping empty chart canvas (not an interactive mark/legend/control) dismisses touch tooltips
+        const hitInteractive = path.some(
+          (node) =>
+            node instanceof Element &&
+            (node.hasAttribute('data-event-target') ||
+              node.classList.contains('mc-aria-item') ||
+              node.classList.contains('mc-view-controls') ||
+              node.classList.contains('mc-view-slider'))
+        );
+        if (!hitInteractive) {
+          this.hideTooltip();
+          this.hideLegendTooltip();
+        }
+      };
+      document.addEventListener(
+        'pointerdown',
+        this.#tooltipTouchDismissHandler,
+        { capture: true, passive: true }
+      );
     }
 
     if (this.#tooltipMoveHandler) return;

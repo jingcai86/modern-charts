@@ -118,11 +118,28 @@ export class ChartViewController {
     this.#zoomable = Boolean(viewConfig.zoomable);
 
     if (!viewConfig.enabled && !viewConfig.showControls) {
+      svg.style.touchAction = '';
       this.#transform = { k: 1, x: 0, y: 0 };
       viewportGroup.removeAttribute('transform');
       this.onZoomChange(false);
       return;
     }
+
+    const syncTouchAction = (): void => {
+      if (this.#zoomable || viewConfig.brush) {
+        svg.style.touchAction = 'none';
+      } else if (viewConfig.pannable) {
+        svg.style.touchAction =
+          viewConfig.direction === 'x'
+            ? 'pan-y'
+            : viewConfig.direction === 'y'
+            ? 'pan-x'
+            : 'none';
+      } else {
+        svg.style.touchAction = '';
+      }
+    };
+    syncTouchAction();
 
     const getMinK = (): number =>
       this.#zoomable || viewConfig.brush || viewConfig.slider
@@ -240,13 +257,73 @@ export class ChartViewController {
     let isBrushing = false;
     let brushRectEl: SVGRectElement | null = null;
     let capturedPointerId: number | null = null;
+    let activeSinglePointerId: number | null = null;
     let startX = 0;
     let startY = 0;
     let origX = 0;
     let origY = 0;
 
+    // Multi-touch pinch-to-zoom & double-tap reset state
+    const touchPointers = new Map<number, { x: number; y: number }>();
+    let isPinching = false;
+    let pinchStartDist = 0;
+    let pinchStartMidX = 0;
+    let pinchStartMidY = 0;
+    let pinchStartK = 1;
+    let pinchStartX = 0;
+    let pinchStartY = 0;
+    let lastTouchTapTime = 0;
+    let lastTouchTapX = 0;
+    let lastTouchTapY = 0;
+
+    const getPinchMetrics = (): { dist: number; midX: number; midY: number } | null => {
+      if (touchPointers.size < 2) return null;
+      const iter = touchPointers.values();
+      const p1 = iter.next().value;
+      const p2 = iter.next().value;
+      if (!p1 || !p2) return null;
+      return {
+        dist: Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+        midX: (p1.x + p2.x) / 2,
+        midY: (p1.y + p2.y) / 2
+      };
+    };
+
+    const clearBrushVisual = (): void => {
+      if (brushRectEl) {
+        brushRectEl.remove();
+        brushRectEl = null;
+        this.#onBrushPreview?.(null);
+      }
+    };
+
     const onPointerDown = (e: PointerEvent): void => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 && e.pointerType !== 'touch') return;
+      const pt = toSvgCoords(e);
+
+      if (e.pointerType === 'touch') {
+        touchPointers.set(e.pointerId, pt);
+        if (touchPointers.size === 2 && this.#zoomable) {
+          // Transition cleanly into two-finger pinch-to-zoom + pan
+          clearBrushVisual();
+          isBrushing = false;
+          pointerDown = false;
+          dragging = true;
+          isPinching = true;
+          activeSinglePointerId = null;
+          lastTouchTapTime = 0;
+          const metrics = getPinchMetrics()!;
+          pinchStartDist = metrics.dist;
+          pinchStartMidX = metrics.midX;
+          pinchStartMidY = metrics.midY;
+          pinchStartK = this.#transform.k;
+          pinchStartX = this.#transform.x;
+          pinchStartY = this.#transform.y;
+          svg.setPointerCapture?.(e.pointerId);
+          return;
+        }
+      }
+
       const wantBrush =
         this.#zoomable && (Boolean(viewConfig.brush) || e.shiftKey);
       if (!wantBrush && !viewConfig.pannable) return;
@@ -254,22 +331,45 @@ export class ChartViewController {
       dragging = false;
       isBrushing = wantBrush;
       capturedPointerId = null;
-      const { x, y } = toSvgCoords(e);
-      startX = x;
-      startY = y;
+      activeSinglePointerId = e.pointerId;
+      startX = pt.x;
+      startY = pt.y;
       origX = this.#transform.x;
       origY = this.#transform.y;
     };
 
     const onPointerMove = (e: PointerEvent): void => {
+      if (e.pointerType === 'touch' && touchPointers.has(e.pointerId)) {
+        touchPointers.set(e.pointerId, toSvgCoords(e));
+        if (isPinching && this.#zoomable) {
+          const metrics = getPinchMetrics();
+          if (metrics && pinchStartDist > 0) {
+            const nextK = clamp(
+              pinchStartK * (metrics.dist / pinchStartDist),
+              getMinK(),
+              getMaxK()
+            );
+            const ratio = nextK / pinchStartK;
+            const nextX = metrics.midX - (pinchStartMidX - pinchStartX) * ratio;
+            const nextY = metrics.midY - (pinchStartMidY - pinchStartY) * ratio;
+            applyTransform(nextK, nextX, nextY);
+          }
+          return;
+        }
+      }
+
       if (!pointerDown) return;
+      if (activeSinglePointerId !== null && e.pointerId !== activeSinglePointerId) {
+        return;
+      }
+      const dragSlop = e.pointerType === 'touch' ? 8 : 4;
       if (isBrushing) {
         if (!this.#zoomable) return;
         const pt = toSvgCoords(e);
         const dx = pt.x - startX;
         const dy = pt.y - startY;
         if (!dragging) {
-          if (Math.hypot(dx, dy) < 4) return;
+          if (Math.hypot(dx, dy) < dragSlop) return;
           dragging = true;
           capturedPointerId = e.pointerId;
           svg.setPointerCapture?.(e.pointerId);
@@ -317,7 +417,7 @@ export class ChartViewController {
       const dx = x - startX;
       const dy = y - startY;
       if (!dragging) {
-        if (Math.hypot(dx, dy) < 4) return;
+        if (Math.hypot(dx, dy) < dragSlop) return;
         dragging = true;
         capturedPointerId = e.pointerId;
         svg.setPointerCapture?.(e.pointerId);
@@ -330,6 +430,37 @@ export class ChartViewController {
     };
 
     const onPointerEnd = (e: PointerEvent): void => {
+      if (e.pointerType === 'touch') {
+        touchPointers.delete(e.pointerId);
+        if (isPinching) {
+          if (touchPointers.size < 2) {
+            isPinching = false;
+            const remaining = touchPointers.entries().next().value as
+              | [number, { x: number; y: number }]
+              | undefined;
+            if (remaining && viewConfig.pannable) {
+              activeSinglePointerId = remaining[0];
+              pointerDown = true;
+              dragging = true;
+              startX = remaining[1].x;
+              startY = remaining[1].y;
+              origX = this.#transform.x;
+              origY = this.#transform.y;
+            } else {
+              pointerDown = false;
+              dragging = false;
+              activeSinglePointerId = null;
+            }
+          }
+          try {
+            svg.releasePointerCapture?.(e.pointerId);
+          } catch {
+            // Pointer may not have been captured.
+          }
+          return;
+        }
+      }
+
       if (!pointerDown) return;
       if (isBrushing && dragging && this.#zoomable) {
         const pt = toSvgCoords(e);
@@ -337,9 +468,7 @@ export class ChartViewController {
         const x1 = Math.max(startX, pt.x);
         const y0 = Math.min(startY, pt.y);
         const y1 = Math.max(startY, pt.y);
-        brushRectEl?.remove();
-        brushRectEl = null;
-        this.#onBrushPreview?.(null);
+        clearBrushVisual();
 
         const spanW = Math.max(12, x1 - x0);
         const startPct = clamp((x0 / Math.max(1, dims.width)) * 100, 0, 95);
@@ -364,14 +493,39 @@ export class ChartViewController {
             }
           })
         );
-      } else if (brushRectEl) {
-        brushRectEl.remove();
-        brushRectEl = null;
-        this.#onBrushPreview?.(null);
+      } else {
+        clearBrushVisual();
+        // Double-tap on touch resets zoom when zoomed in
+        if (
+          e.type === 'pointerup' &&
+          e.pointerType === 'touch' &&
+          !dragging &&
+          this.#zoomable
+        ) {
+          const now = Date.now();
+          const pt = toSvgCoords(e);
+          const isZoomed =
+            this.#transform.k !== 1 ||
+            this.#transform.x !== 0 ||
+            this.#transform.y !== 0;
+          if (
+            isZoomed &&
+            now - lastTouchTapTime <= 320 &&
+            Math.hypot(pt.x - lastTouchTapX, pt.y - lastTouchTapY) <= 28
+          ) {
+            lastTouchTapTime = 0;
+            applyTransform(1, 0, 0);
+          } else {
+            lastTouchTapTime = now;
+            lastTouchTapX = pt.x;
+            lastTouchTapY = pt.y;
+          }
+        }
       }
       pointerDown = false;
       dragging = false;
       isBrushing = false;
+      activeSinglePointerId = null;
       if (capturedPointerId !== null) {
         svg.releasePointerCapture?.(capturedPointerId);
         capturedPointerId = null;
@@ -393,11 +547,12 @@ export class ChartViewController {
       setZoomable: (nextZoomable: boolean) => {
         viewConfig.zoomable = nextZoomable;
         slider?.setEnabled(nextZoomable);
+        syncTouchAction();
         if (!nextZoomable) {
+          isPinching = false;
+          touchPointers.clear();
           if (isBrushing) {
-            brushRectEl?.remove();
-            brushRectEl = null;
-            this.#onBrushPreview?.(null);
+            clearBrushVisual();
             isBrushing = false;
             pointerDown = false;
             dragging = false;
@@ -405,16 +560,15 @@ export class ChartViewController {
         }
       },
       destroy: () => {
+        svg.style.touchAction = '';
+        touchPointers.clear();
         svg.removeEventListener('wheel', onWheel);
         svg.removeEventListener('pointerdown', onPointerDown);
         svg.removeEventListener('pointermove', onPointerMove);
         svg.removeEventListener('pointerup', onPointerEnd);
         svg.removeEventListener('pointercancel', onPointerEnd);
         slider?.remove();
-        if (brushRectEl) {
-          brushRectEl.remove();
-          this.#onBrushPreview?.(null);
-        }
+        clearBrushVisual();
       }
     };
 

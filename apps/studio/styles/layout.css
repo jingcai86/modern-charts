@@ -1,7 +1,10 @@
 .site-header {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 20px 24px 16px;
+  padding-block-start: max(20px, env(safe-area-inset-top, 0px));
+  padding-block-end: 16px;
+  padding-inline-start: max(24px, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(24px, env(safe-area-inset-right, 0px));
   display: grid;
   grid-template-columns: minmax(13rem, 1fr) minmax(0, 54rem);
   align-items: start;
@@ -482,8 +485,85 @@ button.btn-primary:hover {
 .main-content {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 24px;
+  padding-block-start: 24px;
+  padding-block-end: max(24px, env(safe-area-inset-bottom, 0px));
+  padding-inline-start: max(24px, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(24px, env(safe-area-inset-right, 0px));
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+/* Mobile-friendly text wrapping & overflow protection (down to 320px) */
+body {
+  overflow-wrap: break-word;
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+:where(p, li) {
+  text-wrap: pretty;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+/* WCAG 2.5.5 minimum 44x44 touch targets on coarse-pointer (phone/tablet) devices */
+@media (pointer: coarse) {
+  :where(
+    button,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    [role="button"],
+    [role="tab"],
+    .nav-dropdown-trigger,
+    .nav-dropdown-link,
+    .nav-home-btn,
+    .checkbox-picker-trigger,
+    label:has(input[type="checkbox"], input[type="radio"])
+  ) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  label:has(input[type="checkbox"], input[type="radio"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-info-btn {
+    position: relative;
+  }
+
+  .section-info-btn::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    padding-block-start: max(14px, env(safe-area-inset-top, 0px));
+    padding-block-end: 12px;
+    padding-inline-start: max(14px, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(14px, env(safe-area-inset-right, 0px));
+  }
+
+  .main-content {
+    padding-block-start: 14px;
+    padding-block-end: max(18px, env(safe-area-inset-bottom, 0px));
+    padding-inline-start: max(14px, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(14px, env(safe-area-inset-right, 0px));
+    gap: 16px;
+  }
+
+  .verification-drawer {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px));
+  }
 }

@@ -18,8 +18,6 @@ export function createChartViewSlider(
   sliderEl.setAttribute('part', 'datazoom-slider');
   sliderEl.setAttribute('role', 'group');
   sliderEl.setAttribute('aria-label', 'Chart data zoom range slider');
-  sliderEl.style.cssText =
-    'height:18px;border-radius:6px;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.3);z-index:5;user-select:none;touch-action:none;';
 
   const sliderWindowEl = document.createElement('div');
   sliderWindowEl.className = 'mc-view-slider-window';
@@ -31,16 +29,12 @@ export function createChartViewSlider(
   leftHandle.className = 'mc-view-slider-handle mc-view-slider-handle--start';
   leftHandle.setAttribute('data-handle', 'start');
   leftHandle.setAttribute('aria-label', 'Zoom range start');
-  leftHandle.style.cssText =
-    'position:absolute;left:-5px;top:2px;bottom:2px;width:8px;padding:0;border:none;border-radius:3px;background:#0284c7;cursor:ew-resize;';
 
   const rightHandle = document.createElement('button');
   rightHandle.type = 'button';
   rightHandle.className = 'mc-view-slider-handle mc-view-slider-handle--end';
   rightHandle.setAttribute('data-handle', 'end');
   rightHandle.setAttribute('aria-label', 'Zoom range end');
-  rightHandle.style.cssText =
-    'position:absolute;right:-5px;top:2px;bottom:2px;width:8px;padding:0;border:none;border-radius:3px;background:#0284c7;cursor:ew-resize;';
 
   sliderWindowEl.append(leftHandle, rightHandle);
   sliderEl.appendChild(sliderWindowEl);

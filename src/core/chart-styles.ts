@@ -39,6 +39,7 @@ export const baseChartStyles = `
           width: 100%;
           height: 100%;
           user-select: none;
+          -webkit-tap-highlight-color: transparent;
           overflow: hidden;
           transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -140,6 +141,7 @@ export const baseChartStyles = `
 
         [data-event-target] {
           cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
         }
 
         .mc-label--interactive {
@@ -219,6 +221,39 @@ export const baseChartStyles = `
           left: 48px;
           right: 96px;
           bottom: 10px;
+          height: 18px;
+          border-radius: 6px;
+          background: rgba(148, 163, 184, 0.16);
+          border: 1px solid rgba(148, 163, 184, 0.3);
+          z-index: 5;
+          user-select: none;
+          touch-action: none;
+        }
+
+        .mc-view-slider-handle {
+          position: absolute;
+          top: 2px;
+          bottom: 2px;
+          width: 8px;
+          padding: 0;
+          border: none;
+          border-radius: 3px;
+          background: #0284c7;
+          cursor: ew-resize;
+        }
+
+        .mc-view-slider-handle--start {
+          left: -5px;
+        }
+
+        .mc-view-slider-handle--end {
+          right: -5px;
+        }
+
+        .mc-view-slider-handle::after {
+          content: "";
+          position: absolute;
+          inset: -6px -10px;
         }
 
         /* Keep zoom controls clear of the heatmap color legend, even on narrow charts. */
@@ -243,6 +278,8 @@ export const baseChartStyles = `
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          min-inline-size: 26px;
+          min-block-size: 26px;
           font: inherit;
           color: inherit;
           font-size: 11px;
@@ -254,7 +291,63 @@ export const baseChartStyles = `
           background: rgba(255, 255, 255, 0.82);
           color: #1e293b;
           cursor: pointer;
+          touch-action: manipulation;
+          -webkit-tap-highlight-color: transparent;
           transition: background 150ms ease, transform 100ms ease;
+        }
+
+        /* WCAG 2.5.5 touch targets on coarse-pointer (mobile/tablet) devices */
+        @media (pointer: coarse) {
+          .mc-view-controls {
+            gap: 6px;
+            padding: 4px;
+            border-radius: 10px;
+          }
+
+          .mc-view-btn {
+            min-inline-size: 44px;
+            min-block-size: 44px;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 8px;
+          }
+
+          .mc-view-slider {
+            height: 28px;
+          }
+
+          .mc-view-slider-handle {
+            width: 14px;
+            border-radius: 5px;
+          }
+
+          .mc-view-slider-handle--start {
+            left: -7px;
+          }
+
+          .mc-view-slider-handle--end {
+            right: -7px;
+          }
+
+          .mc-view-slider-handle::after {
+            inset: -10px -15px;
+          }
+        }
+
+        /* Compact controls inside narrow containers (e.g. mobile cards <= 420px) */
+        @container (max-width: 420px) {
+          .mc-view-controls {
+            bottom: 6px;
+            right: 6px;
+            max-inline-size: calc(100% - 12px);
+            flex-wrap: wrap;
+          }
+
+          .mc-view-slider {
+            left: 12px;
+            right: 12px;
+            bottom: 6px;
+          }
         }
 
         .mc-view-btn:hover:not(:disabled) {
