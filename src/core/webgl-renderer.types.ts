@@ -47,6 +47,11 @@ export interface WebGLLineRenderOptions {
   enableSlices?: boolean;
 }
 
+export interface WebGLSankeyRenderOptions {
+  renderLinks: boolean;
+  renderNodes: boolean;
+}
+
 export interface WebGLChartSurface {
   readonly isAvailable: boolean;
   readonly isContextLost: boolean;
@@ -96,7 +101,8 @@ export interface WebGLChartSurface {
   ): boolean;
   renderSankeyLayer(
     model: SankeyChartModel,
-    ctx: ChartRenderContext<any>
+    ctx: ChartRenderContext<any>,
+    options?: WebGLSankeyRenderOptions
   ): boolean;
   destroy(): void;
 }

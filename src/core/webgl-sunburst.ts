@@ -1,8 +1,16 @@
+import { SUNBURST_FRAG, SUNBURST_VERT } from './webgl-sunburst-shaders';
+import {
+  packSunburstBoundary,
+  pointInSunburstBoundary,
+  SUNBURST_BOUNDARY_STRIDE,
+  SUNBURST_FULL_CIRCLE
+} from './webgl-sunburst-boundary';
 import type {
   ChartEventTargetRegistration,
   ChartRenderContext,
   HierarchyNode
 } from './types';
+import { computeSunburstFocusSet } from '../models/sunburst-focus';
 import type {
   ComputedSunburstArcModel,
   SunburstChartModel
@@ -23,9 +31,9 @@ export interface SunburstProgramHandles {
   vao: WebGLVertexArrayObject;
   quadVbo: WebGLBuffer;
   centerRadiiVbo: WebGLBuffer;
-  anglesPadStrokeVbo: WebGLBuffer;
+  arcBoundsVbo: WebGLBuffer;
   fillVbo: WebGLBuffer;
-  strokeVbo: WebGLBuffer;
+  boundaryVbo: WebGLBuffer;
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
@@ -33,9 +41,9 @@ export interface SunburstProgramHandles {
 
 export interface SunburstPackedInstances {
   centerRadii: Float32Array;
-  anglesPadStroke: Float32Array;
+  arcBounds: Float32Array;
   fillColors: Float32Array;
-  strokeColors: Float32Array;
+  boundary: Float32Array;
 }
 
 export interface SunburstDrawDims {
@@ -51,148 +59,10 @@ export interface SunburstInteractionHelpers {
     el: SVGElement,
     fallback: { left: number; top: number; width: number; height: number; relative?: boolean }
   ) => { left: number; top: number; width: number; height: number; relative?: boolean };
-  baseFillColors: Float32Array;
+  packed: SunburstPackedInstances;
   onFocusFillUpdate: (nextFillColors: Float32Array) => void;
   callbacks?: SunburstWebGLCallbacks;
 }
-
-const SUNBURST_VERT = `#version 300 es
-precision highp float;
-
-layout(location = 0) in vec2 aQuadPos;
-layout(location = 1) in vec4 aCenterRadii;
-layout(location = 2) in vec4 aAnglesPadStroke;
-layout(location = 3) in vec4 aFillColor;
-layout(location = 4) in vec4 aStrokeColor;
-
-uniform vec2 uCanvasSize;
-uniform vec2 uMargin;
-uniform vec3 uZoom;
-
-out vec2 vLocal;
-flat out vec2 vRadii;
-flat out vec2 vMidCS;
-flat out vec2 vHalfSweepSC;
-flat out float vIsFull;
-flat out float vStrokeWidth;
-flat out vec4 vFill;
-flat out vec4 vStroke;
-
-const float TWO_PI = 6.28318530718;
-const float HALF_PI = 1.57079632679;
-const float PI = 3.14159265359;
-
-bool angleInSpan(float target, float aMin, float sweep) {
-  float diff = mod(target - aMin, TWO_PI);
-  return diff <= sweep;
-}
-
-void main() {
-  float rIn = max(0.0, aCenterRadii.z);
-  float rOut = max(rIn, aCenterRadii.w);
-  float aMin = min(aAnglesPadStroke.x, aAnglesPadStroke.y);
-  float aMax = max(aAnglesPadStroke.x, aAnglesPadStroke.y);
-  float sweep = max(0.0, aMax - aMin);
-  float strokeW = max(0.0, aAnglesPadStroke.w);
-  bool isFull = sweep >= TWO_PI - 0.0001;
-
-  float halfPad = isFull ? 0.0 : min(aAnglesPadStroke.z * 0.5, sweep * 0.45);
-  float effMin = aMin + halfPad;
-  float effMax = aMax - halfPad;
-  float mid = 0.5 * (effMin + effMax);
-  float halfSweep = max(0.0, 0.5 * (effMax - effMin));
-
-  vec2 bbMin;
-  vec2 bbMax;
-  if (isFull) {
-    bbMin = vec2(-rOut);
-    bbMax = vec2(rOut);
-  } else {
-    vec2 dir0 = vec2(sin(aMin), -cos(aMin));
-    vec2 dir1 = vec2(sin(aMax), -cos(aMax));
-    vec2 p0 = dir0 * rIn;
-    vec2 p1 = dir0 * rOut;
-    vec2 p2 = dir1 * rIn;
-    vec2 p3 = dir1 * rOut;
-    bbMin = min(min(p0, p1), min(p2, p3));
-    bbMax = max(max(p0, p1), max(p2, p3));
-    if (angleInSpan(0.0, aMin, sweep)) bbMin.y = min(bbMin.y, -rOut);
-    if (angleInSpan(HALF_PI, aMin, sweep)) bbMax.x = max(bbMax.x, rOut);
-    if (angleInSpan(PI, aMin, sweep)) bbMax.y = max(bbMax.y, rOut);
-    if (angleInSpan(PI + HALF_PI, aMin, sweep)) bbMin.x = min(bbMin.x, -rOut);
-  }
-
-  float padPx = strokeW + 2.0;
-  bbMin -= vec2(padPx);
-  bbMax += vec2(padPx);
-
-  vec2 local = mix(bbMin, bbMax, aQuadPos);
-  vec2 plotPos = aCenterRadii.xy + local;
-  vec2 screenPos = (plotPos + uMargin) * uZoom.z + uZoom.xy;
-  vec2 clipPos = vec2(
-    (screenPos.x / max(1.0, uCanvasSize.x)) * 2.0 - 1.0,
-    1.0 - (screenPos.y / max(1.0, uCanvasSize.y)) * 2.0
-  );
-
-  gl_Position = vec4(clipPos, 0.0, 1.0);
-  vLocal = local;
-  vRadii = vec2(rIn, rOut);
-  vMidCS = vec2(sin(mid), cos(mid));
-  vHalfSweepSC = vec2(sin(halfSweep), cos(halfSweep));
-  vIsFull = isFull ? 1.0 : 0.0;
-  vStrokeWidth = strokeW;
-  vFill = aFillColor;
-  vStroke = aStrokeColor;
-}
-`;
-
-const SUNBURST_FRAG = `#version 300 es
-precision highp float;
-
-in vec2 vLocal;
-flat in vec2 vRadii;
-flat in vec2 vMidCS;
-flat in vec2 vHalfSweepSC;
-flat in float vIsFull;
-flat in float vStrokeWidth;
-flat in vec4 vFill;
-flat in vec4 vStroke;
-
-out vec4 outColor;
-
-void main() {
-  float r = length(vLocal);
-  float rIn = vRadii.x;
-  float rOut = vRadii.y;
-  float dRadial = max(r - rOut, rIn - r);
-
-  float d;
-  if (vIsFull > 0.5) {
-    d = dRadial;
-  } else {
-    float px = vLocal.x * vMidCS.y + vLocal.y * vMidCS.x;
-    float py = vLocal.x * vMidCS.x - vLocal.y * vMidCS.y;
-    vec2 q = vec2(abs(px), py);
-    float dLine = q.x * vHalfSweepSC.y - q.y * vHalfSweepSC.x;
-    float proj = clamp(q.x * vHalfSweepSC.x + q.y * vHalfSweepSC.y, rIn, rOut);
-    float distToEdge = length(q - vHalfSweepSC * proj);
-    d = dLine > 0.0 ? distToEdge : max(dRadial, -distToEdge);
-  }
-
-  float aa = max(fwidth(d), 0.75);
-  float outerAlpha = 1.0 - smoothstep(-aa, aa, d);
-  if (outerAlpha <= 0.002) discard;
-
-  float strokeFactor =
-    vStrokeWidth > 0.001 && vStroke.a > 0.001
-      ? smoothstep(-vStrokeWidth - aa, -vStrokeWidth + aa, d)
-      : 0.0;
-  vec4 col = mix(vFill, vStroke, strokeFactor);
-  col.a *= outerAlpha;
-  if (col.a <= 0.002) discard;
-  outColor = col;
-}
-`;
 
 export function createSunburstProgram(
   gl: WebGL2RenderingContext,
@@ -208,18 +78,18 @@ export function createSunburstProgram(
   const vao = gl.createVertexArray();
   const quadVbo = gl.createBuffer();
   const centerRadiiVbo = gl.createBuffer();
-  const anglesPadStrokeVbo = gl.createBuffer();
+  const arcBoundsVbo = gl.createBuffer();
   const fillVbo = gl.createBuffer();
-  const strokeVbo = gl.createBuffer();
+  const boundaryVbo = gl.createBuffer();
 
   if (
     !program ||
     !vao ||
     !quadVbo ||
     !centerRadiiVbo ||
-    !anglesPadStrokeVbo ||
+    !arcBoundsVbo ||
     !fillVbo ||
-    !strokeVbo
+    !boundaryVbo
   ) {
     return null;
   }
@@ -234,9 +104,16 @@ export function createSunburstProgram(
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   bindInstancedFloatAttr(gl, 1, centerRadiiVbo, 4);
-  bindInstancedFloatAttr(gl, 2, anglesPadStrokeVbo, 4);
+  bindInstancedFloatAttr(gl, 2, arcBoundsVbo, 4);
   bindInstancedFloatAttr(gl, 3, fillVbo, 4);
-  bindInstancedFloatAttr(gl, 4, strokeVbo, 4);
+  gl.bindBuffer(gl.ARRAY_BUFFER, boundaryVbo);
+  const stride = SUNBURST_BOUNDARY_STRIDE * Float32Array.BYTES_PER_ELEMENT;
+  for (let i = 0; i < SUNBURST_BOUNDARY_STRIDE / 4; i++) {
+    const location = 4 + i;
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, 4, gl.FLOAT, false, stride, i * 4 * Float32Array.BYTES_PER_ELEMENT);
+    gl.vertexAttribDivisor(location, 1);
+  }
   gl.bindVertexArray(null);
 
   return {
@@ -244,9 +121,9 @@ export function createSunburstProgram(
     vao,
     quadVbo,
     centerRadiiVbo,
-    anglesPadStrokeVbo,
+    arcBoundsVbo,
     fillVbo,
-    strokeVbo,
+    boundaryVbo,
     uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
     uMargin: gl.getUniformLocation(program, 'uMargin'),
     uZoom: gl.getUniformLocation(program, 'uZoom')
@@ -260,9 +137,9 @@ export function destroySunburstProgram(
 ): void {
   gl.deleteBuffer(handles.quadVbo);
   gl.deleteBuffer(handles.centerRadiiVbo);
-  gl.deleteBuffer(handles.anglesPadStrokeVbo);
+  gl.deleteBuffer(handles.arcBoundsVbo);
   gl.deleteBuffer(handles.fillVbo);
-  gl.deleteBuffer(handles.strokeVbo);
+  gl.deleteBuffer(handles.boundaryVbo);
   gl.deleteVertexArray(handles.vao);
   if (deleteProgram) {
     gl.deleteProgram(handles.program);
@@ -309,11 +186,10 @@ export function packSunburstInstances(
   const arcs = model.arcs;
   const count = arcs.length;
   const centerRadii = new Float32Array(count * 4);
-  const anglesPadStroke = new Float32Array(count * 4);
+  const arcBounds = new Float32Array(count * 4);
   const fillColors = new Float32Array(count * 4);
-  const strokeColors = new Float32Array(count * 4);
+  const boundary = new Float32Array(count * SUNBURST_BOUNDARY_STRIDE);
   const colorCache = new Map<string, NormalizedRgba>();
-  const bgStroke = resolveColor(ctx.theme.background, colorCache, 1);
 
   for (let i = 0; i < count; i++) {
     const arc = arcs[i];
@@ -325,25 +201,19 @@ export function packSunburstInstances(
     centerRadii[o4 + 2] = g.innerRadius;
     centerRadii[o4 + 3] = g.outerRadius;
 
-    const strokeWidth = arc.arcLength > 4 && arc.ringThickness > 4 ? 0.75 : 0;
-    anglesPadStroke[o4] = g.startAngle;
-    anglesPadStroke[o4 + 1] = g.endAngle;
-    anglesPadStroke[o4 + 2] = g.padAngle;
-    anglesPadStroke[o4 + 3] = strokeWidth;
+    arcBounds[o4] = g.startAngle;
+    arcBounds[o4 + 1] = g.endAngle;
+    arcBounds[o4 + 2] = g.padAngle;
+    arcBounds[o4 + 3] = packSunburstBoundary(g, arc.pathD, boundary, i * SUNBURST_BOUNDARY_STRIDE);
 
     const fill = resolveColor(resolveSunburstArcFill(arc, ctx), colorCache, 1);
     fillColors[o4] = fill[0];
     fillColors[o4 + 1] = fill[1];
     fillColors[o4 + 2] = fill[2];
     fillColors[o4 + 3] = fill[3];
-
-    strokeColors[o4] = bgStroke[0];
-    strokeColors[o4 + 1] = bgStroke[1];
-    strokeColors[o4 + 2] = bgStroke[2];
-    strokeColors[o4 + 3] = bgStroke[3];
   }
 
-  return { centerRadii, anglesPadStroke, fillColors, strokeColors };
+  return { centerRadii, arcBounds, fillColors, boundary };
 }
 
 export function uploadSunburstBuffers(
@@ -354,12 +224,12 @@ export function uploadSunburstBuffers(
   gl.bindVertexArray(handles.vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, handles.centerRadiiVbo);
   gl.bufferData(gl.ARRAY_BUFFER, packed.centerRadii, gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, handles.anglesPadStrokeVbo);
-  gl.bufferData(gl.ARRAY_BUFFER, packed.anglesPadStroke, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, handles.arcBoundsVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, packed.arcBounds, gl.DYNAMIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, handles.fillVbo);
   gl.bufferData(gl.ARRAY_BUFFER, packed.fillColors, gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, handles.strokeVbo);
-  gl.bufferData(gl.ARRAY_BUFFER, packed.strokeColors, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, handles.boundaryVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, packed.boundary, gl.DYNAMIC_DRAW);
   gl.bindVertexArray(null);
 }
 
@@ -417,6 +287,7 @@ interface PolarRingEntry {
   aMin: number;
   aMax: number;
   sweep: number;
+  contains: (x: number, y: number) => boolean;
   relMin: number;
   relMax: number;
 }
@@ -435,13 +306,14 @@ function normalizePositiveAngle(angle: number): number {
 function matchesArcPolar(
   entry: PolarRingEntry,
   r: number,
-  theta: number
+  theta: number,
+  x: number,
+  y: number
 ): boolean {
   const g = entry.arc.geometry;
-  if (r < g.innerRadius || r > g.outerRadius) return false;
-  if (entry.sweep >= TWO_PI - FULL_CIRCLE_EPS) return true;
+  if (r < Math.min(g.innerRadius, g.outerRadius) || r > Math.max(g.innerRadius, g.outerRadius)) return false;
   const delta = normalizePositiveAngle(theta - entry.aMin);
-  return delta <= entry.sweep;
+  return (entry.sweep >= TWO_PI - FULL_CIRCLE_EPS || delta <= entry.sweep) && entry.contains(x, y);
 }
 
 function pickFromRingBucket(
@@ -449,6 +321,8 @@ function pickFromRingBucket(
   r: number,
   theta: number,
   relTheta: number,
+  x: number,
+  y: number,
   canBinarySearch: boolean
 ): ComputedSunburstArcModel | null {
   const entries = bucket.entries;
@@ -467,14 +341,14 @@ function pickFromRingBucket(
     }
     if (candidate >= 0) {
       const entry = entries[candidate];
-      if (relTheta <= entry.relMax && matchesArcPolar(entry, r, theta)) {
+      if (relTheta <= entry.relMax && matchesArcPolar(entry, r, theta, x, y)) {
         return entry.arc;
       }
     }
   }
 
   for (let i = 0; i < entries.length; i++) {
-    if (matchesArcPolar(entries[i], r, theta)) {
+    if (matchesArcPolar(entries[i], r, theta, x, y)) {
       return entries[i].arc;
     }
   }
@@ -482,7 +356,8 @@ function pickFromRingBucket(
 }
 
 export function createSunburstPolarPicker(
-  model: SunburstChartModel
+  model: SunburstChartModel,
+  packed: SunburstPackedInstances
 ): (lx: number, ly: number) => ComputedSunburstArcModel | null {
   if (model.arcs.length === 0) return () => null;
 
@@ -497,8 +372,17 @@ export function createSunburstPolarPicker(
     const g = arc.geometry;
     const aMin = Math.min(g.startAngle, g.endAngle);
     const aMax = Math.max(g.startAngle, g.endAngle);
+    const segmentCount = packed.arcBounds[i * 4 + 3];
+    const contains = (x: number, y: number): boolean =>
+      segmentCount === SUNBURST_FULL_CIRCLE ||
+      (segmentCount > 0 && pointInSunburstBoundary(
+        x, y, packed.boundary, i * SUNBURST_BOUNDARY_STRIDE, segmentCount
+      ));
+    const minRadius = Math.min(g.innerRadius, g.outerRadius);
+    const maxRadius = Math.max(g.innerRadius, g.outerRadius);
     const entry: PolarRingEntry = {
       arc,
+      contains,
       aMin,
       aMax,
       sweep: aMax - aMin,
@@ -508,14 +392,14 @@ export function createSunburstPolarPicker(
     let bucket = ringMap.get(arc.depth);
     if (!bucket) {
       bucket = {
-        minInner: g.innerRadius,
-        maxOuter: g.outerRadius,
+        minInner: minRadius,
+        maxOuter: maxRadius,
         entries: []
       };
       ringMap.set(arc.depth, bucket);
     } else {
-      if (g.innerRadius < bucket.minInner) bucket.minInner = g.innerRadius;
-      if (g.outerRadius > bucket.maxOuter) bucket.maxOuter = g.outerRadius;
+      if (minRadius < bucket.minInner) bucket.minInner = minRadius;
+      if (maxRadius > bucket.maxOuter) bucket.maxOuter = maxRadius;
     }
     bucket.entries.push(entry);
   }
@@ -537,40 +421,11 @@ export function createSunburstPolarPicker(
     for (let i = 0; i < rings.length; i++) {
       const ring = rings[i];
       if (r < ring.minInner || r > ring.maxOuter) continue;
-      const hit = pickFromRingBucket(ring, r, theta, relTheta, canBinarySearch);
+      const hit = pickFromRingBucket(ring, r, theta, relTheta, dx, dy, canBinarySearch);
       if (hit) return hit;
     }
     return null;
   };
-}
-
-function computeFocusPathKeys(
-  model: SunburstChartModel,
-  hoveredPathNames: string[]
-): Set<string> | null {
-  const mode = model.focusMode;
-  if (!mode || mode === 'none' || hoveredPathNames.length === 0) return null;
-
-  const activePathKeys = new Set<string>();
-  if (mode === 'ancestor') {
-    for (let len = 1; len <= hoveredPathNames.length; len++) {
-      activePathKeys.add(hoveredPathNames.slice(0, len).join('/'));
-    }
-    return activePathKeys;
-  }
-
-  for (const arcItem of model.arcs) {
-    if (arcItem.pathNames.length < hoveredPathNames.length) continue;
-    let match = true;
-    for (let i = 0; i < hoveredPathNames.length; i++) {
-      if (arcItem.pathNames[i] !== hoveredPathNames[i]) {
-        match = false;
-        break;
-      }
-    }
-    if (match) activePathKeys.add(arcItem.pathKey);
-  }
-  return activePathKeys;
 }
 
 function buildDimmedFillColors(
@@ -653,7 +508,7 @@ export function mountSunburstInteraction(
   ctx.layerGroup.appendChild(hitRect);
   ctx.layerGroup.appendChild(highlight);
 
-  const pickArc = createSunburstPolarPicker(model);
+  const pickArc = createSunburstPolarPicker(model, helpers.packed);
   const pickFromEvent = (ev: Event): ComputedSunburstArcModel | null => {
     if (typeof (ev as MouseEvent).clientX !== 'number') return null;
     const { x, y } = helpers.resolvePlotCoords(ev as MouseEvent, ctx);
@@ -678,7 +533,7 @@ export function mountSunburstInteraction(
     hitRect.style.cursor = 'default';
     if (focusDimmed) {
       focusDimmed = false;
-      helpers.onFocusFillUpdate(helpers.baseFillColors);
+      helpers.onFocusFillUpdate(helpers.packed.fillColors);
     }
   };
 
@@ -698,11 +553,11 @@ export function mountSunburstInteraction(
           model.interactiveDrilldown && arc.hasChildren ? 'pointer' : 'default';
 
         if (hasFocusMode) {
-          const activeSet = computeFocusPathKeys(model, arc.pathNames);
+          const activeSet = computeSunburstFocusSet(model, arc.pathNames);
           if (activeSet) {
             focusDimmed = true;
             helpers.onFocusFillUpdate(
-              buildDimmedFillColors(model, helpers.baseFillColors, activeSet)
+              buildDimmedFillColors(model, helpers.packed.fillColors, activeSet)
             );
           }
         }
