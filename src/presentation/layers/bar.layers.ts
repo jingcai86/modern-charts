@@ -4,6 +4,7 @@ import { renderLegendLayer } from '../../core/scale-manager';
 import type {
   BarDatum,
   BarOuterLabelDatum,
+  ChartMargin,
   ChartRenderContext
 } from '../../core/types';
 import type { BarChartModel, ComputedBarItemModel } from '../../models/bar.model';
@@ -26,6 +27,7 @@ interface BarMotionState {
   mark: SVGElement;
   category: string;
   isHorizontal: boolean;
+  margin: ChartMargin;
 }
 
 interface BandExtent {
@@ -82,6 +84,26 @@ function geometryForFrame(frame: BarFrame, isHorizontal: boolean): BarGeometry {
   return isHorizontal
     ? { x: start, y: frame.bandStart, width: span, height: frame.bandSize }
     : { x: frame.bandStart, y: start, width: frame.bandSize, height: span };
+}
+
+/** Express the displayed rectangle in the destination plot's value and band axes. */
+function frameInLayout(
+  previous: BarMotionState,
+  isHorizontal: boolean,
+  growsTowardEnd: boolean,
+  margin: ChartMargin
+): BarFrame {
+  const { x, y, width, height } = geometryForFrame(previous.frame, previous.isHorizontal);
+  const left = x + previous.margin.left - margin.left;
+  const top = y + previous.margin.top - margin.top;
+  const start = isHorizontal ? left : top;
+  const end = start + (isHorizontal ? width : height);
+  return {
+    baseline: growsTowardEnd ? start : end,
+    tip: growsTowardEnd ? end : start,
+    bandStart: isHorizontal ? top : left,
+    bandSize: isHorizontal ? height : width
+  };
 }
 
 function barTransform(frame: BarGeometry, target: BarGeometry): string {
@@ -220,15 +242,15 @@ export function renderBarsLayer(
         painted: bar,
         mark,
         category: bar.indexValue,
-        isHorizontal: bar.isHorizontal
+        isHorizontal: bar.isHorizontal,
+        margin: ctx.margin
       };
       barMotion.set(group, state);
       if (!motion) return;
-      const from = previous?.isHorizontal === isHorizontal
-        ? previous.frame
-        : entered
-          ? collapsedBarFrame(state, nextBands, previousBands, span)
-          : target;
+      let from = previous?.frame ?? collapsedBarFrame(state, nextBands, previousBands, span);
+      if (previous && previous.isHorizontal !== isHorizontal) {
+        from = frameInLayout(previous, isHorizontal, target.tip >= target.baseline, ctx.margin);
+      }
       const binding = model.enableLabels ? barLabelMotion(bar) : undefined;
       const followLabel = binding ? (frame: BarGeometry, progress: number) => {
         binding.frame = {
@@ -245,8 +267,16 @@ export function renderBarsLayer(
       const state = barMotion.get(group);
       const mark = state?.mark ?? group.lastElementChild;
       if (!state || !mark) return;
-      const target = collapsedBarFrame(state, previousBands, nextBands, span);
-      animateBarFrame(group, mark, state, state.frame, target, motion);
+      const layoutChanged = state.isHorizontal !== isHorizontal;
+      const from = layoutChanged
+        ? frameInLayout(state, state.isHorizontal, state.frame.tip >= state.frame.baseline, ctx.margin)
+        : state.frame;
+      // Removed bars still collapse along their old axis when the layout changes.
+      const target = layoutChanged
+        ? { ...from, tip: from.baseline, bandStart: from.bandStart + from.bandSize / 2, bandSize: 0 }
+        : collapsedBarFrame(state, previousBands, nextBands, span);
+      state.margin = ctx.margin;
+      animateBarFrame(group, mark, state, from, target, motion);
     }
   );
 }
