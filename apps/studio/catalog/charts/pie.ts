@@ -21,6 +21,7 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
   supportsCartesianScales: false,
   supportsViewZoom: true,
   createDefaultConfig: (themeMode) => ({
+    centerLabel: '',
     data: SAMPLE_PIE_DATA,
     autoSize: true,
     title: 'Runtime Footprint',
@@ -39,7 +40,6 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
     arcLinkLabelsSkipAngle: 8,
     arcLinkLabelsDiagonalLength: 14,
     arcLinkLabelsStraightLength: 16,
-    centerLabel: '',
     themeMode,
     palette: 'shadcn',
     view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 },

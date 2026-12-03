@@ -98,6 +98,16 @@ export function formatConfigAssignment(
   return trimmedPrefix ? `${trimmedPrefix} ${body};` : body;
 }
 
+const CENTER_NOTES: Readonly<Record<string, readonly string[]>> = {
+  sunburst: [
+    '  // At the root, the center shows data.name and the total. Click the center after drilling down to go back.',
+    "  // Set a formatter on the 'center' label to customize it. '{{text}}' keeps the automatic text."
+  ],
+  pie: [
+    '  // In a donut, leave centerLabel empty to show the total of the slices.'
+  ]
+};
+
 export function generateWebComponentHtmlSnippet(
   entry: ChartCatalogEntry,
   config: ChartConfig<any>,
@@ -112,6 +122,9 @@ export function generateWebComponentHtmlSnippet(
     typeof config.motionConfig === 'string' ? config.motionConfig : 'default';
   const labelMode = config.labelMode ?? 'svg';
   const exportId = options?.imageExport ? `export-${entry.id}-image` : undefined;
+  const centerNotes = CENTER_NOTES[entry.id];
+  const { layers, ...configFields } = config;
+  const snippetConfig = centerNotes ? { layers: layers ?? entry.defaultLayers, ...configFields } : config;
 
   const indentScript = (code: string) => code.split('\n').map(line => line ? `  ${line}` : '');
 
@@ -137,7 +150,8 @@ export function generateWebComponentHtmlSnippet(
     ``,
     `  const chart = document.getElementById('my-${entry.id}-chart');`,
     ...(options?.beforeConfig ? indentScript(options.beforeConfig) : []),
-    `  chart.config = ${formatConfigAsJsObject(config, 0, formatCallback)
+    ...(centerNotes ?? []),
+    `  chart.config = ${formatConfigAsJsObject(snippetConfig, 0, formatCallback)
       .split('\n')
       .map((l, idx) => (idx === 0 ? l : `  ${l}`))
       .join('\n')};`,
