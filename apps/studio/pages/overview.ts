@@ -385,9 +385,11 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
       item.btn.tabIndex = isSelected ? 0 : -1;
       item.btn.toggleAttribute('focusgroupstart', isSelected);
       if (isSelected) {
+        if (item.panel.hasAttribute('hidden')) item.panel.classList.add('overview-panel-enter');
         item.panel.hidden = false;
       } else {
-        (item.panel as any).hidden = 'until-found';
+        item.panel.setAttribute('hidden', 'until-found');
+        item.panel.classList.remove('overview-panel-enter');
       }
     }
     const activeBtn = tabs.find((t) => t.id === nextId)?.btn;

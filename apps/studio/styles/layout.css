@@ -73,7 +73,7 @@
 
 .brand-subtitle {
   margin: 5px 0 0;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
 }
 
@@ -132,6 +132,11 @@
 
 .global-controls .control-group {
   min-inline-size: 0;
+  font-size: 0.92rem;
+}
+
+.global-controls :is(.nav-dropdown-trigger, .control-group select) {
+  font-size: 0.92rem;
 }
 
 .global-controls .control-group label {
