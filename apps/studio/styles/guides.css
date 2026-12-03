@@ -180,10 +180,35 @@
   cursor: not-allowed;
 }
 
-.guide-label-css-setup fieldset:disabled .guide-code-live-badge {
+.guide-label-css-setup button:disabled {
+  opacity: 0.6;
+}
+
+.guide-label-editor-inactive,
+.guide-label-css-setup fieldset:disabled .guide-code-live-badge:not(.guide-label-editor-inactive) {
+  display: none;
+}
+
+.guide-label-css-setup fieldset:disabled .guide-label-editor-inactive {
+  display: inline-block;
   background: var(--bg-code);
   color: var(--text-muted);
   border-color: var(--border-subtle);
+}
+
+.guide-label-css-setup fieldset:disabled .guide-code-wrap {
+  border-color: var(--text-muted);
+  border-style: dashed;
+}
+
+.guide-label-css-setup textarea:disabled {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  resize: none;
+}
+
+.guide-label-css-setup fieldset:disabled .guide-code-status {
+  visibility: hidden;
 }
 
 @media (min-width: 1025px) {

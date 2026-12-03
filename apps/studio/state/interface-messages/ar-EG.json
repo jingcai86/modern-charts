@@ -2265,6 +2265,7 @@
   "Position relative to the label text.": "الموضع بالنسبة إلى نص التسمية.",
   "For free-form values, the Choices column shows examples.": "يعرض عمود «الخيارات» أمثلة للقيم التي يمكن إدخالها بحرية.",
   "Preview source": "مصدر المعاينة",
+  "Inactive": "غير نشط",
   "Live editable Label config example": "مثال على إعدادات التسمية قابل للتحرير مباشرةً",
   "Live editable HTML and CSS example": "مثال HTML وCSS قابل للتحرير مباشرةً",
   "Edit the label config to update the preview.": "عدّل إعدادات التسمية لتحديث المعاينة.",

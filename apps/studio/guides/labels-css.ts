@@ -131,6 +131,12 @@ export function renderLabelCssGuide(
 
   const configPanel = card.querySelector<HTMLFieldSetElement>('[data-label-css-config]')!;
   const htmlPanel = card.querySelector<HTMLFieldSetElement>('[data-label-css-html]')!;
+  for (const editor of [configEditor, htmlEditor]) {
+    const inactiveBadge = document.createElement('span');
+    inactiveBadge.className = 'guide-code-live-badge guide-label-editor-inactive';
+    inactiveBadge.textContent = 'Inactive';
+    editor.element.querySelector('.guide-code-title-group')!.prepend(inactiveBadge);
+  }
   configPanel.append(configEditor.element);
   htmlPanel.append(htmlEditor.element);
   source.addEventListener('change', () => {

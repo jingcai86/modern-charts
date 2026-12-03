@@ -2265,6 +2265,7 @@
   "Position relative to the label text.": "Posición con respecto al texto de la etiqueta.",
   "For free-form values, the Choices column shows examples.": "Para los valores de formato libre, la columna Opciones muestra ejemplos.",
   "Preview source": "Fuente de la vista previa",
+  "Inactive": "Inactivo",
   "Live editable Label config example": "Ejemplo de configuración de etiquetas editable en tiempo real",
   "Live editable HTML and CSS example": "Ejemplo de HTML y CSS editable en tiempo real",
   "Edit the label config to update the preview.": "Edita la configuración de las etiquetas para actualizar la vista previa.",
