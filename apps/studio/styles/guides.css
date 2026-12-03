@@ -197,16 +197,19 @@
 }
 
 .guide-label-css-setup fieldset:disabled .guide-code-wrap {
-  background: var(--bg-elevated);
-  background: color-mix(in srgb, var(--text-muted) 22%, var(--bg-code));
-  border-color: var(--border-subtle);
+  border-color: var(--text-muted);
+  border-style: dashed;
+  opacity: 0.1;
 }
 
-.guide-label-css-setup fieldset:disabled :is(.guide-code-header, .guide-code-editor, .guide-code-footer) {
-  background: transparent;
+@media (prefers-reduced-motion: no-preference) {
+  .guide-label-css-setup .guide-code-wrap {
+    transition: opacity 200ms ease;
+  }
 }
 
 .guide-label-css-setup textarea:disabled {
+  background: var(--bg-elevated);
   color: var(--text-muted);
   resize: none;
 }
