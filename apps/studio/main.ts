@@ -241,7 +241,7 @@ function showChartDetailPage(root: HTMLElement, entry: ChartCatalogEntry, hash: 
   );
 }
 
-function handleRoute(): void {
+function handleRoute(event?: HashChangeEvent): void {
   const root = document.getElementById('app-root');
   if (!root || !homeTabs) return;
 
@@ -295,6 +295,7 @@ function handleRoute(): void {
   activeGuide = null;
   activeOverviewCharts = renderOverviewPage(root, homeTabs);
   syncTopNavActiveState('overview', false);
+  if (event && !fromOverview) fadeInDestination(root);
 }
 
 window.addEventListener('hashchange', handleRoute);
