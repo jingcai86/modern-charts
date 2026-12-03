@@ -85,7 +85,7 @@ function renderTreemapParents(
       rect.setAttribute('pointer-events', 'none');
     } else {
       rect.setAttribute('fill', parent.color);
-      rect.setAttribute('fill-opacity', '0.14');
+      rect.setAttribute('fill-opacity', String(parent.opacity));
     }
     rect.setAttribute('stroke', parent.color);
     rect.setAttribute('stroke-opacity', '0.45');
