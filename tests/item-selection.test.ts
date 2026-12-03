@@ -215,6 +215,40 @@ describe('Interactive item selection across all 10 chart types (Issue #124)', ()
     }
   }, 45000);
 
+  it('selects the SVG Sunburst sector when its truncated label is clicked', async () => {
+    await registerSunburstChart({ features: { selection: true } });
+    const chart = document.createElement('mc-sunburst-chart') as MCBaseChart<any>;
+    const name = 'Observability Platform';
+    chart.config = {
+      width: 520,
+      height: 360,
+      renderer: 'svg',
+      animate: false,
+      enableLabels: true,
+      labelOverflow: { strategy: 'truncate', maxChars: 7, enableTooltip: true },
+      selection: { enabled: true },
+      data: { name: 'Services', children: [{ name, value: 60 }, { name: 'Storage', value: 40 }] }
+    };
+    document.body.appendChild(chart);
+
+    const root = chart.shadowRoot!;
+    const sector = root.querySelector(`.mc-sunburst-arc[data-name="${name}"]`)!;
+    const label = root.querySelector(`.mc-label--interactive[data-full-text="${name}"]`)!;
+    const text = label.querySelector('.mc-label-text')!;
+    const onSelection = vi.fn();
+    chart.addEventListener('mc-selection-change', onSelection);
+
+    text.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.selectedIds).toEqual([name]);
+    expect(chart.selectedItems[0].element).toBe(sector);
+    expect(sector.getAttribute('aria-selected')).toBe('true');
+    expect(onSelection).toHaveBeenCalledOnce();
+
+    text.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.selectedIds).toEqual([]);
+    expect(sector.getAttribute('aria-selected')).toBe('false');
+  });
+
   it('includes row, column, and value on Heatmap cell selection and in mc-selection-change events', async () => {
     await registerModernCharts({ features: { selection: true } });
     const heatmap = document.createElement(
