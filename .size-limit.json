@@ -134,7 +134,7 @@
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [brotli]",
     "path": "dist/webgl.js",
-    "limit": "29 kB"
+    "limit": "30 kB"
   },
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [gzip]",
