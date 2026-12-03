@@ -287,12 +287,21 @@ export class LabelEngine {
     }
 
     const overflow = resolveLabelOverflowConfig(descriptor);
-    const measured = this.measure(descriptor.text, descriptor, theme);
-    if (
-      measured.lineCount === 0 &&
-      !descriptor.templateHtml &&
-      !descriptor.icon
-    ) {
+    const svgLayout = descriptor.svgLayout &&
+      descriptor.text &&
+      descriptor.renderMode !== 'foreignObject' &&
+      !needsForeignObject(descriptor)
+      ? descriptor.svgLayout
+      : undefined;
+    const measured = svgLayout
+      ? svgLayout.measure(
+          descriptor,
+          this.buildFontString(descriptor, theme).fontSize,
+          overflow.maxWidth,
+          options => this.measure(descriptor.text, options, theme)
+        )
+      : this.measure(descriptor.text, descriptor, theme);
+    if (!measured || (measured.lineCount === 0 && !descriptor.templateHtml && !descriptor.icon)) {
       return null;
     }
 
@@ -310,8 +319,11 @@ export class LabelEngine {
         : 'end';
     }
 
-    const defaultRender = () =>
-      renderDefaultLabel(descriptor, measured, theme, this.markup);
+    let defaultGroup: SVGGElement | undefined;
+    const defaultRender = () => {
+      defaultGroup = renderDefaultLabel(descriptor, measured, theme, this.markup);
+      return defaultGroup;
+    };
 
     const activeCustomRenderer =
       override?.renderer ?? descriptor.renderer ?? this.customRenderer;
@@ -323,7 +335,9 @@ export class LabelEngine {
       );
       if (customNode === null) return null;
       if (customNode !== undefined) {
-        const wrapper = renderCustomLabel(customNode, descriptor, measured, theme, this.markup);
+        const wrapper = svgLayout && customNode === defaultGroup
+          ? defaultGroup
+          : renderCustomLabel(customNode, descriptor, measured, theme, this.markup);
         decorateRenderedLabel(wrapper, descriptor, measured, overflow, this.direction, this.tooltipHandlers);
         parent.appendChild(wrapper);
         return wrapper;

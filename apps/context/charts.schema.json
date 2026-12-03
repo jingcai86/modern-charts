@@ -277,6 +277,7 @@
         "pad-angle",
         "corner-radius",
         "enable-arc-labels",
+        "label-orientation",
         "enable-arc-link-labels",
         "center-label"
       ],
@@ -284,7 +285,8 @@
         "innerRadius": { "type": "number", "min": 0, "max": 0.9, "default": 0.52 },
         "padAngle": { "type": "number", "default": 1.15 },
         "cornerRadius": { "type": "number", "default": 5 },
-        "centerLabel": { "type": "string" }
+        "centerLabel": { "type": "string" },
+        "labelOrientation": { "enum": ["horizontal", "radial", "tangential", "curved"], "default": "horizontal" }
       },
       "minimalConfig": {
         "data": [
@@ -415,10 +417,11 @@
       "supportsViewZoom": true,
       "dataType": "HierarchyNode",
       "dataShape": "{ name: string, value?: number, color?: string, children?: HierarchyNode[] }",
-      "attributes": ["corner-radius", "enable-labels", "interactive-drilldown"],
+      "attributes": ["corner-radius", "enable-labels", "label-orientation", "interactive-drilldown"],
       "configOptions": {
         "cornerRadius": { "type": "number", "default": 3 },
         "enableLabels": { "type": "boolean", "default": true },
+        "labelOrientation": { "enum": ["horizontal", "radial", "tangential", "curved"], "default": "horizontal" },
         "interactiveDrilldown": { "type": "boolean", "default": true }
       },
       "minimalConfig": {

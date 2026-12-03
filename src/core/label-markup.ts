@@ -184,6 +184,11 @@ function renderSvgTextLabel(
         : descriptor.icon
       : '';
 
+  if (descriptor.svgLayout && descriptor.text) {
+    descriptor.svgLayout.renderText(g, textEl, descriptor, measured, fontSize, iconPrefix, iconSuffix);
+    return g;
+  }
+
   if (measured.lines.length <= 1) {
     textEl.setAttribute('x', '0');
     textEl.setAttribute('y', String(startY));

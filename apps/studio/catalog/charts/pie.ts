@@ -1,4 +1,5 @@
 import { SAMPLE_PIE_DATA } from '../../sample-data';
+import { SECTOR_LABEL_ORIENTATION_ATTRIBUTE } from '../sector-label-orientation';
 import type { ChartCatalogEntry } from '../types';
 
 export const PIE_CHART_ENTRY: ChartCatalogEntry = {
@@ -32,6 +33,7 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
     roseType: 'none',
     activeOuterRadiusOffset: 7,
     minAngle: 0,
+    labelOrientation: 'horizontal',
     enableArcLabels: true,
     enableArcLinkLabels: true,
     arcLinkLabelsSkipAngle: 8,
@@ -59,6 +61,7 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
       description: 'Donut inner hole ratio (0 = solid pie, >0 = donut).',
       defaultValue: 0.54
     },
+    SECTOR_LABEL_ORIENTATION_ATTRIBUTE,
     {
       configPath: 'padAngle',
       attrName: 'pad-angle',

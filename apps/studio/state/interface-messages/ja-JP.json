@@ -2134,5 +2134,8 @@
   "🛡️ CORS & Tainted Canvases": "🛡️ Cors & Tainted Canvas",
   "🧊 Canvas WebGL": "🧊 WebGL キャンバス",
   "🧊 Canvas WebGL2 Rendering": "🧊 Canvas WebGL2 レンダリング",
-  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Canvas WebGL2 レンダリング {{0}}"
+  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Canvas WebGL2 レンダリング {{0}}",
+  "Load curved label example": "曲線ラベルのサンプルを読み込む",
+  "Sector label orientation": "セクターラベルの向き",
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "セクター内のテキストの向きを変更します。曲線ラベルは円弧に沿って表示されます。"
 }

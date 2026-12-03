@@ -33,6 +33,7 @@ export class MCPieChart extends MCBaseChart<PieDatum[], PieChartLayerItems> {
     'active-outer-radius-offset',
     'min-angle',
     'enable-arc-labels',
+    'label-orientation',
     'enable-arc-link-labels',
     'arc-link-labels-skip-angle',
     'arc-link-labels-diagonal-length',
@@ -109,6 +110,7 @@ export class MCPieChart extends MCBaseChart<PieDatum[], PieChartLayerItems> {
           'arc-link-labels-straight-length',
           16
         ) ?? 16,
+      labelOrientation: this.getOption('labelOrientation', 'label-orientation', 'horizontal'),
       enableArcLabels:
         this.getOption('enableArcLabels', 'enable-arc-labels', true) !== false,
       enableArcLinkLabels:

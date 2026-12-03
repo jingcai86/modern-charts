@@ -2134,5 +2134,8 @@
   "🛡️ CORS & Tainted Canvases": "🛡️Cors y lienzos contaminados",
   "🧊 Canvas WebGL": "🧊 Lienzo WebGL",
   "🧊 Canvas WebGL2 Rendering": "🧊 Renderizado en canvas con WebGL2",
-  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Renderizado en canvas con WebGL2 {{0}}"
+  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Renderizado en canvas con WebGL2 {{0}}",
+  "Load curved label example": "Cargar ejemplo de etiquetas curvas",
+  "Sector label orientation": "Orientación de las etiquetas de sector",
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Cambia la dirección del texto dentro de los sectores. Las etiquetas curvas siguen el arco."
 }

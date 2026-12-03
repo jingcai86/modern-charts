@@ -36,6 +36,10 @@
   gap: 10px;
 }
 
+.chart-example-button {
+  align-self: flex-start;
+}
+
 .panel-title-group {
   display: inline-flex;
   align-items: center;

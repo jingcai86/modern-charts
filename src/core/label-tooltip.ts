@@ -59,11 +59,7 @@ export function decorateRenderedLabel(
   }
 
   // Ensure SVG labels without a background pill still have an easy hit box
-  if (
-    !group.querySelector('foreignObject') &&
-    !group.querySelector('.mc-label-bg') &&
-    !group.querySelector('.mc-label-hit')
-  ) {
+  if (!group.querySelector('foreignObject, textPath, .mc-label-bg, .mc-label-hit')) {
     const anchor = physicalLabelAnchor(direction, descriptor.anchor);
     const baseline = descriptor.baseline ?? 'middle';
     const padding: LabelPadding = descriptor.padding ?? {

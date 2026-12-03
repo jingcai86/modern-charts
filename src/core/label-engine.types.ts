@@ -30,6 +30,36 @@ export interface LabelPadding {
   left: number;
 }
 
+/** A sector in the label parent's coordinate system, with D3's top-zero angles in radians. */
+export interface CurvedLabelArc {
+  startAngle: number;
+  endAngle: number;
+  innerRadius: number;
+  outerRadius: number;
+  padAngle?: number;
+  padRadius?: number;
+  cornerRadius?: number;
+}
+
+/** @internal A chart can supply SVG geometry without adding it to the shared label engine. */
+export interface SvgLabelLayout {
+  measure: (
+    descriptor: LabelDescriptor,
+    fontSize: number,
+    maxWidth: number | undefined,
+    measure: (descriptor: LabelDescriptor) => MeasuredLabel
+  ) => MeasuredLabel | null;
+  renderText: (
+    group: SVGGElement,
+    text: SVGTextElement,
+    descriptor: LabelDescriptor,
+    measured: MeasuredLabel,
+    fontSize: number,
+    iconPrefix: string,
+    iconSuffix: string
+  ) => void;
+}
+
 export interface LabelDescriptor {
   id?: string;
   text: string;
@@ -39,6 +69,10 @@ export interface LabelDescriptor {
   anchor?: 'start' | 'middle' | 'end';
   baseline?: 'auto' | 'middle' | 'hanging' | 'central' | 'alphabetic';
   rotation?: number;
+  /** Geometry for a chart-provided curved SVG label. */
+  arc?: CurvedLabelArc;
+  /** @internal Geometry and rendering for the default SVG label. */
+  svgLayout?: SvgLabelLayout;
   maxWidth?: number;
   maxChars?: number;
   maxHeight?: number;
