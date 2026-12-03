@@ -283,15 +283,66 @@
   }
 }
 
+.memory-metric-slot {
+  display: flex;
+  min-inline-size: 0;
+}
+
 .memory-metric-tile {
-  background: var(--bg-card);
+  inline-size: 100%;
+  min-block-size: auto;
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 9px;
   padding: 6px 8px;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 2px;
   min-inline-size: 0;
+  text-align: start;
+  font-weight: 400;
+  cursor: help;
+}
+
+.memory-metric-tile:hover,
+.memory-metric-tile:focus-visible,
+.memory-metric-tile.interest-source {
+  border-color: var(--border-focus);
+  background-color: var(--bg-elevated);
+}
+
+.memory-metric-tile:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.memory-metric-tooltip {
+  max-inline-size: min(310px, calc(100% - 16px));
+}
+
+.memory-tip-title {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-block-end: 4px;
+}
+
+.memory-tip-row {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.73rem;
+  color: var(--pill-cyan-fg);
+  line-height: 1.45;
+}
+
+.memory-tip-note {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-block-start: 4px;
 }
 
 .memory-metric-label {
