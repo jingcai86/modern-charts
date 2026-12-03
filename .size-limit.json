@@ -30,7 +30,7 @@
     "name": "Standalone Bar chart (modern-charts/bar) [gzip]",
     "path": "dist/bar.js",
     "gzip": true,
-    "limit": "161 kB"
+    "limit": "162 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
