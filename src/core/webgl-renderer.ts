@@ -33,6 +33,11 @@ import type {
   HeatmapChartModel
 } from '../models/heatmap.model';
 import type { LineChartModel } from '../models/line.model';
+import {
+  buildWebGLRectOutline,
+  buildWebGLSelectionOutline,
+  registerWebGLSelectionItems
+} from './webgl-selection';
 import type {
   ComputedScatterNodeModel,
   ScatterChartModel
@@ -55,6 +60,7 @@ import {
   LINE_SEG_FRAG,
   LINE_SEG_VERT,
   buildLineWebGLGeometry,
+  registerLineWebGLSelection,
   mountLineWebGLInteraction,
   type LineAreaProgramHandles,
   type LineSegProgramHandles
@@ -74,6 +80,7 @@ import type {
   WebGLViewportTransform
 } from './webgl-renderer.types';
 import {
+  buildSunburstArcEventReg,
   createSunburstProgram,
   destroySunburstProgram,
   drawSunburstInstances,
@@ -85,6 +92,8 @@ import {
 } from './webgl-sunburst';
 import {
   SANKEY_RIBBON_VERTEX_COUNT,
+  buildSankeyLinkEventReg,
+  buildSankeyNodeEventReg,
   computeSankeyFocusColorArrays,
   createSankeyRibbonProgram,
   destroySankeyRibbonProgram,
@@ -1542,6 +1551,16 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bufferData(gl.ARRAY_BUFFER, groupIds, gl.DYNAMIC_DRAW);
     gl.bindVertexArray(null);
 
+    registerWebGLSelectionItems(
+      ctx, nodes,
+      node => node.label || `${node.seriesId}-${node.index}`,
+      buildScatterEventRegistration,
+      node => buildWebGLSelectionOutline('path', {
+        d: buildScatterSymbolPath(node.symbol, node.px, node.py, node.radius),
+        transform: `rotate(${node.symbolRotate} ${node.px} ${node.py})`
+      }),
+      node => ({ type: 'scatter-node', label: node.label || node.seriesId, category: `x=${node.xValue}` })
+    );
     this.#drawScatterActive();
     if (paints) this.#mountScatterInteraction(model, ctx, paints, colorCache);
     return true;
@@ -1602,6 +1621,17 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#groupNameToIndex = groupMap;
     this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
     this.#drawHeatmapActive();
+    registerWebGLSelectionItems(
+      ctx, cells,
+      cell => `${cell.rowId}-${cell.colId}`,
+      buildHeatmapCellEventReg,
+      cell => cell.shape === 'circle'
+        ? buildWebGLSelectionOutline('circle', {
+            cx: cell.x + cell.width / 2, cy: cell.y + cell.height / 2, r: cell.width / 2
+          })
+        : buildWebGLRectOutline(cell.x, cell.y, cell.width, cell.height, cell.rx),
+      cell => ({ type: 'cell', label: `${cell.rowId} × ${cell.colId}`, seriesId: cell.rowId, category: cell.colId })
+    );
     this.#mountHeatmapInteraction(model, ctx);
     return true;
   }
@@ -1637,6 +1667,16 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#groupNameToIndex = groupMap;
     if (instanceCount > 0) {
       this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
+    }
+    if (ctx.registerWebGLSelectionItem) {
+      const categoryStats = buildBarCategoryStats(model.bars);
+      registerWebGLSelectionItems(
+        ctx, model.bars,
+        bar => bar.id,
+        bar => buildBarEventReg(bar, model, metaByIndex?.[bar.index] ?? DEFAULT_BAR_META, categoryStats),
+        bar => buildWebGLRectOutline(bar.x, bar.y, bar.width, bar.height, bar.rx),
+        bar => ({ type: 'bar', label: `${bar.key} in ${bar.indexValue}` })
+      );
     }
     this.#drawHeatmapActive();
     this.#mountBarInteraction(model, ctx, metaByIndex, hoverPaintByIndex);
@@ -1724,6 +1764,13 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     this.#groupNameToIndex = groupMap;
     this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
+    registerWebGLSelectionItems(
+      ctx, leaves,
+      leaf => leaf.name,
+      buildTreemapTileEventReg,
+      leaf => buildWebGLRectOutline(leaf.x0, leaf.y0, leaf.width, leaf.height, leaf.rx),
+      leaf => ({ type: 'treemap-tile', label: leaf.name })
+    );
     this.#drawHeatmapActive();
     this.#mountTreemapInteraction(model, leaves, parents.length, ctx, callbacks?.onDrilldown);
     return true;
@@ -1835,6 +1882,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
 
     this.#drawLineActive();
+    registerLineWebGLSelection(model, ctx, options);
     mountLineWebGLInteraction(
       model,
       ctx,
@@ -1873,6 +1921,16 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     uploadSunburstBuffers(gl, handles, packed);
 
     this.#drawSunburstActive();
+    registerWebGLSelectionItems(
+      ctx, model.arcs,
+      arc => arc.name,
+      buildSunburstArcEventReg,
+      arc => buildWebGLSelectionOutline('path', {
+        d: arc.pathD,
+        transform: `translate(${model.cx}, ${model.cy})`
+      }),
+      arc => ({ type: 'sunburst-arc', label: arc.breadcrumb, category: arc.pathNames[0] || arc.name })
+    );
     mountSunburstInteraction(model, ctx, {
       resolvePlotCoords,
       packed,
@@ -1945,6 +2003,29 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
 
     this.#drawSankeyActive();
+    if (options.renderLinks) {
+      registerWebGLSelectionItems(
+        ctx, model.links,
+        link => link.id,
+        buildSankeyLinkEventReg,
+        link => buildWebGLSelectionOutline('path', { d: link.pathD }),
+        link => ({
+          type: 'sankey-link', label: `${link.source.name} → ${link.target.name}`,
+          source: link.source.name, target: link.target.name
+        })
+      );
+    }
+    if (options.renderNodes) {
+      registerWebGLSelectionItems(
+        ctx, model.nodes,
+        node => node.id,
+        buildSankeyNodeEventReg,
+        node => buildWebGLRectOutline(
+          node.x0, node.y0, Math.max(4, node.x1 - node.x0), Math.max(4, node.y1 - node.y0), node.borderRadius
+        ),
+        node => ({ type: 'sankey-node', label: node.name })
+      );
+    }
     mountSankeyInteraction(
       model,
       ctx,

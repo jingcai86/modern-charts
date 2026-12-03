@@ -1,5 +1,10 @@
+import {
+  buildWebGLSelectionOutline,
+  registerWebGLSelectionItems
+} from './webgl-selection';
 import { line as d3Line } from 'd3';
 import { getD3CurveFactory } from '../models/line-geometry';
+import { buildScatterSymbolPath } from '../presentation/items/scatter-presentation';
 import {
   LINE_POINT_HOVER_GROWTH,
   setLinePointRadius,
@@ -1159,6 +1164,29 @@ function createLineSlicePicker(model: LineChartModel, width: number) {
     }
     return -1;
   };
+}
+
+export function registerLineWebGLSelection(
+  model: LineChartModel,
+  ctx: ChartRenderContext<LineSeries[]>,
+  options: WebGLLineRenderOptions
+): void {
+  if (!ctx.registerWebGLSelectionItem || options.renderPoints === false) return;
+  for (const series of model.series) {
+    registerWebGLSelectionItems(
+      ctx, series.points.filter(point => point.defined && point.radius > 0),
+      point => point.id,
+      buildLinePointEventReg,
+      point => buildWebGLSelectionOutline('path', {
+        d: buildScatterSymbolPath(point.symbol, point.px, point.py, point.radius)
+      }),
+      point => ({
+        type: 'point',
+        label: `${point.seriesId} ${point.xValue}`,
+        category: String(point.xValue)
+      })
+    );
+  }
 }
 
 function buildLinePointEventReg(

@@ -6,6 +6,7 @@ import type { ChartConfig } from './base-chart.types';
 import type { ChartMargin } from './chart-layout.types';
 import type { ViewConfig } from './chart-view-controller.types';
 import type { ChartEventTargetRegistration } from './event-engine.types';
+import type { WebGLSelectionItem } from './webgl-selection.types';
 import type { ChartI18n } from './i18n';
 import type { LabelDescriptor } from './label-engine.types';
 import type { MeasuredLabel } from './label-measure.types';
@@ -95,6 +96,8 @@ export interface ChartRenderContext<TData = unknown> {
     element: Element,
     resolver: (nativeEvent: Event) => ChartEventTargetRegistration | null
   ) => Element;
+  /** Registers a selectable GPU mark when item selection is enabled. */
+  registerWebGLSelectionItem?: (id: string, item: WebGLSelectionItem) => void;
   evaluateThresholds: (
     value: number,
     datum?: any,
