@@ -7,7 +7,6 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
-import { appendLabelOverflowExample } from './custom-labels-overflow';
 import { createLiveConfigEditor } from './shared';
 
 export function renderCustomLabelsGuide(
@@ -20,9 +19,8 @@ export function renderCustomLabelsGuide(
   introCard.innerHTML = `
     <h2 class="panel-title">Universal Label Architecture (<code>&lt;mc-label&gt;</code> &amp; <code>@chenglou/pretext</code>)</h2>
     <p class="guide-prose">
-      Every single text element in <code>modern-charts</code> — titles, axis ticks, bar/point values, donut arcs,
-      marker callouts, and legends — flows through <code>LabelEngine</code> and is measured via
-      <code>@chenglou/pretext</code> with <strong>zero DOM layout reflow</strong>. You can customize labels at three levels:
+      The shared label engine formats and measures chart labels with <code>@chenglou/pretext</code>.
+      Choose an SVG label, rich HTML, or a custom renderer.
     </p>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
@@ -47,7 +45,7 @@ export function renderCustomLabelsGuide(
   ex1.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 1: Formatters, Rich <code>&lt;foreignObject&gt;</code> Icons &amp; Custom <code>labelRenderer</code></h2>
+        <h2 class="panel-title">Formatters, Rich <code>&lt;foreignObject&gt;</code> Icons &amp; Custom <code>labelRenderer</code></h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Switch between the 3 label customization approaches — or edit <code>formatter</code> (e.g. <code>'\${{text}}K'</code>), <code>background</code>, <code>icon</code>, and <code>data</code> directly in the live config editor.
         </p>
@@ -269,5 +267,5 @@ export function renderCustomLabelsGuide(
   btnFo.addEventListener('click', () => selectDemo1Mode('foreignObject'));
   btnCustom.addEventListener('click', () => selectDemo1Mode('custom'));
 
-  return [labelChart1, appendLabelOverflowExample(container, themeMode)];
+  return [labelChart1];
 }

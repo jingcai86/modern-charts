@@ -164,11 +164,11 @@ function syncTopNavActiveState(activeKey: string, showDropdown: boolean): void {
   }
 }
 
-async function loadGuidePage(root: HTMLElement, id: GuideId, hash: string): Promise<void> {
+async function loadGuidePage(root: HTMLElement, id: GuideId, hash: string, initialTab?: string): Promise<void> {
   const guide = { id };
   activeGuide = guide;
   if (renderGuidePage) {
-    renderGuidePage(root, id, getGlobalThemeMode());
+    renderGuidePage(root, id, getGlobalThemeMode(), initialTab);
     return;
   }
 
@@ -186,7 +186,7 @@ async function loadGuidePage(root: HTMLElement, id: GuideId, hash: string): Prom
     }
     return;
   }
-  if (isCurrentGuide()) renderGuidePage(root, id, getGlobalThemeMode());
+  if (isCurrentGuide()) renderGuidePage(root, id, getGlobalThemeMode(), initialTab);
 }
 
 function showChartDetailPage(root: HTMLElement, entry: ChartCatalogEntry, hash: string): void {
@@ -234,9 +234,10 @@ function handleRoute(): void {
   if (guideMatch) {
     disposeOverviewPage(root);
     const rawRequested = (guideMatch[1] ?? 'layers').toLowerCase();
-    const requested = (
-      rawRequested === 'custom-layers' ? 'layers' : rawRequested
-    ) as GuideId;
+    const labelsTab = rawRequested === 'custom-labels' ? 'customization'
+      : rawRequested === 'truncation' ? 'overflow' : undefined;
+    const requested = rawRequested === 'custom-layers' ? 'layers'
+      : labelsTab ? 'labels' : rawRequested;
     if (rawRequested === 'custom-layers') {
       window.history.replaceState(null, '', '#/guide/layers');
     }
@@ -245,7 +246,7 @@ function handleRoute(): void {
     const currentHash = window.location.hash || hash;
     activeDetailEntry = null;
     activeOverviewCharts = [];
-    void loadGuidePage(root, resolvedId, currentHash);
+    void loadGuidePage(root, resolvedId, currentHash, labelsTab);
     syncTopNavActiveState(`guide:${resolvedId}`, true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;

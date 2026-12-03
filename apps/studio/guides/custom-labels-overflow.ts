@@ -17,7 +17,7 @@ export function appendLabelOverflowExample(
   ex2.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 2: Overflow on Axis and Bar Labels</h2>
+        <h2 class="panel-title">Example 3: Overflow on Axis and Bar Labels</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           The same <code>label.overflow</code> settings apply to the axis labels and the text centered inside each bar.
           Edit a row’s <code>dept</code> or <code>centerLabel</code> to change its text.

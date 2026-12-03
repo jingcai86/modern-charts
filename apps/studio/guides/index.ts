@@ -8,9 +8,8 @@ import { renderGuideHeader } from './shared';
 import { renderCustomLayersGuide } from './custom-layers';
 import { renderThemesGuide } from './themes';
 import { renderD3Guide } from './d3';
-import { renderCustomLabelsGuide } from './custom-labels';
+import { renderLabelsGuide } from './labels';
 import { renderTooltipsGuide } from './tooltips';
-import { renderTruncationGuide } from './truncation';
 import { renderEventsGuide } from './events';
 import { renderAccessibilityGuide } from './accessibility';
 import { renderAutoSizeGuide } from './auto-size';
@@ -32,7 +31,8 @@ export { GUIDES_CATALOG, type GuideId, type GuideMeta } from './types';
 export function renderGuidePage(
   root: HTMLElement,
   guideId: GuideId,
-  themeMode: ThemeModePreference
+  themeMode: ThemeModePreference,
+  initialTab?: string
 ): MCBaseChart<any>[] {
   const body = document.createElement('div');
   body.className = 'guide-body-stack';
@@ -48,12 +48,10 @@ export function renderGuidePage(
       return renderThemesGuide(body, themeMode);
     case 'd3':
       return renderD3Guide(body, themeMode);
-    case 'custom-labels':
-      return renderCustomLabelsGuide(body, themeMode);
+    case 'labels':
+      return renderLabelsGuide(body, themeMode, initialTab);
     case 'tooltips':
       return renderTooltipsGuide(body, themeMode);
-    case 'truncation':
-      return renderTruncationGuide(body, themeMode);
     case 'events':
       return renderEventsGuide(body, themeMode);
     case 'accessibility':

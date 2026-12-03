@@ -156,6 +156,7 @@ const SAFE_ATTR_NAMES = new Set([
   'enabled',
   // <mc-label> / <mc-truncate>
   'for',
+  'mode',
   'text',
   'format',
   'strategy',

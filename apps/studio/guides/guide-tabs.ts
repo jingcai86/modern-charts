@@ -8,10 +8,11 @@ export interface GuideTabSpec {
 }
 
 interface GuideTabsOptions {
-  name: 'Layers' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL' | 'Bootstrapping';
+  name: 'Layers' | 'Labels' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL' | 'Bootstrapping';
   id?: string;
   tabs: readonly GuideTabSpec[];
   legacyIds: Record<string, string>;
+  initialTab?: string;
 }
 
 function readStoredTab(storageKey: string, tabs: readonly GuideTabSpec[], legacyIds: Record<string, string>): string {
@@ -39,10 +40,20 @@ function resizeChartsIn(container: ParentNode): void {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(trigger);
 }
 
-export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacyIds }: GuideTabsOptions): void {
+function storeTab(storageKey: string, tabId: string): void {
+  try {
+    localStorage.setItem(storageKey, tabId);
+  } catch {
+    // Ignore storage failures in restricted contexts.
+  }
+}
+
+export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacyIds, initialTab }: GuideTabsOptions): void {
   const guideId = id ?? name.toLowerCase();
   const storageKey = `modern-charts-studio-${guideId}-guide-tab`;
-  const activeTabId = readStoredTab(storageKey, tabs, legacyIds);
+  const requestedTab = tabs.find(tab => tab.id === initialTab);
+  const activeTabId = requestedTab?.id ?? readStoredTab(storageKey, tabs, legacyIds);
+  if (requestedTab) storeTab(storageKey, requestedTab.id);
 
   const layout = document.createElement('div');
   layout.className = 'layers-guide-layout';
@@ -111,11 +122,7 @@ export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacy
   });
 
   const selectTab = (active: (typeof entries)[number]) => {
-    try {
-      localStorage.setItem(storageKey, active.id);
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
+    storeTab(storageKey, active.id);
     for (const entry of entries) entry.syncSelected(entry === active);
     active.button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     resizeChartsIn(active.panel);
