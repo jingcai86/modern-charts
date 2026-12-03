@@ -2270,5 +2270,10 @@
   "A CSS color.": "Uma cor CSS.",
   "A CSS font weight.": "Um peso de fonte CSS.",
   "Position relative to the label text.": "Posição em relação ao texto do rótulo.",
-  "For free-form values, the Choices column shows examples.": "Para valores de formato livre, a coluna Opções mostra exemplos."
+  "For free-form values, the Choices column shows examples.": "Para valores de formato livre, a coluna Opções mostra exemplos.",
+  "Label setup": "Configuração dos rótulos",
+  "Live editable Label config example": "Exemplo de configuração dos rótulos editável em tempo real",
+  "Live editable HTML and CSS example": "Exemplo de HTML e CSS editável em tempo real",
+  "Edit the label config to update the preview.": "Edite a configuração dos rótulos para atualizar a prévia.",
+  "Edit the label markup to update the preview.": "Edite a marcação dos rótulos para atualizar a prévia."
 }

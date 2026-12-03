@@ -2270,5 +2270,10 @@
   "A CSS color.": "CSS 색상입니다.",
   "A CSS font weight.": "CSS 글꼴 굵기입니다.",
   "Position relative to the label text.": "레이블 텍스트를 기준으로 한 위치입니다.",
-  "For free-form values, the Choices column shows examples.": "자유롭게 입력하는 값의 예는 ‘선택지’ 열에 나와 있습니다."
+  "For free-form values, the Choices column shows examples.": "자유롭게 입력하는 값의 예는 ‘선택지’ 열에 나와 있습니다.",
+  "Label setup": "레이블 설정",
+  "Live editable Label config example": "실시간으로 편집할 수 있는 레이블 구성 예제",
+  "Live editable HTML and CSS example": "실시간으로 편집할 수 있는 HTML 및 CSS 예제",
+  "Edit the label config to update the preview.": "레이블 구성을 편집하면 미리보기가 업데이트됩니다.",
+  "Edit the label markup to update the preview.": "레이블 마크업을 편집하면 미리보기가 업데이트됩니다."
 }

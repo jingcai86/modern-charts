@@ -2270,5 +2270,10 @@
   "A CSS color.": "Un color CSS.",
   "A CSS font weight.": "Un peso de fuente CSS.",
   "Position relative to the label text.": "Posición con respecto al texto de la etiqueta.",
-  "For free-form values, the Choices column shows examples.": "Para los valores de formato libre, la columna Opciones muestra ejemplos."
+  "For free-form values, the Choices column shows examples.": "Para los valores de formato libre, la columna Opciones muestra ejemplos.",
+  "Label setup": "Configuración de las etiquetas",
+  "Live editable Label config example": "Ejemplo de configuración de etiquetas editable en tiempo real",
+  "Live editable HTML and CSS example": "Ejemplo de HTML y CSS editable en tiempo real",
+  "Edit the label config to update the preview.": "Edita la configuración de las etiquetas para actualizar la vista previa.",
+  "Edit the label markup to update the preview.": "Edita el marcado de las etiquetas para actualizar la vista previa."
 }
