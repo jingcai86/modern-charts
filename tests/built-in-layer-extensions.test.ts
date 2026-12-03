@@ -873,7 +873,7 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(scatterLabels.some((text) => text?.endsWith('*'))).toBe(false);
   });
 
-  it('replaces Attributes & Config scope filter buttons with Loading, Empty, and Download CSV actions gated by Optional Features', async () => {
+  it('gates chart header actions through Optional Features', async () => {
     const barEntry = CHART_CATALOG.find((c) => c.id === 'bar')!;
     const root = document.createElement('div');
     document.body.append(root);
@@ -886,11 +886,11 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(root.querySelector('.attributes-scope-filter')).toBeNull();
     expect(root.querySelector('.attr-scope-filter-button')).toBeNull();
 
-    // Chart header actions are divided into 2 bordered groups: [AI/Copy], [Loading/Empty/Selectable/CSV]
+    // Chart header actions group AI and copy separately from chart state and exports.
     const actionGroups = Array.from(
       root.querySelectorAll<HTMLElement>('.chart-display-actions .chart-action-group')
     );
-    expect(actionGroups.map((g) => g.querySelectorAll('button').length)).toEqual([2, 4]);
+    expect(actionGroups.map((g) => g.querySelectorAll('button').length)).toEqual([2, 5]);
     expect(root.querySelector('#btn-reset-config')).toBeNull();
 
     // Randomize & Reset live in Attributes & Config
@@ -904,6 +904,7 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     const emptyBtn = root.querySelector<HTMLButtonElement>('#btn-detail-toggle-empty')!;
     const selectableBtn = root.querySelector<HTMLButtonElement>('#btn-detail-toggle-selectable')!;
     const csvBtn = root.querySelector<HTMLButtonElement>('#btn-detail-download-csv')!;
+    const imageBtn = root.querySelector<HTMLButtonElement>('#btn-detail-export-image')!;
     expect(loadingBtn).not.toBeNull();
     expect(emptyBtn).not.toBeNull();
     expect(selectableBtn).not.toBeNull();
@@ -912,6 +913,7 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(emptyBtn.disabled).toBe(false);
     expect(selectableBtn.disabled).toBe(false);
     expect(csvBtn.disabled).toBe(false);
+    expect(imageBtn.disabled).toBe(false);
 
     // Toggle loading state on and off
     loadingBtn.click();
@@ -999,8 +1001,23 @@ describe('Studio Layers Guide Example 2 & QuickJS callback sandbox', () => {
     expect(selectableBtn.disabled).toBe(false);
     expect(csvBtn.disabled).toBe(false);
 
-    // Editing loading="true" on the HTML tag in Web Component HTML Markup triggers loading state
     const htmlEditor = root.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
+    const imageExportCheckbox = root.querySelector<HTMLInputElement>(
+      '.feature-picker input[value="imageExport"]'
+    )!;
+    expect(htmlEditor.value).toContain('imageExport: true');
+    expect(htmlEditor.value).toContain('chart.exportSvg(');
+    imageExportCheckbox.checked = false;
+    imageExportCheckbox.dispatchEvent(new Event('change'));
+    expect(imageBtn.disabled).toBe(true);
+    expect(htmlEditor.value).toContain('imageExport: false');
+    expect(htmlEditor.value).not.toContain('chart.exportSvg(');
+    htmlEditor.value = htmlEditor.value.replace('imageExport: false', 'imageExport: true');
+    htmlEditor.dispatchEvent(new Event('input'));
+    expect(imageBtn.disabled).toBe(false);
+    expect(imageExportCheckbox.checked).toBe(true);
+
+    // Editing loading="true" on the chart tag triggers loading state.
     const originalMarkup = htmlEditor.value;
     htmlEditor.value = originalMarkup.replace(
       'is-focusable="true"',

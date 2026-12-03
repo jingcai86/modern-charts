@@ -52,7 +52,7 @@ export function parseBootstrap(source: string) {
   if (!features || typeof features !== 'object' || Array.isArray(features) ||
       Object.entries(features).some(([key, value]) =>
         !Object.hasOwn(BOOTSTRAP_DEFAULTS, key) || typeof value !== 'boolean')) {
-    throw new SyntaxError('Set zoom, csvExport, selection, chartState, and tooltip to true or false.');
+    throw new SyntaxError('Set supported chart feature flags to true or false.');
   }
   return { chartId, ...BOOTSTRAP_DEFAULTS, ...features };
 }
@@ -95,6 +95,7 @@ export function formatBootstrap(
         '  features: {',
         `    zoom: ${features.zoom},`,
         `    csvExport: ${features.csvExport},`,
+        `    imageExport: ${features.imageExport},`,
         `    selection: ${features.selection},`,
         features.chartState
           ? '    // chartState: false, // Uncomment to disable the loading and empty overlay.'
@@ -109,6 +110,7 @@ export function formatBootstrap(
         '  features: {',
         `    zoom: ${features.zoom},`,
         `    csvExport: ${features.csvExport},`,
+        `    imageExport: ${features.imageExport},`,
         `    selection: ${features.selection},`,
         `    tooltip: ${features.tooltip},`,
         features.chartState
@@ -121,6 +123,7 @@ export function formatBootstrap(
         '  features: {',
         `    zoom: ${features.zoom},`,
         `    csvExport: ${features.csvExport},`,
+        `    imageExport: ${features.imageExport},`,
         `    selection: ${features.selection},`,
         `    chartState: ${features.chartState},`,
         features.tooltip
@@ -128,7 +131,7 @@ export function formatBootstrap(
           : '    tooltip: false',
         '  }'
       ]
-    : [`  features: { zoom: ${features.zoom}, csvExport: ${features.csvExport}, selection: ${features.selection}, chartState: ${features.chartState}, tooltip: ${features.tooltip} }`];
+    : [`  features: { zoom: ${features.zoom}, csvExport: ${features.csvExport}, imageExport: ${features.imageExport}, selection: ${features.selection}, chartState: ${features.chartState}, tooltip: ${features.tooltip} }`];
   return [
     `import { ${registrar} } from '${modulePath}';`,
     '',

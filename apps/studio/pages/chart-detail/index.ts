@@ -151,9 +151,19 @@ export function renderChartDetailPage(
               <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
             </svg>`
           })}
+          ${renderChartActionButton({
+            id: 'btn-detail-export-image',
+            label: 'Export Image',
+            tooltip: 'Download chart as SVG',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="m3 17 5-5 4 4 3-3 6 6"/>
+            </svg>`
+          })}
         </div>
       </div>
-      <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
+      <div class="chart-copy-banner" id="detail-action-status" role="status"></div>
       ${isHeatmap ? `
         <div class="heatmap-dataset-toolbar">
           <div class="heatmap-dataset-switch" role="group" aria-label="Heatmap dataset">
@@ -412,6 +422,7 @@ export function renderChartDetailPage(
   const csvBtn = chartCard.querySelector(
     '#btn-detail-download-csv'
   ) as HTMLButtonElement;
+  const imageBtn = chartCard.querySelector<HTMLButtonElement>('#btn-detail-export-image')!;
   const loadingTooltip = chartCard.querySelector(
     '#btn-detail-toggle-loading-tooltip'
   ) as HTMLElement | null;
@@ -424,6 +435,9 @@ export function renderChartDetailPage(
   const csvTooltip = chartCard.querySelector(
     '#btn-detail-download-csv-tooltip'
   ) as HTMLElement | null;
+  const imageTooltip = chartCard.querySelector<HTMLElement>('#btn-detail-export-image-tooltip')!;
+  const actionStatus = chartCard.querySelector<HTMLElement>('#detail-action-status')!;
+  let actionStatusTimer: ReturnType<typeof setTimeout> | undefined;
   loadingBtn.dataset.quickAction = 'loading';
   emptyBtn.dataset.quickAction = 'empty';
   selectableBtn.dataset.quickAction = 'selectable';
@@ -431,6 +445,14 @@ export function renderChartDetailPage(
   loadingBtn.setAttribute('aria-pressed', 'false');
   emptyBtn.setAttribute('aria-pressed', 'false');
   selectableBtn.setAttribute('aria-pressed', 'false');
+
+  function showChartActionStatus(message: string): void {
+    clearTimeout(actionStatusTimer);
+    actionStatus.textContent = message;
+    actionStatusTimer = setTimeout(() => {
+      actionStatus.textContent = '';
+    }, 3000);
+  }
 
   function syncQuickActions(): void {
     const state = getQuickActionsState();
@@ -464,6 +486,13 @@ export function renderChartDetailPage(
     csvBtn.disabled = !state.csvExportEnabled;
     csvBtn.title = csvText;
     if (csvTooltip) csvTooltip.textContent = csvText;
+
+    const imageText = features.imageExport
+      ? 'Download chart as SVG'
+      : 'Enable "Image export" in Optional Features to export images';
+    imageBtn.disabled = !features.imageExport;
+    imageBtn.title = imageText;
+    imageTooltip.textContent = imageText;
   }
 
   function updateFeatures(next: BootstrapFeatures): void {
@@ -627,6 +656,18 @@ export function renderChartDetailPage(
     });
   });
 
+  imageBtn.addEventListener('click', async () => {
+    if (imageBtn.disabled) return;
+    const chart = chartEl;
+    try {
+      await configureChartFeatures({ features });
+      if (!features.imageExport || !chart.isConnected) return;
+      await chart.exportSvg({ download: true });
+    } catch {
+      if (chart.isConnected) showChartActionStatus('Unable to export chart image.');
+    }
+  });
+
   syncQuickActions();
 
   // Bottom Card: Two-Way HTML & chart.config Code Editor
@@ -746,10 +787,7 @@ export function renderChartDetailPage(
   const copyAiContextBtn = chartCard.querySelector(
     '#btn-copy-ai-context'
   ) as HTMLButtonElement | null;
-  const copyAiContextStatus = chartCard.querySelector(
-    '#copy-ai-context-status'
-  ) as HTMLElement | null;
-  let copyAiContextTimer: ReturnType<typeof setTimeout> | null = null;
+  let copyAiContextTimer: ReturnType<typeof setTimeout> | undefined;
   copyAiContextBtn?.addEventListener('click', async () => {
     try {
       const res = await fetch(`./charts/${entry.id}.md`);
@@ -759,16 +797,11 @@ export function renderChartDetailPage(
             entry.defaultLayers
           )}`;
       await navigator.clipboard.writeText(text);
-      if (copyAiContextTimer) clearTimeout(copyAiContextTimer);
+      clearTimeout(copyAiContextTimer);
       copyAiContextBtn.setAttribute('data-copied', '');
-      if (copyAiContextStatus) {
-        copyAiContextStatus.textContent = '✓ Copied AI Context';
-      }
+      showChartActionStatus('✓ Copied AI Context');
       copyAiContextTimer = setTimeout(() => {
         copyAiContextBtn.removeAttribute('data-copied');
-        if (copyAiContextStatus) {
-          copyAiContextStatus.textContent = '';
-        }
       }, 3000);
     } catch {
       window.open(`./charts/${entry.id}.md`, '_blank', 'noopener,noreferrer');
