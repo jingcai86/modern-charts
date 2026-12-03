@@ -20,20 +20,35 @@ export function renderCustomLabelsGuide(
   ex1.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Formatters, Rich <code>&lt;foreignObject&gt;</code> Icons &amp; Custom <code>labelRenderer</code></h2>
+        <h2 class="panel-title" id="guide-label-demo-title">Formatters, Rich <code>&lt;foreignObject&gt;</code> Icons &amp; Custom <code>labelRenderer</code></h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           SVG is the default. Use <code>formatter</code> to format the text, or set <code>renderMode: 'foreignObject'</code>
           on a <code>labels</code> entry to render HTML and icons. Supply a <code>labelRenderer</code> callback
           to draw a custom label. Switch examples with the buttons and try each setting in the live config.
         </p>
       </div>
-      <div class="guide-controls-row">
-        <button type="button" id="btn-lbl-svg" class="btn-primary">SVG Formatter</button>
-        <button type="button" id="btn-lbl-fo">foreignObject + Icons</button>
-        <button type="button" id="btn-lbl-custom">Custom labelRenderer</button>
-      </div>
     </div>
-    <div class="guide-example-grid">
+    <div class="guide-pillars-grid guide-label-mode-options" role="group" aria-labelledby="guide-label-demo-title">
+      <button type="button" class="guide-pillar-card guide-label-mode-option" id="btn-lbl-svg"
+        aria-pressed="true" aria-controls="guide-label-preview"
+        aria-labelledby="lbl-mode-svg-title" aria-describedby="lbl-mode-svg-description">
+        <span class="guide-pillar-title" id="lbl-mode-svg-title" data-studio-message>SVG Mode (<code>renderMode: 'svg'</code>)</span>
+        <span class="guide-pillar-description" id="lbl-mode-svg-description" data-studio-message>Renders crisp SVG <code>&lt;text&gt;</code>/<code>&lt;tspan&gt;</code> with automatic Pretext line wrapping, custom <code>formatter</code> strings/functions, backgrounds, and padding.</span>
+      </button>
+      <button type="button" class="guide-pillar-card guide-label-mode-option" id="btn-lbl-fo"
+        aria-pressed="false" aria-controls="guide-label-preview"
+        aria-labelledby="lbl-mode-fo-title" aria-describedby="lbl-mode-fo-description">
+        <span class="guide-pillar-title" id="lbl-mode-fo-title" data-studio-message>Rich HTML Mode (<code>renderMode: 'foreignObject'</code>)</span>
+        <span class="guide-pillar-description" id="lbl-mode-fo-description" data-studio-message>Renders Pretext-sized SVG <code>&lt;foreignObject&gt;</code> HTML pills with inline SVG icons (<code>icon</code>, <code>iconPosition</code>) and custom <code>templateHtml</code>.</span>
+      </button>
+      <button type="button" class="guide-pillar-card guide-label-mode-option" id="btn-lbl-custom"
+        aria-pressed="false" aria-controls="guide-label-preview"
+        aria-labelledby="lbl-mode-custom-title" aria-describedby="lbl-mode-custom-description">
+        <span class="guide-pillar-title" id="lbl-mode-custom-title" data-studio-message>Custom Renderer (<code>labelRenderer</code>)</span>
+        <span class="guide-pillar-description" id="lbl-mode-custom-description" data-studio-message>Take complete programmatic control via <code>(descriptor, measured, defaultRender) =&gt; SVGElement | HTMLElement</code> with exact Pretext dimensions pre-computed for you.</span>
+      </button>
+    </div>
+    <div class="guide-example-grid" id="guide-label-preview">
       <div class="guide-chart-stage" id="guide-label-chart-1"></div>
       <div id="guide-label-code-1"></div>
     </div>
@@ -222,27 +237,26 @@ export function renderCustomLabelsGuide(
   });
   labelCode1.appendChild(editor1.element);
 
-  const btnSvg = ex1.querySelector('#btn-lbl-svg') as HTMLButtonElement;
-  const btnFo = ex1.querySelector('#btn-lbl-fo') as HTMLButtonElement;
-  const btnCustom = ex1.querySelector('#btn-lbl-custom') as HTMLButtonElement;
-
-  const syncLabelBtns = () => {
-    btnSvg.classList.toggle('btn-primary', activeLabelDemo === 'svg');
-    btnFo.classList.toggle('btn-primary', activeLabelDemo === 'foreignObject');
-    btnCustom.classList.toggle('btn-primary', activeLabelDemo === 'custom');
-  };
+  const modeButtons = [
+    ['svg', ex1.querySelector<HTMLButtonElement>('#btn-lbl-svg')!],
+    ['foreignObject', ex1.querySelector<HTMLButtonElement>('#btn-lbl-fo')!],
+    ['custom', ex1.querySelector<HTMLButtonElement>('#btn-lbl-custom')!]
+  ] as const;
 
   const selectDemo1Mode = (mode: DemoLabelMode) => {
+    if (mode === activeLabelDemo) return;
     activeLabelDemo = mode;
-    syncLabelBtns();
+    for (const [option, button] of modeButtons) {
+      button.setAttribute('aria-pressed', String(option === mode));
+    }
     const next = buildLabelDemo1Config(mode);
     applyLabelChart1(next.cfg);
     editor1.syncConfig(next.cfg, { title: next.title });
   };
 
-  btnSvg.addEventListener('click', () => selectDemo1Mode('svg'));
-  btnFo.addEventListener('click', () => selectDemo1Mode('foreignObject'));
-  btnCustom.addEventListener('click', () => selectDemo1Mode('custom'));
+  for (const [mode, button] of modeButtons) {
+    button.addEventListener('click', () => selectDemo1Mode(mode));
+  }
 
   return [labelChart1];
 }
