@@ -153,30 +153,30 @@ export function createMemoryInspector(
       </div>
     </div>
     <div class="memory-metrics-grid" aria-live="polite">
-      <div class="memory-metric-tile">
-        <span class="memory-metric-label">Browser JS Heap</span>
+      <div class="memory-metric-tile" id="mem-heap-tile">
+        <span class="memory-metric-label">JS Heap</span>
         <span class="memory-metric-value" id="mem-heap-val">—</span>
         <span class="memory-metric-sub" id="mem-heap-sub">Measuring…</span>
       </div>
-      <div class="memory-metric-tile">
-        <span class="memory-metric-label">Live Chart DOM</span>
+      <div class="memory-metric-tile" id="mem-dom-tile">
+        <span class="memory-metric-label">Chart DOM</span>
         <span class="memory-metric-value" id="mem-dom-val">—</span>
-        <span class="memory-metric-sub" id="mem-dom-sub">Shadow DOM &amp; SVG nodes</span>
+        <span class="memory-metric-sub" id="mem-dom-sub">Shadow DOM</span>
       </div>
-      <div class="memory-metric-tile">
-        <span class="memory-metric-label">Package (modern-charts/${chartId})</span>
+      <div class="memory-metric-tile" id="mem-pkg-tile" title="modern-charts/${chartId}">
+        <span class="memory-metric-label">Package</span>
         <span class="memory-metric-value" id="mem-pkg-val">—</span>
-        <span class="memory-metric-sub" id="mem-pkg-sub">Subpath entry size</span>
+        <span class="memory-metric-sub" id="mem-pkg-sub">modern-charts/${chartId}</span>
       </div>
-      <div class="memory-metric-tile">
-        <span class="memory-metric-label">With Active Features</span>
+      <div class="memory-metric-tile" id="mem-bundle-tile">
+        <span class="memory-metric-label">Active Bundle</span>
         <span class="memory-metric-value" id="mem-bundle-val">—</span>
-        <span class="memory-metric-sub" id="mem-bundle-sub">Entry + enabled lazy chunks</span>
+        <span class="memory-metric-sub" id="mem-bundle-sub">Entry + chunks</span>
       </div>
-      <div class="memory-metric-tile">
-        <span class="memory-metric-label">Render / Scripts</span>
+      <div class="memory-metric-tile" id="mem-render-tile">
+        <span class="memory-metric-label">Render</span>
         <span class="memory-metric-value" id="mem-render-val">—</span>
-        <span class="memory-metric-sub" id="mem-render-sub">Last render &amp; loaded JS</span>
+        <span class="memory-metric-sub" id="mem-render-sub">Loaded JS</span>
       </div>
     </div>
   `;
@@ -186,14 +186,19 @@ export function createMemoryInspector(
     box.querySelectorAll<HTMLButtonElement>('.memory-renderer-opt')
   );
   const refreshBtn = box.querySelector('#mem-refresh-btn') as HTMLButtonElement;
+  const heapTile = box.querySelector('#mem-heap-tile') as HTMLElement;
   const heapVal = box.querySelector('#mem-heap-val') as HTMLElement;
   const heapSub = box.querySelector('#mem-heap-sub') as HTMLElement;
+  const domTile = box.querySelector('#mem-dom-tile') as HTMLElement;
   const domVal = box.querySelector('#mem-dom-val') as HTMLElement;
   const domSub = box.querySelector('#mem-dom-sub') as HTMLElement;
+  const pkgTile = box.querySelector('#mem-pkg-tile') as HTMLElement;
   const pkgVal = box.querySelector('#mem-pkg-val') as HTMLElement;
   const pkgSub = box.querySelector('#mem-pkg-sub') as HTMLElement;
+  const bundleTile = box.querySelector('#mem-bundle-tile') as HTMLElement;
   const bundleVal = box.querySelector('#mem-bundle-val') as HTMLElement;
   const bundleSub = box.querySelector('#mem-bundle-sub') as HTMLElement;
+  const renderTile = box.querySelector('#mem-render-tile') as HTMLElement;
   const renderVal = box.querySelector('#mem-render-val') as HTMLElement;
   const renderSub = box.querySelector('#mem-render-sub') as HTMLElement;
 
@@ -224,10 +229,12 @@ export function createMemoryInspector(
         initialHeapBytes !== null ? mem.usedJSHeapSize - initialHeapBytes : 0;
       const sign = deltaBytes >= 0 ? '+' : '−';
       const deltaStr = `${sign}${formatMb(Math.abs(deltaBytes))}`;
-      heapSub.textContent = `${deltaStr} since open · ${formatMb(mem.totalJSHeapSize)} alloc`;
+      heapSub.textContent = `${deltaStr} · ${formatMb(mem.totalJSHeapSize)}`;
+      heapTile.title = `Browser JS Heap: ${formatMb(mem.usedJSHeapSize)} used (${deltaStr} since open) · ${formatMb(mem.totalJSHeapSize)} allocated`;
     } else {
-      heapVal.textContent = 'Chromium only';
-      heapSub.textContent = 'performance.memory not exposed here';
+      heapVal.textContent = 'Chrome only';
+      heapSub.textContent = 'Not exposed';
+      heapTile.title = 'performance.memory is only exposed in Chromium-based browsers';
     }
 
     // 2. Live Shadow DOM / SVG nodes & WebGL2 framebuffer bytes
@@ -253,15 +260,22 @@ export function createMemoryInspector(
     domVal.textContent = `${totalNodes.toLocaleString()} nodes`;
     domSub.textContent =
       glBytes > 0
-        ? `${svgNodes.toLocaleString()} SVG · ${formatMb(glBytes)} GPU buffer`
-        : `${svgNodes.toLocaleString()} SVG elements in Shadow DOM`;
+        ? `${svgNodes.toLocaleString()} SVG · ${formatMb(glBytes)} GPU`
+        : `${svgNodes.toLocaleString()} SVG nodes`;
+    domTile.title =
+      glBytes > 0
+        ? `${totalNodes.toLocaleString()} Shadow DOM nodes (${svgNodes.toLocaleString()} SVG) · ${formatMb(glBytes)} WebGL2 framebuffer`
+        : `${totalNodes.toLocaleString()} Shadow DOM nodes (${svgNodes.toLocaleString()} SVG elements)`;
 
     // 3. Chart subpath package size & active feature bundle footprint
     const bundle = computeStandaloneBundleKb(chartId, latestFeatures);
-    pkgVal.textContent = `${bundle.pkg.br.toFixed(1)} KB br · ${bundle.pkg.gz.toFixed(1)} KB gz`;
-    pkgSub.textContent = `Chart module +${bundle.pkg.chartOnlyGz.toFixed(1)} KB gz (${bundle.pkg.chartOnlyRaw.toFixed(1)} KB raw) · ${bundle.savedPct}% smaller vs. full pkg`;
+    const chunkLabel = bundle.activeChunks === 1 ? 'chunk' : 'chunks';
+    pkgVal.textContent = `${bundle.pkg.br.toFixed(1)} KB br`;
+    pkgSub.textContent = `${bundle.pkg.gz.toFixed(1)} KB gz · −${bundle.savedPct}%`;
+    pkgTile.title = `modern-charts/${chartId}: ${bundle.pkg.br.toFixed(1)} KB brotli · ${bundle.pkg.gz.toFixed(1)} KB gzip · Chart module +${bundle.pkg.chartOnlyGz.toFixed(1)} KB gz (${bundle.pkg.chartOnlyRaw.toFixed(1)} KB raw) · ${bundle.savedPct}% smaller vs. full package`;
     bundleVal.textContent = `${bundle.dl.toFixed(1)} KB gz`;
-    bundleSub.textContent = `${bundle.mem.toFixed(1)} KB parsed JS · ${bundle.activeChunks} active chunks`;
+    bundleSub.textContent = `${Math.round(bundle.mem)} KB JS · ${bundle.activeChunks} ${chunkLabel}`;
+    bundleTile.title = `Active bundle: ${bundle.dl.toFixed(1)} KB gzip (${bundle.mem.toFixed(1)} KB parsed JS) with ${bundle.activeChunks} enabled lazy ${chunkLabel}`;
 
     // 4. Last render timing & live page script Resource Timing
     const resources = readBrowserScriptResources();
@@ -273,9 +287,11 @@ export function createMemoryInspector(
         resources.transferBytes > 0
           ? `${formatKb(resources.transferBytes)} net · `
           : '';
-      renderSub.textContent = `${xfer}${formatMb(resources.decodedBytes)} page JS (${resources.count} scripts)`;
+      renderSub.textContent = `${formatMb(resources.decodedBytes)} · ${resources.count} scripts`;
+      renderTile.title = `Last render: ${renderLabel} · ${xfer}${formatMb(resources.decodedBytes)} decoded page JS (${resources.count} scripts)`;
     } else {
-      renderSub.textContent = `${resources.count} browser scripts loaded`;
+      renderSub.textContent = `${resources.count} scripts`;
+      renderTile.title = `Last render: ${renderLabel} · ${resources.count} browser scripts loaded`;
     }
   };
 

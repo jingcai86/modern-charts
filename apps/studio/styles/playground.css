@@ -161,18 +161,19 @@
 
 /* Live Browser Memory & Footprint Strip */
 .memory-inspector-box {
+  container: memory-inspector / inline-size;
   background: var(--bg-code);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 9px 11px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .memory-inspector-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -185,10 +186,19 @@
   min-inline-size: 0;
 }
 
+.memory-inspector-title-group .inspector-title {
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .memory-inspector-actions {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .memory-renderer-pill {
@@ -200,6 +210,7 @@
   background: var(--pill-cyan-bg);
   color: var(--pill-cyan-fg);
   border: 1px solid rgba(6, 182, 212, 0.32);
+  white-space: nowrap;
 }
 
 .memory-renderer-pill--webgl {
@@ -216,19 +227,21 @@
   border-radius: 999px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
+  white-space: nowrap;
 }
 
 .memory-renderer-opt {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 3px 9px;
   min-block-size: 24px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
@@ -252,19 +265,29 @@
   font-size: 0.72rem;
   padding: 3px 9px;
   min-block-size: 26px;
+  white-space: nowrap;
 }
 
 .memory-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@container memory-inspector (inline-size < 500px) {
+  .memory-metrics-grid {
+    grid-template-columns: repeat(5, minmax(106px, 1fr));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-block-end: 2px;
+  }
 }
 
 .memory-metric-tile {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 9px;
-  padding: 7px 10px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -272,26 +295,34 @@
 }
 
 .memory-metric-label {
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .memory-metric-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: var(--text-main);
   line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .memory-metric-sub {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--text-muted);
-  line-height: 1.3;
-  overflow-wrap: break-word;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inspector-readout {
