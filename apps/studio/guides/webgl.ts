@@ -540,6 +540,7 @@ export function renderWebGLGuide(
           <option value="500">500 marks</option>
           <option value="2500">2,500 marks</option>
           <option value="10000" selected>10,000 marks</option>
+          <option value="25000">25,000 marks</option>
         </select>
       </label>
     </div>
