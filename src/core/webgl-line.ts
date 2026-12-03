@@ -1207,6 +1207,29 @@ function createLinePicker(model: LineChartModel) {
   return { pickPoint, pickSliceIndex, firstPoints };
 }
 
+export function registerLineWebGLSelection(
+  model: LineChartModel,
+  ctx: ChartRenderContext<LineSeries[]>,
+  options: WebGLLineRenderOptions
+): void {
+  if (!ctx.registerWebGLSelectionItem || options.renderPoints === false) return;
+  for (const series of model.series) {
+    registerWebGLSelectionItems(
+      ctx, series.points.filter(point => point.defined && point.radius > 0),
+      point => point.id,
+      buildLinePointEventReg,
+      point => buildWebGLSelectionOutline('path', {
+        d: buildScatterSymbolPath(point.symbol, point.px, point.py, point.radius)
+      }),
+      point => ({
+        type: 'point',
+        label: `${point.seriesId} ${point.xValue}`,
+        category: String(point.xValue)
+      })
+    );
+  }
+}
+
 function buildLinePointEventReg(
   pt: ComputedLinePointModel
 ): ChartEventTargetRegistration {
@@ -1230,29 +1253,6 @@ function buildLinePointEventReg(
       datum: pt.raw
     }
   };
-}
-
-export function registerLineWebGLSelection(
-  model: LineChartModel,
-  ctx: ChartRenderContext<LineSeries[]>,
-  options: WebGLLineRenderOptions
-): void {
-  if (!ctx.registerWebGLSelectionItem || options.renderPoints === false) return;
-  for (const series of model.series) {
-    registerWebGLSelectionItems(
-      ctx, series.points.filter(point => point.defined && point.radius > 0),
-      point => point.id,
-      buildLinePointEventReg,
-      point => buildWebGLSelectionOutline('path', {
-        d: buildScatterSymbolPath(point.symbol, point.px, point.py, point.radius)
-      }),
-      point => ({
-        type: 'point',
-        label: `${point.seriesId} ${point.xValue}`,
-        category: String(point.xValue)
-      })
-    );
-  }
 }
 
 function buildLineSliceEventReg(

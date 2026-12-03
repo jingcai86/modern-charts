@@ -1709,7 +1709,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bufferData(gl.ARRAY_BUFFER, groupIds, gl.DYNAMIC_DRAW);
     gl.bindVertexArray(null);
 
-    this.#drawScatterActive();
     registerWebGLSelectionItems(
       ctx, nodes,
       node => node.label || `${node.seriesId}-${node.index}`,
@@ -1720,6 +1719,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       }),
       node => ({ type: 'scatter-node', label: node.label || node.seriesId, category: `x=${node.xValue}` })
     );
+    this.#drawScatterActive();
     if (paints) this.#mountScatterInteraction(model, ctx, paints);
     return true;
   }
@@ -1824,7 +1824,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     if (instanceCount > 0) {
       this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
     }
-    this.#drawHeatmapActive();
     if (ctx.registerWebGLSelectionItem) {
       const categoryStats = buildBarCategoryStats(model.bars);
       registerWebGLSelectionItems(
@@ -1835,6 +1834,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         bar => ({ type: 'bar', label: `${bar.key} in ${bar.indexValue}` })
       );
     }
+    this.#drawHeatmapActive();
     this.#mountBarInteraction(model, ctx, metaByIndex);
     return true;
   }
@@ -1919,7 +1919,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     this.#groupNameToIndex = groupMap;
     this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
-    this.#drawHeatmapActive();
     registerWebGLSelectionItems(
       ctx, leaves,
       leaf => leaf.name,
@@ -1927,6 +1926,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       leaf => buildWebGLRectOutline(leaf.x0, leaf.y0, leaf.width, leaf.height, leaf.rx),
       leaf => ({ type: 'treemap-tile', label: leaf.name })
     );
+    this.#drawHeatmapActive();
     this.#mountTreemapInteraction(model, leaves, ctx, callbacks?.onDrilldown);
     return true;
   }
