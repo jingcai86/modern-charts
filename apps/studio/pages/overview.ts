@@ -385,11 +385,15 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
       item.btn.tabIndex = isSelected ? 0 : -1;
       item.btn.toggleAttribute('focusgroupstart', isSelected);
       if (isSelected) {
-        if (item.panel.hasAttribute('hidden')) item.panel.classList.add('overview-panel-enter');
+        if (item.panel.hasAttribute('hidden')) {
+          const leftToRight = getComputedStyle(tablist).direction === 'ltr';
+          const entersFromRight = (item.id === 'guides') === leftToRight;
+          item.panel.dataset.overviewSlideFrom = entersFromRight ? 'right' : 'left';
+        }
         item.panel.hidden = false;
       } else {
         item.panel.setAttribute('hidden', 'until-found');
-        item.panel.classList.remove('overview-panel-enter');
+        delete item.panel.dataset.overviewSlideFrom;
       }
     }
     const activeBtn = tabs.find((t) => t.id === nextId)?.btn;
