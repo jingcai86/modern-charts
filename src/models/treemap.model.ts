@@ -28,6 +28,7 @@ export interface ComputedTreemapParentModel {
   headerHeight: number;
   rx: number;
   color: string;
+  opacity: number;
 }
 
 export interface ComputedTreemapLeafModel {
@@ -195,7 +196,8 @@ export function computeTreemapChartModel(
             height: Math.max(0, parent.y1 - parent.y0),
             headerHeight: parentLabelHeight,
             rx: Math.min(12, input.borderRadius + 2),
-            color: pColor
+            color: pColor,
+            opacity: 0.14
           };
         })
     : [];

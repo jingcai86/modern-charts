@@ -520,7 +520,9 @@ export function readRenderedTreemapTiles(
   const capture = harness.getCapture(chart);
   expect(capture).toBeDefined();
   const lastDraw = capture!.drawCalls.at(-1);
-  const count = lastDraw?.instanceCount ?? 0;
+  // WebGL paints parent fills first and leaf tiles above them.
+  const parentCount = chart.shadowRoot!.querySelectorAll('.mc-treemap-parent').length;
+  const count = (lastDraw?.instanceCount ?? 0) - parentCount;
   const rects = capture!.getAttributeBuffer(1)!;
   const fillColors = capture!.getAttributeBuffer(2)!;
   const cornerShape = capture!.getAttributeBuffer(3)!;
@@ -530,8 +532,8 @@ export function readRenderedTreemapTiles(
 
   const result: RenderedTreemapTileSnapshot[] = [];
   for (let i = 0; i < count; i++) {
-    const o4 = i * 4;
-    const o2 = i * 2;
+    const o4 = (parentCount + i) * 4;
+    const o2 = (parentCount + i) * 2;
     result.push({
       x: rects[o4],
       y: rects[o4 + 1],
