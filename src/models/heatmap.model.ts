@@ -281,8 +281,11 @@ export function computeHeatmapChartModel(
           ? 1
           : 1 - sizeVariation + sizeVariation * norm;
 
-      const w = Math.max(minCellW, baseCellW * scaleFactor);
-      const h = Math.max(minCellH, baseCellH * scaleFactor);
+      const scaledW = Math.max(minCellW, baseCellW * scaleFactor);
+      const scaledH = Math.max(minCellH, baseCellH * scaleFactor);
+      const diameter = Math.min(scaledW, scaledH);
+      const w = input.cellShape === 'circle' ? diameter : scaledW;
+      const h = input.cellShape === 'circle' ? diameter : scaledH;
       const x = bandX + (bandW - w) / 2;
       const y = bandY + (bandH - h) / 2;
 
