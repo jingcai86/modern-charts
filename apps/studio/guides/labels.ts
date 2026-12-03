@@ -12,15 +12,15 @@ export function renderLabelsGuide(
   initialTab?: string
 ): MCBaseChart<any>[] {
   const overview = document.createElement('div');
-  const customization = document.createElement('div');
   const overflow = document.createElement('div');
+  const customization = document.createElement('div');
   const html = document.createElement('div');
   renderLabelsOverview(overview);
 
   const charts = [
-    ...renderCustomLabelsGuide(customization, themeMode),
     ...renderTruncationGuide(overflow, themeMode),
     appendLabelOverflowExample(overflow, themeMode),
+    ...renderCustomLabelsGuide(customization, themeMode),
     ...renderHtmlLabelsGuide(html, themeMode)
   ];
 
@@ -29,10 +29,10 @@ export function renderLabelsGuide(
     initialTab,
     legacyIds: {},
     tabs: [
-      { id: 'overview', label: 'Overview', group: 'reference', cards: [...overview.children] as HTMLElement[] },
-      { id: 'customization', label: 'Custom Labels', group: 'use-cases', cards: [...customization.children] as HTMLElement[] },
-      { id: 'overflow', label: 'Truncation & Overflow', group: 'use-cases', cards: [...overflow.children] as HTMLElement[] },
-      { id: 'html', label: 'HTML Labels', group: 'use-cases', cards: [...html.children] as HTMLElement[] }
+      { id: 'overview', label: 'Overview', cards: [...overview.children] as HTMLElement[] },
+      { id: 'overflow', label: 'Truncation & Overflow', cards: [...overflow.children] as HTMLElement[] },
+      { id: 'customization', label: 'Custom Labels', cards: [...customization.children] as HTMLElement[] },
+      { id: 'html', label: 'HTML Labels', cards: [...html.children] as HTMLElement[] }
     ]
   });
   return charts;

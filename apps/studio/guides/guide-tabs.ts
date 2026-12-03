@@ -2,7 +2,7 @@ import type { MCBaseChart } from '../../../src/index';
 
 export interface GuideTabSpec {
   id: string;
-  group: 'reference' | 'use-cases';
+  group?: 'reference' | 'use-cases';
   label: string;
   cards: HTMLElement[];
 }
@@ -74,17 +74,17 @@ export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacy
   tabpanels.className = 'overview-tabpanels';
   tabpanels.id = `guide-${guideId}-tabpanels`;
 
-  let lastGroup: GuideTabSpec['group'] | null = null;
+  let lastGroup: GuideTabSpec['group'];
   const entries = tabs.map((spec) => {
-    if (spec.group !== lastGroup) {
+    if (spec.group && spec.group !== lastGroup) {
       const groupLabel = document.createElement('span');
       groupLabel.className = 'layers-vtab-group-label';
-      if (lastGroup !== null) groupLabel.classList.add('layers-vtab-group-label--spaced');
+      if (lastGroup) groupLabel.classList.add('layers-vtab-group-label--spaced');
       groupLabel.setAttribute('role', 'presentation');
       groupLabel.textContent = spec.group === 'reference' ? 'Reference' : 'Use Cases';
       tablist.append(groupLabel);
-      lastGroup = spec.group;
     }
+    lastGroup = spec.group;
 
     const button = document.createElement('button');
     button.type = 'button';
