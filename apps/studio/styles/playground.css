@@ -159,6 +159,101 @@
   color: var(--pill-cyan-fg);
 }
 
+/* Live Browser Memory & Footprint Strip */
+.memory-inspector-box {
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memory-inspector-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.memory-inspector-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.memory-inspector-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.memory-renderer-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pill-cyan-bg);
+  color: var(--pill-cyan-fg);
+  border: 1px solid rgba(6, 182, 212, 0.32);
+}
+
+.memory-renderer-pill--webgl {
+  background: var(--pill-purple-bg);
+  color: var(--pill-purple-fg);
+  border-color: rgba(99, 102, 241, 0.42);
+}
+
+.memory-refresh-btn {
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  min-block-size: 26px;
+}
+
+.memory-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 8px;
+}
+
+.memory-metric-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.memory-metric-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.memory-metric-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.memory-metric-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
 .inspector-readout {
   font-size: 0.8rem;
   color: var(--chip-active-fg);

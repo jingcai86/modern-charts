@@ -23,6 +23,7 @@ import {
 import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
+import { createMemoryInspector } from './memory-inspector';
 import {
   renderChartActionButton,
   renderSectionInfoTooltip,
@@ -131,15 +132,21 @@ export function renderChartDetailPage(
     <div class="detail-chart-stage" id="detail-chart-stage"></div>
   `;
 
-  // Mount live chart element
+  // Mount live chart element & live memory/footprint inspector
   const stage = chartCard.querySelector('#detail-chart-stage') as HTMLElement;
+  const memoryInspector = createMemoryInspector(entry.id, entry.tagName);
+  chartCard.appendChild(memoryInspector.element);
+
+  let lastMountRenderMs = 0;
   function mountChart(nextCfg: ChartConfig<any>): MCBaseChart<any> {
     const chart = document.createElement(entry.tagName) as MCBaseChart<any>;
     chart.setAttribute('data-defer-initial-render', '');
     stage.replaceChildren(chart);
+    const t0 = performance.now();
     chart.setConfig(nextCfg);
     chart.removeAttribute('data-defer-initial-render');
     if (chart.isConnected) chart.render();
+    lastMountRenderMs = performance.now() - t0;
     return chart;
   }
   let chartEl = mountChart(config);
@@ -440,6 +447,7 @@ export function renderChartDetailPage(
       return;
     }
     syncQuickActions();
+    memoryInspector.update(chartEl, features);
   }
 
   function resetDefaultConfig(): void {
@@ -601,13 +609,17 @@ export function renderChartDetailPage(
     source: 'controls' | 'html-editor' | 'randomize' | 'reset'
   ): void {
     setStoredChartConfig(entry.id, nextCfg);
+    let renderMs = 0;
     if (source === 'reset') {
       // A new chart starts with fresh layer, marker, and view state.
       chartEl = mountChart(nextCfg);
+      renderMs = lastMountRenderMs;
       wireChartEvents(chartEl);
     } else {
       // An explicit empty array hides every layer. An omitted list restores the defaults.
+      const t0 = performance.now();
       chartEl.setConfig(nextCfg);
+      renderMs = performance.now() - t0;
     }
 
     if (source !== 'html-editor') {
@@ -618,6 +630,7 @@ export function renderChartDetailPage(
       attrPanel.syncAllControls();
     }
     syncQuickActions();
+    memoryInspector.update(chartEl, features, renderMs);
   }
 
   const copyAiContextBtn = chartCard.querySelector(
@@ -662,7 +675,9 @@ export function renderChartDetailPage(
       for (let i = 0; i < defaultLayers.length; i++) {
         if (activeStream !== stream || !root.contains(chartEl)) return;
         config.layers = defaultLayers.slice(0, i + 1);
+        const t0 = performance.now();
         chartEl.setConfig(config);
+        memoryInspector.update(chartEl, features, performance.now() - t0);
         editorPanel.syncFromConfig(config);
         await new Promise((r) => setTimeout(r, 240));
       }
@@ -680,6 +695,10 @@ export function renderChartDetailPage(
   root.appendChild(bottomGrid);
 
   wireSectionInfoTooltips(root);
+  // Sample live memory & DOM footprint once attached to the DOM
+  requestAnimationFrame(() => {
+    memoryInspector.update(chartEl, features, lastMountRenderMs);
+  });
 
   return chartEl;
 }
