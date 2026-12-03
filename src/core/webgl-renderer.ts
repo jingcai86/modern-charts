@@ -30,6 +30,12 @@ import type {
   ComputedScatterNodeModel,
   ScatterChartModel
 } from '../models/scatter.model';
+import {
+  buildScatterEventRegistration,
+  buildScatterSymbolPath,
+  resolveScatterNodeFill,
+  showScatterNodeTooltip
+} from '../presentation/items/scatter-presentation';
 import type { SankeyChartModel } from '../models/sankey.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
 import {
@@ -483,33 +489,6 @@ function resolvePlotCoords(
   return {
     x: (svgX - (t?.x ?? 0)) / k - ctx.margin.left,
     y: (svgY - (t?.y ?? 0)) / k - ctx.margin.top
-  };
-}
-
-function buildScatterEventReg(
-  node: ComputedScatterNodeModel
-): ChartEventTargetRegistration {
-  const id = node.label || `${node.seriesId}-${node.index}`;
-  return {
-    target: 'scatterPoint',
-    category: 'item',
-    id,
-    data: {
-      id,
-      seriesId: node.seriesId,
-      label: node.label,
-      x: node.xValue,
-      y: node.yValue,
-      value: node.yValue,
-      size: node.sizeValue,
-      radius: node.radius,
-      symbol: node.symbol,
-      symbolRotate: node.symbolRotate,
-      index: node.index,
-      count: node.totalNodes,
-      color: node.color,
-      threshold: node.threshold
-    }
   };
 }
 
@@ -1640,6 +1619,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     const posRadRot = new Float32Array(count * 4);
     const fillColors = new Float32Array(count * 4);
+    const paints: string[] | undefined = ctx.isInteractive === false ? undefined : new Array(count);
     const strokeColors = new Float32Array(count * 4);
     const symbolTypes = new Float32Array(count);
     const groupIds = new Float32Array(count);
@@ -1654,8 +1634,12 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       posRadRot[o4 + 2] = node.radius;
       posRadRot[o4 + 3] = (node.symbolRotate * Math.PI) / 180;
 
+      const resolvedFill = resolveScatterNodeFill(node, ctx);
+      // Keep SVG paint servers on the hover overlay. The GPU renders solid paints.
+      const fill = /^\s*url\(/i.test(resolvedFill) ? node.color : resolvedFill;
+      if (paints) paints[i] = resolvedFill;
       const fillCol = resolveNormalizedRgba(
-        node.color,
+        fill,
         colorCache,
         node.threshold.style.opacity ?? 0.74
       );
@@ -1694,7 +1678,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(null);
 
     this.#drawScatterActive();
-    this.#mountScatterInteraction(model, ctx);
+    if (paints) this.#mountScatterInteraction(model, ctx, paints);
     return true;
   }
 
@@ -2233,7 +2217,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
   #mountScatterInteraction(
     model: ScatterChartModel,
-    ctx: ChartRenderContext<ScatterSeries[]>
+    ctx: ChartRenderContext<ScatterSeries[]>,
+    paints: readonly string[]
   ): void {
     if (ctx.isInteractive === false || model.nodes.length === 0) return;
 
@@ -2246,7 +2231,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     hitRect.setAttribute('fill', 'transparent');
     if (model.useMesh) hitRect.style.cursor = 'crosshair';
 
-    const highlight = document.createElementNS(SVG_NS, 'circle');
+    const highlight = document.createElementNS(SVG_NS, 'path');
     highlight.setAttribute('class', 'mc-scatter-webgl-highlight');
     highlight.setAttribute('pointer-events', 'none');
     highlight.setAttribute('display', 'none');
@@ -2268,7 +2253,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     ctx.registerEventTargetResolver?.(hitRect, (ev) => {
       const node = pickFromEvent(ev);
-      return node ? buildScatterEventReg(node) : null;
+      return node ? buildScatterEventRegistration(node) : null;
     });
 
     let hoveredNode: ComputedScatterNodeModel | null = null;
@@ -2281,10 +2266,13 @@ class WebGL2ChartSurface implements WebGLChartSurface {
           highlight.removeAttribute('data-active-index');
           if (!model.useMesh) hitRect.style.cursor = 'default';
         } else {
-          highlight.setAttribute('cx', String(node.px));
-          highlight.setAttribute('cy', String(node.py));
-          highlight.setAttribute('r', String(node.radius + 1.5));
-          highlight.setAttribute('fill', node.color);
+          highlight.setAttribute('d', buildScatterSymbolPath(node.symbol, node.px, node.py, node.radius));
+          if (node.symbolRotate) {
+            highlight.setAttribute('transform', `rotate(${node.symbolRotate} ${node.px} ${node.py})`);
+          } else {
+            highlight.removeAttribute('transform');
+          }
+          highlight.setAttribute('fill', paints[node.index] ?? node.color);
           highlight.setAttribute('fill-opacity', '0.96');
           highlight.setAttribute('stroke', ctx.theme.textColor);
           highlight.setAttribute('stroke-width', '2');
@@ -2294,42 +2282,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         }
       }
       if (node) {
-        const fallbackAnchor = {
-          left: ctx.margin.left + node.px - node.radius,
-          top: ctx.margin.top + node.py - node.radius,
-          width: node.radius * 2,
-          height: node.radius * 2,
-          relative: true
-        };
-        const items = [
-          { label: ctx.i18n.messages.x, value: node.xValue, color: node.color },
-          { label: ctx.i18n.messages.y, value: node.yValue, color: node.color }
-        ];
-        if (node.sizeValue !== 1) {
-          items.push({ label: ctx.i18n.messages.size, value: node.sizeValue, color: node.color });
-        }
-        ctx.showTooltip(
-          {
-            title: node.label || node.seriesId,
-            seriesId: node.seriesId,
-            value: node.yValue,
-            formattedValue: `(${ctx.i18n.formatNumber(node.xValue, { useGrouping: false })}, ${ctx.i18n.formatNumber(node.yValue, { useGrouping: false })})`,
-            color: node.color,
-            items,
-            threshold: node.threshold,
-            anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-            datum: {
-              seriesId: node.seriesId,
-              label: node.label,
-              x: node.xValue,
-              y: node.yValue,
-              size: node.sizeValue,
-              isUnderThreshold: node.threshold.isUnderThreshold
-            }
-          },
-          (e as MouseEvent).clientX,
-          (e as MouseEvent).clientY
-        );
+        showScatterNodeTooltip(node, highlight, ctx, e.clientX, e.clientY);
       } else {
         ctx.hideTooltip();
       }
