@@ -563,70 +563,77 @@ export interface RenderedBarSnapshot {
   isUnderThreshold: boolean;
 }
 
+function readSvgBar(element: SVGElement): RenderedBarSnapshot {
+  const rect = element.tagName.toLowerCase() === 'rect'
+    ? element
+    : element.querySelector<SVGRectElement>('rect');
+  return {
+    x: Number(rect?.getAttribute('x') ?? 0),
+    y: Number(rect?.getAttribute('y') ?? 0),
+    width: Number(rect?.getAttribute('width') ?? 0),
+    height: Number(rect?.getAttribute('height') ?? 0),
+    rx: Number(rect?.getAttribute('rx') ?? 0),
+    fillRgb: parseColorToRgb(rect?.getAttribute('fill') ?? '') ?? [0, 0, 0],
+    key: element.getAttribute('data-key') ?? '',
+    indexValue: element.getAttribute('data-index') ?? '',
+    isUnderThreshold: element.getAttribute('data-under-threshold') === 'true'
+  };
+}
+
 export function readRenderedBars(
   chart: MCBarChart,
   harness: RendererTestHarness
 ): RenderedBarSnapshot[] {
   expect(chart.activeRenderer).toBe(harness.mode);
+  const marks = Array.from(chart.shadowRoot!.querySelectorAll<SVGElement>('.mc-bar-rect'))
+    .filter((element) => !element.closest('[data-item-transition="exit"]'));
 
   if (harness.mode === 'svg') {
-    return Array.from(
-      chart.shadowRoot!.querySelectorAll<SVGElement>('.mc-bar-rect')
-    )
-      .filter((el) => !el.closest('[data-item-transition="exit"]'))
-      .map((el) => {
-        const rect =
-          el.tagName.toLowerCase() === 'rect'
-            ? el
-            : el.querySelector<SVGRectElement>('rect');
-        return {
-          x: Number(rect?.getAttribute('x') ?? 0),
-          y: Number(rect?.getAttribute('y') ?? 0),
-          width: Number(rect?.getAttribute('width') ?? 0),
-          height: Number(rect?.getAttribute('height') ?? 0),
-          rx: Number(rect?.getAttribute('rx') ?? 0),
-          fillRgb: parseColorToRgb(rect?.getAttribute('fill') ?? '') ?? [0, 0, 0],
-          key: el.getAttribute('data-key') ?? '',
-          indexValue: el.getAttribute('data-index') ?? '',
-          isUnderThreshold: el.getAttribute('data-under-threshold') === 'true'
-        };
-      });
+    return marks.map(readSvgBar);
   }
 
-  expect(chart.shadowRoot!.querySelectorAll('.mc-bar-rect').length).toBe(0);
+  const overlays = new Map(marks.map((element) => {
+    expect(element.classList.contains('mc-bar-webgl-paint')).toBe(true);
+    const snapshot = readSvgBar(element);
+    return [JSON.stringify([snapshot.key, snapshot.indexValue]), snapshot];
+  }));
   const capture = harness.getCapture(chart);
   expect(capture).toBeDefined();
-  const lastDraw = capture!.drawCalls.at(-1);
+  const lastDraw = capture!.getLatestFrameDrawCalls().at(-1);
   const count = lastDraw?.instanceCount ?? 0;
-  const rects = capture!.getAttributeBuffer(1)!;
-  const fillColors = capture!.getAttributeBuffer(2)!;
-  const cornerShape = capture!.getAttributeBuffer(3)!;
+  const rects = lastDraw?.attributes.get(1);
+  const fillColors = lastDraw?.attributes.get(2);
+  const cornerShape = lastDraw?.attributes.get(3);
   const modelBars = ((chart as any)._chartState?.computedBars ?? []) as Array<{
     key: string;
     indexValue: string;
     threshold?: { isUnderThreshold?: boolean };
   }>;
 
-  const result: RenderedBarSnapshot[] = [];
-  for (let i = 0; i < count; i++) {
-    const o4 = i * 4;
-    const o2 = i * 2;
-    result.push({
-      x: rects[o4],
-      y: rects[o4 + 1],
-      width: rects[o4 + 2],
-      height: rects[o4 + 3],
-      rx: cornerShape[o2],
+  let gpuIndex = 0;
+  const result = modelBars.map((bar): RenderedBarSnapshot => {
+    const overlay = overlays.get(JSON.stringify([bar.key, bar.indexValue]));
+    if (overlay) return overlay;
+    const o4 = gpuIndex * 4;
+    const o2 = gpuIndex * 2;
+    gpuIndex++;
+    return {
+      x: rects![o4],
+      y: rects![o4 + 1],
+      width: rects![o4 + 2],
+      height: rects![o4 + 3],
+      rx: cornerShape![o2],
       fillRgb: [
-        Math.round(fillColors[o4] * 255),
-        Math.round(fillColors[o4 + 1] * 255),
-        Math.round(fillColors[o4 + 2] * 255)
+        Math.round(fillColors![o4] * 255),
+        Math.round(fillColors![o4 + 1] * 255),
+        Math.round(fillColors![o4 + 2] * 255)
       ],
-      key: modelBars[i]?.key ?? '',
-      indexValue: modelBars[i]?.indexValue ?? '',
-      isUnderThreshold: Boolean(modelBars[i]?.threshold?.isUnderThreshold)
-    });
-  }
+      key: bar.key,
+      indexValue: bar.indexValue,
+      isUnderThreshold: Boolean(bar.threshold?.isUnderThreshold)
+    };
+  });
+  expect(gpuIndex).toBe(count);
   return result;
 }
 

@@ -2,7 +2,7 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "182 kB"
+    "limit": "183 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
@@ -101,7 +101,7 @@
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [brotli]",
     "path": "dist/scatter.js",
-    "limit": "134 kB"
+    "limit": "135 kB"
   },
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
@@ -140,6 +140,6 @@
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [gzip]",
     "path": "dist/webgl.js",
     "gzip": true,
-    "limit": "31 kB"
+    "limit": "32 kB"
   }
 ]

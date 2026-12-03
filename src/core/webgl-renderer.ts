@@ -7,7 +7,6 @@ import type {
   HeatmapRow,
   HierarchyNode,
   LineSeries,
-  ResolvedMarker,
   SankeyData,
   ScatterSeries,
   ScatterSymbolType
@@ -16,6 +15,12 @@ import type {
   BarChartModel,
   ComputedBarItemModel
 } from '../models/bar.model';
+import {
+  renderBarPaint,
+  resolveBarItemFill,
+  resolveBarItemPaint,
+  resolveBarMatchStyleFill
+} from '../presentation/items/bar-paint';
 import type {
   ComputedHeatmapCellModel,
   HeatmapChartModel
@@ -730,14 +735,9 @@ interface BarCategoryStats {
   stackTotal: number;
 }
 
-interface BarQuadInstance {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rx: number;
-  color: string;
-  opacity: number;
+interface BarSvgPaint {
+  element: SVGElement;
+  bar: ComputedBarItemModel;
   groupId: number;
 }
 
@@ -754,172 +754,6 @@ function isDirectCssColor(raw: string | undefined): raw is string {
   );
 }
 
-function resolveBarColor(preferred: string | undefined, fallback: string): string {
-  return isDirectCssColor(preferred) ? preferred : fallback;
-}
-
-interface PartialBarMarker {
-  marker: ResolvedMarker;
-  spans: Array<[number, number]>;
-  color: string;
-  opacity: number;
-}
-
-interface BarOverlaySlice {
-  lo: number;
-  hi: number;
-  color: string;
-  opacity: number;
-}
-
-function resolveRangeMarkerSpan(
-  marker: ResolvedMarker,
-  scale: ((v: any) => any) | undefined,
-  axisMax: number
-): Array<[number, number]> {
-  const f =
-    marker.pixelFrom ??
-    (marker.from !== undefined && scale ? Number(scale(marker.from)) : Number.NaN);
-  const t =
-    marker.pixelTo ??
-    (marker.to !== undefined && scale ? Number(scale(marker.to)) : Number.NaN);
-  if (!Number.isFinite(f) || !Number.isFinite(t)) return [];
-  const lo = Math.max(0, Math.min(axisMax, Math.min(f, t)));
-  const hi = Math.max(0, Math.min(axisMax, Math.max(f, t)));
-  if (marker.condition === 'between') return hi - lo > 0.25 ? [[lo, hi]] : [];
-  const out: Array<[number, number]> = [];
-  if (lo > 0.25) out.push([0, lo]);
-  if (axisMax - hi > 0.25) out.push([hi, axisMax]);
-  return out;
-}
-
-function resolveMarkerSpan(
-  marker: ResolvedMarker,
-  axis: 'x' | 'y',
-  ctx: ChartRenderContext<BarDatum[]>
-): Array<[number, number]> {
-  const cond = marker.condition;
-  if (!cond || typeof cond === 'function' || (marker.matchScope ?? 'partial') !== 'partial') {
-    return [];
-  }
-  const axisMax = axis === 'y' ? ctx.innerHeight : ctx.innerWidth;
-  if (axisMax <= 0) return [];
-  const scale = axis === 'y' ? ctx.yScale : ctx.xScale;
-
-  if (cond === 'between' || cond === 'outside') {
-    return resolveRangeMarkerSpan(marker, scale, axisMax);
-  }
-
-  const rawPos =
-    marker.pixelPos ??
-    (marker.value !== undefined && scale ? Number(scale(marker.value)) : Number.NaN);
-  if (!Number.isFinite(rawPos)) return [];
-  const pos = Math.max(0, Math.min(axisMax, rawPos));
-  let lowIsMax = axis === 'y';
-  if (typeof scale === 'function') {
-    const p0 = Number(scale(0));
-    const p1 = Number(scale(1));
-    if (Number.isFinite(p0) && Number.isFinite(p1) && p0 !== p1) lowIsMax = p0 > p1;
-  }
-  const isLow = cond === 'below' || cond === 'under' || cond === 'lte';
-  const isHigh = cond === 'above' || cond === 'over' || cond === 'gte';
-  if (!isLow && !isHigh) return [];
-  const useMaxSide = isLow ? lowIsMax : !lowIsMax;
-  const s = useMaxSide ? pos : 0;
-  const e = useMaxSide ? axisMax : pos;
-  return e - s > 0.25 ? [[s, e]] : [];
-}
-
-function collectBarOverlays(
-  start: number,
-  end: number,
-  partialMarkers: readonly PartialBarMarker[]
-): { overlays: BarOverlaySlice[]; matchedIds: string[]; matchedSpan: number } {
-  const overlays: BarOverlaySlice[] = [];
-  const matchedIds: string[] = [];
-  let matchedSpan = 0;
-
-  for (const pm of partialMarkers) {
-    let hit = false;
-    for (const [s, e] of pm.spans) {
-      const lo = Math.max(start, s);
-      const hi = Math.min(end, e);
-      if (hi - lo > 0.5) {
-        overlays.push({ lo, hi, color: pm.color, opacity: pm.opacity });
-        matchedSpan += hi - lo;
-        hit = true;
-      }
-    }
-    if (hit) matchedIds.push(pm.marker.id);
-  }
-
-  return { overlays, matchedIds, matchedSpan };
-}
-
-function appendBarQuadsForItem(
-  quads: BarQuadInstance[],
-  b: ComputedBarItemModel,
-  partialMarkers: readonly PartialBarMarker[],
-  groupId: number
-): BarThresholdMeta {
-  const start = b.isHorizontal ? b.x : b.y;
-  const end = start + (b.isHorizontal ? b.width : b.height);
-  const hasArea = b.width > 0 && b.height > 0;
-  const hasItemScopeMatch = b.threshold.matchedMarkers.some(
-    (m) => m.matchScope === 'item' || typeof m.condition === 'function'
-  );
-  const { overlays, matchedIds, matchedSpan } =
-    !hasItemScopeMatch && end - start > 0.5
-      ? collectBarOverlays(start, end, partialMarkers)
-      : { overlays: [], matchedIds: [], matchedSpan: 0 };
-
-  const markerIds = matchedIds.length > 0 ? matchedIds : b.threshold.matchedMarkerIds;
-  const isFull =
-    (overlays.length > 0 && matchedSpan >= end - start - 0.5) ||
-    (b.threshold.matched && hasItemScopeMatch);
-
-  if (overlays.length > 0 && !isFull) {
-    if (hasArea) {
-      quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color: b.originalColor, opacity: 1, groupId });
-      for (const ov of overlays) {
-        quads.push({
-          x: b.isHorizontal ? ov.lo : b.x,
-          y: b.isHorizontal ? b.y : ov.lo,
-          width: b.isHorizontal ? ov.hi - ov.lo : b.width,
-          height: b.isHorizontal ? b.height : ov.hi - ov.lo,
-          rx: 0,
-          color: ov.color,
-          opacity: ov.opacity,
-          groupId
-        });
-      }
-    }
-    return { coverage: 'partial', markerIds };
-  }
-
-  if (isFull) {
-    const lastOv = overlays[overlays.length - 1];
-    const color =
-      lastOv?.color ??
-      resolveBarColor(b.threshold.style.fill, resolveBarColor(b.threshold.style.color, b.color));
-    const opacity = hasArea ? (lastOv?.opacity ?? b.threshold.style.opacity ?? 1) : 0;
-    quads.push({ x: b.x, y: b.y, width: b.width, height: b.height, rx: b.rx, color, opacity, groupId });
-    return { coverage: 'full', markerIds };
-  }
-
-  quads.push({
-    x: b.x,
-    y: b.y,
-    width: b.width,
-    height: b.height,
-    rx: b.rx,
-    color: b.originalColor,
-    opacity: hasArea ? 1 : 0,
-    groupId
-  });
-  return { coverage: 'none', markerIds };
-}
-
 function getOrAssignGroupId(map: Map<string, number>, key: string): number {
   let idx = map.get(key);
   if (idx === undefined) {
@@ -927,73 +761,6 @@ function getOrAssignGroupId(map: Map<string, number>, key: string): number {
     map.set(key, idx);
   }
   return idx;
-}
-
-function collectBarQuadsWithMarkers(
-  bars: readonly ComputedBarItemModel[],
-  ctx: ChartRenderContext<BarDatum[]>,
-  groupMap: Map<string, number>
-): { quads: BarQuadInstance[]; metaByIndex: BarThresholdMeta[] } {
-  const quads: BarQuadInstance[] = [];
-  const metaByIndex: BarThresholdMeta[] = new Array(bars.length);
-  const axis: 'x' | 'y' = bars[0]?.isHorizontal ? 'x' : 'y';
-  const partialMarkers: PartialBarMarker[] = (ctx.markers ?? [])
-    .filter((m) => m.axis === axis)
-    .map((marker) => ({
-      marker,
-      spans: resolveMarkerSpan(marker, axis, ctx),
-      color: resolveBarColor(
-        marker.matchStyle?.fill,
-        resolveBarColor(marker.matchStyle?.color, marker.stroke || '#ef4444')
-      ),
-      opacity: marker.matchStyle?.opacity ?? 1
-    }))
-    .filter((entry) => entry.spans.length > 0);
-
-  for (let i = 0; i < bars.length; i++) {
-    const groupId = getOrAssignGroupId(groupMap, bars[i].key);
-    metaByIndex[i] = appendBarQuadsForItem(quads, bars[i], partialMarkers, groupId);
-  }
-
-  return { quads, metaByIndex };
-}
-
-function packBarQuads(
-  quads: readonly BarQuadInstance[],
-  colorCache: Map<string, NormalizedRgba>
-): {
-  rects: Float32Array;
-  fillColors: Float32Array;
-  cornerAndShape: Float32Array;
-  groupIds: Float32Array;
-} {
-  const count = quads.length;
-  const rects = new Float32Array(count * 4);
-  const fillColors = new Float32Array(count * 4);
-  const cornerAndShape = new Float32Array(count * 2);
-  const groupIds = new Float32Array(count);
-
-  for (let i = 0; i < count; i++) {
-    const q = quads[i];
-    const o4 = i * 4;
-    const o2 = i * 2;
-    rects[o4] = q.x;
-    rects[o4 + 1] = q.y;
-    rects[o4 + 2] = q.width;
-    rects[o4 + 3] = q.height;
-
-    const col = resolveNormalizedRgba(q.color, colorCache, q.opacity);
-    fillColors[o4] = col[0];
-    fillColors[o4 + 1] = col[1];
-    fillColors[o4 + 2] = col[2];
-    fillColors[o4 + 3] = col[3];
-
-    cornerAndShape[o2] = q.rx;
-    cornerAndShape[o2 + 1] = 0;
-    groupIds[i] = q.groupId;
-  }
-
-  return { rects, fillColors, cornerAndShape, groupIds };
 }
 
 function buildBarBuffers(
@@ -1006,48 +773,74 @@ function buildBarBuffers(
   groupIds: Float32Array;
   groupMap: Map<string, number>;
   instanceCount: number;
-  metaByIndex: BarThresholdMeta[] | null;
+  metaByIndex: BarThresholdMeta[];
+  svgPaints: BarSvgPaint[];
 } {
   const colorCache = new Map<string, NormalizedRgba>();
   const groupMap = new Map<string, number>();
-  if (ctx.markers && ctx.markers.length > 0) {
-    const { quads, metaByIndex } = collectBarQuadsWithMarkers(bars, ctx, groupMap);
-    return {
-      ...packBarQuads(quads, colorCache),
-      groupMap,
-      instanceCount: quads.length,
-      metaByIndex
-    };
-  }
-
   const count = bars.length;
   const rects = new Float32Array(count * 4);
   const fillColors = new Float32Array(count * 4);
   const cornerAndShape = new Float32Array(count * 2);
   const groupIds = new Float32Array(count);
+  const metaByIndex = new Array<BarThresholdMeta>(count);
+  const hasMarkers = ctx.markers.length > 0;
+  const svgPaints: BarSvgPaint[] = [];
+  let instanceCount = 0;
 
-  for (let i = 0; i < count; i++) {
-    const b = bars[i];
-    const o4 = i * 4;
-    const o2 = i * 2;
-    rects[o4] = b.x;
-    rects[o4 + 1] = b.y;
-    rects[o4 + 2] = b.width;
-    rects[o4 + 3] = b.height;
+  for (const bar of bars) {
+    const baseFill = resolveBarItemFill(bar, ctx);
+    const paint = hasMarkers ? resolveBarItemPaint(bar, ctx, baseFill) : undefined;
+    const { plan, hasItemScopeMatch, fullStyle } = paint ?? {};
+    const fill = fullStyle
+      ? resolveBarMatchStyleFill(fullStyle, bar.color, ctx)
+      : baseFill;
+    const isPartial = plan?.isPartial && !hasItemScopeMatch;
+    const coverage = isPartial ? 'partial' : fullStyle ? 'full' : 'none';
+    if (coverage !== 'none') {
+      metaByIndex[bar.index] = {
+        coverage,
+        markerIds: plan?.matchedMarkerIds.length
+          ? plan.matchedMarkerIds
+          : bar.threshold.matchedMarkerIds
+      };
+    }
+    const groupId = getOrAssignGroupId(groupMap, bar.key);
 
-    const opacity = b.width > 0 && b.height > 0 ? (b.threshold.style.opacity ?? 1) : 0;
-    const col = resolveNormalizedRgba(b.color, colorCache, opacity);
-    fillColors[o4] = col[0];
-    fillColors[o4 + 1] = col[1];
-    fillColors[o4 + 2] = col[2];
-    fillColors[o4 + 3] = col[3];
+    // Paint SVG-only styles as sparse visual overlays. A shared hit area
+    // still handles interactions in the same order for both kinds of marks.
+    if (isPartial || fullStyle?.stroke || !isDirectCssColor(fill)) {
+      const { element } = renderBarPaint(bar, ctx, paint ?? resolveBarItemPaint(bar, ctx, baseFill));
+      element.setAttribute('aria-hidden', 'true');
+      element.setAttribute('pointer-events', 'none');
+      element.classList.add('mc-bar-webgl-paint');
+      ctx.layerGroup.appendChild(element);
+      svgPaints.push({ element, bar, groupId });
+      continue;
+    }
 
-    cornerAndShape[o2] = b.rx;
-    cornerAndShape[o2 + 1] = 0;
-    groupIds[i] = getOrAssignGroupId(groupMap, b.key);
+    const o4 = instanceCount * 4;
+    rects[o4] = bar.x;
+    rects[o4 + 1] = bar.y;
+    rects[o4 + 2] = bar.width;
+    rects[o4 + 3] = bar.height;
+    const opacity = bar.width > 0 && bar.height > 0 ? (fullStyle?.opacity ?? 1) : 0;
+    fillColors.set(resolveNormalizedRgba(fill, colorCache, opacity), o4);
+    cornerAndShape[instanceCount * 2] = bar.rx;
+    groupIds[instanceCount] = groupId;
+    instanceCount++;
   }
 
-  return { rects, fillColors, cornerAndShape, groupIds, groupMap, instanceCount: count, metaByIndex: null };
+  return {
+    rects: rects.subarray(0, instanceCount * 4),
+    fillColors: fillColors.subarray(0, instanceCount * 4),
+    cornerAndShape: cornerAndShape.subarray(0, instanceCount * 2),
+    groupIds: groupIds.subarray(0, instanceCount),
+    groupMap,
+    instanceCount,
+    metaByIndex,
+    svgPaints
+  };
 }
 
 function buildBarCategoryStats(
@@ -1484,6 +1277,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #sunburst: SunburstProgramHandles | null = null;
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
+  #barSvgPaints: BarSvgPaint[] = [];
   #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'sunburst' | 'bar' | 'line' | 'sankey' | null = null;
   #lastCount = 0;
   #lastLinkCount = 0;
@@ -1708,6 +1502,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     svg: SVGSVGElement,
     container: HTMLElement | null
   ): void {
+    this.#barSvgPaints = [];
     this.#brushRect = [0, 0, 0, 0];
     this.#hoveredIndex = -1;
     this.#focusedGroup = -1;
@@ -1972,25 +1767,25 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     ctx.layerGroup.replaceChildren();
 
     this.#lastMode = 'bar';
+    this.#barSvgPaints = [];
     this.#lastClip = false;
     this.#lastBlendMode = 'normal';
 
     if (model.bars.length === 0) {
+      this.#lastCount = 0;
       this.#clear();
       return true;
     }
 
-    const { rects, fillColors, cornerAndShape, groupIds, groupMap, instanceCount, metaByIndex } =
+    const { rects, fillColors, cornerAndShape, groupIds, groupMap, instanceCount, metaByIndex, svgPaints } =
       buildBarBuffers(model.bars, ctx);
     this.#lastCount = instanceCount;
-
-    if (instanceCount === 0) {
-      this.#clear();
-      return true;
-    }
+    this.#barSvgPaints = svgPaints;
 
     this.#groupNameToIndex = groupMap;
-    this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
+    if (instanceCount > 0) {
+      this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
+    }
     this.#drawHeatmapActive();
     this.#mountBarInteraction(model, ctx, metaByIndex);
     return true;
@@ -2365,6 +2160,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       getSharedWebGLContextPool().release(this.#poolListener);
     }
 
+    this.#barSvgPaints = [];
     this.#scatter = null;
     this.#heatmap = null;
     this.#sankey = null;
@@ -2885,7 +2681,28 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#endDraw();
   }
 
+  #syncBarSvgPaints(): void {
+    const { k, x, y } = this.#transform;
+    const [left, top, right, bottom] = this.#brushRect;
+    const brushing = right > left && bottom > top;
+    for (const { element, bar, groupId } of this.#barSvgPaints) {
+      const cx = (bar.x + bar.width / 2 + this.#dims.marginLeft) * k + x;
+      const cy = (bar.y + bar.height / 2 + this.#dims.marginTop) * k + y;
+      const dimmed = (this.#focusedGroup >= 0 && groupId !== this.#focusedGroup) ||
+        (brushing && (cx < left || cx > right || cy < top || cy > bottom));
+      if (dimmed) element.style.opacity = String(this.#dimAlpha);
+      else element.style.removeProperty('opacity');
+    }
+  }
+
   #drawHeatmapActive(): void {
+    if (this.#lastMode === 'bar') {
+      this.#syncBarSvgPaints();
+      if (this.#lastCount === 0) {
+        this.#clear();
+        return;
+      }
+    }
     const gl = this.#gl;
     const h = this.#heatmap;
     if (!gl || !h || !this.isAvailable) return;
