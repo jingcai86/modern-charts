@@ -104,13 +104,14 @@ export function generateWebComponentHtmlSnippet(
   fallbackThemeMode: ThemeModePreference,
   bootstrap: string,
   formatCallback?: FormatCallback,
-  script?: { beforeConfig: string; afterConfig: string }
+  options?: { beforeConfig?: string; afterConfig?: string; imageExport?: boolean }
 ): string {
   const themeMode = config.themeMode ?? fallbackThemeMode;
   const palette = config.palette ?? 'shadcn';
   const motion =
     typeof config.motionConfig === 'string' ? config.motionConfig : 'default';
   const labelMode = config.labelMode ?? 'svg';
+  const exportId = options?.imageExport ? `export-${entry.id}-image` : undefined;
 
   const indentScript = (code: string) => code.split('\n').map(line => line ? `  ${line}` : '');
 
@@ -128,18 +129,25 @@ export function generateWebComponentHtmlSnippet(
     `  is-focusable="${config.isFocusable !== false}"`,
     ...(config.loading ? [`  loading="true"`] : []),
     `></${entry.tagName}>`,
+    ...(exportId ? [`<button id="${exportId}" type="button">Export Image</button>`] : []),
     ``,
     `<!-- 2. Or configure everything via a single chart.config object -->`,
     `<script type="module">`,
     ...indentScript(bootstrap),
     ``,
     `  const chart = document.getElementById('my-${entry.id}-chart');`,
-    ...(script ? indentScript(script.beforeConfig) : []),
+    ...(options?.beforeConfig ? indentScript(options.beforeConfig) : []),
     `  chart.config = ${formatConfigAsJsObject(config, 0, formatCallback)
       .split('\n')
       .map((l, idx) => (idx === 0 ? l : `  ${l}`))
       .join('\n')};`,
-    ...(script ? indentScript(script.afterConfig) : []),
+    ...(options?.afterConfig ? indentScript(options.afterConfig) : []),
+    ...(exportId ? [
+      '',
+      `  document.getElementById('${exportId}').addEventListener('click', async () => {`,
+      '    await chart.exportSvg({ download: true });',
+      '  });'
+    ] : []),
     `</script>`
   ];
   return lines.join('\n');

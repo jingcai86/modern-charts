@@ -31,6 +31,7 @@ export interface CodeEditorPanelHandle {
 const FEATURE_CHOICES = [
   { value: 'selection', label: 'Item selection' },
   { value: 'csvExport', label: 'CSV export' },
+  { value: 'imageExport', label: 'Image export' },
   { value: 'zoom', label: 'Zoom' },
   { value: 'chartState', label: 'Loading & empty overlay' },
   { value: 'tooltip', label: 'Tooltips' }
@@ -181,7 +182,7 @@ export function createCodeEditorPanel(opts: {
       isHeatmap ? (callback) => callback === snippetConfig.colorScheme
         ? getRememberedGuideCallback(callback)?.source
         : undefined : undefined,
-      generatedData
+      { ...generatedData, imageExport: features.imageExport }
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
