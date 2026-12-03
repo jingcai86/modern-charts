@@ -1,6 +1,7 @@
 import type {
   ChartConfig,
   CsvExportPayload,
+  HeatmapRow,
   MCBaseChart,
   SelectionChangeDetail
 } from '../../../../src/index';
@@ -16,12 +17,16 @@ import {
   getChartVirtualState,
   getOrInitChartConfig,
   getStoredChartFeatures,
+  getStoredChartConfig,
   resetChartConfig,
   setStoredChartConfig,
   setStoredChartFeatures
 } from '../../state/config-store';
 import type { BootstrapFeatures } from '../../utils/bootstrap-code';
-import { createDenseHeatmapExample } from './dense-heatmap';
+import { setStudioCopyMessage } from '../../state/interface-copy';
+import { getStudioLanguage } from '../../state/language';
+import { getGlobalPalette, getGlobalThemeMode } from '../../state/theme';
+import { createLargeHeatmapConfig, createLargeHeatmapData, LARGE_HEATMAP_CONFIG_KEY } from './dense-heatmap';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import { createMemoryInspector } from './memory-inspector';
@@ -45,8 +50,25 @@ export function renderChartDetailPage(
   let features = getStoredChartFeatures(entry.id);
   void configureChartFeatures({ features });
 
-  const config = getOrInitChartConfig(entry);
+  const normalConfig = getOrInitChartConfig(entry);
   const vState = getChartVirtualState(entry.id);
+  const isHeatmap = entry.id === 'heatmap';
+  const isLargeHeatmap = () => isHeatmap && vState.heatmapDatasetMode === 'large';
+  const largeHeatmapDefaults = () => createLargeHeatmapConfig({
+    ...entry.createDefaultConfig(getGlobalThemeMode()),
+    palette: getGlobalPalette()
+  });
+  const config = isHeatmap
+    ? { ...(isLargeHeatmap() ? getStoredChartConfig(LARGE_HEATMAP_CONFIG_KEY) ?? largeHeatmapDefaults() : normalConfig) }
+    : normalConfig;
+
+  const storeConfig = (nextCfg: ChartConfig<any>) => {
+    setStoredChartConfig(isLargeHeatmap() ? LARGE_HEATMAP_CONFIG_KEY : entry.id, isHeatmap ? { ...nextCfg } : nextCfg);
+  };
+  const replaceConfig = (nextCfg: ChartConfig<any>) => {
+    for (const key of Object.keys(config)) delete config[key as keyof ChartConfig];
+    Object.assign(config, nextCfg);
+  };
   const allAttributes = getAllAttributesForChart(entry);
 
   const studioGrid = document.createElement('section');
@@ -128,6 +150,15 @@ export function renderChartDetailPage(
         </div>
       </div>
       <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
+      ${isHeatmap ? `
+        <div class="heatmap-dataset-toolbar">
+          <div class="heatmap-dataset-switch" role="group" aria-label="Heatmap dataset">
+            <button type="button" data-heatmap-dataset="normal" aria-controls="detail-chart-stage">Normal</button>
+            <button type="button" data-heatmap-dataset="large" aria-controls="detail-chart-stage">Large dataset</button>
+          </div>
+          <output class="heatmap-dataset-count" hidden></output>
+        </div>
+      ` : ''}
     </div>
 
     <div class="detail-chart-stage" id="detail-chart-stage"></div>
@@ -140,7 +171,9 @@ export function renderChartDetailPage(
     entry.tagName,
     async (nextRenderer) => {
       if (nextRenderer === 'webgl') {
+        const currentChart = chartEl;
         await import('../../../../src/entries/webgl');
+        if (chartEl !== currentChart) return;
         if (!features.webgl) {
           updateFeatures({ ...features, webgl: true });
         }
@@ -308,7 +341,7 @@ export function renderChartDetailPage(
         ...(config.view ?? { pannable: true, showControls: true, maxZoom: 6 }),
         zoomable: detail.zoomable
       };
-      setStoredChartConfig(entry.id, config);
+      storeConfig(config);
       attrPanel.syncAllControls();
       editorPanel.syncFromConfig(config);
     });
@@ -472,9 +505,7 @@ export function renderChartDetailPage(
     activeStream = undefined;
     stashedData = undefined;
     updateFeatures(STUDIO_BOOTSTRAP_OPTIONS.features);
-    const fresh = resetChartConfig(entry);
-    Object.keys(config).forEach((key) => delete config[key as keyof ChartConfig]);
-    Object.assign(config, fresh);
+    replaceConfig(isLargeHeatmap() ? largeHeatmapDefaults() : resetChartConfig(entry));
     applyConfigUpdate(config, 'reset');
   }
 
@@ -505,7 +536,9 @@ export function renderChartDetailPage(
       stashedData = undefined;
       delete config.loading;
       chartEl.removeAttribute('loading');
-      config.data = generateRandomDataForChart(entry.id, baseData);
+      config.data = isLargeHeatmap()
+        ? createLargeHeatmapData(Math.random() * 2 * Math.PI)
+        : generateRandomDataForChart(entry.id, baseData);
       applyConfigUpdate(config, 'randomize');
     },
     onClearSelection: () => {
@@ -535,7 +568,7 @@ export function renderChartDetailPage(
     if (isEmpty) {
       config.data = stashedData !== undefined
         ? stashedData
-        : entry.createDefaultConfig('light').data;
+        : isLargeHeatmap() ? createLargeHeatmapData() : entry.createDefaultConfig('light').data;
       stashedData = undefined;
       delete config.loading;
       chartEl.removeAttribute('loading');
@@ -586,8 +619,7 @@ export function renderChartDetailPage(
     onMarkupEdited: (nextCfg, nextFeatures) => {
       activeStream = undefined;
       if (nextFeatures) updateFeatures(nextFeatures);
-      Object.keys(config).forEach((k) => delete (config as any)[k]);
-      Object.assign(config, nextCfg);
+      replaceConfig(nextCfg);
       applyConfigUpdate(config, 'html-editor');
       if (chartEl.chartState !== 'empty') {
         stashedData = undefined;
@@ -626,7 +658,7 @@ export function renderChartDetailPage(
     nextCfg: ChartConfig<any>,
     source: 'controls' | 'html-editor' | 'randomize' | 'reset'
   ): void {
-    setStoredChartConfig(entry.id, nextCfg);
+    storeConfig(nextCfg);
     let renderMs = 0;
     if (source === 'reset') {
       // A new chart starts with fresh layer, marker, and view state.
@@ -648,8 +680,47 @@ export function renderChartDetailPage(
       attrPanel.syncAllControls();
     }
     syncQuickActions();
+    syncDatasetToolbar();
     memoryInspector.update(chartEl, features, renderMs);
   }
+
+  const datasetButtons = chartCard.querySelectorAll<HTMLButtonElement>('[data-heatmap-dataset]');
+  const datasetCount = chartCard.querySelector<HTMLOutputElement>('.heatmap-dataset-count');
+
+  function syncDatasetToolbar(): void {
+    if (!datasetCount) return;
+    const large = isLargeHeatmap();
+    for (const button of datasetButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.heatmapDataset === (large ? 'large' : 'normal')));
+    }
+    datasetCount.hidden = !large;
+    if (!large) return;
+
+    const rows = Array.isArray(config.data) ? config.data as HeatmapRow[] : [];
+    const columns = rows[0]?.data?.length ?? 0;
+    const cells = rows.reduce((total, row) => total + (row.data?.length ?? 0), 0);
+    const numbers = new Intl.NumberFormat(getStudioLanguage());
+    setStudioCopyMessage(datasetCount, '{{0}} rows × {{1}} columns · {{2}} cells', [
+      numbers.format(rows.length), numbers.format(columns), numbers.format(cells)
+    ]);
+  }
+
+  for (const button of datasetButtons) {
+    button.addEventListener('click', () => {
+      const mode = button.dataset.heatmapDataset === 'large' ? 'large' : 'normal';
+      if ((mode === 'large') === isLargeHeatmap()) return;
+      activeStream = undefined;
+      if (stashedData !== undefined) config.data = stashedData;
+      stashedData = undefined;
+      storeConfig(config);
+      vState.heatmapDatasetMode = mode;
+      replaceConfig(mode === 'large'
+        ? getStoredChartConfig(LARGE_HEATMAP_CONFIG_KEY) ?? largeHeatmapDefaults()
+        : getOrInitChartConfig(entry));
+      applyConfigUpdate(config, 'reset');
+    });
+  }
+  syncDatasetToolbar();
 
   const copyAiContextBtn = chartCard.querySelector(
     '#btn-copy-ai-context'
@@ -707,9 +778,6 @@ export function renderChartDetailPage(
   bottomGrid.appendChild(editorPanel.element);
   bottomGrid.appendChild(inspectorCard);
 
-  if (entry.id === 'heatmap') {
-    chartCard.appendChild(createDenseHeatmapExample(config.themeMode, config.palette));
-  }
   studioGrid.appendChild(chartCard);
   studioGrid.appendChild(attrPanel.element);
   root.appendChild(studioGrid);

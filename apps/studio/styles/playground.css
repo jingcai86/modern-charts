@@ -718,37 +718,48 @@
   white-space: pre-wrap;
 }
 
-.dense-heatmap-example {
-  padding: 10px 12px;
+.heatmap-dataset-toolbar {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.heatmap-dataset-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 9px;
   background: var(--bg-code);
 }
 
-.dense-heatmap-example summary {
-  cursor: pointer;
-  font-size: 0.87rem;
-  font-weight: 650;
-}
-
-.dense-heatmap-content {
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-  margin-block-start: 10px;
-}
-
-.dense-heatmap-count {
-  font-size: 0.82rem;
-  font-weight: 650;
-}
-
-.dense-heatmap-content > p {
-  margin: 0;
+.heatmap-dataset-switch button {
+  min-block-size: 28px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
   color: var(--text-muted);
-  font-size: 0.81rem;
+  background: transparent;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
 }
 
-.dense-heatmap-content .guide-code-wrap {
-  margin-block-start: 8px;
+.heatmap-dataset-switch button:hover {
+  color: var(--text-main);
+}
+
+.heatmap-dataset-switch button[aria-pressed='true'] {
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+  background: var(--bg-card);
+}
+
+.heatmap-dataset-count {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }

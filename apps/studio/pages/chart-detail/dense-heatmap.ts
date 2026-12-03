@@ -1,76 +1,53 @@
-import type { ChartConfig, HeatmapRow, MCHeatmapChart } from '../../../../src/index';
-import { createCodeBlock } from '../../guides/guide-code-block';
+import type { ChartConfig, HeatmapRow } from '../../../../src/index';
 import { generateHeatmapDataset } from '../../heatmap-dataset';
 import generatorSource from '../../heatmap-dataset.ts?raw';
-import { setStudioCopyMessage } from '../../state/interface-copy';
-import { getStudioLanguage } from '../../state/language';
-import { formatConfigAsJsObject } from '../../utils/code-sync';
 
-const denseConfig = {
-  autoSize: true,
-  renderer: 'auto',
-  animate: false,
-  cellPadding: 0,
-  borderRadius: 0,
-  enableLabels: false,
-  layers: ['cells', 'legends'],
-  view: { zoomable: true, pannable: true, showControls: true, maxZoom: 24 }
-} satisfies ChartConfig<HeatmapRow[]>;
+export const LARGE_HEATMAP_CONFIG_KEY = 'heatmap:large';
 
-const exampleSource = `import { registerHeatmapChart } from 'modern-charts/heatmap';
+const phases = new WeakMap<HeatmapRow[], number>();
 
-await registerHeatmapChart({ features: { zoom: true } });
+export function createLargeHeatmapData(phase = 0): HeatmapRow[] {
+  const data = generateHeatmapDataset(125, 200, phase);
+  phases.set(data, phase);
+  return data;
+}
 
-${generatorSource.replace(/^export /, '').trim()}
+export function createLargeHeatmapConfig(defaults: ChartConfig<any>): ChartConfig<HeatmapRow[]> {
+  return {
+    ...defaults,
+    renderer: 'auto',
+    animate: false,
+    cellPadding: 0,
+    borderRadius: 0,
+    enableLabels: false,
+    layers: ['cells', 'legends'],
+    view: { zoomable: true, pannable: true, showControls: true, maxZoom: 24 },
+    data: createLargeHeatmapData()
+  };
+}
 
-const options = ${formatConfigAsJsObject(denseConfig)};
-const chart = document.createElement('mc-heatmap-chart');
-chart.style.height = '430px';
-chart.config = { ...options, data: generateHeatmapDataset() };
-document.body.append(chart);`;
+/** Keep generated datasets reproducible without expanding their cells into the editor. */
+export function describeLargeHeatmapData(data: unknown) {
+  if (!Array.isArray(data)) return undefined;
+  const phase = phases.get(data);
+  if (phase === undefined) return undefined;
+  const args = phase === 0 ? '' : `125, 200, ${phase}`;
+  return {
+    beforeConfig: "chart.style.height = '430px';",
+    afterConfig: `chart.data = generateHeatmapDataset(${args});\n\n${generatorSource.replace(/^export /, '').trim()}`
+  };
+}
 
-export function createDenseHeatmapExample(
-  themeMode: ChartConfig['themeMode'],
-  palette: ChartConfig['palette']
-): HTMLDetailsElement {
-  const example = document.createElement('details');
-  example.className = 'dense-heatmap-example';
-  example.innerHTML = `
-    <summary>25,000-cell Heatmap preset</summary>
-    <div class="dense-heatmap-content">
-      <output class="dense-heatmap-count"></output>
-      <p>Zoom in to enlarge cells, drag to pan, and hover or tap a cell to inspect its value.</p>
-      <div class="detail-chart-stage"></div>
-      <details>
-        <summary>Data generator and chart configuration</summary>
-      </details>
-    </div>
-  `;
-
-  const stage = example.querySelector('.detail-chart-stage')!;
-  const count = example.querySelector('output')!;
-  const sourceDetails = example.querySelector('.dense-heatmap-content > details')!;
-  sourceDetails.append(createCodeBlock(exampleSource, 'JavaScript'));
-
-  example.addEventListener('toggle', () => {
-    if (!example.open) {
-      stage.replaceChildren();
-      return;
-    }
-    if (!example.isConnected || stage.firstChild) return;
-
-    const data = generateHeatmapDataset();
-    const rows = data.length;
-    const columns = data[0].data.length;
-    const cells = data.reduce((total, row) => total + row.data.length, 0);
-    const numbers = new Intl.NumberFormat(getStudioLanguage());
-    setStudioCopyMessage(count, '{{0}} rows × {{1}} columns · {{2}} cells', [
-      numbers.format(rows), numbers.format(columns), numbers.format(cells)
-    ]);
-
-    const chart = document.createElement('mc-heatmap-chart') as MCHeatmapChart;
-    chart.config = { ...denseConfig, data, themeMode, palette };
-    stage.append(chart);
-  });
-  return example;
+/** Preview the Studio generator call without executing the pasted script. */
+export function readLargeHeatmapData(source: string, currentData: unknown): HeatmapRow[] | undefined {
+  const call = /^\s*;?\s*chart\.data\s*=\s*generateHeatmapDataset\s*\(([^)]*)\)\s*;?/.exec(source);
+  if (!call) return undefined;
+  const args = call[1].trim();
+  const parameters = /^125\s*,\s*200(?:\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?))?$/i.exec(args);
+  const phase = Number(parameters?.[1] ?? 0);
+  if ((args && !parameters) || !Number.isFinite(phase)) {
+    throw new SyntaxError('Use generateHeatmapDataset() or pass 125, 200, and an optional numeric phase.');
+  }
+  if (Array.isArray(currentData) && phases.get(currentData) === phase) return currentData;
+  return createLargeHeatmapData(phase);
 }

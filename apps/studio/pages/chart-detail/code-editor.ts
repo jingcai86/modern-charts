@@ -3,10 +3,12 @@ import { parseColorToRgb } from '../../../../src/core/theme-palette';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../../catalog';
 import type { GuideCallbackCompiler } from '../../guides/callback-config';
 import { getRememberedGuideCallback } from '../../guides/callback-source-registry';
+import { createCopyControl } from '../../guides/guide-code-block';
 import { escapeHtml } from '../../utils/html';
 import { getGlobalThemeMode, STUDIO_PALETTES } from '../../state/theme';
 import { formatBootstrap, parseMarkupBootstrap, type BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createCheckboxPicker } from './checkbox-picker';
+import { describeLargeHeatmapData, readLargeHeatmapData } from './dense-heatmap';
 import { createLayerPicker } from './layer-picker';
 import {
   renderSectionInfoTooltip,
@@ -14,7 +16,7 @@ import {
 } from './section-info';
 import {
   applyHtmlAttributeToConfig,
-  extractChartConfigBlock,
+  findChartConfigBlock,
   extractTagAttributes,
   generateWebComponentHtmlSnippet,
   parseConfigObjectLiteral,
@@ -130,9 +132,9 @@ export function createCodeEditorPanel(opts: {
     (feature, checked) => onFeaturesChanged({ ...features, [feature]: checked })
   );
   featurePicker.element.classList.add('feature-picker');
-  editorCard.querySelector('.markup-pickers')!.append(
-    layerPicker.element, layerPicker.tooltip, featurePicker.element, featurePicker.tooltip
-  );
+  const pickers = editorCard.querySelector('.markup-pickers')!;
+  pickers.append(layerPicker.element, layerPicker.tooltip, featurePicker.element, featurePicker.tooltip);
+  if (isHeatmap) pickers.append(createCopyControl(htmlPreviewBox.id));
   const runButton = document.createElement('button');
   runButton.type = 'button';
   runButton.className = 'guide-reset-btn';
@@ -170,14 +172,16 @@ export function createCodeEditorPanel(opts: {
     const snippetConfig = nextCfg.palette === 'neutral' && !nextCfg.colors?.length
       ? { ...nextCfg, colors: STUDIO_PALETTES.neutral }
       : nextCfg;
+    const generatedData = isHeatmap ? describeLargeHeatmapData(snippetConfig.data) : undefined;
     const nextSnippet = generateWebComponentHtmlSnippet(
       entry,
-      snippetConfig,
+      generatedData ? { ...snippetConfig, data: undefined } : snippetConfig,
       getGlobalThemeMode(),
       formatBootstrap(entry.id, features),
       isHeatmap ? (callback) => callback === snippetConfig.colorScheme
         ? getRememberedGuideCallback(callback)?.source
-        : undefined : undefined
+        : undefined : undefined,
+      generatedData
     );
     htmlPreviewBox.value = nextSnippet;
     lastSyncedTagAttrs = extractTagAttributes(nextSnippet, entry.tagName);
@@ -199,14 +203,14 @@ export function createCodeEditorPanel(opts: {
     let nextCfg: ChartConfig<any> = { ...config };
     try {
       const configBlock = callbackParser
-        ? callbackParser.findGuideConfigBlock(rawMarkup)?.literal ?? null
-        : extractChartConfigBlock(rawMarkup);
+        ? callbackParser.findGuideConfigBlock(rawMarkup)
+        : findChartConfigBlock(rawMarkup);
       if (configBlock === null && /\bchart\.config\s*=/.test(rawMarkup)) {
         throw new SyntaxError('Expected a complete config object');
       }
       if (configBlock !== null) {
         if (callbackParser) {
-          const result = callbackParser.parseGuideConfig(configBlock, config, {
+          const result = callbackParser.parseGuideConfig(configBlock.literal, config, {
             allowCallback: (path) => path.length === 1 && path[0] === 'colorScheme',
             compileCallback,
             onCallbackError: (error) => {
@@ -222,7 +226,11 @@ export function createCodeEditorPanel(opts: {
           }
           nextCfg = result.config;
         } else {
-          nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock), config);
+          nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock.literal), config);
+        }
+        if (isHeatmap) {
+          const data = readLargeHeatmapData(rawMarkup.slice(configBlock.end), config.data);
+          if (data !== undefined || nextCfg.data === undefined) nextCfg.data = data ?? config.data;
         }
         // Treat the generated array as inherited unless the user edits its colors.
         if (
