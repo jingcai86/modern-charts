@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { MCSankeyChart } from '../src/charts/mc-sankey-chart';
+import type { TooltipPayload } from '../src/components/mc-tooltip.types';
 import type { SankeyData } from '../src/core/types';
 import { getSharedWebGLContextPool } from '../src/core/webgl-context-pool';
 import { SANKEY_RIBBON_VERTEX_COUNT } from '../src/core/webgl-sankey';
@@ -72,6 +73,39 @@ describe('Sankey WebGL layer and interaction parity', () => {
     expect(clicked).toHaveLength(0);
     dispatchPlotPointerEvent(chart, 'webgl', 'click', node.x + 8, node.y + 8);
     expect(clicked).toEqual([node.id]);
+  });
+
+  it('uses the SVG hover tooltip lifecycle and anchors without adding a WebGL outline', () => {
+    chart.config = { ...chart.config, tooltip: { position: 'item' } };
+    const { nodes: [node], links: [link] } = readRenderedSankey(chart, harness);
+    const marks = [
+      { selector: '.mc-sankey-node', x: node.x + node.width / 2, y: node.y + node.height / 2 },
+      { selector: '.mc-sankey-link', x: (link.sx + link.tx) / 2, y: (link.sy + link.ty) / 2 }
+    ];
+    const shown: TooltipPayload[] = [];
+    chart.addEventListener('mc-tooltip-show', event => {
+      shown.push((event as CustomEvent<TooltipPayload>).detail);
+    });
+
+    const readTooltips = (renderer: 'svg' | 'webgl') => {
+      chart.renderer = renderer;
+      shown.length = 0;
+      for (const { selector, x, y } of marks) {
+        const svgMark = chart.shadowRoot!.querySelector(selector);
+        const enterEvent = renderer === 'svg' ? 'mouseenter' : 'mousemove';
+        dispatchPlotPointerEvent(chart, renderer, enterEvent, x, y, svgMark);
+        dispatchPlotPointerEvent(chart, renderer, 'mousemove', x + 1, y, svgMark);
+        expect(chart.shadowRoot!.querySelector('.mc-sankey-webgl-highlight')).toBeNull();
+        dispatchPlotPointerEvent(chart, renderer, 'mouseleave', x, y, svgMark);
+        expect(chart.getTooltipElement()?.hidden).toBe(true);
+      }
+      expect(shown).toHaveLength(marks.length);
+      return shown.map(({ title, label, formattedValue, anchor, datum }) => ({
+        title, label, formattedValue, anchor, datum
+      }));
+    };
+
+    expect(readTooltips('webgl')).toEqual(readTooltips('svg'));
   });
 
   it.each(['none', 'adjacency'] as const)('preserves paint alpha on %s hover', (focusMode) => {

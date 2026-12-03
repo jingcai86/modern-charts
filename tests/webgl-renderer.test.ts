@@ -1722,8 +1722,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     // Hit-testing nodes & links
     const model = (sankey as any)._chartState.model;
     const margin = (sankey as any)._lastMargin;
-    const hitRect = sankey.shadowRoot!.querySelector('.mc-sankey-webgl-hit')!;
-    const highlight = sankey.shadowRoot!.querySelector('.mc-sankey-webgl-highlight')!;
+    const hitRect = sankey.shadowRoot!.querySelector<SVGRectElement>('.mc-sankey-webgl-hit')!;
 
     vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
       left: 0,
@@ -1742,9 +1741,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const nx = margin.left + (gridNode.x0 + gridNode.x1) / 2;
     const ny = margin.top + (gridNode.y0 + gridNode.y1) / 2;
     hitRect.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: nx, clientY: ny }));
-    expect(highlight.getAttribute('display')).toBeNull();
-    expect(highlight.getAttribute('data-target-kind')).toBe('node');
-    expect(highlight.getAttribute('data-target-id')).toBe('Grid');
+    expect(hoveredEvents).toEqual(['node:Grid']);
 
     hitRect.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: nx, clientY: ny }));
     expect(clickedNodes.length).toBe(1);
@@ -1756,18 +1753,15 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const lx = margin.left + (firstLink.sx + firstLink.tx) / 2;
     const ly = margin.top + (firstLink.sy + firstLink.ty) / 2;
     hitRect.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: lx, clientY: ly }));
-    expect(highlight.getAttribute('data-target-kind')).toBe('link');
-    expect(highlight.getAttribute('data-target-id')).toBe(firstLink.id);
+    expect(hoveredEvents).toEqual(['node:Grid', `link:${firstLink.id}`]);
 
     hitRect.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: lx, clientY: ly }));
     expect(clickedLinks.length).toBe(1);
     expect(clickedLinks[0].source).toBe('Solar');
     expect(clickedLinks[0].target).toBe('Grid');
     expect(clickedLinks[0].value).toBe(45);
-    expect(hoveredEvents).toEqual(['node:Grid', `link:${firstLink.id}`]);
-
     hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
-    expect(highlight.getAttribute('display')).toBe('none');
+    expect(hitRect.style.cursor).toBe('default');
 
     // Solid link color override via fill rule
     sankey.config = {

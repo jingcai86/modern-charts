@@ -2100,7 +2100,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     mountSankeyInteraction(
       model,
       ctx,
-      { resolvePlotCoords, resolveHighlightAnchor },
+      resolvePlotCoords,
       options,
       (target) => this.#applySankeyFocus(model, buffers, target)
     );

@@ -110,7 +110,6 @@ function tryRenderSankeyWebGL(
   }
   if (ctx.renderer !== 'webgl') {
     ctx.layerGroup.querySelector('.mc-sankey-webgl-hit')?.remove();
-    ctx.layerGroup.querySelector('.mc-sankey-webgl-highlight')?.remove();
     return false;
   }
   if (ctx.state.__sankeyWebglRendered === model) {
@@ -123,7 +122,6 @@ function tryRenderSankeyWebGL(
     return true;
   }
   ctx.layerGroup.querySelector('.mc-sankey-webgl-hit')?.remove();
-  ctx.layerGroup.querySelector('.mc-sankey-webgl-highlight')?.remove();
   return false;
 }
 
