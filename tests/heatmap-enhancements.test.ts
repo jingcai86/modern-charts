@@ -141,9 +141,8 @@ describe.each(RENDERER_MODES)(
           first.x + first.width / 2,
           first.y + first.height / 2
         );
-        const highlight = heatmap.shadowRoot!.querySelector('.mc-heatmap-webgl-highlight')!;
-        expect(highlight.hasAttribute('display')).toBe(false);
-        expect(Number(highlight.getAttribute('r'))).toBeCloseTo(first.width / 2);
+        expect(harness.getCapture(heatmap)?.uniforms.get('uMarkHover')).toEqual([0, 1.12]);
+        expect(heatmap.getTooltipElement()?.hidden).toBe(false);
       }
     });
 

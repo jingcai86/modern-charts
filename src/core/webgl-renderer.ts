@@ -1,3 +1,10 @@
+import {
+  showBarTooltip,
+  showHeatmapCellTooltip,
+  showTreemapTileTooltip,
+  type BarThresholdMeta
+} from '../presentation/items/rect-tooltip';
+import { createScatterSpatialIndex } from './webgl-scatter-hit';
 import type {
   BarDatum,
   ChartDimensions,
@@ -120,6 +127,7 @@ uniform vec3 uZoom;
 uniform float uStrokeWidth;
 uniform vec4 uBrushRect;
 uniform vec3 uHighlight;
+uniform vec2 uMarkHover;
 
 out vec2 vLocal;
 out vec2 vPlotPos;
@@ -169,7 +177,11 @@ void main() {
   gl_Position = vec4(clipPos, 0.0, 1.0);
   vLocal = local;
   vPlotPos = plotPos;
-  vFill = vec4(aFillColor.rgb, aFillColor.a * alphaScale);
+  bool hovered = float(gl_InstanceID) == uMarkHover.x;
+  float fillAlpha = hovered ? uMarkHover.y : aFillColor.a;
+  // An SVG paint server or Line hover symbol replaces this GPU mark.
+  if (hovered && fillAlpha < 0.0) alphaScale = 0.0;
+  vFill = vec4(aFillColor.rgb, max(0.0, fillAlpha) * alphaScale);
   vStroke = vec4(aStrokeColor.rgb, aStrokeColor.a * alphaScale);
   vRadius = r;
   vSymbol = aSymbol;
@@ -293,6 +305,7 @@ uniform vec2 uMargin;
 uniform vec3 uZoom;
 uniform vec4 uBrushRect;
 uniform vec3 uHighlight;
+uniform vec2 uMarkHover;
 
 out vec2 vLocal;
 out vec2 vHalfSize;
@@ -329,7 +342,8 @@ void main() {
   gl_Position = vec4(clipPos, 0.0, 1.0);
   vLocal = localPos - size * 0.5;
   vHalfSize = size * 0.5;
-  vFill = vec4(aFillColor.rgb, aFillColor.a * alphaScale);
+  float brightness = float(gl_InstanceID) == uMarkHover.x ? uMarkHover.y : 1.0;
+  vFill = vec4(min(aFillColor.rgb * brightness, 1.0), aFillColor.a * alphaScale);
   vCornerShape = aCornerShape;
 }
 `;
@@ -442,16 +456,6 @@ function normalizeCanvasColor(color: string): string {
   return colorContext.fillStyle;
 }
 
-function resolveHighlightAnchor(
-  el: SVGElement,
-  fallback: { left: number; top: number; width: number; height: number; relative?: boolean }
-) {
-  const rect = el.getBoundingClientRect?.();
-  return rect && (rect.width > 0 || rect.height > 0)
-    ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
-    : fallback;
-}
-
 function resolveNormalizedRgba(
   rawColor: string,
   cache: Map<string, NormalizedRgba>,
@@ -511,103 +515,6 @@ function resolvePlotCoords(
   };
 }
 
-function createScatterSpatialIndex(
-  nodes: readonly ComputedScatterNodeModel[],
-  clip: boolean,
-  innerWidth: number,
-  innerHeight: number
-) {
-  let maxRadius = 6;
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i].radius > maxRadius) maxRadius = nodes[i].radius;
-  }
-  const cellSize = Math.max(18, Math.ceil(maxRadius * 2.5));
-  const grid = new Map<number, number[]>();
-  const keyOf = (gx: number, gy: number) => (gx + 32768) * 65536 + (gy + 32768);
-
-  for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i];
-    if (!Number.isFinite(n.px) || !Number.isFinite(n.py)) continue;
-    if (clip && (n.px < 0 || n.px > innerWidth || n.py < 0 || n.py > innerHeight)) continue;
-    const key = keyOf(Math.floor(n.px / cellSize), Math.floor(n.py / cellSize));
-    let bucket = grid.get(key);
-    if (!bucket) {
-      bucket = [];
-      grid.set(key, bucket);
-    }
-    bucket.push(i);
-  }
-
-  return (lx: number, ly: number, useMesh: boolean): ComputedScatterNodeModel | null => {
-    if (nodes.length === 0) return null;
-    const gx = Math.floor(lx / cellSize);
-    const gy = Math.floor(ly / cellSize);
-
-    if (!useMesh) {
-      let bestIdx = -1;
-      let bestDistSq = Infinity;
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          const bucket = grid.get(keyOf(gx + dx, gy + dy));
-          if (!bucket) continue;
-          for (let b = 0; b < bucket.length; b++) {
-            const idx = bucket[b];
-            const node = nodes[idx];
-            const hitR = node.radius + 3;
-            const ddx = node.px - lx;
-            const ddy = node.py - ly;
-            const dSq = ddx * ddx + ddy * ddy;
-            if (dSq <= hitR * hitR && (dSq < bestDistSq || (dSq === bestDistSq && idx > bestIdx))) {
-              bestDistSq = dSq;
-              bestIdx = idx;
-            }
-          }
-        }
-      }
-      return bestIdx >= 0 ? nodes[bestIdx] : null;
-    }
-
-    const maxRing = Math.min(24, Math.ceil(Math.max(innerWidth, innerHeight) / cellSize) + 1);
-    let bestIdx = -1;
-    let bestDistSq = Infinity;
-    let foundRing = -1;
-    for (let ring = 0; ring <= maxRing; ring++) {
-      if (foundRing >= 0 && ring > foundRing + 1) break;
-      for (let dx = -ring; dx <= ring; dx++) {
-        for (let dy = -ring; dy <= ring; dy++) {
-          if (ring > 0 && Math.abs(dx) !== ring && Math.abs(dy) !== ring) continue;
-          const bucket = grid.get(keyOf(gx + dx, gy + dy));
-          if (!bucket) continue;
-          for (let b = 0; b < bucket.length; b++) {
-            const idx = bucket[b];
-            const node = nodes[idx];
-            const ddx = node.px - lx;
-            const ddy = node.py - ly;
-            const dSq = ddx * ddx + ddy * ddy;
-            if (dSq < bestDistSq) {
-              bestDistSq = dSq;
-              bestIdx = idx;
-              if (foundRing < 0) foundRing = ring;
-            }
-          }
-        }
-      }
-    }
-    if (bestIdx >= 0) return nodes[bestIdx];
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      const ddx = node.px - lx;
-      const ddy = node.py - ly;
-      const dSq = ddx * ddx + ddy * ddy;
-      if (dSq < bestDistSq) {
-        bestDistSq = dSq;
-        bestIdx = i;
-      }
-    }
-    return bestIdx >= 0 ? nodes[bestIdx] : null;
-  };
-}
-
 function buildHeatmapCellEventReg(
   cell: ComputedHeatmapCellModel
 ): ChartEventTargetRegistration {
@@ -645,15 +552,21 @@ function pointHitsHeatmapCell(
     const dy = ly - cy;
     return dx * dx + dy * dy <= r * r;
   }
-  if (!pointHitsBox(cell.x, cell.y, cell.width, cell.height, lx, ly)) return false;
+  return pointHitsRoundedRect(cell.x, cell.y, cell.width, cell.height, cell.rx, lx, ly);
+}
 
-  const halfSide = Math.min(cell.width, cell.height) / 2;
-  const radius = Math.max(0, Math.min(cell.rx, halfSide));
+function pointHitsRoundedRect(
+  x: number, y: number, width: number, height: number, rx: number, lx: number, ly: number
+): boolean {
+  if (!pointHitsBox(x, y, width, height, lx, ly)) return false;
+
+  const halfSide = Math.min(width, height) / 2;
+  const radius = Math.max(0, Math.min(rx, halfSide));
   // Small GPU rectangles are rendered without corner rounding.
   if (radius === 0 || halfSide < 3) return true;
 
-  const dx = Math.max(cell.x + radius - lx, lx - (cell.x + cell.width - radius), 0);
-  const dy = Math.max(cell.y + radius - ly, ly - (cell.y + cell.height - radius), 0);
+  const dx = Math.max(x + radius - lx, lx - (x + width - radius), 0);
+  const dy = Math.max(y + radius - ly, ly - (y + height - radius), 0);
   return dx * dx + dy * dy <= radius * radius;
 }
 
@@ -727,11 +640,6 @@ function buildTreemapTileEventReg(
   };
 }
 
-interface BarThresholdMeta {
-  coverage: 'none' | 'partial' | 'full';
-  markerIds: string[];
-}
-
 interface BarCategoryStats {
   count: number;
   absTotal: number;
@@ -778,6 +686,7 @@ function buildBarBuffers(
   instanceCount: number;
   metaByIndex: BarThresholdMeta[];
   svgPaints: BarSvgPaint[];
+  hoverPaintByIndex: (number | SVGElement)[];
 } {
   const colorCache = new Map<string, NormalizedRgba>();
   const groupMap = new Map<string, number>();
@@ -789,6 +698,7 @@ function buildBarBuffers(
   const metaByIndex = new Array<BarThresholdMeta>(count);
   const hasMarkers = ctx.markers.length > 0;
   const svgPaints: BarSvgPaint[] = [];
+  const hoverPaintByIndex: (number | SVGElement)[] = [];
   let instanceCount = 0;
 
   for (const bar of bars) {
@@ -819,6 +729,7 @@ function buildBarBuffers(
       element.classList.add('mc-bar-webgl-paint');
       ctx.layerGroup.appendChild(element);
       svgPaints.push({ element, bar, groupId });
+      hoverPaintByIndex[bar.index] = element;
       continue;
     }
 
@@ -831,7 +742,7 @@ function buildBarBuffers(
     fillColors.set(resolveNormalizedRgba(fill, colorCache, opacity), o4);
     cornerAndShape[instanceCount * 2] = bar.rx;
     groupIds[instanceCount] = groupId;
-    instanceCount++;
+    hoverPaintByIndex[bar.index] = instanceCount++;
   }
 
   return {
@@ -842,7 +753,8 @@ function buildBarBuffers(
     groupMap,
     instanceCount,
     metaByIndex,
-    svgPaints
+    svgPaints,
+    hoverPaintByIndex
   };
 }
 
@@ -923,16 +835,16 @@ function createTreemapTilePicker(
   leaves: readonly ComputedTreemapLeafModel[],
   innerWidth: number,
   innerHeight: number
-): (lx: number, ly: number) => ComputedTreemapLeafModel | null {
+): (lx: number, ly: number) => number | null {
   const count = leaves.length;
   if (count === 0) return () => null;
 
   if (count <= 64) {
-    return (lx: number, ly: number): ComputedTreemapLeafModel | null => {
+    return (lx: number, ly: number): number | null => {
       for (let i = count - 1; i >= 0; i--) {
         const leaf = leaves[i];
-        if (pointHitsBox(leaf.x0, leaf.y0, leaf.width, leaf.height, lx, ly)) {
-          return leaf;
+        if (pointHitsRoundedRect(leaf.x0, leaf.y0, leaf.width, leaf.height, leaf.rx, lx, ly)) {
+          return i;
         }
       }
       return null;
@@ -971,7 +883,7 @@ function createTreemapTilePicker(
     }
   }
 
-  return (lx: number, ly: number): ComputedTreemapLeafModel | null => {
+  return (lx: number, ly: number): number | null => {
     const gx = Math.floor(lx / cellW);
     const gy = Math.floor(ly / cellH);
     if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return null;
@@ -979,8 +891,8 @@ function createTreemapTilePicker(
     if (!bucket) return null;
     for (let b = bucket.length - 1; b >= 0; b--) {
       const leaf = leaves[bucket[b]];
-      if (pointHitsBox(leaf.x0, leaf.y0, leaf.width, leaf.height, lx, ly)) {
-        return leaf;
+      if (pointHitsRoundedRect(leaf.x0, leaf.y0, leaf.width, leaf.height, leaf.rx, lx, ly)) {
+        return bucket[b];
       }
     }
     return null;
@@ -992,6 +904,9 @@ function pointHitsBar(
   lx: number,
   ly: number
 ): boolean {
+  if (bar.width >= 1 && bar.height >= 1) {
+    return pointHitsRoundedRect(bar.x, bar.y, bar.width, bar.height, bar.rx, lx, ly);
+  }
   const halfPadX = bar.width < 1 ? (1 - bar.width) / 2 : 0;
   const halfPadY = bar.height < 1 ? (1 - bar.height) / 2 : 0;
   return (
@@ -1056,7 +971,7 @@ function findTreemapParentAt(
     if (
       parent.width > 2 &&
       parent.height > 2 &&
-      pointHitsBox(parent.x0, parent.y0, parent.width, parent.height, lx, ly)
+      pointHitsRoundedRect(parent.x0, parent.y0, parent.width, parent.height, parent.rx, lx, ly)
     ) {
       return parent;
     }
@@ -1064,111 +979,31 @@ function findTreemapParentAt(
   return null;
 }
 
-function showTreemapTileTooltip(
-  leaf: ComputedTreemapLeafModel,
-  highlight: SVGElement,
-  e: MouseEvent,
-  ctx: ChartRenderContext<HierarchyNode>
-): void {
-  const fallbackAnchor = {
-    left: ctx.margin.left + leaf.x0,
-    top: ctx.margin.top + leaf.y0,
-    width: leaf.width,
-    height: leaf.height,
-    relative: true
-  };
-  ctx.showTooltip(
-    {
-      title: `${leaf.category} › ${leaf.name}`,
-      label: ctx.i18n.messages.value,
-      category: leaf.category,
-      value: leaf.value,
-      formattedValue: Number.isFinite(leaf.value)
-        ? ctx.i18n.formatNumber(leaf.value, { maximumFractionDigits: 20 })
-        : String(leaf.value),
-      color: leaf.color,
-      anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-      datum: {
-        name: leaf.name,
-        category: leaf.category,
-        value: leaf.value
-      }
-    },
-    e.clientX,
-    e.clientY
-  );
-}
-
-function syncBarHighlight(
-  highlight: SVGRectElement,
+/** Run enter and leave effects only when the picked mark changes. */
+function trackWebGLHover<T>(
   hitRect: SVGRectElement,
-  bar: ComputedBarItemModel | null
+  pick: (event: MouseEvent) => T | null,
+  hideTooltip: () => void,
+  update: (mark: T | null, event: MouseEvent) => void,
+  cursor?: (mark: T | null, event: MouseEvent) => string
 ): void {
-  if (!bar) {
-    highlight.setAttribute('display', 'none');
-    highlight.removeAttribute('data-active-index');
-    highlight.removeAttribute('data-key');
-    highlight.removeAttribute('data-index');
-    hitRect.style.cursor = 'default';
-    return;
-  }
-  highlight.setAttribute('x', String(bar.x));
-  highlight.setAttribute('y', String(bar.y));
-  highlight.setAttribute('width', String(bar.width));
-  highlight.setAttribute('height', String(bar.height));
-  highlight.setAttribute('rx', String(bar.rx));
-  highlight.setAttribute('data-active-index', String(bar.index));
-  highlight.setAttribute('data-key', bar.key);
-  highlight.setAttribute('data-index', bar.indexValue);
-  highlight.removeAttribute('display');
-  hitRect.style.cursor = 'pointer';
-}
-
-function showBarWebGLTooltip(
-  bar: ComputedBarItemModel,
-  meta: BarThresholdMeta,
-  highlight: SVGRectElement,
-  ctx: ChartRenderContext<BarDatum[]>,
-  clientX: number,
-  clientY: number
-): void {
-  const fallbackAnchor = {
-    left: ctx.margin.left + bar.x,
-    top: ctx.margin.top + bar.y,
-    width: bar.width,
-    height: bar.height,
-    relative: true
-  };
-  const badge =
-    meta.coverage === 'partial'
-      ? `⚡ ${ctx.i18n.messages.crossesThreshold} (${meta.markerIds.join(', ')})`
-      : bar.threshold.isUnderThreshold
-      ? `⚠ ${ctx.i18n.messages.underThreshold} (${meta.markerIds.join(', ')})`
-      : undefined;
-  ctx.showTooltip(
-    {
-      title: bar.indexValue,
-      label: bar.key,
-      seriesId: bar.key,
-      category: bar.indexValue,
-      value: bar.value,
-      formattedValue: ctx.i18n.formatNumber(bar.value, { useGrouping: false }),
-      color: meta.coverage === 'full' ? bar.color : bar.originalColor,
-      badge,
-      threshold: bar.threshold,
-      anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-      datum: {
-        key: bar.key,
-        indexValue: bar.indexValue,
-        value: bar.value,
-        thresholdCoverage: meta.coverage,
-        matchedMarkerIds: meta.markerIds,
-        ...bar.datum
-      }
-    },
-    clientX,
-    clientY
-  );
+  let hovered: T | null = null;
+  hitRect.addEventListener('mousemove', event => {
+    const mark = pick(event);
+    if (cursor) hitRect.style.cursor = cursor(mark, event);
+    if (mark === hovered) return;
+    if (!cursor) hitRect.style.cursor = mark === null ? 'default' : 'pointer';
+    if (hovered !== null) hideTooltip();
+    hovered = mark;
+    update(mark, event);
+  });
+  hitRect.addEventListener('mouseleave', event => {
+    hitRect.style.cursor = '';
+    if (hovered === null) return;
+    hovered = null;
+    hideTooltip();
+    update(null, event);
+  });
 }
 
 interface ScatterProgramHandles {
@@ -1188,6 +1023,7 @@ interface ScatterProgramHandles {
   uStrokeWidth: WebGLUniformLocation | null;
   uBrushRect: WebGLUniformLocation | null;
   uHighlight: WebGLUniformLocation | null;
+  uMarkHover: WebGLUniformLocation | null;
 }
 
 interface HeatmapProgramHandles {
@@ -1203,6 +1039,7 @@ interface HeatmapProgramHandles {
   uZoom: WebGLUniformLocation | null;
   uBrushRect: WebGLUniformLocation | null;
   uHighlight: WebGLUniformLocation | null;
+  uMarkHover: WebGLUniformLocation | null;
 }
 
 function compileShader(
@@ -1277,7 +1114,9 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #lineArea: LineAreaProgramHandles | null = null;
   #lineSeg: LineSegProgramHandles | null = null;
   #sankey: SankeyRibbonProgramHandles | null = null;
+  #sankeyLinksOnTop = false;
   #sunburst: SunburstProgramHandles | null = null;
+  #hoveredSunburstArc = -1;
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
   #barSvgPaints: BarSvgPaint[] = [];
@@ -1293,6 +1132,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #lastBlendMode = 'normal';
   #brushRect: [number, number, number, number] = [0, 0, 0, 0];
   #hoveredIndex = -1;
+  #markHover: [index: number, effect: number] = [-1, 0];
   #focusedGroup = -1;
   #dimAlpha = 0.22;
   #groupNameToIndex = new Map<string, number>();
@@ -1508,6 +1348,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#barSvgPaints = [];
     this.#brushRect = [0, 0, 0, 0];
     this.#hoveredIndex = -1;
+    this.#markHover[0] = -1;
     this.#focusedGroup = -1;
     this.#dimAlpha = 0.22;
     this.#clear();
@@ -1631,6 +1472,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     if (model.clip) ctx.layerGroup.setAttribute('data-clipped', 'true');
 
     this.#lastMode = 'scatter';
+    this.#markHover[0] = -1;
     this.#lastCount = count;
     this.#lastClip = model.clip;
     this.#lastBlendMode = model.blendMode || 'normal';
@@ -1701,7 +1543,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     gl.bindVertexArray(null);
 
     this.#drawScatterActive();
-    if (paints) this.#mountScatterInteraction(model, ctx, paints);
+    if (paints) this.#mountScatterInteraction(model, ctx, paints, colorCache);
     return true;
   }
 
@@ -1720,6 +1562,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     ctx.layerGroup.replaceChildren();
 
     this.#lastMode = 'heatmap';
+    this.#markHover[0] = -1;
     this.#lastCount = count;
     this.#lastClip = false;
     this.#lastBlendMode = 'normal';
@@ -1775,6 +1618,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     ctx.layerGroup.replaceChildren();
 
     this.#lastMode = 'bar';
+    this.#markHover[0] = -1;
     this.#barSvgPaints = [];
     this.#lastClip = false;
     this.#lastBlendMode = 'normal';
@@ -1785,7 +1629,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return true;
     }
 
-    const { rects, fillColors, cornerAndShape, groupIds, groupMap, instanceCount, metaByIndex, svgPaints } =
+    const { rects, fillColors, cornerAndShape, groupIds, groupMap, instanceCount, metaByIndex, svgPaints, hoverPaintByIndex } =
       buildBarBuffers(model.bars, ctx);
     this.#lastCount = instanceCount;
     this.#barSvgPaints = svgPaints;
@@ -1795,7 +1639,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
     }
     this.#drawHeatmapActive();
-    this.#mountBarInteraction(model, ctx, metaByIndex);
+    this.#mountBarInteraction(model, ctx, metaByIndex, hoverPaintByIndex);
     return true;
   }
 
@@ -1842,6 +1686,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     ctx.state.renderedLeaves = leaves;
 
     this.#lastMode = 'treemap';
+    this.#markHover[0] = -1;
     this.#lastCount = count;
     this.#lastClip = false;
     this.#lastBlendMode = 'normal';
@@ -1880,7 +1725,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#groupNameToIndex = groupMap;
     this.#uploadQuadBuffers(gl, handles, rects, fillColors, cornerAndShape, groupIds);
     this.#drawHeatmapActive();
-    this.#mountTreemapInteraction(model, leaves, ctx, callbacks?.onDrilldown);
+    this.#mountTreemapInteraction(model, leaves, parents.length, ctx, callbacks?.onDrilldown);
     return true;
   }
 
@@ -1915,6 +1760,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     ctx.layerGroup.replaceChildren();
 
     this.#lastMode = 'line';
+    this.#markHover[0] = -1;
     this.#lineAreaCount = geom.areaCount;
     this.#lineSegCount = geom.segCount;
     this.#linePointCount = geom.pointCount;
@@ -1930,7 +1776,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         ctx,
         options,
         resolvePlotCoords,
-        resolveHighlightAnchor
+        (index) => this.#setMarkHover(index, -1)
       );
       return true;
     }
@@ -1994,7 +1840,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       ctx,
       options,
       resolvePlotCoords,
-      resolveHighlightAnchor
+      (index) => this.#setMarkHover(index, -1)
     );
     return true;
   }
@@ -2013,6 +1859,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     ctx.layerGroup.replaceChildren();
 
     this.#lastMode = 'sunburst';
+    this.#hoveredSunburstArc = -1;
     this.#lastCount = count;
     this.#lastClip = false;
     this.#lastBlendMode = 'normal';
@@ -2028,11 +1875,11 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     this.#drawSunburstActive();
     mountSunburstInteraction(model, ctx, {
       resolvePlotCoords,
-      resolveHighlightAnchor,
       packed,
-      onFocusFillUpdate: (nextFillColors) => {
+      onHoverChange: (index, focusFill) => {
         if (!this.isAvailable || !this.#gl || !this.#sunburst) return;
-        uploadSunburstFillColors(this.#gl, this.#sunburst, nextFillColors);
+        this.#hoveredSunburstArc = index;
+        if (focusFill) uploadSunburstFillColors(this.#gl, this.#sunburst, focusFill);
         this.#drawSunburstActive();
       },
       callbacks
@@ -2056,6 +1903,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     ctx.layerGroup.replaceChildren();
 
     this.#lastMode = 'sankey';
+    this.#sankeyLinksOnTop = options.linksOnTop === true;
     this.#lastLinkCount = linkCount;
     this.#lastNodeCount = nodeCount;
     this.#lastCount = linkCount + nodeCount;
@@ -2241,7 +2089,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #mountScatterInteraction(
     model: ScatterChartModel,
     ctx: ChartRenderContext<ScatterSeries[]>,
-    paints: readonly string[]
+    paints: readonly string[],
+    colorCache: Map<string, NormalizedRgba>
   ): void {
     if (ctx.isInteractive === false || model.nodes.length === 0) return;
 
@@ -2256,6 +2105,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     const highlight = document.createElementNS(SVG_NS, 'path');
     highlight.setAttribute('class', 'mc-scatter-webgl-highlight');
+    highlight.setAttribute('aria-hidden', 'true');
     highlight.setAttribute('pointer-events', 'none');
     highlight.setAttribute('display', 'none');
 
@@ -2279,45 +2129,33 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return node ? buildScatterEventRegistration(node) : null;
     });
 
-    let hoveredNode: ComputedScatterNodeModel | null = null;
-    hitRect.addEventListener('mousemove', (e) => {
-      const node = pickFromEvent(e);
-      if (node !== hoveredNode) {
-        hoveredNode = node;
-        if (!node) {
-          highlight.setAttribute('display', 'none');
-          highlight.removeAttribute('data-active-index');
-          if (!model.useMesh) hitRect.style.cursor = 'default';
-        } else {
-          highlight.setAttribute('d', buildScatterSymbolPath(node.symbol, node.px, node.py, node.radius));
-          if (node.symbolRotate) {
-            highlight.setAttribute('transform', `rotate(${node.symbolRotate} ${node.px} ${node.py})`);
-          } else {
-            highlight.removeAttribute('transform');
-          }
-          highlight.setAttribute('fill', paints[node.index] ?? node.color);
-          highlight.setAttribute('fill-opacity', '0.96');
-          highlight.setAttribute('stroke', ctx.theme.textColor);
-          highlight.setAttribute('stroke-width', '2');
-          highlight.setAttribute('data-active-index', String(node.index));
-          highlight.removeAttribute('display');
-          if (!model.useMesh) hitRect.style.cursor = 'pointer';
-        }
+    trackWebGLHover(hitRect, pickFromEvent, ctx.hideTooltip, (node, event) => {
+      if (!node) {
+        highlight.setAttribute('display', 'none');
+        highlight.removeAttribute('data-active-index');
+        this.#setMarkHover(-1, 0);
+        return;
       }
-      if (node) {
-        showScatterNodeTooltip(node, highlight, ctx, e.clientX, e.clientY);
-      } else {
-        ctx.hideTooltip();
-      }
-    });
 
-    hitRect.addEventListener('mouseleave', () => {
-      hoveredNode = null;
-      highlight.setAttribute('display', 'none');
-      highlight.removeAttribute('data-active-index');
-      if (!model.useMesh) hitRect.style.cursor = 'default';
-      ctx.hideTooltip();
-    });
+      highlight.setAttribute('d', buildScatterSymbolPath(node.symbol, node.px, node.py, node.radius));
+      if (node.symbolRotate) {
+        highlight.setAttribute('transform', `rotate(${node.symbolRotate} ${node.px} ${node.py})`);
+      } else {
+        highlight.removeAttribute('transform');
+      }
+      const paint = paints[node.index] ?? node.color;
+      const usesPaintServer = /^\s*url\(/i.test(paint);
+      highlight.setAttribute('fill', usesPaintServer ? paint : 'none');
+      highlight.setAttribute('fill-opacity', '0.96');
+      highlight.setAttribute('stroke', usesPaintServer ? node.threshold.style.stroke || node.color : 'none');
+      highlight.setAttribute('stroke-width', '1.8');
+      highlight.setAttribute('data-active-index', String(node.index));
+      highlight.removeAttribute('display');
+
+      const alpha = usesPaintServer ? -1 : 0.96 * resolveNormalizedRgba(paint, colorCache)[3];
+      this.#setMarkHover(node.index, alpha);
+      showScatterNodeTooltip(node, highlight, ctx, event.clientX, event.clientY);
+    }, model.useMesh ? () => 'crosshair' : undefined);
   }
 
   #mountHeatmapInteraction(
@@ -2334,20 +2172,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight)));
     hitRect.setAttribute('fill', 'transparent');
 
-    const isCircle = model.cells[0]?.shape === 'circle';
-    const highlight: SVGElement = document.createElementNS(
-      SVG_NS,
-      isCircle ? 'circle' : 'rect'
-    );
-    highlight.setAttribute('class', 'mc-heatmap-webgl-highlight');
-    highlight.setAttribute('fill', 'none');
-    highlight.setAttribute('stroke', ctx.theme.textColor);
-    highlight.setAttribute('stroke-width', '1.8');
-    highlight.setAttribute('pointer-events', 'none');
-    highlight.setAttribute('display', 'none');
-
     ctx.layerGroup.appendChild(hitRect);
-    ctx.layerGroup.appendChild(highlight);
 
     const pickCell = createHeatmapGridPicker(model, ctx);
     const pickFromEvent = (ev: Event): ComputedHeatmapCellModel | null => {
@@ -2361,77 +2186,17 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return cell ? buildHeatmapCellEventReg(cell) : null;
     });
 
-    let hoveredCell: ComputedHeatmapCellModel | null = null;
-    hitRect.addEventListener('mousemove', (e) => {
-      const cell = pickFromEvent(e);
-      if (cell !== hoveredCell) {
-        hoveredCell = cell;
-        if (!cell) {
-          highlight.setAttribute('display', 'none');
-          hitRect.style.cursor = 'default';
-        } else {
-          if (isCircle) {
-            highlight.setAttribute('cx', String(cell.x + cell.width / 2));
-            highlight.setAttribute('cy', String(cell.y + cell.height / 2));
-            highlight.setAttribute('r', String(cell.width / 2));
-          } else {
-            highlight.setAttribute('x', String(cell.x));
-            highlight.setAttribute('y', String(cell.y));
-            highlight.setAttribute('width', String(cell.width));
-            highlight.setAttribute('height', String(cell.height));
-            highlight.setAttribute('rx', String(cell.rx));
-          }
-          highlight.removeAttribute('display');
-          hitRect.style.cursor = 'pointer';
-        }
-      }
-      if (cell) {
-        const fallbackAnchor = {
-          left: ctx.margin.left + cell.x,
-          top: ctx.margin.top + cell.y,
-          width: cell.width,
-          height: cell.height,
-          relative: true
-        };
-        ctx.showTooltip(
-          {
-            title: `${cell.rowId} × ${cell.colId}`,
-            label: ctx.i18n.messages.value,
-            seriesId: cell.rowId,
-            category: cell.colId,
-            value: cell.value,
-            formattedValue: ctx.i18n.formatNumber(cell.value, { useGrouping: false }),
-            color: cell.color,
-            anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-            datum: {
-              row: cell.rowId,
-              column: cell.colId,
-              rowId: cell.rowId,
-              colId: cell.colId,
-              x: cell.colId,
-              y: cell.value,
-              value: cell.value
-            }
-          },
-          (e as MouseEvent).clientX,
-          (e as MouseEvent).clientY
-        );
-      } else {
-        ctx.hideTooltip();
-      }
-    });
-
-    hitRect.addEventListener('mouseleave', () => {
-      hoveredCell = null;
-      highlight.setAttribute('display', 'none');
-      hitRect.style.cursor = 'default';
-      ctx.hideTooltip();
+    trackWebGLHover(hitRect, pickFromEvent, ctx.hideTooltip, (cell, event) => {
+      this.#setMarkHover(cell?.index ?? -1, 1.12);
+      if (!cell) return;
+      showHeatmapCellTooltip(cell, ctx, event);
     });
   }
 
   #mountTreemapInteraction(
     model: TreemapChartModel,
     leaves: readonly ComputedTreemapLeafModel[],
+    parentCount: number,
     ctx: ChartRenderContext<HierarchyNode>,
     onDrilldown?: (pathNames: string[]) => void
   ): void {
@@ -2449,79 +2214,43 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight - hitY)));
     hitRect.setAttribute('fill', 'transparent');
 
-    const highlight = document.createElementNS(SVG_NS, 'rect');
-    highlight.setAttribute('class', 'mc-treemap-webgl-highlight');
-    highlight.setAttribute('fill', 'none');
-    highlight.setAttribute('stroke', ctx.theme.textColor);
-    highlight.setAttribute('stroke-width', '2');
-    highlight.setAttribute('pointer-events', 'none');
-    highlight.setAttribute('display', 'none');
-
     ctx.layerGroup.appendChild(hitRect);
-    ctx.layerGroup.appendChild(highlight);
 
     const pickLeaf = createTreemapTilePicker(
       leaves,
       ctx.innerWidth,
       ctx.innerHeight
     );
-    const pickFromEvent = (ev: Event): ComputedTreemapLeafModel | null => {
+    const pickFromEvent = (ev: Event): number | null => {
       if (typeof (ev as MouseEvent).clientX !== 'number') return null;
       const { x, y } = resolvePlotCoords(ev as MouseEvent, ctx);
       return pickLeaf(x, y);
     };
 
     ctx.registerEventTargetResolver?.(hitRect, (ev) => {
-      const leaf = pickFromEvent(ev);
-      return leaf ? buildTreemapTileEventReg(leaf) : null;
+      const index = pickFromEvent(ev);
+      return index === null ? null : buildTreemapTileEventReg(leaves[index]);
     });
 
-    let hoveredLeaf: ComputedTreemapLeafModel | null = null;
-    hitRect.addEventListener('mousemove', (e) => {
-      const { x, y } = resolvePlotCoords(e as MouseEvent, ctx);
-      const leaf = pickLeaf(x, y);
-      if (leaf !== hoveredLeaf) {
-        hoveredLeaf = leaf;
-        if (!leaf) {
-          highlight.setAttribute('display', 'none');
-          highlight.removeAttribute('data-active-index');
-        } else {
-          highlight.setAttribute('x', String(leaf.x0));
-          highlight.setAttribute('y', String(leaf.y0));
-          highlight.setAttribute('width', String(leaf.width));
-          highlight.setAttribute('height', String(leaf.height));
-          highlight.setAttribute('rx', String(leaf.rx));
-          highlight.setAttribute('data-active-index', String(leaf.index));
-          highlight.removeAttribute('display');
-          hitRect.style.cursor = 'pointer';
+    const parentCursor = model.interactiveDrilldown && onDrilldown
+      ? (index: number | null, event: MouseEvent): string => {
+          if (index !== null) return 'pointer';
+          const { x, y } = resolvePlotCoords(event, ctx);
+          return findTreemapParentAt(model.parents, x, y) ? 'pointer' : 'default';
         }
-      }
-      if (leaf) {
-        showTreemapTileTooltip(leaf, highlight, e as MouseEvent, ctx);
-      } else {
-        const overParent =
-          model.interactiveDrilldown &&
-          Boolean(onDrilldown) &&
-          findTreemapParentAt(model.parents, x, y) !== null;
-        hitRect.style.cursor = overParent ? 'pointer' : 'default';
-        ctx.hideTooltip();
-      }
-    });
-
-    hitRect.addEventListener('mouseleave', () => {
-      hoveredLeaf = null;
-      highlight.setAttribute('display', 'none');
-      highlight.removeAttribute('data-active-index');
-      hitRect.style.cursor = 'default';
-      ctx.hideTooltip();
-    });
+      : undefined;
+    trackWebGLHover(hitRect, pickFromEvent, ctx.hideTooltip, (index, event) => {
+      this.#setMarkHover(index === null ? -1 : index + parentCount, 1.1);
+      if (index !== null) showTreemapTileTooltip(leaves[index], ctx, event);
+    }, parentCursor);
 
     if (model.interactiveDrilldown && onDrilldown) {
       hitRect.addEventListener('click', (e) => {
         if (ctx.isSelectionEnabled) return;
         const { x, y } = resolvePlotCoords(e as MouseEvent, ctx);
-        const leaf = pickLeaf(x, y);
-        if (leaf) {
+        const index = pickLeaf(x, y);
+        if (index !== null) {
+          const leaf = leaves[index];
           if (leaf.drillPathNames && leaf.drillPathNames.length > 0) {
             ctx.hideTooltip();
             onDrilldown(leaf.drillPathNames);
@@ -2540,7 +2269,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #mountBarInteraction(
     model: BarChartModel,
     ctx: ChartRenderContext<BarDatum[]>,
-    metaByIndex: BarThresholdMeta[] | null
+    metaByIndex: BarThresholdMeta[],
+    hoverPaintByIndex: readonly (number | SVGElement)[]
   ): void {
     if (ctx.isInteractive === false || model.bars.length === 0) return;
 
@@ -2552,16 +2282,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight)));
     hitRect.setAttribute('fill', 'transparent');
 
-    const highlight = document.createElementNS(SVG_NS, 'rect');
-    highlight.setAttribute('class', 'mc-bar-webgl-highlight');
-    highlight.setAttribute('fill', 'rgba(255, 255, 255, 0.16)');
-    highlight.setAttribute('stroke', ctx.theme.textColor);
-    highlight.setAttribute('stroke-width', '1.8');
-    highlight.setAttribute('pointer-events', 'none');
-    highlight.setAttribute('display', 'none');
-
     ctx.layerGroup.appendChild(hitRect);
-    ctx.layerGroup.appendChild(highlight);
 
     const pickBar = createBarPicker(model);
     const categoryStats = buildBarCategoryStats(model.bars);
@@ -2571,31 +2292,21 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return pickBar(x, y);
     };
     const metaOf = (bar: ComputedBarItemModel): BarThresholdMeta =>
-      metaByIndex?.[bar.index] ?? DEFAULT_BAR_META;
+      metaByIndex[bar.index] ?? DEFAULT_BAR_META;
 
     ctx.registerEventTargetResolver?.(hitRect, (ev) => {
       const bar = pickFromEvent(ev);
       return bar ? buildBarEventReg(bar, model, metaOf(bar), categoryStats) : null;
     });
 
-    let hoveredBar: ComputedBarItemModel | null = null;
-    hitRect.addEventListener('mousemove', (e) => {
-      const bar = pickFromEvent(e);
-      if (bar !== hoveredBar) {
-        hoveredBar = bar;
-        syncBarHighlight(highlight, hitRect, bar);
-      }
-      if (bar) {
-        showBarWebGLTooltip(bar, metaOf(bar), highlight, ctx, (e as MouseEvent).clientX, (e as MouseEvent).clientY);
-      } else {
-        ctx.hideTooltip();
-      }
-    });
-
-    hitRect.addEventListener('mouseleave', () => {
-      hoveredBar = null;
-      syncBarHighlight(highlight, hitRect, null);
-      ctx.hideTooltip();
+    let hoveredSvg: SVGElement | undefined;
+    trackWebGLHover(hitRect, pickFromEvent, ctx.hideTooltip, (bar, event) => {
+      hoveredSvg?.style.removeProperty('filter');
+      const paint = bar ? hoverPaintByIndex[bar.index] : -1;
+      hoveredSvg = typeof paint === 'number' ? undefined : paint;
+      if (hoveredSvg) hoveredSvg.style.filter = 'brightness(1.1)';
+      this.#setMarkHover(typeof paint === 'number' ? paint : -1, 1.1);
+      if (bar) showBarTooltip(bar, metaOf(bar), ctx, event, hoveredSvg);
     });
   }
 
@@ -2613,13 +2324,25 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
   }
 
+  #setMarkHover(index: number, effect: number): void {
+    if (index === this.#markHover[0] && effect === this.#markHover[1]) return;
+    this.#markHover = [index, effect];
+    this.#redrawActive(false);
+  }
+
   #applyInteractionUniforms(
     gl: WebGL2RenderingContext,
     handles: {
       uBrushRect: WebGLUniformLocation | null;
       uHighlight: WebGLUniformLocation | null;
+      uMarkHover?: WebGLUniformLocation | null;
     }
   ): void {
+    if (handles.uMarkHover != null) {
+      const [index, effect] = this.#markHover;
+      const active = this.#lastMode !== 'sankey';
+      gl.uniform2f(handles.uMarkHover, active ? index : -1, effect);
+    }
     if (typeof gl.uniform4f === 'function') {
       gl.uniform4f(
         handles.uBrushRect,
@@ -2748,7 +2471,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const h = this.#sunburst;
     if (!gl || !h || !this.isAvailable) return;
     this.#beginDraw(gl, 'normal');
-    drawSunburstInstances(gl, h, this.#dims, this.#transform, this.#lastCount);
+    drawSunburstInstances(gl, h, this.#dims, this.#transform, this.#lastCount, this.#hoveredSunburstArc);
     this.#endDraw();
   }
 
@@ -2795,34 +2518,40 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     if (!gl || !this.isAvailable) return;
     this.#beginDraw(gl, 'normal');
 
-    if (this.#lastLinkCount > 0 && this.#sankey) {
-      const s = this.#sankey;
-      gl.useProgram(s.program);
-      gl.uniform2f(s.uCanvasSize, this.#dims.width, this.#dims.height);
-      gl.uniform2f(s.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
-      gl.uniform3f(s.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
-      gl.bindVertexArray(s.vao);
-      gl.drawArraysInstanced(
-        gl.TRIANGLES,
-        0,
-        SANKEY_RIBBON_VERTEX_COUNT,
-        this.#lastLinkCount
-      );
-      gl.bindVertexArray(null);
+    if (this.#sankeyLinksOnTop) {
+      this.#drawSankeyNodes(gl);
+      this.#drawSankeyLinks(gl);
+    } else {
+      this.#drawSankeyLinks(gl);
+      this.#drawSankeyNodes(gl);
     }
 
-    if (this.#lastNodeCount > 0 && this.#heatmap) {
-      const h = this.#heatmap;
-      gl.useProgram(h.program);
-      gl.uniform2f(h.uCanvasSize, this.#dims.width, this.#dims.height);
-      gl.uniform2f(h.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
-      gl.uniform3f(h.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
-      this.#applyInteractionUniforms(gl, h);
-      gl.bindVertexArray(h.vao);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastNodeCount);
-      gl.bindVertexArray(null);
-    }
     this.#endDraw();
+  }
+
+  #drawSankeyLinks(gl: WebGL2RenderingContext): void {
+    const handles = this.#sankey;
+    if (!handles || this.#lastLinkCount === 0) return;
+    gl.useProgram(handles.program);
+    gl.uniform2f(handles.uCanvasSize, this.#dims.width, this.#dims.height);
+    gl.uniform2f(handles.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+    gl.uniform3f(handles.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+    gl.bindVertexArray(handles.vao);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, SANKEY_RIBBON_VERTEX_COUNT, this.#lastLinkCount);
+    gl.bindVertexArray(null);
+  }
+
+  #drawSankeyNodes(gl: WebGL2RenderingContext): void {
+    const handles = this.#heatmap;
+    if (!handles || this.#lastNodeCount === 0) return;
+    gl.useProgram(handles.program);
+    gl.uniform2f(handles.uCanvasSize, this.#dims.width, this.#dims.height);
+    gl.uniform2f(handles.uMargin, this.#dims.marginLeft, this.#dims.marginTop);
+    gl.uniform3f(handles.uZoom, this.#transform.x, this.#transform.y, this.#transform.k);
+    this.#applyInteractionUniforms(gl, handles);
+    gl.bindVertexArray(handles.vao);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#lastNodeCount);
+    gl.bindVertexArray(null);
   }
 
   #ensureSankeyProgram(
@@ -2877,7 +2606,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       uClip: gl.getUniformLocation(program, 'uClip'),
       uStrokeWidth: gl.getUniformLocation(program, 'uStrokeWidth'),
       uBrushRect: gl.getUniformLocation(program, 'uBrushRect'),
-      uHighlight: gl.getUniformLocation(program, 'uHighlight')
+      uHighlight: gl.getUniformLocation(program, 'uHighlight'),
+      uMarkHover: gl.getUniformLocation(program, 'uMarkHover')
     };
     return this.#scatter;
   }
@@ -2917,7 +2647,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       uMargin: gl.getUniformLocation(program, 'uMargin'),
       uZoom: gl.getUniformLocation(program, 'uZoom'),
       uBrushRect: gl.getUniformLocation(program, 'uBrushRect'),
-      uHighlight: gl.getUniformLocation(program, 'uHighlight')
+      uHighlight: gl.getUniformLocation(program, 'uHighlight'),
+      uMarkHover: gl.getUniformLocation(program, 'uMarkHover')
     };
     return this.#heatmap;
   }

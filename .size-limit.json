@@ -90,7 +90,7 @@
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",
     "path": "dist/sankey.js",
-    "limit": "136 kB"
+    "limit": "137 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [gzip]",

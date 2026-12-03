@@ -1,7 +1,5 @@
 import { recordLayerItem } from '../../core/chart-layers';
-import { formatDisplayValue } from '../../core/format';
 import { renderLegendLayer } from '../../core/scale-manager';
-import { resolveChartPointAnchor } from '../../core/tooltip-anchor';
 import type { ChartRenderContext, LineSeries } from '../../core/types';
 import type { ComputedLinePointModel, LineChartModel } from '../../models/line.model';
 import {
@@ -9,6 +7,12 @@ import {
   renderLinePathItem,
   renderLinePointItem
 } from '../items/line.item';
+import {
+  buildLineSliceEventReg,
+  createLineCrosshairs,
+  getLineSliceBounds,
+  showLineSliceTooltip
+} from './line-slice-interaction';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const MAX_WEBGL_SVG_LABELS = 500;
@@ -175,147 +179,33 @@ export function renderLineSlicesLayer(
   if (model.series.length === 0 || model.series[0].points.length === 0) return;
 
   const firstPoints = model.series[0].points;
-  const stepW =
-    firstPoints.length > 1
-      ? ctx.innerWidth / firstPoints.length
-      : ctx.innerWidth;
-
-  const crosshairType = model.crosshairType ?? 'x';
-  const showX = crosshairType === 'x' || crosshairType === 'cross';
-  const showY = crosshairType === 'y' || crosshairType === 'cross';
-
-  let crosshairX: SVGLineElement | null = null;
-  if (showX) {
-    crosshairX = document.createElementNS(SVG_NS, 'line');
-    crosshairX.setAttribute('class', 'mc-crosshair mc-crosshair--x');
-    crosshairX.setAttribute('y1', '0');
-    crosshairX.setAttribute('y2', String(ctx.innerHeight));
-    crosshairX.setAttribute('stroke', ctx.theme.mutedTextColor);
-    crosshairX.setAttribute('stroke-width', '1');
-    crosshairX.setAttribute('stroke-dasharray', '3 3');
-    crosshairX.style.opacity = '0';
-    crosshairX.style.pointerEvents = 'none';
-    ctx.layerGroup.appendChild(crosshairX);
-  }
-
-  let crosshairY: SVGLineElement | null = null;
-  if (showY) {
-    crosshairY = document.createElementNS(SVG_NS, 'line');
-    crosshairY.setAttribute('class', 'mc-crosshair mc-crosshair--y');
-    crosshairY.setAttribute('x1', '0');
-    crosshairY.setAttribute('x2', String(ctx.innerWidth));
-    crosshairY.setAttribute('stroke', ctx.theme.mutedTextColor);
-    crosshairY.setAttribute('stroke-width', '1');
-    crosshairY.setAttribute('stroke-dasharray', '3 3');
-    crosshairY.style.opacity = '0';
-    crosshairY.style.pointerEvents = 'none';
-    ctx.layerGroup.appendChild(crosshairY);
-  }
+  const step = ctx.innerWidth / firstPoints.length;
+  const crosshairs = createLineCrosshairs(model, ctx);
 
   firstPoints.forEach((pt, idx) => {
-    const sliceLeft = Math.max(0, pt.px - stepW / 2);
-    const sliceRight = Math.min(ctx.innerWidth, pt.px + stepW / 2);
-    const sliceWidth = Math.max(1, sliceRight - sliceLeft);
+    const { left, width } = getLineSliceBounds(pt.px, ctx.innerWidth, step);
     const sliceRect = document.createElementNS(SVG_NS, 'rect');
     sliceRect.setAttribute('class', 'mc-slice-hit');
-    sliceRect.setAttribute('x', String(sliceLeft));
+    sliceRect.setAttribute('x', String(left));
     sliceRect.setAttribute('y', '0');
-    sliceRect.setAttribute('width', String(sliceWidth));
+    sliceRect.setAttribute('width', String(width));
     sliceRect.setAttribute('height', String(ctx.innerHeight));
     sliceRect.setAttribute('fill', 'transparent');
     sliceRect.style.cursor = 'crosshair';
 
-    sliceRect.addEventListener('mousemove', (e) => {
-      if (crosshairX) {
-        crosshairX.setAttribute('x1', String(pt.px));
-        crosshairX.setAttribute('x2', String(pt.px));
-        crosshairX.style.opacity = '0.75';
-      }
-
-      const items = model.series
-        .map((s) => {
-          const p = s.points[idx];
-          if (!p || p.defined === false) return null;
-          return {
-            id: s.id,
-            label: s.id,
-            value: p.yValue,
-            formattedValue: ctx.i18n.formatNumber(p.yValue, { useGrouping: false }),
-            color: p.color,
-            badge: p.threshold.isUnderThreshold ? '⚠' : undefined,
-            datum: {
-              seriesId: s.id,
-              x: p.xValue,
-              y: p.yValue,
-              isUnderThreshold: p.threshold.isUnderThreshold,
-              ...p.raw
-            }
-          };
-        })
-        .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-
-      let topPy = pt.py;
-      for (const s of model.series) {
-        const p = s.points[idx];
-        if (p && p.defined !== false && p.py < topPy) topPy = p.py;
-      }
-
-      if (crosshairY) {
-        crosshairY.setAttribute('y1', String(topPy));
-        crosshairY.setAttribute('y2', String(topPy));
-        crosshairY.style.opacity = '0.75';
-      }
-
-      ctx.showTooltip(
-        {
-          title: formatDisplayValue(ctx.scaleConfig.x.type === 'time' ? new Date(pt.xValue) : pt.xValue, ctx.i18n),
-          category: formatDisplayValue(ctx.scaleConfig.x.type === 'time' ? new Date(pt.xValue) : pt.xValue, ctx.i18n),
-          items,
-          anchor: resolveChartPointAnchor(ctx, pt.px, topPy, 12, 12),
-          datum: {
-            x: pt.xValue,
-            points: items.map((it) => it.datum)
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+    let hovering = false;
+    sliceRect.addEventListener('mousemove', (event) => {
+      if (hovering) return;
+      hovering = true;
+      showLineSliceTooltip(model, idx, ctx, event, crosshairs);
     });
-
     sliceRect.addEventListener('mouseleave', () => {
-      if (crosshairX) crosshairX.style.opacity = '0';
-      if (crosshairY) crosshairY.style.opacity = '0';
+      hovering = false;
+      crosshairs.hide();
       ctx.hideTooltip();
     });
 
-    const slicePoints = model.series
-      .map((s) => {
-        const p = s.points[idx];
-        if (!p) return null;
-        return {
-          seriesId: s.id,
-          x: p.xValue,
-          y: p.yValue,
-          value: p.yValue,
-          color: p.color,
-          datum: p.raw
-        };
-      })
-      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-
-    ctx.registerEventTarget(sliceRect, {
-      target: 'lineSlice',
-      category: 'item',
-      id: String(pt.xValue),
-      data: {
-        x: pt.xValue,
-        index: idx,
-        count: firstPoints.length,
-        seriesCount: model.series.length,
-        points: slicePoints
-      }
-    });
-
+    ctx.registerEventTarget(sliceRect, buildLineSliceEventReg(model, idx));
     ctx.layerGroup.appendChild(sliceRect);
     const sliceModelPoints = model.series
       .map((s) => s.points[idx])
@@ -326,8 +216,8 @@ export function renderLineSlicesLayer(
         index: idx,
         xValue: pt.xValue,
         px: pt.px,
-        left: sliceLeft,
-        width: sliceWidth,
+        left,
+        width,
         points: sliceModelPoints
       },
       sliceRect,

@@ -187,7 +187,7 @@ export function renderBarsLayer(
   }
 
   for (const overlay of ctx.layerGroup.querySelectorAll(
-    '.mc-bar-webgl-hit, .mc-bar-webgl-highlight, .mc-bar-webgl-paint'
+    '.mc-bar-webgl-hit, .mc-bar-webgl-paint'
   )) {
     overlay.remove();
   }

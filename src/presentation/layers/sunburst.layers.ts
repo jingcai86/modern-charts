@@ -63,7 +63,6 @@ export function renderSunburstArcsLayer(
   }
 
   ctx.layerGroup.querySelector('.mc-sunburst-webgl-hit')?.remove();
-  ctx.layerGroup.querySelector('.mc-sunburst-webgl-highlight')?.remove();
   const center = `translate(${model.cx}, ${model.cy})`;
   const withoutEntrance = {
     ...ctx,

@@ -123,14 +123,13 @@ export class MCSankeyChart extends MCBaseChart<
     ctx.state.nodes = model.nodes;
     ctx.state.links = model.links;
     ctx.state.__sankeyWebglRendered = null;
-    const builtInLayers = new Set(
-      this.getResolvedLayerSequence()
-        .filter((layer) => layer.builtIn)
-        .map((layer) => layer.name)
-    );
+    const layers = this.getResolvedLayerSequence();
+    const links = layers.findIndex(layer => layer.builtIn && layer.name === 'links');
+    const nodes = layers.findIndex(layer => layer.builtIn && layer.name === 'nodes');
     ctx.state.__sankeyWebglOptions = {
-      renderLinks: builtInLayers.has('links'),
-      renderNodes: builtInLayers.has('nodes')
+      renderLinks: links >= 0,
+      renderNodes: nodes >= 0,
+      linksOnTop: links > nodes
     } satisfies WebGLSankeyRenderOptions;
   }
 

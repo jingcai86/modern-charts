@@ -513,29 +513,42 @@ function pointHitsSankeyNode(
   return dx * dx + dy * dy <= r * r;
 }
 
+function pickSankeyNode(
+  nodes: readonly ComputedSankeyNodeModel[],
+  x: number,
+  y: number
+): SankeyHoverTarget | null {
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const node = nodes[i];
+    if (pointHitsSankeyNode(node, x, y)) return { kind: 'node', id: node.id, node };
+  }
+  return null;
+}
+
+function pickSankeyLink(
+  links: readonly ComputedSankeyLinkModel[],
+  x: number,
+  y: number
+): SankeyHoverTarget | null {
+  for (let i = links.length - 1; i >= 0; i--) {
+    const link = links[i];
+    if (pointHitsSankeyLink(link, x, y)) return { kind: 'link', id: link.id, link };
+  }
+  return null;
+}
+
 export function pickSankeyTarget(
   model: SankeyChartModel,
-  lx: number,
-  ly: number,
+  x: number,
+  y: number,
   options: WebGLSankeyRenderOptions
 ): SankeyHoverTarget | null {
-  const nodeCount = options.renderNodes ? model.nodes.length : 0;
-  for (let i = nodeCount - 1; i >= 0; i--) {
-    const node = model.nodes[i];
-    if (pointHitsSankeyNode(node, lx, ly)) {
-      return { kind: 'node', id: node.id, node };
-    }
+  if (options.linksOnTop && options.renderLinks) {
+    return pickSankeyLink(model.links, x, y) ??
+      (options.renderNodes ? pickSankeyNode(model.nodes, x, y) : null);
   }
-
-  const linkCount = options.renderLinks ? model.links.length : 0;
-  for (let i = linkCount - 1; i >= 0; i--) {
-    const link = model.links[i];
-    if (pointHitsSankeyLink(link, lx, ly)) {
-      return { kind: 'link', id: link.id, link };
-    }
-  }
-
-  return null;
+  const node = options.renderNodes ? pickSankeyNode(model.nodes, x, y) : null;
+  return node ?? (options.renderLinks ? pickSankeyLink(model.links, x, y) : null);
 }
 
 export function buildSankeyNodeEventReg(
@@ -629,12 +642,12 @@ export function mountSankeyInteraction(
     // The chart's pointer handler moves an open follow tooltip within the same mark.
     if (next?.kind === hovered?.kind && next?.id === hovered?.id) return;
 
+    if (hovered) ctx.hideTooltip();
     hovered = next;
     hitRect.style.cursor = next ? 'pointer' : 'default';
     onFocusChange(next);
     if (next?.kind === 'node') showSankeyNodeTooltip(next.node, ctx, e);
     else if (next?.kind === 'link') showSankeyLinkTooltip(next.link, ctx, e);
-    else ctx.hideTooltip();
   });
 
   hitRect.addEventListener('mouseleave', () => {

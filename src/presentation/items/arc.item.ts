@@ -7,6 +7,7 @@ import {
   type ComputedSunburstArcModel,
   type SunburstChartModel
 } from '../../models/sunburst.model';
+import { showSunburstArcTooltip, SUNBURST_HOVER_BRIGHTNESS } from './sunburst-hover';
 
 export { renderGaugeValueArcItem, renderGaugeNeedleItem } from './gauge-arc.item';
 
@@ -183,15 +184,6 @@ export function renderSunburstArcItem(
     (ctx.state?.model as { cx?: number } | undefined)?.cx ?? ctx.innerWidth / 2;
   const sunCy =
     (ctx.state?.model as { cy?: number } | undefined)?.cy ?? ctx.innerHeight / 2;
-  const getSunburstAnchor = () =>
-    resolveChartPointAnchor(
-      ctx,
-      sunCx + arc.centroid[0],
-      sunCy + arc.centroid[1],
-      16,
-      16
-    );
-
   ctx.decorateAriaItem(path, {
     type: 'sunburst-arc',
     index: arc.index,
@@ -258,30 +250,9 @@ export function renderSunburstArcItem(
     };
 
     path.addEventListener('mouseenter', (e) => {
-      path.style.filter = 'brightness(1.12)';
+      path.style.filter = `brightness(${SUNBURST_HOVER_BRIGHTNESS})`;
       applyFocusHighlight();
-      ctx.showTooltip(
-        {
-          title: arc.breadcrumb,
-          label: arc.name,
-          category: arc.pathNames[0] || arc.name,
-          value: arc.value,
-          formattedValue: `${ctx.i18n.formatNumber(arc.value, { useGrouping: false })} (${ctx.i18n.formatPercent(arc.percentage / 100, { minimumFractionDigits: 1, maximumFractionDigits: 1 })})`,
-          color: arc.color,
-          percentage: arc.percentage,
-          anchor: getSunburstAnchor(),
-          datum: {
-            name: arc.name,
-            breadcrumb: arc.breadcrumb,
-            pathNames: arc.pathNames,
-            depth: arc.depth,
-            value: arc.value,
-            percentage: arc.percentage
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+      showSunburstArcTooltip(arc, ctx, sunCx, sunCy, e);
     });
     path.addEventListener('mouseleave', () => {
       path.style.filter = 'none';

@@ -65,15 +65,21 @@ it('preserves an item-scoped outline and opacity beside instanced bars', () => {
   expect(overlay.getAttribute('aria-hidden')).toBe('true');
   expect(overlay.hasAttribute('tabindex')).toBe(false);
 
+  const x = Number(overlay.getAttribute('x')) + Number(overlay.getAttribute('width')) / 2;
+  const y = Number(overlay.getAttribute('y')) + Number(overlay.getAttribute('height')) / 2;
+  const tooltips = vi.fn();
+  chart.addEventListener('mc-tooltip-show', tooltips);
+  dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', x, y);
+  dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', x + 1, y);
+  expect(overlay.style.filter).toBe('brightness(1.1)');
+  expect(tooltips).toHaveBeenCalledTimes(1);
+  expect(mock.uniforms.get('uMarkHover')?.[0]).toBe(-1);
+  dispatchPlotPointerEvent(chart, 'webgl', 'mouseleave', x, y);
+  expect(overlay.style.filter).toBe('');
+
   const clicked = vi.fn();
   chart.on('barItem:click', clicked);
-  dispatchPlotPointerEvent(
-    chart,
-    'webgl',
-    'click',
-    Number(overlay.getAttribute('x')) + Number(overlay.getAttribute('width')) / 2,
-    Number(overlay.getAttribute('y')) + Number(overlay.getAttribute('height')) / 2
-  );
+  dispatchPlotPointerEvent(chart, 'webgl', 'click', x, y);
   expect(clicked).toHaveBeenCalledTimes(1);
   expect(clicked.mock.calls[0][0].data).toMatchObject({
     key: 'Spend',

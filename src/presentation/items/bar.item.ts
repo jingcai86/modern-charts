@@ -1,9 +1,9 @@
 import { HTMLElementBase } from '../../core/dom';
-import { resolveElementAnchor } from '../../core/tooltip-anchor';
 import type { ChartRenderContext } from '../../core/types';
 import type { ComputedBarItemModel } from '../../models/bar.model';
 
 import { renderBarPaint, resolveBarItemPaint } from './bar-paint';
+import { showBarTooltip } from './rect-tooltip';
 /**
  * Renders a bar and connects its presentation to chart interactions.
  */
@@ -138,36 +138,7 @@ export function renderBarItem(
   if (interactive) {
     hostEl.addEventListener('mouseenter', (e) => {
       hostEl.style.filter = 'brightness(1.1)';
-      const badge =
-        ariaThresholdCoverage === 'partial'
-          ? `⚡ ${ctx.i18n.messages.crossesThreshold} (${thresholdIds.join(', ')})`
-          : b.threshold.isUnderThreshold
-          ? `⚠ ${ctx.i18n.messages.underThreshold} (${thresholdIds.join(', ')})`
-          : undefined;
-      ctx.showTooltip(
-        {
-          title: b.indexValue,
-          label: b.key,
-          seriesId: b.key,
-          category: b.indexValue,
-          value: b.value,
-          formattedValue: ctx.i18n.formatNumber(b.value, { useGrouping: false }),
-          color: ariaThresholdCoverage === 'full' ? b.color : b.originalColor,
-          badge,
-          threshold: b.threshold,
-          anchor: resolveElementAnchor(hostEl, fallbackAnchor),
-          datum: {
-            key: b.key,
-            indexValue: b.indexValue,
-            value: b.value,
-            thresholdCoverage: ariaThresholdCoverage,
-            matchedMarkerIds: thresholdIds,
-            ...b.datum
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+      showBarTooltip(b, { coverage: ariaThresholdCoverage, markerIds: thresholdIds }, ctx, e as MouseEvent, hostEl);
     });
     hostEl.addEventListener('mouseleave', () => {
       hostEl.style.filter = 'none';

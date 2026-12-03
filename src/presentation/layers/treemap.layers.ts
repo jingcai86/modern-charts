@@ -67,8 +67,7 @@ function renderTreemapParents(
   model: TreemapChartModel,
   ctx: ChartRenderContext<HierarchyNode>,
   onDrilldown?: (pathNames: string[]) => void,
-  webglMode = false,
-  insertBeforeNode: Element | null = null
+  webglMode = false
 ): void {
   model.parents.forEach((parent) => {
     if (parent.width <= 2 || parent.height <= 2) return;
@@ -102,11 +101,7 @@ function renderTreemapParents(
         onDrilldown(parent.pathNames);
       });
     }
-    if (insertBeforeNode && insertBeforeNode.parentNode === ctx.layerGroup) {
-      ctx.layerGroup.insertBefore(rect, insertBeforeNode);
-    } else {
-      ctx.layerGroup.appendChild(rect);
-    }
+    ctx.layerGroup.appendChild(rect);
     recordLayerItem(ctx, { kind: 'parent' as const, ...parent }, rect, ctx.layerGroup);
   });
 }
@@ -129,8 +124,7 @@ export function renderTreemapTilesLayer(
     ctx.webgl?.renderTreemapLayer(model, ctx, { onDrilldown })
   ) {
     tileLayers.delete(ctx.layerGroup);
-    const highlight = ctx.layerGroup.querySelector('.mc-treemap-webgl-highlight');
-    renderTreemapParents(model, ctx, onDrilldown, true, highlight);
+    renderTreemapParents(model, ctx, onDrilldown, true);
     renderTreemapBreadcrumb(model, ctx, onDrillUp);
     return;
   }
