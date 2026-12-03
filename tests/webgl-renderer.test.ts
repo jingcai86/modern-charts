@@ -32,6 +32,7 @@ import type {
   ScatterSeries
 } from '../src/core/types';
 import { SANKEY_RIBBON_VERTEX_COUNT } from '../src/core/webgl-sankey';
+import { SUNBURST_BOUNDARY_STRIDE } from '../src/core/webgl-sunburst-boundary';
 import { createMockWebGL2Capture } from './helpers/renderer-harness';
 
 const createMockWebGL2Context = createMockWebGL2Capture;
@@ -617,7 +618,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-parent').length).toBe(2);
     expect(treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')).not.toBeNull();
     expect(treemap.shadowRoot!.querySelectorAll('.mc-layer--labels .mc-label').length).toBeGreaterThan(0);
-    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(7);
 
     vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
       left: 0,
@@ -671,10 +672,10 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(breadcrumb.textContent).toContain('Platform › Core');
     expect(mock.drawCalls.at(-1)?.instanceCount).toBe(3);
 
-    // Clicking SVG breadcrumb drills back up to all 5 leaves
+    // Clicking SVG breadcrumb restores 2 parent fills and 5 leaves
     breadcrumb.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(treemap.shadowRoot!.querySelector('.mc-treemap-breadcrumb')).toBeNull();
-    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(7);
 
     // Clicking a parent header area also triggers drilldown
     const parents = (treemap as any)._chartState.parents as Array<{
@@ -707,6 +708,39 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')).toBeNull();
   });
 
+  it('draws the same parent fills under the leaf tiles in SVG and WebGL', () => {
+    const mock = createMockWebGL2Context();
+    getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) =>
+        type === 'webgl2' ? (mock.gl as any) : null
+      );
+    const treemap = document.createElement('mc-treemap-chart') as MCTreemapChart;
+    document.body.appendChild(treemap);
+
+    treemap.config = { width: 600, height: 380, renderer: 'svg', data: SAMPLE_TREEMAP };
+    const svgParents = [...treemap.shadowRoot!.querySelectorAll('.mc-treemap-parent')];
+    expect(svgParents).toHaveLength(2);
+    const parentBounds = svgParents.flatMap((el) =>
+      ['x', 'y', 'width', 'height'].map((attr) => Number(el.getAttribute(attr)))
+    );
+    const parentAlphas = svgParents.map((el) => Number(el.getAttribute('fill-opacity')));
+
+    treemap.renderer = 'webgl';
+    expect(treemap.activeRenderer).toBe('webgl');
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(7);
+    expect([...mock.getAttributeBuffer(1)!.slice(0, 8)]).toEqual(parentBounds);
+    const palette = mock.getAttributeBuffer(2)!;
+    expect(palette[3]).toBeCloseTo(parentAlphas[0]);
+    expect(palette[7]).toBeCloseTo(parentAlphas[1]);
+    expect(palette[11]).toBeCloseTo(1);
+    expect(treemap.shadowRoot!.querySelector('.mc-treemap-parent')?.getAttribute('fill')).toBe('none');
+
+    treemap.config = { ...treemap.config, leavesOnly: true };
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5);
+    expect(treemap.shadowRoot!.querySelector('.mc-treemap-parent')).toBeNull();
+  });
+
   it('auto-switches treemap between SVG and WebGL based on webglThreshold and redraws on zoom without VBO re-upload', () => {
     const mock = createMockWebGL2Context();
     getContextSpy = vi
@@ -732,7 +766,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     treemap.webglThreshold = 4;
     expect(treemap.activeRenderer).toBe('webgl');
     expect(treemap.shadowRoot!.querySelectorAll('.mc-treemap-tile').length).toBe(0);
-    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(5);
+    expect(mock.drawCalls.at(-1)?.instanceCount).toBe(7);
 
     const uploadsBeforeZoom = mock.bufferUploads.length;
     const drawsBeforeZoom = mock.drawCalls.length;
@@ -1135,13 +1169,13 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     // Verify instanced polar-arc draw call & packed GPU attributes
     expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
     const centerRadii = mock.getAttributeBuffer(1)!;
-    const anglesPadStroke = mock.getAttributeBuffer(2)!;
+    const arcBounds = mock.getAttributeBuffer(2)!;
     const fillColors = mock.getAttributeBuffer(3)!;
-    const strokeColors = mock.getAttributeBuffer(4)!;
+    const boundaries = mock.getAttributeBuffer(4)!;
     expect(centerRadii.length).toBe(24);
-    expect(anglesPadStroke.length).toBe(24);
+    expect(arcBounds.length).toBe(24);
     expect(fillColors.length).toBe(24);
-    expect(strokeColors.length).toBe(24);
+    expect(boundaries.length).toBe(6 * SUNBURST_BOUNDARY_STRIDE);
     expect(centerRadii[3]).toBeGreaterThan(centerRadii[2]); // outerRadius > innerRadius
 
     // Polar hit-test hover and click drilldown on 'Core'

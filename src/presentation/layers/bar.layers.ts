@@ -186,8 +186,11 @@ export function renderBarsLayer(
     return;
   }
 
-  ctx.layerGroup.querySelector('.mc-bar-webgl-hit')?.remove();
-  ctx.layerGroup.querySelector('.mc-bar-webgl-highlight')?.remove();
+  for (const overlay of ctx.layerGroup.querySelectorAll(
+    '.mc-bar-webgl-hit, .mc-bar-webgl-highlight, .mc-bar-webgl-paint'
+  )) {
+    overlay.remove();
+  }
 
   const isHorizontal = model.layout === 'horizontal';
   const span = isHorizontal ? ctx.innerHeight : ctx.innerWidth;

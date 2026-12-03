@@ -59,7 +59,7 @@ export class MCSunburstChart extends MCBaseChart<
   }
 
   protected override get supportsWebGL(): boolean {
-    return true;
+    return this.getResolvedLayerSequence().some(({ name, builtIn }) => name === 'arcs' && builtIn);
   }
 
   protected override getWebGLItemCount(

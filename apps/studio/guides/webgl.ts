@@ -481,7 +481,7 @@ export function renderWebGLGuide(
           <tr>
             <th scope="row"><code>&lt;mc-sunburst-chart&gt;</code></th>
             <td><strong>Supported</strong></td>
-            <td>Instanced polar-arc SDF shader with tight sector bounds, <code>padAngle</code>, full-circle &amp; stroke support, <code>focusMode</code> dimming, polar ring hit-testing, interactive drilldown &amp; SVG center drill-up</td>
+            <td>Instanced polar arcs with SVG-matched <code>padAngle</code> and <code>cornerRadius</code>, full-circle support, <code>focusMode</code> dimming, curved-boundary hit-testing, interactive drilldown &amp; SVG center drill-up</td>
           </tr>
           <tr>
             <th scope="row"><code>&lt;mc-bar-chart&gt;</code></th>
