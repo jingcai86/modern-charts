@@ -6,10 +6,14 @@ export function renderLabelsOverview(container: HTMLElement): void {
   architecture.className = 'panel-card guide-section';
   architecture.innerHTML = `
     <h2 class="panel-title">Universal Label Architecture (<code>&lt;mc-label&gt;</code>)</h2>
-    <p class="guide-prose">
-      The shared label engine formats and measures chart labels with <code>@chenglou/pretext</code>.
-      Choose an SVG label, rich HTML, or a custom renderer.
-    </p>
+    <div>
+      <p class="guide-prose">The shared label engine formats and lays out text across chart types.</p>
+      <p class="guide-prose">
+        It uses <code>@chenglou/pretext</code> to measure text on a canvas and calculate line breaks before rendering,
+        helping avoid forced layout reflows.
+      </p>
+      <p class="guide-prose">Choose an SVG label, rich HTML, or a custom renderer.</p>
+    </div>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
         <h3>SVG Mode (<code>'svg'</code>)</h3>
