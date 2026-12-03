@@ -5,9 +5,6 @@ const barConfig: ChartConfig<BarDatum[]> = {
   autoSize: true,
   data: [{ category: 'Sales', value: 84 }],
   keys: ['value'],
-  barMaxWidth: 144,
-  enableLabels: true,
-  layers: ['bars', 'labels'],
   label: {
     target: 'data',
     formatter: '{{text}} units',
