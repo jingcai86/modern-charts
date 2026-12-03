@@ -2271,7 +2271,7 @@
   "A CSS font weight.": "CSS のフォントの太さ。",
   "Position relative to the label text.": "ラベルテキストを基準とする位置。",
   "For free-form values, the Choices column shows examples.": "自由に指定できる値については、「選択肢」列に例を示しています。",
-  "Label setup": "ラベルの設定",
+  "Preview source": "プレビューのソース",
   "Live editable Label config example": "ライブ編集できるラベル設定の例",
   "Live editable HTML and CSS example": "ライブ編集できる HTML と CSS の例",
   "Edit the label config to update the preview.": "ラベル設定を編集すると、プレビューが更新されます。",

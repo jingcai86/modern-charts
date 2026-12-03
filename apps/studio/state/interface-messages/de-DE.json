@@ -2271,7 +2271,7 @@
   "A CSS font weight.": "Eine CSS-Schriftstärke.",
   "Position relative to the label text.": "Position relativ zum Beschriftungstext.",
   "For free-form values, the Choices column shows examples.": "Für frei eingebbare Werte zeigt die Spalte „Auswahl“ Beispiele.",
-  "Label setup": "Beschriftung einrichten",
+  "Preview source": "Vorschauquelle",
   "Live editable Label config example": "Live bearbeitbares Beispiel für die Beschriftungskonfiguration",
   "Live editable HTML and CSS example": "Live bearbeitbares HTML- und CSS-Beispiel",
   "Edit the label config to update the preview.": "Bearbeite die Beschriftungskonfiguration, um die Vorschau zu aktualisieren.",

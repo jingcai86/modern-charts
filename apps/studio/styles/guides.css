@@ -170,6 +170,12 @@
   max-width: 100%;
 }
 
+@media (min-width: 1025px) {
+  .guide-label-css-setup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1024px) {
   .guide-example-grid,
   .guide-dual-chart-grid {

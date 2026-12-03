@@ -84,15 +84,14 @@ export function renderLabelCssGuide(
     </div>
     <div class="guide-controls-row">
       <label class="control-group">
-        Label setup
+        Preview source
         <select data-label-css-source>
           <option value="config">Config</option>
           <option value="html">HTML</option>
         </select>
       </label>
     </div>
-    <div data-label-css-config></div>
-    <div data-label-css-html hidden></div>
+    <div class="guide-example-grid guide-label-css-setup"></div>
     <p class="guide-prose">
       Use <code>textStyle</code> in config or <code>text-style</code> on <code>&lt;mc-label&gt;</code>
       to style generated SVG or HTML text. Use CSS for visual effects such as underlines.
@@ -113,6 +112,7 @@ export function renderLabelCssGuide(
   `;
 
   const chart = document.createElement('mc-pie-chart') as MCBaseChart<PieDatum[]>;
+  const source = card.querySelector<HTMLSelectElement>('[data-label-css-source]')!;
   const previewDefaults: ChartConfig<PieDatum[]> = {
     data: [],
     markers: [],
@@ -135,6 +135,7 @@ export function renderLabelCssGuide(
     }
     chart.className = 'report guide-label-css-chart';
     updateChartConfig(config);
+    source.value = previewSource;
   };
   applyConfig(initialConfig);
   card.querySelector('[data-label-css-chart]')!.append(chart);
@@ -172,19 +173,16 @@ export function renderLabelCssGuide(
         else if (chart.getAttribute(attribute) !== value) chart.setAttribute(attribute, value);
       }
       chart.replaceChildren(...children);
+      source.value = previewSource;
     }
   });
 
-  const configPanel = card.querySelector<HTMLElement>('[data-label-css-config]')!;
-  const htmlPanel = card.querySelector<HTMLElement>('[data-label-css-html]')!;
-  configPanel.append(configEditor.element);
-  htmlPanel.append(htmlEditor.element);
-  const source = card.querySelector<HTMLSelectElement>('[data-label-css-source]')!;
+  configEditor.element.setAttribute('data-label-css-config', '');
+  htmlEditor.element.setAttribute('data-label-css-html', '');
+  card.querySelector('.guide-label-css-setup')!.append(configEditor.element, htmlEditor.element);
   source.addEventListener('change', () => {
-    const useHtml = source.value === 'html';
-    configPanel.hidden = useHtml;
-    htmlPanel.hidden = !useHtml;
-    (useHtml ? htmlEditor : configEditor).applyCurrent();
+    (source.value === 'html' ? htmlEditor : configEditor).applyCurrent();
+    source.value = previewSource;
   });
 
   container.append(card);

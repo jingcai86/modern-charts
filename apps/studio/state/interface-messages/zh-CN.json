@@ -2271,7 +2271,7 @@
   "A CSS font weight.": "CSS 字重。",
   "Position relative to the label text.": "相对于标签文本的位置。",
   "For free-form values, the Choices column shows examples.": "对于可自由输入的值，“选项”列提供了示例。",
-  "Label setup": "标签设置",
+  "Preview source": "预览来源",
   "Live editable Label config example": "可实时编辑的标签配置示例",
   "Live editable HTML and CSS example": "可实时编辑的 HTML 和 CSS 示例",
   "Edit the label config to update the preview.": "编辑标签配置即可更新预览。",
