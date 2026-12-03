@@ -2251,7 +2251,7 @@
   "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "将这些属性用在图表的直接子元素 {{0}} 上。{{1}} 属性用于设置标签背景，对应配置中的 {{2}}。",
   "Purpose": "用途",
   "Attributes": "属性",
-  "Target and mode": "目标和模式",
+  "Target and content": "目标和内容",
   "Text appearance": "文本外观",
   "Label box": "标签框",
   "Icons": "图标",

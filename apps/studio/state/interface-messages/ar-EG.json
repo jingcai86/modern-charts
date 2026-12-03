@@ -2251,7 +2251,7 @@
   "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "استخدم هذه السمات على {{0}} داخل المخطط مباشرةً. تضبط السمة {{1}} خلفية التسمية وتقابل {{2}} في الإعدادات.",
   "Purpose": "الغرض",
   "Attributes": "السمات",
-  "Target and mode": "الهدف والوضع",
+  "Target and content": "الهدف والمحتوى",
   "Text appearance": "مظهر النص",
   "Label box": "مربع التسمية",
   "Icons": "الأيقونات",

@@ -2251,7 +2251,7 @@
   "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "Use estes atributos em {{0}}, diretamente dentro do gráfico. O atributo {{1}} define o fundo do rótulo e corresponde a {{2}} na configuração.",
   "Purpose": "Finalidade",
   "Attributes": "Atributos",
-  "Target and mode": "Alvo e modo",
+  "Target and content": "Alvo e conteúdo",
   "Text appearance": "Aparência do texto",
   "Label box": "Caixa do rótulo",
   "Icons": "Ícones",

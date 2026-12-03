@@ -2251,7 +2251,7 @@
   "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "チャート要素の直下に置いた {{0}} に、これらの属性を指定します。{{1}} 属性はラベルの背景を設定し、設定オブジェクトの {{2}} に対応します。",
   "Purpose": "目的",
   "Attributes": "属性",
-  "Target and mode": "対象とモード",
+  "Target and content": "対象と内容",
   "Text appearance": "テキストの外観",
   "Label box": "ラベルのボックス",
   "Icons": "アイコン",

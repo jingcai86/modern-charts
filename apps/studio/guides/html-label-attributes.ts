@@ -1,5 +1,5 @@
 const labelAttributes = [
-  ['Target and mode', ['for', 'mode']],
+  ['Target and content', ['for', 'format', 'mode']],
   ['Text appearance', ['color', 'font-size', 'font-weight', 'font-family', 'line-height']],
   ['Label box', ['bg-color', 'border-color', 'border-radius', 'padding']],
   ['Icons', ['icon', 'icon-position', 'icon-size', 'icon-gap']]

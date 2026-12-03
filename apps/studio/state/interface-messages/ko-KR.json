@@ -2251,7 +2251,7 @@
   "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "차트 바로 안의 {{0}}에 이 속성을 지정합니다. {{1}} 속성은 레이블 배경을 설정하며 구성의 {{2}}에 해당합니다.",
   "Purpose": "용도",
   "Attributes": "속성",
-  "Target and mode": "대상과 모드",
+  "Target and content": "대상과 내용",
   "Text appearance": "텍스트 모양",
   "Label box": "레이블 상자",
   "Icons": "아이콘",

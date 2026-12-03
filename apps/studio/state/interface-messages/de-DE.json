@@ -2251,7 +2251,7 @@
   "Use these attributes on {{0}} directly inside a chart. The {{1}} attribute sets the label background and maps to {{2}} in config.": "Verwende diese Attribute auf {{0}} direkt im Diagramm. Das Attribut {{1}} setzt den Hintergrund der Beschriftung und entspricht {{2}} in der Konfiguration.",
   "Purpose": "Zweck",
   "Attributes": "Attribute",
-  "Target and mode": "Ziel und Modus",
+  "Target and content": "Ziel und Inhalt",
   "Text appearance": "Textgestaltung",
   "Label box": "Beschriftungsfeld",
   "Icons": "Symbole",
