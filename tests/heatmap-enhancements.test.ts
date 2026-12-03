@@ -146,6 +146,19 @@ describe.each(RENDERER_MODES)(
       }
     });
 
+    it('paints gapless SVG cells without antialiasing seams', () => {
+      const heatmap = mountHeatmap({ cellPadding: 0, borderRadius: 0 });
+      const shapeRendering = () => heatmap.shadowRoot!
+        .querySelector('.mc-layer--cells')!.getAttribute('shape-rendering');
+      expect(shapeRendering()).toBe(renderer === 'svg' ? 'crispEdges' : null);
+
+      const gapless = heatmap.config;
+      for (const config of [{ xInnerPadding: 0.1 }, { borderRadius: 4 }, { cellShape: 'circle' }] as const) {
+        heatmap.setConfig({ ...gapless, ...config });
+        expect(shapeRendering()).toBeNull();
+      }
+    });
+
     it('treats the visible shape of a rounded cell as its hit area', () => {
       const heatmap = mountHeatmap({ borderRadius: 24 });
       const [cell] = readRenderedHeatmapCells(heatmap, harness);

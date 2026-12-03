@@ -1,3 +1,5 @@
+import { renderChartActionButton } from '../pages/chart-detail/section-info';
+
 // ============================================================================
 // Accessible Copy-Button Wiring (Invoker Commands + Fallback)
 // ============================================================================
@@ -11,7 +13,7 @@ let lastCopyAnnouncement = '';
 const copyTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
 
 function reportCopyResult(button: HTMLElement, ok: boolean): void {
-  const tip = button.nextElementSibling as HTMLElement | null;
+  const status = button.parentElement?.querySelector<HTMLElement>('.guide-copy-status');
   const prevTimer = copyTimers.get(button);
   if (prevTimer) clearTimeout(prevTimer);
 
@@ -23,12 +25,12 @@ function reportCopyResult(button: HTMLElement, ok: boolean): void {
   if (message === lastCopyAnnouncement) message += '\u00A0';
   lastCopyAnnouncement = message;
 
-  if (tip) tip.textContent = '';
+  if (status) status.textContent = '';
   void button.offsetWidth;
   button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
-  if (tip) {
+  if (status) {
     requestAnimationFrame(() => {
-      tip.textContent = message;
+      status.textContent = message;
     });
   }
 
@@ -37,7 +39,7 @@ function reportCopyResult(button: HTMLElement, ok: boolean): void {
     setTimeout(() => {
       button.removeAttribute('data-copied');
       button.removeAttribute('data-failed');
-      if (tip) tip.textContent = '';
+      if (status) status.textContent = '';
     }, 1800)
   );
 }
@@ -94,24 +96,38 @@ function ensureCopyWiring(): void {
   }
 }
 
-export function createCopyControl(targetId: string): HTMLElement {
+export function createCopyControl(targetId: string, iconLabel?: string): HTMLElement {
   ensureCopyWiring();
-  const wrap = document.createElement('span');
+  const wrap = document.createElement(iconLabel ? 'div' : 'span');
   wrap.className = 'guide-copy-wrap';
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'guide-copy-btn';
+  if (iconLabel) {
+    wrap.innerHTML = renderChartActionButton({
+      id: `${targetId}-copy`,
+      label: iconLabel,
+      tooltip: iconLabel,
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="8" width="12" height="12" rx="2"/>
+        <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+      </svg>`
+    });
+  } else {
+    const textButton = document.createElement('button');
+    textButton.type = 'button';
+    textButton.className = 'guide-copy-btn';
+    textButton.textContent = 'Copy';
+    wrap.appendChild(textButton);
+  }
+  const btn = wrap.querySelector('button')!;
   btn.setAttribute('command', '--copy');
   btn.setAttribute('commandfor', targetId);
-  btn.textContent = 'Copy';
 
   // Keep status live region outside <button> so assistive tech reliably announces it.
   const status = document.createElement('span');
   status.className = 'guide-copy-status';
   status.setAttribute('role', 'status');
 
-  wrap.append(btn, status);
+  wrap.appendChild(status);
   return wrap;
 }
 

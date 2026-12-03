@@ -88,12 +88,11 @@
   transition: opacity 140ms ease;
 }
 
-.guide-copy-btn[data-copied] + .guide-copy-status,
-.guide-copy-btn[data-failed] + .guide-copy-status {
+.guide-copy-wrap > button:is([data-copied], [data-failed]) ~ .guide-copy-status {
   opacity: 1;
 }
 
-.guide-copy-btn[data-failed] + .guide-copy-status {
+.guide-copy-wrap > button[data-failed] ~ .guide-copy-status {
   color: #f87171;
   border-color: rgba(239, 68, 68, 0.45);
 }

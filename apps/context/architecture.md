@@ -167,7 +167,7 @@ interface SharedChartConfig<TData> {
     maxLines?: number;    // maximum lines in truncating modes
     ellipsis?: string;    // default '…'
     maxRotation?: number; // default 45 (supports negatives) for strategies that rotate
-    enableTooltip?: boolean; // default true for truncated and automatically rotated labels
+    enableTooltip?: boolean; // default false for truncated and automatically rotated labels
     tooltip?: boolean | TooltipConfig<LabelDescriptor>; // customizable full-text tooltip
   };
 
@@ -336,7 +336,7 @@ Label overflow defaults to `'truncate'`. Select a strategy to control how long l
 - `'rotate-wrap-truncate'` adds automatic rotation to the wrapping and truncation mode.
 - `'none'` leaves the label unchanged by automatic overflow handling.
 
-Truncated and automatically rotated labels show the full text on hover and keyboard focus by default. Use `tooltip` to customize the tooltip or set `enableTooltip: false` to disable it.
+Full-text tooltips default to off. Set `enableTooltip: true` or `enable-tooltip="true"` to reveal truncated or automatically rotated text on hover and keyboard focus. Set `tooltip: true` or supply a `tooltip` configuration to enable it. An explicit `false` takes precedence.
 
 Target types (`for` attribute on `<mc-label>` / `<mc-truncate>` or `target` in `config.label`):
 `'all' | 'axis-tick' | 'axis-title' | 'data' | 'bar-outer' | 'arc' | 'arc-link' | 'cell' | 'radar-axis' | 'radar-point' | 'node' | 'link' | 'legend' | 'title' | 'center' | 'marker' | 'custom'`.
@@ -344,7 +344,7 @@ Target types (`for` attribute on `<mc-label>` / `<mc-truncate>` or `target` in `
 ```html
 <mc-bar-chart>
   <mc-label for="data" mode="foreignObject" bg-color="#0f172a" color="#f8fafc" border-radius="6" padding="4" icon="✨"></mc-label>
-  <mc-truncate for="axis-tick" max-width="72" max-chars="14" strategy="both" max-rotation="-45"></mc-truncate>
+  <mc-truncate for="axis-tick" max-width="72" max-chars="14" strategy="both" max-rotation="-45" enable-tooltip="true"></mc-truncate>
 </mc-bar-chart>
 
 <!-- Reusable standalone component -->

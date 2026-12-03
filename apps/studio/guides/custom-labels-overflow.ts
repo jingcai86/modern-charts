@@ -4,6 +4,7 @@ import type {
   MCBaseChart,
   ThemeModePreference
 } from '../../../src/index';
+import { resolveLabelOverflowConfig } from '../../../src/core/label-truncate';
 import { getLabelOverflowCapabilities, LABEL_OVERFLOW_MODES } from './label-overflow-controls';
 import { createLiveConfigEditor } from './shared';
 
@@ -46,7 +47,7 @@ export function appendLabelOverflowExample(
         <input type="range" id="lbl-maxrot-slider" min="-90" max="90" step="5" value="-45" style="vertical-align:middle;margin-left:6px;" />
       </label>
       <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;cursor:pointer;">
-        <input type="checkbox" id="lbl-tooltip-toggle" checked />
+        <input type="checkbox" id="lbl-tooltip-toggle" />
         <span title="enableTooltip">Full-text tooltip</span>
       </label>
     </div>
@@ -67,7 +68,7 @@ export function appendLabelOverflowExample(
   let labelMaxChars = 0;
   let labelMaxLines = 2;
   let labelMaxRotation = -45;
-  let labelEnableTooltip = true;
+  let labelEnableTooltip = false;
 
   const defaultPreview = {
     title: 'Technology spending',
@@ -188,9 +189,9 @@ export function appendLabelOverflowExample(
         if (typeof ov.maxChars === 'number') labelMaxChars = ov.maxChars;
         if (typeof ov.maxLines === 'number') labelMaxLines = ov.maxLines;
         if (typeof ov.maxRotation === 'number') labelMaxRotation = ov.maxRotation;
-        if (typeof ov.enableTooltip === 'boolean') labelEnableTooltip = ov.enableTooltip;
-        syncOverflowControls();
       }
+      labelEnableTooltip = resolveLabelOverflowConfig(nextCfg.label).enableTooltip;
+      syncOverflowControls();
       applyOverflowConfig(nextCfg);
     },
     onReset: () => {
@@ -199,7 +200,7 @@ export function appendLabelOverflowExample(
       labelMaxChars = 0;
       labelMaxLines = 2;
       labelMaxRotation = -45;
-      labelEnableTooltip = true;
+      labelEnableTooltip = false;
       activePreview = defaultPreview;
       syncOverflowControls();
       const resetCfg = buildOverflowConfig();

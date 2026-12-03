@@ -134,8 +134,10 @@ export function createCodeEditorPanel(opts: {
   );
   featurePicker.element.classList.add('feature-picker');
   const pickers = editorCard.querySelector('.markup-pickers')!;
-  pickers.append(layerPicker.element, layerPicker.tooltip, featurePicker.element, featurePicker.tooltip);
-  if (isHeatmap) pickers.append(createCopyControl(htmlPreviewBox.id));
+  pickers.append(
+    layerPicker.element, layerPicker.tooltip, featurePicker.element, featurePicker.tooltip,
+    createCopyControl(htmlPreviewBox.id, 'Copy HTML markup')
+  );
   const runButton = document.createElement('button');
   runButton.type = 'button';
   runButton.className = 'guide-reset-btn';
