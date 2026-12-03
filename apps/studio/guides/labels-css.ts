@@ -3,56 +3,23 @@ import { getGlobalPalette } from '../state/theme';
 import { createLiveConfigEditor } from './guide-live-editor';
 import { createLiveCssEditor, createLiveHtmlEditor } from './guide-markup-editors';
 
-const labelStyles = `mc-pie-chart.report {
-  --slice-label-color: #fde68a;
-  --center-label-color: #5b21b6;
-}
-
-mc-pie-chart.report::part(slice-text) {
-  fill: var(--slice-label-color);
+const labelStyles = `mc-pie-chart.report::part(slice-text) {
+  fill: #ffffff;
 }`;
 
-const centerContent = '<strong style="color: var(--center-label-color)">{{text}}</strong>';
 const data: PieDatum[] = [
   { id: 'Cloud', value: 635 },
   { id: 'Cache', value: 345 },
   { id: 'API', value: 220 }
 ];
 const initialConfig: ChartConfig<PieDatum[]> = {
-  autoSize: true,
-  innerRadius: 0.55,
-  enableArcLinkLabels: false,
   data,
-  label: [
-    {
-      target: 'arc',
-      textStyle: 'text-decoration: underline',
-      textPart: 'slice-text',
-      background: '#1e293b',
-      fontSize: 13
-    },
-    {
-      target: 'center',
-      renderMode: 'foreignObject',
-      formatter: '{{formattedTotal}}',
-      templateHtml: centerContent,
-      background: '#f5f3ff',
-      fontSize: 20
-    }
-  ]
+  label: { target: 'arc', textPart: 'slice-text' }
 };
 const htmlExample = `<link rel="stylesheet" href="./report.css">
 
-<mc-pie-chart class="report" auto-size style="height: 280px;"
-  inner-radius="0.55" enable-arc-link-labels="false"
-  data='${JSON.stringify(data)}'>
-  <mc-label for="arc"
-    text-style="text-decoration: underline"
-    text-part="slice-text" font-size="13" bg-color="#1e293b"></mc-label>
-  <mc-label for="center" mode="foreignObject"
-    format="{{formattedTotal}}" font-size="20" bg-color="#f5f3ff">
-    <template>${centerContent}</template>
-  </mc-label>
+<mc-pie-chart class="report" data='${JSON.stringify(data)}'>
+  <mc-label for="arc" text-part="slice-text"></mc-label>
 </mc-pie-chart>
 
 <script type="module">
@@ -75,8 +42,7 @@ export function renderLabelCssGuide(
       Load your stylesheet in the page and target that name with <code>::part()</code>.
     </p>
     <p class="guide-prose">
-      The <code>.report</code> class scopes the stylesheet to matching charts.
-      The slice text and the custom center template read different CSS variables from the chart.
+      The <code>.report</code> selector matches the chart’s <code>report</code> class.
     </p>
     <div class="guide-example-grid">
       <div class="guide-chart-stage" data-label-css-chart></div>
@@ -95,23 +61,6 @@ export function renderLabelCssGuide(
       <fieldset data-label-css-config aria-label="Label config example"></fieldset>
       <fieldset data-label-css-html aria-label="HTML and CSS example" disabled></fieldset>
     </div>
-    <p class="guide-prose">
-      Use <code>textStyle</code> in config or <code>text-style</code> on <code>&lt;mc-label&gt;</code>
-      to style generated SVG or HTML text. Use CSS for visual effects such as underlines.
-    </p>
-    <p class="guide-prose">
-      Use <code>::part(label)</code> for all label wrappers or <code>::part(label-arc)</code>
-      for slice label wrappers. Use <code>textPart</code> when you want to target the generated text directly.
-    </p>
-    <p class="guide-prose">
-      Save the stylesheet above as <code>report.css</code>.
-      The HTML example loads it and applies the center label color inside <code>&lt;template&gt;</code>.
-    </p>
-    <p class="guide-prose">
-      Set font size, font family, and padding through label options so Pretext can measure the layout.
-      Style custom templates and renderers where you write their markup.
-      Calling <code>defaultRender()</code> uses the generated styles.
-    </p>
   `;
 
   const chart = document.createElement('mc-pie-chart') as MCBaseChart<PieDatum[]>;
@@ -149,7 +98,7 @@ export function renderLabelCssGuide(
     hostSelector: 'mc-pie-chart',
     scopedSelector: 'mc-pie-chart.guide-label-css-chart',
     initialCss: labelStyles,
-    hint: 'Edit either CSS variable to see the label color change.'
+    hint: 'Change the fill color to recolor the slice labels.'
   });
   card.querySelector('[data-label-css-editor]')!.append(stylesheet.element);
 
