@@ -2137,5 +2137,8 @@
   "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Rendu sur canvas avec WebGL2 {{0}}",
   "Load curved label example": "Charger un exemple d’étiquettes incurvées",
   "Sector label orientation": "Orientation des étiquettes de secteur",
-  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Modifie la direction du texte à l’intérieur des secteurs. Les étiquettes incurvées suivent l’arc."
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Modifie la direction du texte à l’intérieur des secteurs. Les étiquettes incurvées suivent l’arc.",
+  "HTML labels ({{0}})": "Étiquettes HTML ({{0}})",
+  "About HTML label export": "À propos de l’exportation des étiquettes HTML",
+  "{{0}} embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.": "{{0}} incorpore du HTML dans le SVG. Certaines visionneuses d’images ne l’affichent pas. L’exportation en image matricielle depuis le navigateur peut omettre du contenu ou échouer. Les étiquettes SVG offrent une meilleure compatibilité."
 }

@@ -2137,5 +2137,8 @@
   "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Rendering mit WebGL2-Canvas {{0}}",
   "Load curved label example": "Beispiel mit gebogenen Beschriftungen laden",
   "Sector label orientation": "Ausrichtung der Segmentbeschriftung",
-  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Ändert die Textrichtung innerhalb der Segmente. Gebogene Beschriftungen folgen dem Kreisbogen."
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Ändert die Textrichtung innerhalb der Segmente. Gebogene Beschriftungen folgen dem Kreisbogen.",
+  "HTML labels ({{0}})": "HTML-Beschriftungen ({{0}})",
+  "About HTML label export": "Über den Export von HTML-Beschriftungen",
+  "{{0}} embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.": "Mit {{0}} lässt sich HTML in SVG einbetten. Manche Bildbetrachter zeigen diese Inhalte nicht an. Beim Export als Rasterbild im Browser können Inhalte fehlen oder der Export kann fehlschlagen. SVG-Beschriftungen bieten eine bessere Kompatibilität."
 }

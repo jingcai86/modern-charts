@@ -2137,5 +2137,8 @@
   "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 الرسم على Canvas باستخدام WebGL2‏ {{0}}",
   "Load curved label example": "تحميل مثال للتسميات المنحنية",
   "Sector label orientation": "اتجاه تسميات القطاعات",
-  "Changes the direction of text inside sectors. Curved labels follow the arc.": "يغيّر اتجاه النص داخل القطاعات. تتبع التسميات المنحنية القوس."
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "يغيّر اتجاه النص داخل القطاعات. تتبع التسميات المنحنية القوس.",
+  "HTML labels ({{0}})": "تسميات HTML ({{0}})",
+  "About HTML label export": "حول تصدير تسميات HTML",
+  "{{0}} embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.": "يضمّن {{0}} محتوى HTML داخل SVG. قد لا تعرضه بعض برامج عرض الصور، وقد يختفي جزء من المحتوى أو تفشل العملية عند التصدير إلى صورة نقطية من المتصفح. تسميات SVG أوسع توافقًا."
 }
