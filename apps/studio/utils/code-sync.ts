@@ -104,8 +104,8 @@ const CENTER_NOTES: Readonly<Record<string, readonly string[]>> = {
     "  // Set a formatter on the 'center' label to customize it. '{{text}}' keeps the automatic text."
   ],
   pie: [
-    '  // The donut center stays blank without text or a formatter.',
-    "  // Use a 'center' formatter for a live total, or set centerLabel for fixed text."
+    "  // Use separate 'center' and 'arc' entries to style the total and slice percentages.",
+    '  // Set centerLabel for fixed text. The center stays blank without text or a formatter.'
   ]
 };
 

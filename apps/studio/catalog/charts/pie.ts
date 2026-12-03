@@ -33,7 +33,10 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
   supportsCartesianScales: false,
   supportsViewZoom: true,
   createDefaultConfig: (themeMode) => ({
-    label: { target: 'center', formatter: formatPieCenter },
+    label: [
+      { target: 'center', formatter: formatPieCenter },
+      { target: 'arc', fontSize: 14, fontWeight: 600 }
+    ],
     data: SAMPLE_PIE_DATA,
     autoSize: true,
     title: 'Runtime Footprint',
