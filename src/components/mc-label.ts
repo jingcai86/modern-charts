@@ -1,5 +1,6 @@
 import { HTMLElementBase } from '../core/dom';
 import { LabelEngine } from '../core/label-engine';
+import { readLabelTextOptions } from '../core/label-markup';
 import {
   normalizeOverflowInput,
   normalizeOverflowStrategy
@@ -56,6 +57,8 @@ export class MCLabelElement extends HTMLElementBase {
     'font-weight',
     'font-family',
     'color',
+    'text-style',
+    'text-part',
     'bg-color',
     'border-color',
     'border-radius',
@@ -367,6 +370,7 @@ export class MCLabelElement extends HTMLElementBase {
       fontWeight: this.getAttribute('font-weight') || undefined,
       fontFamily: this.getAttribute('font-family') || undefined,
       color: this.getAttribute('color') || undefined,
+      ...readLabelTextOptions(this),
       background: this.getAttribute('bg-color') || undefined,
       borderColor: this.getAttribute('border-color') || undefined,
       borderRadius: this.hasAttribute('border-radius')
@@ -425,6 +429,8 @@ export class MCLabelElement extends HTMLElementBase {
       fontWeight: ov.fontWeight,
       fontFamily: ov.fontFamily,
       color: ov.color,
+      textStyle: ov.textStyle,
+      textPart: ov.textPart,
       background: ov.background,
       borderColor: ov.borderColor,
       borderRadius: ov.borderRadius,

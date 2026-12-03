@@ -44,7 +44,7 @@ function copyLabelStyle<K extends keyof LabelDescriptor>(
 const overflowStyleKeys = ['maxChars', 'maxLines', 'ellipsis', 'maxRotation'] as const;
 const labelStyleKeys = [
   'lineHeight', 'fontSize', 'fontWeight', 'fontFamily', 'color', 'background',
-  'borderColor', 'borderRadius', 'padding', 'rotation', 'templateHtml'
+  'borderColor', 'borderRadius', 'padding', 'rotation', 'templateHtml', 'textStyle', 'textPart'
 ] as const;
 const iconStyleKeys = ['iconPosition', 'iconSize', 'iconGap'] as const;
 

@@ -107,7 +107,7 @@
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "159 kB"
+    "limit": "159.2 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",

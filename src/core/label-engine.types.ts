@@ -87,6 +87,10 @@ export interface LabelDescriptor {
   fontWeight?: string | number;
   fontFamily?: string;
   color?: string;
+  /** Inline CSS declarations for the generated text, applied after measurement. */
+  textStyle?: string;
+  /** Space-separated names exposed through `::part()` on the generated text. */
+  textPart?: string;
   background?: string;
   borderColor?: string;
   borderRadius?: number;
@@ -120,6 +124,10 @@ export interface LabelStyleOverride {
   fontWeight?: string | number;
   fontFamily?: string;
   color?: string;
+  /** Inline CSS declarations for the generated text, applied after measurement. */
+  textStyle?: string;
+  /** Space-separated names exposed through `::part()` on the generated text. */
+  textPart?: string;
   background?: string;
   borderColor?: string;
   borderRadius?: number;

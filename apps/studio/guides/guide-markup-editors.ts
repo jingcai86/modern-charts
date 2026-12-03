@@ -167,6 +167,8 @@ const SAFE_ATTR_NAMES = new Set([
   'enable-tooltip',
   'font-size',
   'font-weight',
+  'text-style',
+  'text-part',
   'bg-color',
   'border-color',
   'border-radius',
@@ -256,7 +258,7 @@ function cloneSanitizedNode(node: Node, inSvg = false): Node | null {
     const allowed =
       SAFE_ATTR_NAMES.has(attrLower) || attrLower.startsWith('data-');
     if (!allowed) continue;
-    if (attrLower === 'style' && !isSafeStyleValue(attr.value)) continue;
+    if ((attrLower === 'style' || attrLower === 'text-style') && !isSafeStyleValue(attr.value)) continue;
     const outName = isSvg ? SVG_CAMEL_ATTRS[attrLower] ?? attrLower : attrLower;
     targetEl.setAttribute(outName, attr.value);
   }

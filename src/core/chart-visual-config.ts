@@ -4,6 +4,7 @@ import type { MCLabelElement } from '../components/mc-label';
 import type { MCMarkerElement, MCMarkerLayer } from '../components/mc-marker';
 import type { MCTruncateElement } from '../components/mc-truncate';
 import type { MCBaseChart } from './base-chart';
+import { readLabelTextOptions } from './label-markup';
 import { normalizeOverflowInput, normalizeOverflowStrategy } from './label-truncate';
 import { createDefaultTheme, generateGradientPalette, resolvePaletteColors } from './theme';
 import type {
@@ -320,6 +321,7 @@ chart: Pick<HTMLElement, 'children' | 'getAttribute'>,
           ? Number(el.getAttribute('max-chars'))
           : undefined,
         color: el.getAttribute('color') || undefined,
+        ...readLabelTextOptions(el),
         background: el.getAttribute('bg-color') || undefined
       });
     }

@@ -1,15 +1,108 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import {
   LabelEngine,
   createDefaultTheme,
   MCBarChart,
   MCLabelElement,
+  MCPieChart,
   registerModernCharts
 } from '../src/index';
 import { SAMPLE_BAR_DATA } from '../apps/studio/sample-data';
 
 beforeAll(async () => {
   await registerModernCharts();
+});
+
+afterEach(() => document.body.replaceChildren());
+
+describe('Chart label text styling', () => {
+  function mountBar() {
+    const chart = document.createElement('mc-bar-chart') as MCBarChart;
+    chart.config = {
+      width: 600, height: 360, animate: false,
+      indexBy: 'quarter', keys: ['Cloud'], data: SAMPLE_BAR_DATA,
+      enableLabels: true
+    };
+    document.body.append(chart);
+    return chart;
+  }
+
+  it('applies styles and multiple parts to the selected target and updates them without affecting other labels', () => {
+    const chart = mountBar();
+    chart.setConfig({
+      ...chart.config,
+      label: { target: 'data', textStyle: 'fill: rgb(12, 34, 56); font-weight: 700', textPart: 'sales-value emphasized' }
+    });
+    const dataText = () => chart.shadowRoot!.querySelector<SVGTextElement>('.mc-label--data text')!;
+    const axisText = () => chart.shadowRoot!.querySelector<SVGTextElement>('[data-label-id="x-tick-0"] text')!;
+    expect(dataText()).not.toBeNull();
+    expect(dataText().style.fill).toBe('rgb(12, 34, 56)');
+    expect(dataText().style.fontWeight).toBe('700');
+    expect(dataText().getAttribute('part')).toBe('sales-value emphasized');
+    expect(axisText()).not.toBeNull();
+    expect(axisText().getAttribute('part') ?? '').not.toContain('sales-value');
+    expect(axisText().style.fill).not.toBe('rgb(12, 34, 56)');
+
+    chart.setConfig({ ...chart.config, label: { target: 'data', textStyle: 'fill: rgb(90, 80, 70)', textPart: 'updated-value' } });
+    expect(dataText().style.fill).toBe('rgb(90, 80, 70)');
+    expect(dataText().getAttribute('part')).toBe('updated-value');
+    chart.setConfig({ ...chart.config, label: { target: 'data' } });
+    expect(dataText().style.fill).toBe('');
+    expect(dataText().getAttribute('part') ?? '').not.toContain('updated-value');
+  });
+
+  it('styles the generated HTML text span while retaining its text and leaving SVG targets alone', () => {
+    const chart = mountBar();
+    chart.setConfig({ ...chart.config, label: {
+      target: 'data', renderMode: 'foreignObject', textStyle: 'color: rgb(12, 34, 56); font-weight: 700', textPart: 'html-value'
+    } });
+    const label = chart.shadowRoot!.querySelector('.mc-label--data foreignObject .mc-fo-label-text') as HTMLSpanElement;
+    expect(label).not.toBeNull();
+    expect(label.textContent).toBeTruthy();
+    expect(label.style.color).toBe('rgb(12, 34, 56)');
+    expect(label.style.fontWeight).toBe('700');
+    expect(label.getAttribute('part')).toBe('html-value');
+    expect(chart.shadowRoot!.querySelector('[data-label-id="x-tick-0"] text')).not.toBeNull();
+  });
+
+  it('reads and updates text-style and text-part from a declarative target override', async () => {
+    const chart = mountBar();
+    const override = document.createElement('mc-label') as MCLabelElement;
+    override.setAttribute('for', 'axis-tick');
+    override.setAttribute('text-style', 'fill: rgb(20, 40, 60)');
+    override.setAttribute('text-part', 'axis-ticks');
+    chart.append(override);
+    const tick = () => chart.shadowRoot!.querySelector<SVGTextElement>('[data-label-id="x-tick-0"] text')!;
+    await vi.waitFor(() => {
+      expect(tick().style.fill).toBe('rgb(20, 40, 60)');
+      expect(tick().getAttribute('part')).toBe('axis-ticks');
+    });
+    override.setAttribute('text-style', 'fill: rgb(60, 40, 20)');
+    override.setAttribute('text-part', 'updated-tick');
+    await vi.waitFor(() => {
+      expect(tick().style.fill).toBe('rgb(60, 40, 20)');
+      expect(tick().getAttribute('part')).toBe('updated-tick');
+    });
+    const data = chart.shadowRoot!.querySelector('.mc-label--data text')!;
+    expect(data.getAttribute('part') ?? '').not.toContain('updated-tick');
+  });
+
+  it('applies styling to the generated text element for curved pie labels', () => {
+    const chart = document.createElement('mc-pie-chart') as MCPieChart;
+    chart.config = {
+      width: 600, height: 500, animate: false, labelOrientation: 'curved',
+      data: [{ id: 'cloud', value: 60 }, { id: 'edge', value: 40 }],
+      label: { target: 'arc', textStyle: 'fill: rgb(12, 34, 56)', textPart: 'curved-value' }
+    };
+    document.body.append(chart);
+    const text = chart.shadowRoot!.querySelector<SVGTextElement>('[data-label-id="arc-label-0"] text')!;
+    expect(text?.querySelector('textPath')).not.toBeNull();
+    expect(text.style.fill).toBe('rgb(12, 34, 56)');
+    expect(text.getAttribute('part')).toBe('curved-value');
+    const linkText = chart.shadowRoot!.querySelector('[data-label-id="arc-link-label-0"] text');
+    expect(linkText).not.toBeNull();
+    expect(linkText!.getAttribute('part') ?? '').not.toContain('curved-value');
+  });
 });
 
 describe('Universal <mc-label> & @chenglou/pretext LabelEngine (Including <foreignObject> Icons)', () => {
