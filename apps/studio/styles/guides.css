@@ -397,6 +397,12 @@
   min-inline-size: 0;
 }
 
+@media (min-width: 901px) {
+  .layers-vtab[data-guide-tab-group="api"] {
+    padding-inline-start: 24px;
+  }
+}
+
 @media (max-width: 900px) {
   .layers-guide-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -424,6 +430,12 @@
 
   .layers-vtab-group-label {
     display: none;
+  }
+
+  .layers-vtab-group-label[data-guide-tab-group="api"] {
+    display: flex;
+    align-items: center;
+    padding-inline: 8px 2px;
   }
 
   .layers-vtab {

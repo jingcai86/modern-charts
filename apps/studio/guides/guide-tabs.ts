@@ -2,10 +2,16 @@ import type { MCBaseChart } from '../../../src/index';
 
 export interface GuideTabSpec {
   id: string;
-  group?: 'reference' | 'use-cases';
+  group?: 'reference' | 'use-cases' | 'api';
   label: string;
   cards: HTMLElement[];
 }
+
+const GROUP_LABELS: Record<NonNullable<GuideTabSpec['group']>, string> = {
+  reference: 'Reference',
+  'use-cases': 'Use Cases',
+  api: 'API'
+};
 
 interface GuideTabsOptions {
   name: 'Layers' | 'Labels' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL' | 'Bootstrapping';
@@ -79,9 +85,10 @@ export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacy
     if (spec.group && spec.group !== lastGroup) {
       const groupLabel = document.createElement('span');
       groupLabel.className = 'layers-vtab-group-label';
+      groupLabel.dataset.guideTabGroup = spec.group;
       if (lastGroup) groupLabel.classList.add('layers-vtab-group-label--spaced');
       groupLabel.setAttribute('role', 'presentation');
-      groupLabel.textContent = spec.group === 'reference' ? 'Reference' : 'Use Cases';
+      groupLabel.textContent = GROUP_LABELS[spec.group];
       tablist.append(groupLabel);
     }
     lastGroup = spec.group;
@@ -92,6 +99,7 @@ export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacy
     button.className = 'layers-vtab';
     button.setAttribute('role', 'tab');
     button.setAttribute(`data-${guideId}-tab`, spec.id);
+    if (spec.group === 'api') button.dataset.guideTabGroup = spec.group;
     button.textContent = spec.label;
     tablist.append(button);
 

@@ -59,7 +59,7 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     shortLabel: 'Labels',
     icon: '🏷️',
     summary:
-      'Customize chart text, manage overflow, and add labels in HTML with <mc-label>.'
+      'Style chart labels with config, HTML, or CSS, and manage overflow in live examples.'
   },
   {
     id: 'tooltips',

@@ -1,93 +1,36 @@
-import type { LabelTargetType } from '../../../src/index';
-import { renderLabelTargetReference } from './label-target-reference';
-
-const cartesianTargets = ['axis-tick', 'axis-title'] as const;
-
-const chartLabelSupport: readonly {
-  chart: string;
-  targets: readonly LabelTargetType[];
-  htmlSupport?: string;
-}[] = [
-  {
-    chart: 'Bar & Stack Chart',
-    targets: [...cartesianTargets, 'data', 'bar-outer', 'marker']
-  },
-  {
-    chart: 'Line & Area Chart',
-    targets: [...cartesianTargets, 'data', 'marker']
-  },
-  {
-    chart: 'Pie & Donut Chart',
-    targets: ['arc', 'arc-link', 'center'],
-    htmlSupport: 'Straight labels'
-  },
-  {
-    chart: 'Heatmap Matrix Chart',
-    targets: [...cartesianTargets, 'cell', 'legend', 'marker']
-  },
-  {
-    chart: 'Radar / Spider Chart',
-    targets: ['radar-axis', 'radar-point']
-  },
-  {
-    chart: 'Sunburst Hierarchy Chart',
-    targets: ['arc', 'center'],
-    htmlSupport: 'Straight labels'
-  },
-  {
-    chart: 'Sankey Flow Diagram',
-    targets: ['node']
-  },
-  {
-    chart: 'Scatter & Bubble Chart',
-    targets: [...cartesianTargets, 'data', 'marker']
-  },
-  {
-    chart: 'Treemap Hierarchy Chart',
-    targets: ['cell', 'title']
-  },
-  {
-    chart: 'Radial Gauge Chart',
-    targets: ['axis-tick', 'center', 'title']
-  }
-];
+const labelsCssGif = new URL('./assets/labels-overview-css.gif', import.meta.url).href;
+const labelsCssPoster = new URL('./assets/labels-overview-css-poster.png', import.meta.url).href;
 
 export function renderLabelsOverview(container: HTMLElement): void {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
-  const rows = chartLabelSupport.map(({ chart, targets, htmlSupport = 'Yes' }) => `
-    <tr>
-      <th scope="row">${chart}</th>
-      <td dir="ltr">${targets.map(target => `<code>${target}</code>`).join(', ')}</td>
-      <td>Yes</td>
-      <td>${htmlSupport}</td>
-    </tr>
-  `).join('');
-
   section.innerHTML = `
-    <h2 class="panel-title">Label support by chart</h2>
-    <p class="guide-prose">
-      Choose <code>svg</code> for SVG text or <code>foreignObject</code> for HTML labels and inline icons.
-      Both modes use the same label targets.
-    </p>
-    <p class="guide-prose">
-      Set <code>label.target</code> or <code>&lt;mc-label for="…"&gt;</code> to style a label type.
-      Chart titles and visible legend labels use <code>title</code> and <code>legend</code>.
-    </p>
-    <div tabindex="0" role="region" aria-labelledby="labels-support-caption" class="guide-table-wrap">
-      <table class="guide-table">
-        <caption id="labels-support-caption">Chart-specific label targets</caption>
-        <thead>
-          <tr>
-            <th scope="col">Chart</th>
-            <th scope="col">Label targets</th>
-            <th scope="col">SVG text</th>
-            <th scope="col"><code>&lt;foreignObject&gt;</code> + icons</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
+    <div class="auto-size-split-grid auto-size-split-grid--media-wide">
+      <div class="auto-size-copy-stack">
+        <h2 class="panel-title">Style labels with CSS</h2>
+        <p class="guide-prose">
+          Chart labels can use SVG text, HTML, or a custom renderer. Choose a target to style
+          only the labels you want, then use a formatter or an HTML template to change their content.
+        </p>
+        <p class="guide-prose">
+          Expose the generated text as a CSS part and style it from your application. In the
+          CSS example, changing a custom property updates the pie labels while the chart stays in place.
+        </p>
+      </div>
+      <figure class="auto-size-figure auto-size-card">
+        <a href="${labelsCssGif}" target="_blank" rel="noopener">
+          <picture>
+            <source srcset="${labelsCssPoster}" media="(prefers-reduced-motion: reduce)" />
+            <img src="${labelsCssGif}" width="800" height="445" loading="lazy"
+              alt="Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan." />
+          </picture>
+        </a>
+        <figcaption class="guide-prose">
+          <strong>CSS changes update chart labels.</strong> The editor changes a custom property used by
+          the exposed text part. A static frame is shown when reduced motion is preferred.
+        </figcaption>
+      </figure>
     </div>
   `;
-  container.append(section, renderLabelTargetReference());
+  container.appendChild(section);
 }

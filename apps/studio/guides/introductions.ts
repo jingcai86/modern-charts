@@ -8,7 +8,7 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
   'd3':
     'Use the D3 helpers and scales passed to a custom layer to draw in the same coordinate system as the chart. Follow two editable examples that compute a confidence ribbon for a line chart and an interquartile range and centroid for a scatter plot. The examples show how to attach tooltips to your own SVG shapes.',
   'labels':
-    'Find which labels each chart supports. Customize text, icons, and renderers, then use wrapping, rotation, or truncation to fit your layout. The HTML tab shows how to style separate targets with <mc-label>.',
+    'Format chart labels, add HTML and icons, and style the generated text with CSS. The API tabs show which targets and settings are available in config, HTML, and stylesheets. Try overflow strategies and custom renderers in the live examples.',
   'tooltips':
     'Customize the built-in tooltip with CSS, an HTML template, or a JavaScript renderer that receives the hovered item’s data. Compare tooltips that anchor to the item with tooltips that follow the pointer. The guide also shows how to disable the built-in tooltip at registration and mount your own interface in its slot.',
   'events':
