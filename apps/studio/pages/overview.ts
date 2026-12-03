@@ -173,38 +173,6 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
   const panelsContainer = document.createElement('div');
   panelsContainer.className = 'overview-tabpanels';
 
-  let cardActivation: Animation | undefined;
-  const cancelCardActivation = () => {
-    cardActivation?.cancel();
-    cardActivation = undefined;
-  };
-  panelsContainer.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-        event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
-    const card = event.target.closest<HTMLAnchorElement>('a:is(.overview-card, .overview-guide-card)');
-    if (!card) return;
-
-    cancelCardActivation();
-    if (typeof card.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const animation = card.animate([
-      { scale: '1' },
-      { scale: '0.97', offset: 0.4 },
-      { scale: '1' }
-    ], { duration: 150, easing: 'ease-out' });
-    cardActivation = animation;
-
-    const hash = card.getAttribute('href') ?? '';
-    // Only same-tab Studio routes wait for the press. External links open normally.
-    const opensStudioPage = !card.target && hash.startsWith('#/');
-    if (opensStudioPage) event.preventDefault();
-    void animation.finished.then(() => {
-      if (cardActivation !== animation) return;
-      cardActivation = undefined;
-      if (opensStudioPage) window.location.hash = hash;
-    }, () => {});
-  });
-
   // Panel 1: Chart Examples
   const examplesPanel = document.createElement('div');
   examplesPanel.className = 'overview-tabpanel';
@@ -344,7 +312,6 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
       : null;
   overviewCleanups.set(root, () => {
     disposed = true;
-    cancelCardActivation();
     tablist.remove();
     tabsHost.hidden = true;
     readyCards.clear();
@@ -412,7 +379,6 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
 
   const selectTab = (nextId: HomeTabId): void => {
     writeStoredHomeTab(nextId);
-    cancelCardActivation();
     for (const item of tabs) {
       const isSelected = item.id === nextId;
       item.btn.setAttribute('aria-selected', String(isSelected));
