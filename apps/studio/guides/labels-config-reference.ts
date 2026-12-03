@@ -67,8 +67,8 @@ export function appendLabelConfigReference(container: HTMLElement): void {
   section.innerHTML = `
     <h2 class="panel-title">Label support by chart</h2>
     <p class="guide-prose">
-      Choose <code>svg</code> for SVG text or <code>foreignObject</code> for HTML labels and inline icons.
-      Both modes use the same label targets.
+      SVG text is the default. Set <code>renderMode: 'foreignObject'</code> on a label override
+      to render an HTML template or inline SVG icon.
     </p>
     <p class="guide-prose">
       Set <code>target</code> or <code>&lt;mc-label for="…"&gt;</code> to style a label type.

@@ -10,6 +10,7 @@ import type {
   BarDatum,
   ImageExportFormat,
   ImageExportWebGLSvgMode,
+  LabelStyleOverride,
   MCBaseChart,
   ScatterSeries,
   ThemeModePreference
@@ -289,7 +290,9 @@ export function renderImageExportGuide(
   const snippetCode = snippetBlock.querySelector('code')!;
   snippetHost.appendChild(snippetBlock);
 
-  const getLabelMode = () => htmlLabelsToggle.checked ? 'foreignObject' : 'svg';
+  const getLabelOverrides = (): LabelStyleOverride[] => htmlLabelsToggle.checked
+    ? [{ target: 'all', renderMode: 'foreignObject' }]
+    : [];
 
   const syncSnippet = () => {
     const format = formatSelect.value as ImageExportFormat;
@@ -301,7 +304,16 @@ export function renderImageExportGuide(
       'await configureChartFeatures({ features: { imageExport: true } });',
       '',
       ...(htmlLabelsToggle.checked
-        ? ["chart.setConfig({ ...chart.config, labelMode: 'foreignObject' });", '']
+        ? [
+            'chart.setConfig({',
+            '  ...chart.config,',
+            '  labels: [',
+            "    { target: 'all', renderMode: 'foreignObject' },",
+            '    ...(chart.config.labels ?? [])',
+            '  ]',
+            '});',
+            ''
+          ]
         : []),
       'const result = await chart.exportImage({',
       `  format: '${format}',`,
@@ -359,7 +371,7 @@ export function renderImageExportGuide(
       autoSize: true,
       themeMode,
       palette: getGlobalPalette(),
-      labelMode: getLabelMode(),
+      labels: getLabelOverrides(),
       animate: false
     });
     stage.replaceChildren(chart);
@@ -423,7 +435,7 @@ export function renderImageExportGuide(
   webglSvgSelect.addEventListener('change', syncSnippet);
   htmlLabelsToggle.addEventListener('change', () => {
     if (htmlLabelsToggle.checked) formatSelect.value = 'svg';
-    if (activeChart) activeChart.setConfig({ ...activeChart.config, labelMode: getLabelMode() });
+    if (activeChart) activeChart.setConfig({ ...activeChart.config, labels: getLabelOverrides() });
     syncSnippet();
   });
   previewBtn.addEventListener('click', () => {

@@ -145,7 +145,6 @@ export abstract class MCBaseChart<
       'gradient',
       'chart-title',
       'layers',
-      'label-mode',
       'label-overflow',
       'animate',
       'motion-config',

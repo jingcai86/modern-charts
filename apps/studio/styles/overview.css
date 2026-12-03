@@ -129,12 +129,6 @@
 }
 
 /* Home Page Two-Tab Interface (Chart Examples vs. Guides & Resources) */
-.overview-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .overview-tablist {
   display: flex;
   align-items: center;
@@ -230,6 +224,74 @@
   border-color: rgba(99, 102, 241, 0.38);
 }
 
+.header-home-tabs .overview-tablist {
+  --overview-tab-gap: 3px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--overview-tab-gap);
+  overflow: visible;
+}
+
+.header-home-tabs .overview-tablist::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  z-index: -1;
+  inset-block: var(--header-control-padding-block);
+  inset-inline-start: var(--header-control-padding-inline);
+  inline-size: calc((100% - 2 * var(--header-control-padding-inline) - var(--overview-tab-gap)) / 2);
+  border: 1px solid var(--border-focus);
+  border-radius: 7px;
+  background: var(--pill-purple-bg);
+  pointer-events: none;
+}
+
+.header-home-tabs .overview-tablist:has(> .overview-tab:last-child[aria-selected="true"])::before {
+  inset-inline-start: calc((100% + var(--overview-tab-gap)) / 2);
+}
+
+.header-home-tabs .overview-tab {
+  justify-content: center;
+  gap: 5px;
+  min-inline-size: 0;
+  min-block-size: 34px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 0.92rem;
+  text-align: start;
+  white-space: normal;
+  transition: color 150ms ease;
+}
+
+.header-home-tabs .overview-tab:hover {
+  color: var(--pill-purple-fg);
+  background: transparent;
+}
+
+.header-home-tabs .overview-tab-label {
+  overflow-wrap: anywhere;
+}
+
+.header-home-tabs .overview-tab-count {
+  flex: none;
+  padding-inline: 5px;
+}
+
+.header-home-tabs .overview-tab[aria-selected="true"]::after {
+  content: none;
+}
+
+@media (pointer: coarse) {
+  .header-home-tabs .overview-tab {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
 /* Panels share a single grid cell with zero padding/margin/border so hidden="until-found" leaves no empty strip */
 .overview-tabpanels {
   display: grid;
@@ -244,6 +306,39 @@
   pointer-events: none;
   align-self: start;
   z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header-home-tabs .overview-tablist::before,
+  .overview-tabpanel[data-overview-slide-from] {
+    --overview-slide-motion: 230ms ease-out;
+  }
+
+  .header-home-tabs .overview-tablist::before {
+    transition: inset-inline-start var(--overview-slide-motion);
+  }
+
+  .overview-tabpanel[data-overview-slide-from]:not([hidden]) {
+    --overview-panel-distance: clamp(10px, 2vw, 24px);
+    --overview-panel-offset: var(--overview-panel-distance);
+    animation: overview-panel-slide var(--overview-slide-motion);
+  }
+
+  .overview-tabpanel[data-overview-slide-from="left"]:not([hidden]) {
+    --overview-panel-offset: calc(-1 * var(--overview-panel-distance));
+  }
+
+  @keyframes overview-panel-slide {
+    from {
+      opacity: 0.88;
+      translate: var(--overview-panel-offset) 0;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 
 .overview-guide-group + .overview-guide-group {
@@ -293,7 +388,7 @@
     box-shadow 220ms ease;
 }
 
-.overview-guides-grid:has(.overview-guide-card:hover, .overview-guide-card:focus-visible)
+#overview-panel-guides:has(.overview-guide-card:hover, .overview-guide-card:focus-visible)
   .overview-guide-card:not(:hover):not(:focus-visible) {
   filter: blur(1.2px);
   opacity: 0.72;
@@ -374,6 +469,14 @@
 @media (forced-colors: active) {
   .overview-tab[aria-selected="true"]::after {
     border-block-end-color: Highlight;
+  }
+
+  .header-home-tabs .overview-tablist::before {
+    border-color: Highlight;
+  }
+
+  .header-home-tabs .overview-tab[aria-selected="true"] {
+    color: Highlight;
   }
 }
 

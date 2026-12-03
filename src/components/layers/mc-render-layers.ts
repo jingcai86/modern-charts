@@ -1,4 +1,4 @@
-import { readLabelTextOptions } from '../../core/label-markup';
+import { normalizeLabelRenderMode, readLabelTextOptions } from '../../core/label-markup';
 import type {
   BuiltInLayerExtension,
   ChartRenderContext,
@@ -21,7 +21,7 @@ function readLayerLabel(
     color: label.getAttribute('color') || textColor,
     background: label.getAttribute('bg-color') || undefined,
     anchor: (label.getAttribute('anchor') as LabelDescriptor['anchor']) || 'end',
-    renderMode: (label.getAttribute('mode') as LabelDescriptor['renderMode']) || undefined,
+    renderMode: normalizeLabelRenderMode(label.getAttribute('mode')),
     ...readLabelTextOptions(label)
   };
 }

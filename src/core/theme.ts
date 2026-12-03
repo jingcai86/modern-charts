@@ -53,8 +53,7 @@ export function createDefaultTheme(
       ? 'rgba(15, 23, 42, 0.95)'
       : 'rgba(255, 255, 255, 0.97)',
     tooltipTextColor: isDark ? '#f8fafc' : '#0f172a',
-    tooltipBorderColor: isDark ? '#334155' : '#e2e8f0',
-    labelRenderMode: 'svg'
+    tooltipBorderColor: isDark ? '#334155' : '#e2e8f0'
   };
 }
 

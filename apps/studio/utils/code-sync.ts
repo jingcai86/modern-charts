@@ -121,7 +121,6 @@ export function generateWebComponentHtmlSnippet(
   const palette = config.palette ?? 'shadcn';
   const motion =
     typeof config.motionConfig === 'string' ? config.motionConfig : 'default';
-  const labelMode = config.labelMode ?? 'svg';
   const exportId = options?.imageExport ? `export-${entry.id}-image` : undefined;
   const centerNotes = CENTER_NOTES[entry.id];
   const { layers, ...configFields } = config;
@@ -137,7 +136,6 @@ export function generateWebComponentHtmlSnippet(
     `  theme-mode="${themeMode}"`,
     `  palette="${palette}"`,
     `  motion-config="${motion}"`,
-    `  label-mode="${labelMode}"`,
     `  aria-label="${config.ariaLabel ?? entry.title}"`,
     `  is-interactive="${config.isInteractive !== false}"`,
     `  is-focusable="${config.isFocusable !== false}"`,
@@ -332,7 +330,6 @@ const STANDARD_HTML_ATTR_TO_CONFIG: Record<
   'theme-mode': { path: 'themeMode', type: 'string' },
   palette: { path: 'palette', type: 'string' },
   'motion-config': { path: 'motionConfig', type: 'string' },
-  'label-mode': { path: 'labelMode', type: 'string' },
   'aria-label': { path: 'ariaLabel', type: 'string' },
   'is-interactive': { path: 'isInteractive', type: 'boolean' },
   'is-focusable': { path: 'isFocusable', type: 'boolean' },

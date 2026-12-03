@@ -155,7 +155,7 @@ export function createDirectionReferenceCard(): HTMLElement {
           <tr>
             <td><code>rtl</code></td>
             <td>No</td>
-            <td>Flips text anchors, legend alignment, and tooltip direction while keeping chart data and scale order unchanged. Pair with <code>labelMode: 'foreignObject'</code> for complex BiDi scripts.</td>
+            <td>Flips text anchors, legend alignment, and tooltip direction while keeping chart data and scale order unchanged. Pair with <code>labels: [{ target: 'all', renderMode: 'foreignObject' }]</code> for complex BiDi scripts.</td>
             <td translate="no"><code>ar-EG</code>, <code>ar-SA</code>, <code>he-IL</code>, <code>fa-IR</code>, <code>ur-PK</code></td>
           </tr>
         </tbody>

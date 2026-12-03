@@ -33,90 +33,108 @@
             <span class="version-pill">v0.4.2</span>
           </div>
           <p class="brand-subtitle">
-            Composable Web Component Charting Library powered by D3 &amp; Pretext · Agentic AI Ready
+            Modular, Composable Web Component Charting Library powered by D3 &amp; Pretext · Agentic AI Ready
           </p>
         </a>
       </div>
 
-      <div class="global-controls">
-        <nav class="site-nav" aria-label="Primary">
-          <button
-            type="button"
-            id="nav-pages-trigger"
-            class="nav-dropdown-trigger"
-            popovertarget="studio-pages-menu"
-            popovertargetaction="toggle"
-            aria-controls="studio-pages-menu"
-            aria-expanded="false"
+      <div class="header-navigation">
+        <div id="studio-home-tabs" class="header-home-tabs" hidden></div>
+        <div class="header-actions">
+          <a
+            class="header-github-link"
+            href="https://github.com/jingcai86/modern-charts"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
           >
-            <span id="nav-pages-current-label">⊞ All Charts</span>
-            <span class="nav-dropdown-chevron" aria-hidden="true">▾</span>
-          </button>
-
-          <ul id="studio-pages-menu" class="nav-dropdown-panel" popover="auto">
-            <li>
-              <a
-                href="#/"
-                class="nav-dropdown-link"
-                data-nav-route="overview"
-                data-nav-label="⊞ All Charts"
+            <!-- GitHub mark from https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg -->
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
+            </svg>
+          </a>
+          <div class="global-controls">
+            <nav class="site-nav" aria-label="Primary">
+              <button
+                type="button"
+                id="nav-pages-trigger"
+                class="nav-dropdown-trigger"
+                popovertarget="studio-pages-menu"
+                popovertargetaction="toggle"
+                aria-controls="studio-pages-menu"
+                aria-expanded="false"
               >
-                ⊞ All Charts
-              </a>
-            </li>
-            <li id="studio-pages-resources">
-              <details class="nav-dropdown-group">
-                <summary id="nav-resources-label" class="nav-dropdown-group-label">Resources</summary>
-                <ul class="nav-dropdown-group-links" aria-labelledby="nav-resources-label">
-                  <li>
-                    <a
-                      href="./llms.txt"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="nav-dropdown-link"
-                      title="Open AI Context (llms.txt)"
-                    >
-                      🤖 AI Context (llms.txt) ↗
-                    </a>
-                  </li>
-                </ul>
-              </details>
-            </li>
-          </ul>
-        </nav>
+                <span id="nav-pages-current-label">⊞ All Charts</span>
+                <span class="nav-dropdown-chevron" aria-hidden="true">▾</span>
+              </button>
 
-        <div class="control-group">
-          <label for="global-palette-select">Color:</label>
-          <select id="global-palette-select" name="palette" class="studio-select" data-studio-localize-options>
-            <option value="shadcn" selected>Shadcn</option>
-            <option value="material">Material</option>
-            <option value="bootstrap">Bootstrap</option>
-            <option value="antd">Ant Design</option>
-            <option value="neutral">Neutral (generated)</option>
-          </select>
-        </div>
-        <div class="control-group">
-          <label for="global-appearance-select">Theme:</label>
-          <select id="global-appearance-select" name="appearance" class="studio-select" data-studio-localize-options>
-            <option value="system" selected>System</option>
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
-        </div>
-        <div class="control-group">
-          <label for="global-language-select">Language:</label>
-          <select id="global-language-select" name="language" class="studio-select" data-studio-localize-options>
-            <option value="en-US" selected>English</option>
-            <option value="de-DE">German</option>
-            <option value="es-ES">Spanish</option>
-            <option value="fr-FR">French</option>
-            <option value="it-IT">Italian</option>
-            <option value="pt-BR">Portuguese (Brazil)</option>
-            <option value="ja-JP">Japanese</option>
-            <option value="ko-KR">Korean</option>
-            <option value="zh-CN">Chinese (Simplified)</option>
-            <option value="ar-EG">Arabic</option>
-          </select>
+              <ul id="studio-pages-menu" class="nav-dropdown-panel" popover="auto">
+                <li>
+                  <a
+                    href="#/"
+                    class="nav-dropdown-link"
+                    data-nav-route="overview"
+                    data-nav-label="⊞ All Charts"
+                  >
+                    ⊞ All Charts
+                  </a>
+                </li>
+                <li id="studio-pages-resources">
+                  <details class="nav-dropdown-group">
+                    <summary id="nav-resources-label" class="nav-dropdown-group-label">Resources</summary>
+                    <ul class="nav-dropdown-group-links" aria-labelledby="nav-resources-label">
+                      <li>
+                        <a
+                          href="./llms.txt"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="nav-dropdown-link"
+                          title="Open AI Context (llms.txt)"
+                        >
+                          🤖 AI Context (llms.txt) ↗
+                        </a>
+                      </li>
+                    </ul>
+                  </details>
+                </li>
+              </ul>
+            </nav>
+
+            <div class="control-group">
+              <label for="global-palette-select">Color:</label>
+              <select id="global-palette-select" name="palette" class="studio-select" data-studio-localize-options>
+                <option value="antd">Ant Design</option>
+                <option value="bootstrap">Bootstrap</option>
+                <option value="material">Material</option>
+                <option value="shadcn" selected>Shadcn</option>
+                <option value="neutral">Neutral (generated)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="global-appearance-select">Theme:</label>
+              <select id="global-appearance-select" name="appearance" class="studio-select" data-studio-localize-options>
+                <option value="system" selected>System</option>
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="global-language-select">Language:</label>
+              <select id="global-language-select" name="language" class="studio-select" data-studio-localize-options>
+                <option value="en-US" selected>English</option>
+                <option value="de-DE">German</option>
+                <option value="es-ES">Spanish</option>
+                <option value="fr-FR">French</option>
+                <option value="it-IT">Italian</option>
+                <option value="pt-BR">Portuguese (Brazil)</option>
+                <option value="ja-JP">Japanese</option>
+                <option value="ko-KR">Korean</option>
+                <option value="zh-CN">Chinese (Simplified)</option>
+                <option value="ar-EG">Arabic</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
     </header>

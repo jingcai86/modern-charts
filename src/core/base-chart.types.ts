@@ -28,7 +28,6 @@ import type { ChartEventHandler, ChartEventsConfig } from './event-engine.types'
 import type { ChartI18nConfig } from './i18n';
 import type {
   CustomLabelRenderer,
-  LabelRenderMode,
   LabelStyleOverride
 } from './label-engine.types';
 import type { LabelOverflowConfig, LabelOverflowStrategy } from './label-overflow-config.types';
@@ -147,7 +146,6 @@ export interface ChartConfig<
    * The chart applies object entries from the array and skips malformed input.
    */
   labels?: Partial<LabelStyleOverride>[];
-  labelMode?: LabelRenderMode;
   labelRenderer?: CustomLabelRenderer;
   labelOverflow?: LabelOverflowStrategy | LabelOverflowConfig;
   enableLabels?: boolean;

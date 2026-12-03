@@ -12,6 +12,10 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.site-header:where(:has(.header-home-tabs:not([hidden]))) {
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, max-content);
+}
+
 .site-header > .header-left {
   min-inline-size: 0;
 }
@@ -73,20 +77,63 @@
   color: var(--text-muted);
 }
 
+.header-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  min-inline-size: 0;
+}
+
+.header-home-tabs {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
 .global-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  justify-self: end;
   gap: 8px 12px;
   inline-size: fit-content;
   min-inline-size: 0;
   max-inline-size: 100%;
-  background: var(--bg-controls);
-  padding: 8px 12px;
-  border-radius: 12px;
+}
+
+.global-controls,
+.header-home-tabs .overview-tablist {
+  --header-control-padding-block: 8px;
+  --header-control-padding-inline: 12px;
+  padding: var(--header-control-padding-block) var(--header-control-padding-inline);
   border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-controls);
+}
+
+.header-github-link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: 34px;
+  min-block-size: 34px;
+  border-radius: 8px;
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+.header-github-link:hover {
+  background-color: var(--bg-elevated);
+  color: var(--pill-purple-fg);
 }
 
 .global-controls .control-group {
@@ -98,8 +145,28 @@
 }
 
 .global-controls .control-group select {
-  min-inline-size: 0;
+  min-inline-size: 8.25rem;
+  min-block-size: 34px;
   max-inline-size: 100%;
+}
+
+.global-controls :is(#global-appearance-select, #global-language-select) {
+  min-inline-size: 0;
+}
+
+#global-appearance-select {
+  inline-size: 5.75rem;
+}
+
+#global-language-select {
+  inline-size: 8rem;
+}
+
+@supports (field-sizing: content) {
+  .global-controls :is(#global-appearance-select, #global-language-select) {
+    field-sizing: content;
+    inline-size: auto;
+  }
 }
 
 @media (max-width: 1050px) {
@@ -110,6 +177,10 @@
 }
 
 @media (max-width: 640px) {
+  .header-navigation > :is(.header-home-tabs, .header-actions) {
+    flex: 1 1 100%;
+  }
+
   .global-controls {
     inline-size: 100%;
   }
@@ -131,6 +202,7 @@
 
   .global-controls .control-group select {
     flex: 1 1 auto;
+    min-inline-size: 0;
   }
 }
 
@@ -158,11 +230,6 @@
   min-inline-size: 9.5rem;
   min-block-size: 34px;
   justify-content: space-between;
-}
-
-.global-controls .control-group select {
-  min-inline-size: 8.25rem;
-  min-block-size: 34px;
 }
 
 .nav-dropdown-chevron {
@@ -314,6 +381,7 @@ details[open] > :is(.nav-dropdown-group-label, .overview-guide-group-summary)::a
 .nav-dropdown-trigger:focus-visible,
 .nav-dropdown-group-label:focus-visible,
 .overview-guide-group-summary:focus-visible,
+.header-github-link:focus-visible,
 #global-palette-select:focus-visible,
 #global-appearance-select:focus-visible,
 #global-language-select:focus-visible {
@@ -528,6 +596,11 @@ body {
   ) {
     min-block-size: 44px;
     min-inline-size: 44px;
+  }
+
+  .header-github-link {
+    min-inline-size: 44px;
+    min-block-size: 44px;
   }
 
   label:has(input[type="checkbox"], input[type="radio"]) {

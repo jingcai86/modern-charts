@@ -4,9 +4,10 @@ import {
   type PreparedTextWithSegments
 } from '@chenglou/pretext';
 import {
-  needsForeignObject,
+  normalizeLabelRenderMode,
   renderCustomLabel,
   renderDefaultLabel,
+  svgLabelIcon,
   type LabelMarkupContext
 } from './label-markup';
 import { measureLabel } from './label-measure';
@@ -44,7 +45,7 @@ function copyLabelStyle<K extends keyof LabelDescriptor>(
 const overflowStyleKeys = ['maxChars', 'maxLines', 'ellipsis', 'maxRotation'] as const;
 const labelStyleKeys = [
   'lineHeight', 'fontSize', 'fontWeight', 'fontFamily', 'color', 'background',
-  'borderColor', 'borderRadius', 'padding', 'rotation', 'templateHtml', 'textStyle', 'textPart'
+  'borderColor', 'borderRadius', 'padding', 'rotation', 'templateHtml', 'textStyle', 'textPart', 'renderer'
 ] as const;
 const iconStyleKeys = ['iconPosition', 'iconSize', 'iconGap'] as const;
 
@@ -130,7 +131,8 @@ export class LabelEngine {
       const isSpecific = ov.target === descriptor.type;
       if (ov.target === 'all' || isSpecific) {
         matchedOverride = ov;
-        if (ov.renderMode) descriptor.renderMode = ov.renderMode;
+        const renderMode = normalizeLabelRenderMode(ov.renderMode);
+        if (renderMode) descriptor.renderMode = renderMode;
         if (ov.maxWidth !== undefined) {
           descriptor.maxWidth =
             isSpecific || descriptor.maxWidth === undefined
@@ -199,11 +201,7 @@ export class LabelEngine {
       }
     }
 
-    if (!descriptor.renderMode) {
-      descriptor.renderMode = needsForeignObject(descriptor)
-        ? 'foreignObject'
-        : theme.labelRenderMode ?? 'svg';
-    }
+    descriptor.renderMode = normalizeLabelRenderMode(descriptor.renderMode) ?? 'svg';
     if (!descriptor.color) {
       descriptor.color = theme.textColor;
     }
@@ -212,8 +210,7 @@ export class LabelEngine {
   }
 
   /**
-   * Computes extra horizontal & vertical space required by embedded icons
-   * (either via `descriptor.icon` or inline `<svg>`, `<img>`, `[data-icon]` inside `templateHtml`).
+   * Computes the extra space required by the icon content rendered in this mode.
    */
   public computeIconMetrics(
     options: Partial<LabelDescriptor>,
@@ -221,12 +218,10 @@ export class LabelEngine {
   ): { iconExtraWidth: number; minIconHeight: number } {
     const iconSize = options.iconSize ?? Math.round(fontSize * 1.15);
     const iconGap = options.iconGap ?? 5;
-    let iconCount = 0;
+    const useHtml = options.renderMode === 'foreignObject';
+    let iconCount = (useHtml ? options.icon : svgLabelIcon(options.icon)) ? 1 : 0;
 
-    if (options.icon) {
-      iconCount += 1;
-    }
-    if (options.templateHtml) {
+    if (useHtml && options.templateHtml) {
       let templateIconCount = 0;
       const tokenRegex = /<(?:svg|img)\b|\bdata-icon\b|class=(?:"([^"]*)"|'([^']*)')/gi;
       for (const match of options.templateHtml.matchAll(tokenRegex)) {
@@ -271,14 +266,14 @@ export class LabelEngine {
    * Supports:
    * - 'svg' mode: `<g class="mc-label"><rect (optional)/><text><tspan.../></text></g>`
    * - 'foreignObject' mode: `<g class="mc-label mc-label-fo"><foreignObject ...>HTML + Icons</foreignObject></g>`
-   * - 'custom' renderer callback (which can return a raw `<foreignObject>`, an `SVGElement`, an `HTMLElement` with icons, or an HTML/SVG string!)
+   * - A renderer callback can return an SVG or HTML node or markup, or delegate to the built-in renderer.
    */
   public renderLabel(
     parent: SVGElement,
     rawDescriptor: LabelDescriptor,
     theme: ChartTheme
   ): SVGGElement | null {
-    const { descriptor, override } = this.resolveDescriptor(
+    const { descriptor } = this.resolveDescriptor(
       rawDescriptor,
       theme
     );
@@ -289,8 +284,7 @@ export class LabelEngine {
     const overflow = resolveLabelOverflowConfig(descriptor);
     const svgLayout = descriptor.svgLayout &&
       descriptor.text &&
-      descriptor.renderMode !== 'foreignObject' &&
-      !needsForeignObject(descriptor)
+      descriptor.renderMode === 'svg'
       ? descriptor.svgLayout
       : undefined;
     const measured = svgLayout
@@ -325,8 +319,7 @@ export class LabelEngine {
       return defaultGroup;
     };
 
-    const activeCustomRenderer =
-      override?.renderer ?? descriptor.renderer ?? this.customRenderer;
+    const activeCustomRenderer = descriptor.renderer ?? this.customRenderer;
     if (activeCustomRenderer) {
       const customNode = activeCustomRenderer(
         descriptor,
@@ -335,7 +328,7 @@ export class LabelEngine {
       );
       if (customNode === null) return null;
       if (customNode !== undefined) {
-        const wrapper = svgLayout && customNode === defaultGroup
+        const wrapper = customNode === defaultGroup
           ? defaultGroup
           : renderCustomLabel(customNode, descriptor, measured, theme, this.markup);
         decorateRenderedLabel(wrapper, descriptor, measured, overflow, this.direction, this.tooltipHandlers);
@@ -344,6 +337,7 @@ export class LabelEngine {
       }
     }
 
+    if (!measured.lineCount && descriptor.renderMode === 'svg') return null;
     const renderedGroup = defaultRender();
     decorateRenderedLabel(renderedGroup, descriptor, measured, overflow, this.direction, this.tooltipHandlers);
     parent.appendChild(renderedGroup);

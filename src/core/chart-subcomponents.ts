@@ -41,10 +41,7 @@ subs: ChartSubComponents,
       ...(cfg.theme ?? {}),
       ...(cfg.themeMode ? { mode: cfg.themeMode } : {}),
       ...(cfg.palette ? { palette: cfg.palette } : {}),
-      ...(cfg.colors ? { colors: cfg.colors } : {}),
-      ...(cfg.labelMode === 'svg' || cfg.labelMode === 'foreignObject'
-        ? { labelRenderMode: cfg.labelMode }
-        : {})
+      ...(cfg.colors ? { colors: cfg.colors } : {})
     });
   }
 

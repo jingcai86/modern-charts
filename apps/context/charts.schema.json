@@ -32,7 +32,6 @@
     "palette",
     "chart-title",
     "layers",
-    "label-mode",
     "label-overflow",
     "tooltip-position",
     "animate",
@@ -59,7 +58,7 @@
     "labels": {
       "type": "array",
       "items": { "type": "object" },
-      "description": "Ordered label overrides. Set target on each entry or omit it to match every label."
+      "description": "Ordered label overrides. Set target on each entry or omit it to match every label. Set renderMode to svg (default) or foreignObject for HTML templates and markup icons. Use renderer on an entry or labelRenderer on the chart for custom rendering."
     },
     "labelOverflow": {
       "strategy": {

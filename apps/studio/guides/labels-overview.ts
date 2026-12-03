@@ -30,20 +30,6 @@ export function renderLabelsOverview(
       numbers shown on the chart while preserving the underlying data. You can render labels as SVG text,
       use HTML templates for icons and markup, or supply a custom renderer.
     </p>
-    <div class="guide-pillars-grid">
-      <div class="guide-pillar-card">
-        <h3>SVG Mode (<code>'svg'</code>)</h3>
-        <p>Renders crisp SVG <code>&lt;text&gt;</code>/<code>&lt;tspan&gt;</code> with automatic Pretext line wrapping, custom <code>formatter</code> strings/functions, backgrounds, and padding.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>Rich HTML Mode (<code>'foreignObject'</code>)</h3>
-        <p>Renders Pretext-sized SVG <code>&lt;foreignObject&gt;</code> HTML pills with inline SVG icons (<code>icon</code>, <code>iconPosition</code>) and custom <code>templateHtml</code>.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>Custom Renderer (<code>labelRenderer</code>)</h3>
-        <p>Take complete programmatic control via <code>(descriptor, measured, defaultRender) =&gt; SVGElement | HTMLElement</code> with exact Pretext dimensions pre-computed for you.</p>
-      </div>
-    </div>
   `;
 
   const section = document.createElement('section');

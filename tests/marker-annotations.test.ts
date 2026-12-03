@@ -337,9 +337,10 @@ describe('Marker annotations and legends', () => {
       )
     ).toBeNull();
 
-    // Verify foreignObject marker label & annotation (triggered by inline <svg> icon) have transparent bg & no border by default
+    // Verify foreignObject marker labels and annotations have transparent backgrounds and no border by default.
     line.config = {
       ...line.config,
+      labels: [{ target: 'marker', renderMode: 'foreignObject' }],
       markers: [
         {
           id: 'svg-icon-marker',
@@ -369,6 +370,7 @@ describe('Marker annotations and legends', () => {
 
     line.config = {
       ...line.config,
+      labels: [],
       markers: [
         {
           id: 'styled-marker',

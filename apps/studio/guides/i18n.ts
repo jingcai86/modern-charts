@@ -103,7 +103,7 @@ function createExampleCard(options: ExampleOptions): {
   const apply = (nextConfig: Record<string, any>) => {
     // Validate before updating the chart so incomplete locale/timezone edits keep the last preview.
     createChartI18n(nextConfig.i18n);
-    chart.config = { loading: false, layers: chart.defaultLayers, markers: [], labelMode: 'svg', ...nextConfig };
+    chart.config = { loading: false, layers: chart.defaultLayers, markers: [], ...nextConfig };
     currentConfig = nextConfig;
     updateReadout();
     options.presets.forEach((preset, index) => {
@@ -321,21 +321,28 @@ export function renderI18nGuide(
       autoSize: true, themeMode, animate: false,
       title: 'المبيعات والتكاليف', innerRadius: 0.5,
       margin: { top: 44, right: 28, bottom: 64, left: 28 },
-      loading: false, labelMode: 'svg',
+      loading: false, labels: [],
       data: [{ id: 'المبيعات', value: 1234.5 }, { id: 'التكاليف', value: 840.3 }],
       i18n: {
         locale: 'ar-EG', timeZone: 'UTC', direction: 'rtl'
       }
     },
     presets: [
-      { label: 'RTL · SVG', config: { i18n: { direction: 'rtl' }, labelMode: 'svg' } },
-      { label: 'RTL · HTML', config: { i18n: { direction: 'rtl' }, labelMode: 'foreignObject' } },
-      { label: 'LTR · SVG', config: { i18n: { direction: 'ltr' }, labelMode: 'svg' } }
+      { label: 'RTL · SVG', config: { i18n: { direction: 'rtl' }, labels: [] } },
+      {
+        label: 'RTL · HTML',
+        config: {
+          i18n: { direction: 'rtl' },
+          labels: [{ target: 'all', renderMode: 'foreignObject' }]
+        }
+      },
+      { label: 'LTR · SVG', config: { i18n: { direction: 'ltr' }, labels: [] } }
     ],
     inspect: (chart) => {
       const i18n = chart.resolveI18n();
       const firstAria = chart.shadowRoot?.querySelector('.mc-pie-arc')?.getAttribute('aria-label') ?? '';
-      return `dir="${i18n.direction}" · lang="${i18n.locale}" · labelMode="${chart.config.labelMode ?? 'svg'}"\nFirst slice ARIA: ${firstAria}`;
+      const renderMode = chart.shadowRoot?.querySelector('[data-label-type="arc"]')?.getAttribute('data-label-mode') ?? 'svg';
+      return `dir="${i18n.direction}" · lang="${i18n.locale}" · renderMode="${renderMode}"\nFirst slice ARIA: ${firstAria}`;
     }
   });
 

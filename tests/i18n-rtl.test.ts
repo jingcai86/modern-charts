@@ -131,7 +131,7 @@ describe('direction-aware label geometry', () => {
     const engine = new LabelEngine();
     engine.setDirection('rtl');
     const group = engine.renderLabel(makeSvg(), {
-      text: 'مخصص', x: 0, y: 0, type: 'custom', anchor: 'start',
+      text: 'مخصص', x: 0, y: 0, type: 'custom', anchor: 'start', renderMode: 'foreignObject',
       templateHtml: '<foreignObject width="80" height="24"><div xmlns="http://www.w3.org/1999/xhtml">مخصص</div></foreignObject>'
     }, theme)!;
     const fo = group.querySelector('foreignObject')!;

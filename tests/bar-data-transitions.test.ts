@@ -51,6 +51,73 @@ function displayedTop(rect: SVGElement): number {
   return displayedBar(rect).y;
 }
 
+function displayedBarInChart(rect: SVGElement) {
+  const frame = displayedBar(rect);
+  const origin = rect.closest('.mc-chart-root')!.getAttribute('transform')!;
+  const [, left, top] = /^translate\(([^,]+),\s*([^)]+)\)$/.exec(origin)!;
+  return { ...frame, x: frame.x + Number(left), y: frame.y + Number(top) };
+}
+
+function expectDisplayedBar(rect: SVGElement, expected: ReturnType<typeof displayedBarInChart>): void {
+  const actual = displayedBarInChart(rect);
+  expect(actual.x).toBeCloseTo(expected.x);
+  expect(actual.y).toBeCloseTo(expected.y);
+  expect(actual.width).toBeCloseTo(expected.width);
+  expect(actual.height).toBeCloseTo(expected.height);
+}
+
+it('animates an orientation and margin update from the displayed bar and can reverse in flight', async () => {
+  const margin = { left: 50, right: 30, top: 40, bottom: 60 };
+  const nextMargin = { left: 84, right: 35, top: 60, bottom: 48 };
+  const chart = mountBar({ layout: 'vertical', margin, animation: { duration: 360, easing: 'linear', stagger: 0 } });
+  const wrapper = bar(chart).parentElement!;
+  const initial = displayedBarInChart(bar(chart));
+
+  const instant = mountBar({ layout: 'vertical', margin, animate: false });
+  const instantWrapper = bar(instant).parentElement!;
+  instant.setConfig({ ...instant.config, layout: 'horizontal', margin: nextMargin });
+  expect(bar(instant).parentElement).toBe(instantWrapper);
+  expect(instantWrapper.hasAttribute('transform')).toBe(false);
+  const horizontal = displayedBarInChart(bar(instant));
+  expect(horizontal.width).not.toBeCloseTo(initial.width);
+
+  chart.setConfig({ ...chart.config, layout: 'horizontal', margin: nextMargin });
+
+  expect(bar(chart).parentElement).toBe(wrapper);
+  expectDisplayedBar(bar(chart), initial);
+  await vi.waitFor(() => {
+    const { width } = displayedBarInChart(bar(chart));
+    expect(width).toBeGreaterThan(Math.min(initial.width, horizontal.width));
+    expect(width).toBeLessThan(Math.max(initial.width, horizontal.width));
+  }, { interval: 10 });
+
+  const inFlight = displayedBarInChart(bar(chart));
+  chart.setConfig({ ...chart.config, layout: 'vertical', margin });
+
+  expect(bar(chart).parentElement).toBe(wrapper);
+  expectDisplayedBar(bar(chart), inFlight);
+  await vi.waitFor(() => expect(wrapper.hasAttribute('transform')).toBe(false));
+  expectDisplayedBar(bar(chart), initial);
+});
+
+it('keeps an exiting bar in place when its removal changes the orientation and margin', () => {
+  const chart = mountBar({ layout: 'vertical', margin: { left: 46, top: 34 } });
+  const exiting = bar(chart, 'Q2');
+  const wrapper = exiting.parentElement!;
+  const previous = displayedBarInChart(exiting);
+
+  chart.setConfig({
+    ...chart.config,
+    layout: 'horizontal',
+    margin: { left: 82, top: 55 },
+    data: [chart.data![0]]
+  });
+
+  expect(wrapper.getAttribute('data-item-transition')).toBe('exit');
+  expect(wrapper.getAttribute('aria-hidden')).toBe('true');
+  expectDisplayedBar(exiting, previous);
+});
+
 it('animates changed values when setConfig retains the same bar keys', async () => {
   const chart = mountBar();
   const wrapper = bar(chart).parentElement!;
