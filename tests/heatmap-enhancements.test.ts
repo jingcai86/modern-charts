@@ -8,6 +8,7 @@ import {
 } from '../src/index';
 import {
   RENDERER_MODES,
+  dispatchPlotPointerEvent,
   installRendererHarness,
   readRenderedHeatmapCells,
   type RendererTestHarness
@@ -112,6 +113,60 @@ describe.each(RENDERER_MODES)(
       const highCell = cells.find((c) => c.rowId === 'Node-B' && c.colId === '06:00')!;
       expect(lowCell.width).toBeCloseTo(lowCell.height, 3);
       expect(highCell.width).toBeGreaterThan(lowCell.width);
+    });
+
+    it('fits circle cells to their bands even when the available diameter is below 2 px', () => {
+      const heatmap = mountHeatmap({
+        width: 320,
+        height: 180,
+        layers: ['cells'],
+        cellShape: 'circle',
+        data: [{
+          id: 'Dense',
+          data: Array.from({ length: 220 }, (_, index) => ({ x: String(index), y: index }))
+        }]
+      });
+
+      const [first, second] = readRenderedHeatmapCells(heatmap, harness);
+      expect(first.shape).toBe('circle');
+      expect(first.width).toBeLessThan(2);
+      expect(first.width).toBeCloseTo(first.height);
+      expect(first.x + first.width).toBeLessThan(second.x);
+
+      if (renderer === 'webgl') {
+        dispatchPlotPointerEvent(
+          heatmap,
+          renderer,
+          'mousemove',
+          first.x + first.width / 2,
+          first.y + first.height / 2
+        );
+        const highlight = heatmap.shadowRoot!.querySelector('.mc-heatmap-webgl-highlight')!;
+        expect(highlight.hasAttribute('display')).toBe(false);
+        expect(Number(highlight.getAttribute('r'))).toBeCloseTo(first.width / 2);
+      }
+    });
+
+    it('treats the visible shape of a rounded cell as its hit area', () => {
+      const heatmap = mountHeatmap({ borderRadius: 24 });
+      const [cell] = readRenderedHeatmapCells(heatmap, harness);
+      const clicks = vi.fn();
+      heatmap.on('heatmapCell:click', clicks);
+
+      // SVG already excludes rounded corners during browser hit testing.
+      if (renderer === 'webgl') {
+        dispatchPlotPointerEvent(heatmap, renderer, 'click', cell.x + 1, cell.y + 1);
+        expect(clicks).not.toHaveBeenCalled();
+      }
+      dispatchPlotPointerEvent(
+        heatmap,
+        renderer,
+        'click',
+        cell.x + cell.width / 2,
+        cell.y + cell.height / 2,
+        heatmap.shadowRoot!.querySelector('.mc-heatmap-cell')
+      );
+      expect(clicks).toHaveBeenCalledTimes(1);
     });
 
     it('uses the ten default discrete swatches as cell colors and clamps out-of-range values', () => {

@@ -640,17 +640,21 @@ function pointHitsHeatmapCell(
   if (cell.shape === 'circle') {
     const cx = cell.x + cell.width / 2;
     const cy = cell.y + cell.height / 2;
-    const r = Math.min(cell.width, cell.height) / 2;
+    const r = cell.width / 2;
     const dx = lx - cx;
     const dy = ly - cy;
     return dx * dx + dy * dy <= r * r;
   }
-  return (
-    lx >= cell.x &&
-    lx <= cell.x + cell.width &&
-    ly >= cell.y &&
-    ly <= cell.y + cell.height
-  );
+  if (!pointHitsBox(cell.x, cell.y, cell.width, cell.height, lx, ly)) return false;
+
+  const halfSide = Math.min(cell.width, cell.height) / 2;
+  const radius = Math.max(0, Math.min(cell.rx, halfSide));
+  // Small GPU rectangles are rendered without corner rounding.
+  if (radius === 0 || halfSide < 3) return true;
+
+  const dx = Math.max(cell.x + radius - lx, lx - (cell.x + cell.width - radius), 0);
+  const dy = Math.max(cell.y + radius - ly, ly - (cell.y + cell.height - radius), 0);
+  return dx * dx + dy * dy <= radius * radius;
 }
 
 function createHeatmapGridPicker(
@@ -2369,10 +2373,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
           if (isCircle) {
             highlight.setAttribute('cx', String(cell.x + cell.width / 2));
             highlight.setAttribute('cy', String(cell.y + cell.height / 2));
-            highlight.setAttribute(
-              'r',
-              String(Math.max(1, Math.min(cell.width, cell.height) / 2))
-            );
+            highlight.setAttribute('r', String(cell.width / 2));
           } else {
             highlight.setAttribute('x', String(cell.x));
             highlight.setAttribute('y', String(cell.y));
