@@ -262,8 +262,7 @@ export function renderTruncationGuide(
       delete label.tooltip;
       labels.push(label);
     }
-    const { label: _legacyLabel, ...config } = currentConfig;
-    return { ...config, labels };
+    return { ...currentConfig, labels };
   };
 
   const labelEngine = new LabelEngine();

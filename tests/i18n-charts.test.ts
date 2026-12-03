@@ -102,7 +102,7 @@ describe('chart internationalization', () => {
 
     pie.config = {
       ...pie.config,
-      label: { target: 'center', formatter: '{{totalLabel}}\n{{formattedTotal}}' }
+      labels: [{ target: 'center', formatter: '{{totalLabel}}\n{{formattedTotal}}' }]
     };
     expect([...center()!.querySelectorAll('tspan')].map(line => line.textContent)).toEqual([
       'Gesamt',

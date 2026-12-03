@@ -61,7 +61,7 @@ it.each([0, 0.52])('formats and selects curved in-sector labels at inner radius 
   const chart = createPie({
     innerRadius,
     labelOrientation: 'curved',
-    label: { target: 'arc', formatter: '{{label}}' },
+    labels: [{ target: 'arc', formatter: '{{label}}' }],
     labelOverflow: { strategy: 'truncate', maxChars: 11, enableTooltip: true },
     selection: { enabled: true }
   });

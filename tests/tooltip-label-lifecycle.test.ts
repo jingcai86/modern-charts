@@ -355,7 +355,7 @@ describe('tooltip customization', () => {
     chart.config = {
       width: 550, height: 420, indexBy: 'dept', keys: ['Spend'], animate: false,
       data: [{ dept: longCategory, Spend: 45 }, { dept: 'Ops', Spend: 35 }],
-      label: { target: 'axis-tick', overflow: { strategy: 'rotate', maxWidth: 106, maxChars: 14, maxRotation: -45, enableTooltip: true } }
+      labels: [{ target: 'axis-tick', overflow: { strategy: 'rotate', maxWidth: 106, maxChars: 14, maxRotation: -45, enableTooltip: true } }]
     };
     document.body.append(chart);
     const tick = (index: number) => chart.shadowRoot!.querySelector<SVGGElement>(`[data-label-id="x-tick-${index}"]`)!;
@@ -380,7 +380,7 @@ describe('tooltip customization', () => {
 
     chart.config = {
       ...chart.config,
-      label: { target: 'axis-tick', overflow: { strategy: 'rotate', maxWidth: 106, enableTooltip: false } }
+      labels: [{ target: 'axis-tick', overflow: { strategy: 'rotate', maxWidth: 106, enableTooltip: false } }]
     };
     tick(0).dispatchEvent(new MouseEvent('mouseenter'));
     expect(tooltip.hidden).toBe(true);

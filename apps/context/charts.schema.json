@@ -59,7 +59,7 @@
     "labels": {
       "type": "array",
       "items": { "type": "object" },
-      "description": "Ordered label overrides. Set target on each entry or omit it to match every label. Takes precedence over the legacy label object or array."
+      "description": "Ordered label overrides. Set target on each entry or omit it to match every label."
     },
     "labelOverflow": {
       "strategy": {

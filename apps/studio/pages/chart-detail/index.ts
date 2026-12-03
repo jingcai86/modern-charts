@@ -591,7 +591,6 @@ export function renderChartDetailPage(
       delete config.layers;
       delete config.loading;
       if (centerLabel) config.labels = [centerLabel, ...(config.labels ?? [])];
-      delete config.label;
       chartEl.removeAttribute('loading');
       applyConfigUpdate(config, 'controls');
       attrPanel.syncAllControls();

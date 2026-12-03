@@ -6,7 +6,6 @@ import { getRememberedGuideCallback } from '../../guides/callback-source-registr
 import { createCopyControl } from '../../guides/guide-code-block';
 import { escapeHtml } from '../../utils/html';
 import { getGlobalThemeMode, STUDIO_PALETTES } from '../../state/theme';
-import { getLabelOverrides } from '../../utils/label-config';
 import { formatBootstrap, parseMarkupBootstrap, type BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createCheckboxPicker } from './checkbox-picker';
 import { describeLargeHeatmapData, readLargeHeatmapData } from './dense-heatmap';
@@ -65,9 +64,11 @@ function validateCenterFormatter(compile: GuideCallbackCompiler): GuideCallbackC
 }
 
 function isCenterFormatter(path: readonly string[], parent?: Readonly<Record<string, unknown>>): boolean {
-  if (parent?.target !== 'center' || (path[0] !== 'label' && path[0] !== 'labels') || path.at(-1) !== 'formatter') return false;
-  if (path.length === 2) return path[0] === 'label';
-  return path.length === 3 && /^\d+$/.test(path[1]);
+  return parent?.target === 'center' &&
+    path.length === 3 &&
+    path[0] === 'labels' &&
+    /^\d+$/.test(path[1]) &&
+    path[2] === 'formatter';
 }
 
 function hasOuterLabelsEnabled(cfg: ChartConfig<any>): boolean {
@@ -232,9 +233,8 @@ export function createCodeEditorPanel(opts: {
         throw new SyntaxError('Expected a complete config object');
       }
       if (configBlock !== null) {
-        const previousConfig = { ...config, labels: getLabelOverrides(config) };
         if (callbackParser) {
-          const result = callbackParser.parseGuideConfig(configBlock.literal, previousConfig, {
+          const result = callbackParser.parseGuideConfig(configBlock.literal, config, {
             allowCallback: isHeatmap
               ? (path) => path.length === 1 && path[0] === 'colorScheme'
               : isCenterFormatter,
@@ -252,7 +252,7 @@ export function createCodeEditorPanel(opts: {
           }
           nextCfg = result.config;
         } else {
-          nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock.literal), previousConfig);
+          nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock.literal), config);
         }
         if (isHeatmap) {
           const data = readLargeHeatmapData(rawMarkup.slice(configBlock.end), config.data);

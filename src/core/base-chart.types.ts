@@ -142,10 +142,11 @@ export interface ChartConfig<
   fill?: FillRule[];
 
   // Universal <mc-label> & <mc-truncate> overflow config
-  /** Label overrides in application order. An omitted target matches all labels. */
+  /**
+   * Label overrides in application order. Omit `target` to match all labels.
+   * The chart applies object entries from the array and skips malformed input.
+   */
   labels?: Partial<LabelStyleOverride>[];
-  /** @deprecated Use `labels`. A `labels` array takes precedence over this alias. */
-  label?: Partial<LabelStyleOverride> | Partial<LabelStyleOverride>[];
   labelMode?: LabelRenderMode;
   labelRenderer?: CustomLabelRenderer;
   labelOverflow?: LabelOverflowStrategy | LabelOverflowConfig;

@@ -96,15 +96,6 @@ export function appendLabelOverflowExample(
   };
   let activePreview: Record<string, any> = defaultPreview;
 
-  const getPreviewLabels = (config: Record<string, any>) => {
-    const overrides = getLabelOverrides(config);
-    const [shared] = overrides;
-    if (!Array.isArray(config.labels) && !Array.isArray(config.label) && shared) {
-      return defaultLabels.map(label => ({ ...label, ...shared, target: label.target }));
-    }
-    return overrides;
-  };
-
   const buildOverflowConfig = () => {
     const capabilities = getLabelOverflowCapabilities(overflowStrategy);
     const overflowCfg: LabelOverflowConfig = { strategy: overflowStrategy };
@@ -114,7 +105,7 @@ export function appendLabelOverflowExample(
     if (capabilities.maxRotation) overflowCfg.maxRotation = labelMaxRotation;
     if (capabilities.enableTooltip) overflowCfg.enableTooltip = labelEnableTooltip;
 
-    const labels = getPreviewLabels(activePreview);
+    const labels = getLabelOverrides(activePreview);
     for (const label of defaultLabels) {
       const index = labels.findLastIndex(entry => entry.target === label.target);
       if (index === -1) {
@@ -123,13 +114,12 @@ export function appendLabelOverflowExample(
         labels[index] = { ...labels[index], overflow: overflowCfg };
       }
     }
-    const { label: _legacyLabel, ...config } = activePreview;
-    return { ...config, labels };
+    return { ...activePreview, labels };
   };
 
   const applyOverflowConfig = (cfg: Record<string, any>) => {
     activePreview = cfg;
-    const { data, label: _legacyLabel, ...chartOptions } = cfg;
+    const { data, ...chartOptions } = cfg;
     overflowChart.setConfig({
       autoSize: true,
       animate: false,
@@ -143,7 +133,7 @@ export function appendLabelOverflowExample(
       layers: ['grid', 'axes', 'bars', 'labels'],
       ...chartOptions,
       data: Array.isArray(data) ? data : [],
-      labels: getPreviewLabels(cfg)
+      labels: getLabelOverrides(cfg)
     });
   };
 
@@ -198,7 +188,7 @@ export function appendLabelOverflowExample(
     assignPrefix: 'const config =',
     hint: 'Edit the overflow settings for either label target.',
     onConfigChange: (nextCfg) => {
-      const labels = getPreviewLabels(nextCfg);
+      const labels = getLabelOverrides(nextCfg);
       const label = labels.findLast(entry => entry.target === 'axis-tick')
         ?? labels.findLast(entry => entry.target === 'data');
       const overflow = resolveLabelOverflowConfig(label);

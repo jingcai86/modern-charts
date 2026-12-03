@@ -270,7 +270,6 @@ export function createAttributePanel(opts: {
           labels.unshift({ ...nextLabel, target: 'all' });
         }
         config.labels = labels;
-        delete config.label;
         controlSyncCallbacks.get('labelMode')?.();
       } else {
         config.markers = buildMarkersForVirtualState(entry, vState);

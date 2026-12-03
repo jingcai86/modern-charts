@@ -232,8 +232,12 @@ chart: Pick<HTMLElement, 'children' | 'querySelectorAll'>,
   return markers;
 }
 
+const overflowOverrideKeys = [
+  'maxWidth', 'maxChars', 'maxLines', 'ellipsis', 'maxRotation', 'enableTooltip', 'tooltip'
+] as const;
+
 export function resolveChartLabelOverrides(
-chart: Pick<HTMLElement, 'children' | 'getAttribute'>,
+  chart: Pick<HTMLElement, 'children' | 'getAttribute'>,
   chartConfig: ChartConfig
 ): LabelStyleOverride[] {
   const overrides: LabelStyleOverride[] = [];
@@ -242,33 +246,21 @@ chart: Pick<HTMLElement, 'children' | 'getAttribute'>,
     chartConfig.labelOverflow ??
     normalizeOverflowStrategy(chart.getAttribute('label-overflow'));
   if (rawLabelOverflow !== undefined) {
-    const ov = normalizeOverflowInput(rawLabelOverflow);
-    if (Object.keys(ov).length > 0) {
-      overrides.push({
-        target: 'all',
-        overflow: ov,
-        ...(ov.maxWidth !== undefined ? { maxWidth: ov.maxWidth } : {}),
-        ...(ov.maxChars !== undefined ? { maxChars: ov.maxChars } : {}),
-        ...(ov.maxLines !== undefined ? { maxLines: ov.maxLines } : {}),
-        ...(ov.ellipsis !== undefined ? { ellipsis: ov.ellipsis } : {}),
-        ...(ov.maxRotation !== undefined
-          ? { maxRotation: ov.maxRotation }
-          : {}),
-        ...(ov.enableTooltip !== undefined
-          ? { enableTooltip: ov.enableTooltip }
-          : {}),
-        ...(ov.tooltip !== undefined ? { tooltip: ov.tooltip } : {})
-      });
+    const overflow = normalizeOverflowInput(rawLabelOverflow);
+    if (Object.keys(overflow).length > 0) {
+      const override: LabelStyleOverride = { target: 'all', overflow };
+      for (const key of overflowOverrideKeys) {
+        if (overflow[key] !== undefined) Object.assign(override, { [key]: overflow[key] });
+      }
+      overrides.push(override);
     }
   }
 
-  const { labels, label } = chartConfig;
-  const configuredLabels = Array.isArray(labels)
-    ? labels
-    : Array.isArray(label) ? label : [label];
-  for (const item of configuredLabels) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
-    overrides.push({ ...item, target: item.target ?? 'all' });
+  if (Array.isArray(chartConfig.labels)) {
+    for (const item of chartConfig.labels) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      overrides.push({ ...item, target: item.target ?? 'all' });
+    }
   }
 
   for (const el of Array.from(chart.children)) {

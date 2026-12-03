@@ -235,7 +235,7 @@ describe.each(RENDERER_MODES)(
         animate: false,
         enableSlices: false,
         pointSize: 0,
-        label: { target: 'data' },
+        labels: [{ target: 'data' }],
         data: [
           { id: 'Observation', data: [{ x: 'AM', y: -2, label: 'Measured' }] },
           { id: 'No observations', data: [{ x: 'AM', y: null }] }

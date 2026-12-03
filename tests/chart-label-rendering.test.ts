@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { Window } from 'happy-dom';
 import {
   LabelEngine,
   createDefaultTheme,
@@ -7,6 +8,7 @@ import {
   MCPieChart,
   registerModernCharts
 } from '../src/index';
+import { resolveChartLabelOverrides } from '../src/core/chart-visual-config';
 import { SAMPLE_BAR_DATA } from '../apps/studio/sample-data';
 
 beforeAll(async () => {
@@ -14,6 +16,73 @@ beforeAll(async () => {
 });
 
 afterEach(() => document.body.replaceChildren());
+
+describe('Chart label override resolution', () => {
+  it('copies supplied overflow fields and uses the HTML strategy when config is absent', () => {
+    const chart = document.createElement('div');
+    chart.setAttribute('label-overflow', ' Wrap ');
+    const fields = {
+      maxWidth: 84,
+      maxChars: 9,
+      maxLines: 2,
+      ellipsis: '',
+      maxRotation: 0,
+      enableTooltip: false,
+      tooltip: false
+    };
+    const overflow = { strategy: 'wrap-truncate', ...fields } as const;
+
+    expect(resolveChartLabelOverrides(chart, { labelOverflow: overflow })).toStrictEqual([
+      { target: 'all', overflow, ...fields }
+    ]);
+    expect(resolveChartLabelOverrides(chart, {})).toStrictEqual([
+      { target: 'all', overflow: { strategy: 'wrap' } }
+    ]);
+    expect(resolveChartLabelOverrides(chart, { labelOverflow: {} })).toEqual([]);
+  });
+
+  it('reads attributes before custom element upgrade and skips unrelated children', async () => {
+    const isolated = new Window();
+    try {
+      const chart = isolated.document.createElement('div') as unknown as HTMLElement;
+      chart.innerHTML = `
+        <mc-label for="center" mode="foreignObject" max-width="90" max-chars="12"
+          color="#fff" bg-color="#000" text-style="text-decoration: underline"
+          text-part="center-text"></mc-label>
+        <mc-truncate for="arc" strategy="rotate" max-width="70" max-chars="8"
+          max-rotation="-30" enable-tooltip="false"></mc-truncate>
+        <div for="title"></div>
+        <mc-label></mc-label>
+        <mc-truncate strategy="invalid"></mc-truncate>
+      `;
+
+      expect(resolveChartLabelOverrides(chart, {})).toEqual([
+        {
+          target: 'center',
+          renderMode: 'foreignObject',
+          maxWidth: 90,
+          maxChars: 12,
+          color: '#fff',
+          background: '#000',
+          textStyle: 'text-decoration: underline',
+          textPart: 'center-text'
+        },
+        {
+          target: 'arc',
+          overflow: { strategy: 'rotate' },
+          maxWidth: 70,
+          maxChars: 8,
+          maxRotation: -30,
+          enableTooltip: false
+        },
+        { target: 'all' },
+        { target: 'all' }
+      ]);
+    } finally {
+      await isolated.happyDOM.close();
+    }
+  });
+});
 
 describe('Chart label text styling', () => {
   function mountBar() {
@@ -37,7 +106,6 @@ describe('Chart label text styling', () => {
     chart.config = {
       ...chart.config,
       labelOverflow: { maxChars: 20 },
-      label: { target: 'data', textPart: 'legacy-value' },
       labels: [
         { target: undefined, fontSize: 13 },
         { target: 'data', textPart: 'first-value' },
@@ -55,39 +123,39 @@ describe('Chart label text styling', () => {
     expect(chart.shadowRoot!.querySelector('[data-label-id="x-tick-0"] text')?.getAttribute('part')).toBe('declarative-axis');
   });
 
-  it('supports the legacy object and array and gives an explicit empty labels array precedence', () => {
+  it('clears configured label overrides when labels is an empty array', () => {
     const chart = mountBar();
     const baseConfig = chart.config;
-    const legacyLabel = { target: 'data', textPart: 'legacy-value' } as const;
     const parts = () => chart.shadowRoot!.querySelector('.mc-label--data text')!.getAttribute('part');
 
-    chart.setConfig({ ...baseConfig, label: legacyLabel });
-    expect(parts()).toBe('legacy-value');
-    chart.setConfig({ ...baseConfig, label: [legacyLabel] });
-    expect(parts()).toBe('legacy-value');
+    chart.setConfig({ ...baseConfig, labels: [{ target: 'data', textPart: 'data-value' }] });
+    expect(parts()).toBe('data-value');
 
-    chart.setAttribute('config', JSON.stringify({ ...baseConfig, label: [legacyLabel], labels: [] }));
+    chart.setConfig({ ...baseConfig, labels: [] });
     expect(chart.resolveLabelOverrides()).toEqual([]);
     expect(parts()).toBeNull();
   });
 
-  it('ignores object shorthand on labels and skips malformed entries in an array', () => {
+  it('reads only labels arrays and skips malformed entries in JSON config', () => {
     const chart = mountBar();
     const baseConfig = chart.config;
-    const label = { target: 'data', textPart: 'data-value' };
+    const override = { target: 'data', textPart: 'data-value' };
 
-    chart.setAttribute('config', JSON.stringify({ ...baseConfig, labels: label }));
+    chart.setAttribute('config', JSON.stringify({ ...baseConfig, label: override }));
     expect(chart.resolveLabelOverrides()).toEqual([]);
 
-    chart.setAttribute('config', JSON.stringify({ ...baseConfig, labels: [null, 'data', [], label] }));
-    expect(chart.resolveLabelOverrides()).toEqual([label]);
+    chart.setAttribute('config', JSON.stringify({ ...baseConfig, labels: override }));
+    expect(chart.resolveLabelOverrides()).toEqual([]);
+
+    chart.setAttribute('config', JSON.stringify({ ...baseConfig, labels: [null, 'data', [], override] }));
+    expect(chart.resolveLabelOverrides()).toEqual([override]);
   });
 
   it('applies styles and multiple parts to the selected target and updates them without affecting other labels', () => {
     const chart = mountBar();
     chart.setConfig({
       ...chart.config,
-      label: { target: 'data', textStyle: 'fill: rgb(12, 34, 56); font-weight: 700', textPart: 'sales-value emphasized' }
+      labels: [{ target: 'data', textStyle: 'fill: rgb(12, 34, 56); font-weight: 700', textPart: 'sales-value emphasized' }]
     });
     const dataText = () => chart.shadowRoot!.querySelector<SVGTextElement>('.mc-label--data text')!;
     const axisText = () => chart.shadowRoot!.querySelector<SVGTextElement>('[data-label-id="x-tick-0"] text')!;
@@ -99,19 +167,19 @@ describe('Chart label text styling', () => {
     expect(axisText().getAttribute('part') ?? '').not.toContain('sales-value');
     expect(axisText().style.fill).not.toBe('rgb(12, 34, 56)');
 
-    chart.setConfig({ ...chart.config, label: { target: 'data', textStyle: 'fill: rgb(90, 80, 70)', textPart: 'updated-value' } });
+    chart.setConfig({ ...chart.config, labels: [{ target: 'data', textStyle: 'fill: rgb(90, 80, 70)', textPart: 'updated-value' }] });
     expect(dataText().style.fill).toBe('rgb(90, 80, 70)');
     expect(dataText().getAttribute('part')).toBe('updated-value');
-    chart.setConfig({ ...chart.config, label: { target: 'data' } });
+    chart.setConfig({ ...chart.config, labels: [{ target: 'data' }] });
     expect(dataText().style.fill).toBe('');
     expect(dataText().getAttribute('part') ?? '').not.toContain('updated-value');
   });
 
   it('styles the generated HTML text span while retaining its text and leaving SVG targets alone', () => {
     const chart = mountBar();
-    chart.setConfig({ ...chart.config, label: {
+    chart.setConfig({ ...chart.config, labels: [{
       target: 'data', renderMode: 'foreignObject', textStyle: 'color: rgb(12, 34, 56); font-weight: 700', textPart: 'html-value'
-    } });
+    }] });
     const label = chart.shadowRoot!.querySelector('.mc-label--data foreignObject .mc-fo-label-text') as HTMLSpanElement;
     expect(label).not.toBeNull();
     expect(label.textContent).toBeTruthy();
@@ -148,7 +216,7 @@ describe('Chart label text styling', () => {
     chart.config = {
       width: 600, height: 500, animate: false, labelOrientation: 'curved',
       data: [{ id: 'cloud', value: 60 }, { id: 'edge', value: 40 }],
-      label: { target: 'arc', textStyle: 'fill: rgb(12, 34, 56)', textPart: 'curved-value' }
+      labels: [{ target: 'arc', textStyle: 'fill: rgb(12, 34, 56)', textPart: 'curved-value' }]
     };
     document.body.append(chart);
     const text = chart.shadowRoot!.querySelector<SVGTextElement>('[data-label-id="arc-label-0"] text')!;
