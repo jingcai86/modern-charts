@@ -29,7 +29,7 @@ export type ProgramLinkFn = (
 const WEBGL2_CONTEXT_ATTRS: WebGLContextAttributes = {
   alpha: true,
   antialias: true,
-  premultipliedAlpha: false,
+  premultipliedAlpha: true,
   preserveDrawingBuffer: false
 };
 
