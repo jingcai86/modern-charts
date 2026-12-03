@@ -1,6 +1,24 @@
-import { SAMPLE_SUNBURST_DATA } from '../../sample-data';
+import type { HierarchyNode } from '../../../../src/index';
+import { SAMPLE_SUNBURST_DATA as SHARED_SUNBURST_DATA } from '../../sample-data';
 import { SECTOR_LABEL_ORIENTATION_ATTRIBUTE } from '../sector-label-orientation';
 import type { ChartCatalogEntry } from '../types';
+
+const shortNames = new Map([
+  ['modern-charts', 'Modules'],
+  ['Core Engine', 'Core'],
+  ['Pretext LabelEngine', 'Text'],
+  ['D3 ScaleManager', 'D3']
+]);
+
+function shortenSampleLabels(node: HierarchyNode): HierarchyNode {
+  return {
+    ...node,
+    name: shortNames.get(node.name) ?? node.name,
+    ...(node.children && { children: node.children.map(shortenSampleLabels) })
+  };
+}
+
+const SAMPLE_SUNBURST_DATA = shortenSampleLabels(SHARED_SUNBURST_DATA);
 
 export const SUNBURST_CHART_ENTRY: ChartCatalogEntry = {
   id: 'sunburst',
