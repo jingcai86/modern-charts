@@ -255,7 +255,7 @@ void main() {
   }
 
   float d = symbolSdf(vLocal, vRadius, int(vSymbol + 0.5));
-  float aa = max(fwidth(d), 0.75);
+  float aa = max(fwidth(d) * 0.75, 0.35);
   float halfStroke = uStrokeWidth * 0.5;
   float outerAlpha = 1.0 - smoothstep(-aa, aa, d - halfStroke);
   if (outerAlpha <= 0.002) discard;
@@ -1565,7 +1565,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#gl = canvas.getContext('webgl2', {
         alpha: true,
         antialias: true,
-        premultipliedAlpha: false,
+        premultipliedAlpha: true,
         preserveDrawingBuffer: false
       });
     }
@@ -1590,7 +1590,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#gl = this.#canvas.getContext('webgl2', {
         alpha: true,
         antialias: true,
-        premultipliedAlpha: false,
+        premultipliedAlpha: true,
         preserveDrawingBuffer: false
       });
       onContextRestored?.();
@@ -2146,6 +2146,10 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bufferData(gl.ARRAY_BUFFER, geom.areaColor, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.groupVbo);
       gl.bufferData(gl.ARRAY_BUFFER, geom.areaGroup, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.clipBoundsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaClipBounds, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, areaHandles.gradYVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.areaGradY, gl.DYNAMIC_DRAW);
       gl.bindVertexArray(null);
     }
 
@@ -2159,6 +2163,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bufferData(gl.ARRAY_BUFFER, geom.segStyle, gl.DYNAMIC_DRAW);
       gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.groupVbo);
       gl.bufferData(gl.ARRAY_BUFFER, geom.segGroup, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, segHandles.clipBoundsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, geom.segClipBounds, gl.DYNAMIC_DRAW);
       gl.bindVertexArray(null);
     }
 
@@ -2332,6 +2338,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteBuffer(this.#lineArea.botAlphaVbo);
         gl.deleteBuffer(this.#lineArea.colorVbo);
         gl.deleteBuffer(this.#lineArea.groupVbo);
+        gl.deleteBuffer(this.#lineArea.clipBoundsVbo);
+        gl.deleteBuffer(this.#lineArea.gradYVbo);
         gl.deleteVertexArray(this.#lineArea.vao);
         if (ownsPrograms) gl.deleteProgram(this.#lineArea.program);
       }
@@ -2341,6 +2349,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
         gl.deleteBuffer(this.#lineSeg.colorVbo);
         gl.deleteBuffer(this.#lineSeg.styleVbo);
         gl.deleteBuffer(this.#lineSeg.groupVbo);
+        gl.deleteBuffer(this.#lineSeg.clipBoundsVbo);
         gl.deleteVertexArray(this.#lineSeg.vao);
         if (ownsPrograms) gl.deleteProgram(this.#lineSeg.program);
       }
@@ -3128,7 +3137,19 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const botAlphaVbo = gl.createBuffer();
     const colorVbo = gl.createBuffer();
     const groupVbo = gl.createBuffer();
-    if (!program || !vao || !quadVbo || !topVbo || !botAlphaVbo || !colorVbo || !groupVbo) {
+    const clipBoundsVbo = gl.createBuffer();
+    const gradYVbo = gl.createBuffer();
+    if (
+      !program ||
+      !vao ||
+      !quadVbo ||
+      !topVbo ||
+      !botAlphaVbo ||
+      !colorVbo ||
+      !groupVbo ||
+      !clipBoundsVbo ||
+      !gradYVbo
+    ) {
       return null;
     }
     gl.bindVertexArray(vao);
@@ -3140,6 +3161,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     bindInstancedFloatAttr(gl, 2, botAlphaVbo, 4);
     bindInstancedFloatAttr(gl, 3, colorVbo, 4);
     bindInstancedFloatAttr(gl, 4, groupVbo, 1);
+    bindInstancedFloatAttr(gl, 5, clipBoundsVbo, 4);
+    bindInstancedFloatAttr(gl, 6, gradYVbo, 2);
     gl.bindVertexArray(null);
 
     this.#lineArea = {
@@ -3150,6 +3173,8 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       botAlphaVbo,
       colorVbo,
       groupVbo,
+      clipBoundsVbo,
+      gradYVbo,
       uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
       uMargin: gl.getUniformLocation(program, 'uMargin'),
       uZoom: gl.getUniformLocation(program, 'uZoom'),
@@ -3168,7 +3193,17 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const colorVbo = gl.createBuffer();
     const styleVbo = gl.createBuffer();
     const groupVbo = gl.createBuffer();
-    if (!program || !vao || !quadVbo || !pointsVbo || !colorVbo || !styleVbo || !groupVbo) {
+    const clipBoundsVbo = gl.createBuffer();
+    if (
+      !program ||
+      !vao ||
+      !quadVbo ||
+      !pointsVbo ||
+      !colorVbo ||
+      !styleVbo ||
+      !groupVbo ||
+      !clipBoundsVbo
+    ) {
       return null;
     }
     gl.bindVertexArray(vao);
@@ -3180,6 +3215,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     bindInstancedFloatAttr(gl, 2, colorVbo, 4);
     bindInstancedFloatAttr(gl, 3, styleVbo, 4);
     bindInstancedFloatAttr(gl, 4, groupVbo, 1);
+    bindInstancedFloatAttr(gl, 5, clipBoundsVbo, 4);
     gl.bindVertexArray(null);
 
     this.#lineSeg = {
@@ -3190,6 +3226,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       colorVbo,
       styleVbo,
       groupVbo,
+      clipBoundsVbo,
       uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
       uMargin: gl.getUniformLocation(program, 'uMargin'),
       uZoom: gl.getUniformLocation(program, 'uZoom'),
