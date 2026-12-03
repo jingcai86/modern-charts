@@ -1,6 +1,5 @@
 import { layoutWithLines, prepareWithSegments } from '@chenglou/pretext';
 import { getGlobalPalette } from '../state/theme';
-import { appendLabelCssExample } from './custom-labels-css';
 import type {
   LabelDescriptor,
   MCBaseChart,
@@ -8,7 +7,6 @@ import type {
   ThemeModePreference
 } from '../../../src/index';
 import { guideCallback } from './callback-source';
-import { appendLabelOverflowExample } from './custom-labels-overflow';
 import { createLiveConfigEditor } from './shared';
 
 export function renderCustomLabelsGuide(
@@ -16,40 +14,13 @@ export function renderCustomLabelsGuide(
   themeMode: ThemeModePreference
 ): MCBaseChart<any>[] {
 
-  const introCard = document.createElement('section');
-  introCard.className = 'panel-card guide-section';
-  introCard.innerHTML = `
-    <h2 class="panel-title">Universal Label Architecture (<code>&lt;mc-label&gt;</code> &amp; <code>@chenglou/pretext</code>)</h2>
-    <p class="guide-prose">
-      Every single text element in <code>modern-charts</code> — titles, axis ticks, bar/point values, donut arcs,
-      marker callouts, and legends — flows through <code>LabelEngine</code> and is measured via
-      <code>@chenglou/pretext</code> with <strong>zero DOM layout reflow</strong>. You can customize labels at three levels:
-    </p>
-    <div class="guide-pillars-grid">
-      <div class="guide-pillar-card">
-        <h3>1. SVG Mode (<code>'svg'</code>)</h3>
-        <p>Renders crisp SVG <code>&lt;text&gt;</code>/<code>&lt;tspan&gt;</code> with automatic Pretext line wrapping, custom <code>formatter</code> strings/functions, backgrounds, and padding.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>2. Rich HTML Mode (<code>'foreignObject'</code>)</h3>
-        <p>Renders Pretext-sized SVG <code>&lt;foreignObject&gt;</code> HTML pills with inline SVG icons (<code>icon</code>, <code>iconPosition</code>) and custom <code>templateHtml</code>.</p>
-      </div>
-      <div class="guide-pillar-card">
-        <h3>3. Full Custom Renderer (<code>labelRenderer</code>)</h3>
-        <p>Take complete programmatic control via <code>(descriptor, measured, defaultRender) =&gt; SVGElement | HTMLElement</code> with exact Pretext dimensions pre-computed for you.</p>
-      </div>
-    </div>
-  `;
-  container.appendChild(introCard);
-  appendLabelCssExample(container);
-
   // Example 1: Interactive 3-Mode Label Switcher on <mc-bar-chart>
   const ex1 = document.createElement('section');
   ex1.className = 'panel-card guide-section';
   ex1.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 1: Formatters, Rich <code>&lt;foreignObject&gt;</code> Icons &amp; Custom <code>labelRenderer</code></h2>
+        <h2 class="panel-title">Formatters, Rich <code>&lt;foreignObject&gt;</code> Icons &amp; Custom <code>labelRenderer</code></h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Switch between the 3 label customization approaches — or edit <code>formatter</code> (e.g. <code>'\${{text}}K'</code>), <code>background</code>, <code>icon</code>, and <code>data</code> directly in the live config editor.
         </p>
@@ -150,7 +121,7 @@ export function renderCustomLabelsGuide(
           title: 'Mode 1: SVG Formatter + Pill Background',
           data: defaultSalesData,
           labelMode: 'svg',
-          label: [
+          labels: [
             {
               target: 'data',
               formatter: '${{text}}K',
@@ -179,21 +150,23 @@ export function renderCustomLabelsGuide(
           title: 'Mode 2: Pretext-Measured <foreignObject> with SVG Icons',
           data: defaultSalesData,
           labelMode: 'foreignObject',
-          label: {
-            target: 'data',
-            renderMode: 'foreignObject',
-            formatter: '${{text}}K',
-            icon: TREND_UP_SVG,
-            iconPosition: 'start',
-            iconSize: 12,
-            iconGap: 4,
-            fontSize: 12,
-            fontWeight: 700,
-            color: '#ecfdf5',
-            background: 'rgba(5, 150, 105, 0.85)',
-            borderRadius: 999,
-            padding: { top: 3, right: 8, bottom: 3, left: 7 }
-          }
+          labels: [
+            {
+              target: 'data',
+              renderMode: 'foreignObject',
+              formatter: '${{text}}K',
+              icon: TREND_UP_SVG,
+              iconPosition: 'start',
+              iconSize: 12,
+              iconGap: 4,
+              fontSize: 12,
+              fontWeight: 700,
+              color: '#ecfdf5',
+              background: 'rgba(5, 150, 105, 0.85)',
+              borderRadius: 999,
+              padding: { top: 3, right: 8, bottom: 3, left: 7 }
+            }
+          ]
         }
       };
     }
@@ -228,7 +201,6 @@ export function renderCustomLabelsGuide(
       margin: { top: 44, right: 24, bottom: 52, left: 54 },
       layers: ['grid', 'axes', 'bars', 'labels'],
       labelRenderer: undefined,
-      label: undefined,
       ...cfg
     });
   };
@@ -273,5 +245,5 @@ export function renderCustomLabelsGuide(
   btnFo.addEventListener('click', () => selectDemo1Mode('foreignObject'));
   btnCustom.addEventListener('click', () => selectDemo1Mode('custom'));
 
-  return [labelChart1, appendLabelOverflowExample(container, themeMode)];
+  return [labelChart1];
 }

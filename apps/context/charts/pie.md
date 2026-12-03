@@ -61,7 +61,7 @@ The donut center is empty by default. Set `centerLabel` in the chart config or `
 ```js
 chart.config = {
   ...chart.config,
-  label: { target: 'center', formatter: '{{totalLabel}}\n{{formattedTotal}}' }
+  labels: [{ target: 'center', formatter: '{{totalLabel}}\n{{formattedTotal}}' }]
 };
 ```
 
@@ -69,7 +69,7 @@ Center formatters receive `datum.total` as a number, `datum.formattedTotal` as l
 
 ## Curved Slice Labels
 
-Set `labelOrientation: 'curved'` or `label-orientation="curved"` to make glyphs follow the slice. The default in-slice text is the slice’s percentage. To show the category name alongside it, set `label: { target: 'arc', formatter: '{{label}} · {{text}}' }`.
+Set `labelOrientation: 'curved'` or `label-orientation="curved"` to make glyphs follow the slice. The default in-slice text is the slice’s percentage. To show the category name alongside it, set `labels: [{ target: 'arc', formatter: '{{label}} · {{text}}' }]`.
 
 ## Common Pitfalls
 

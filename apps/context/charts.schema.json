@@ -56,6 +56,11 @@
       "direction": ["ltr", "rtl"],
       "messages": "Partial<ChartMessages>; shared translatable strings with {{name}} placeholders"
     },
+    "labels": {
+      "type": "array",
+      "items": { "type": "object" },
+      "description": "Ordered label overrides. Set target on each entry or omit it to match every label."
+    },
     "labelOverflow": {
       "strategy": {
         "enum": ["truncate", "rotate", "both", "wrap", "wrap-truncate", "rotate-wrap-truncate", "none"],

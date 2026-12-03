@@ -4,12 +4,12 @@ import { normalizeOverflowInput, normalizeOverflowStrategy, resolveLabelOverflow
 import type {
   LabelOverflowConfig,
   LabelOverflowStrategy,
-  LabelStyleOverride,
   MCBaseChart,
   MeasuredLabel,
   ThemeModePreference
 } from '../../../src/index';
 import { renderSectionInfoTooltip, wireSectionInfoTooltips } from '../pages/chart-detail/section-info';
+import { getLabelOverrides } from '../utils/label-config';
 import { guideCallback } from './callback-source';
 import { getLabelOverflowCapabilities, LABEL_OVERFLOW_MODES } from './label-overflow-controls';
 import { createLiveConfigEditor } from './shared';
@@ -23,11 +23,6 @@ const barLabelStyle = {
   borderRadius: 5,
   padding: { top: 3, right: 3, bottom: 3, left: 3 }
 };
-
-function getLabelOverrides(config: Record<string, any>): LabelStyleOverride[] {
-  const labels = Array.isArray(config.label) ? config.label : [config.label];
-  return labels.filter(label => label && typeof label === 'object');
-}
 
 function getLabelBounds({ boxWidth, boxHeight, appliedRotation }: MeasuredLabel) {
   const radians = appliedRotation * Math.PI / 180;
@@ -90,7 +85,7 @@ export function renderTruncationGuide(
       <div>
         <h2 class="panel-title">Example 1: Long Axis Categories, Rotation &amp; Full-Text Tooltips</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Use the controls or edit <code>data</code> and <code>label.overflow</code> in the live config editor.
+          Use the controls or edit <code>data</code> and <code>labels[0].overflow</code> in the live config editor.
         </p>
       </div>
       <div class="guide-controls-row" role="group" aria-label="Label overflow strategy" style="gap:6px;">
@@ -188,7 +183,7 @@ export function renderTruncationGuide(
       { dept: 'Developer Productivity & CI Tooling', Spend: 184, itemLabel: 'Developer tooling cost' },
       { dept: 'Real-Time Data Streaming Pipelines', Spend: 198, itemLabel: 'Data streaming investment' }
     ],
-    label: { target: 'axis-tick' }
+    labels: [{ target: 'axis-tick' }]
   };
   let strategy: LabelOverflowStrategy = 'truncate';
   let target: OverflowTarget = 'axis-tick';
@@ -267,10 +262,7 @@ export function renderTruncationGuide(
       delete label.tooltip;
       labels.push(label);
     }
-    return {
-      ...currentConfig,
-      label: labels.length === 1 ? labels[0] : labels
-    };
+    return { ...currentConfig, labels };
   };
 
   const labelEngine = new LabelEngine();
@@ -408,7 +400,7 @@ export function renderTruncationGuide(
       <div>
         <h2 class="panel-title">Example 2: Truncated Legends &amp; Pie Arc Links</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Set <code>legend.maxItemWidth</code> and <code>label.maxWidth</code> to bound long series names in legends and pie link labels —
+          Set <code>legend.maxItemWidth</code> and <code>labels[0].maxWidth</code> to bound long series names in legends and pie link labels —
           edit either value or segment names in the live config editor below.
         </p>
       </div>
@@ -440,22 +432,24 @@ export function renderTruncationGuide(
       maxItemWidth: 105,
       enableTooltip: true
     },
-    label: {
-      target: 'arc-link' as const,
-      maxWidth: 105,
-      overflow: {
-        strategy: 'truncate' as const,
-        tooltip: {
-          formatter: guideCallback((payload: { title?: string }) => {
-            const title = String(payload.title ?? '')
-              .replaceAll('&', '&amp;')
-              .replaceAll('<', '&lt;')
-              .replaceAll('>', '&gt;');
-            return `<strong>Full Segment:</strong> ${title}`;
-          })
+    labels: [
+      {
+        target: 'arc-link' as const,
+        maxWidth: 105,
+        overflow: {
+          strategy: 'truncate' as const,
+          tooltip: {
+            formatter: guideCallback((payload: { title?: string }) => {
+              const title = String(payload.title ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;');
+              return `<strong>Full Segment:</strong> ${title}`;
+            })
+          }
         }
       }
-    }
+    ]
   };
 
   const applyPie2 = (cfg: Record<string, any>) => {
@@ -470,7 +464,7 @@ export function renderTruncationGuide(
   const editor2 = createLiveConfigEditor({
     title: 'Legend & Pie Arc-Link Truncation Config (Live)',
     initialConfig: initialPie2Cfg,
-    hint: 'Edit legend.maxItemWidth, label.maxWidth, legend.position, or segment names live.',
+    hint: 'Edit legend.maxItemWidth, labels[0].maxWidth, legend.position, or segment names live.',
     onConfigChange: applyPie2
   });
   ex2.querySelector('#guide-trunc-code-2')!.appendChild(editor2.element);

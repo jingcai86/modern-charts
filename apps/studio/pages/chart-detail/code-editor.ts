@@ -64,8 +64,11 @@ function validateCenterFormatter(compile: GuideCallbackCompiler): GuideCallbackC
 }
 
 function isCenterFormatter(path: readonly string[], parent?: Readonly<Record<string, unknown>>): boolean {
-  if (parent?.target !== 'center' || path[0] !== 'label' || path.at(-1) !== 'formatter') return false;
-  return path.length === 2 || (path.length === 3 && /^\d+$/.test(path[1]));
+  return parent?.target === 'center' &&
+    path.length === 3 &&
+    path[0] === 'labels' &&
+    /^\d+$/.test(path[1]) &&
+    path[2] === 'formatter';
 }
 
 function hasOuterLabelsEnabled(cfg: ChartConfig<any>): boolean {

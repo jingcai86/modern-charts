@@ -7,12 +7,10 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
     'Choose chart colors independently of the light or dark theme. Compare the built-in palettes, generate a range of shades from one color, or make directional gradients for positive and negative values. The examples also show how to apply your own colors, typography, and surface styles in chart config or HTML.',
   'd3':
     'Use the D3 helpers and scales passed to a custom layer to draw in the same coordinate system as the chart. Follow two editable examples that compute a confidence ribbon for a line chart and an interquartile range and centroid for a scatter plot. The examples show how to attach tooltips to your own SVG shapes.',
-  'custom-labels':
-    'Start with a text formatter, add an icon or background to a label, or draw the entire label with a custom renderer. The examples use the shared Pretext measurement engine for SVG and HTML labels. Edit the data and apply the same overflow settings to axis labels and the text centered inside each bar.',
+  'labels':
+    'Format chart labels, add HTML and icons, and style the generated text with CSS. The API tabs show which targets and settings are available in config, HTML, and stylesheets. Try overflow strategies and custom renderers in the live examples.',
   'tooltips':
     'Customize the built-in tooltip with CSS, an HTML template, or a JavaScript renderer that receives the hovered item’s data. Compare tooltips that anchor to the item with tooltips that follow the pointer. The guide also shows how to disable the built-in tooltip at registration and mount your own interface in its slot.',
-  'truncation':
-    'Keep long text readable when a chart has little space. Compare wrapping, rotation, truncation, and combined modes on axis labels and text inside bars. Try different widths, character limits, and ellipses, then enable full-text tooltips so readers can inspect labels that have been shortened or rotated.',
   'events':
     'Inspect what the chart sends when a user clicks, hovers, or moves keyboard focus. The live log shows which item, axis, legend, marker, or other chart element fired the event and what data it carries. Use those details to connect a chart to surrounding controls, a detail view, or another component.',
   'accessibility':

@@ -232,8 +232,12 @@ chart: Pick<HTMLElement, 'children' | 'querySelectorAll'>,
   return markers;
 }
 
+const overflowOverrideKeys = [
+  'maxWidth', 'maxChars', 'maxLines', 'ellipsis', 'maxRotation', 'enableTooltip', 'tooltip'
+] as const;
+
 export function resolveChartLabelOverrides(
-chart: Pick<HTMLElement, 'children' | 'getAttribute'>,
+  chart: Pick<HTMLElement, 'children' | 'getAttribute'>,
   chartConfig: ChartConfig
 ): LabelStyleOverride[] {
   const overrides: LabelStyleOverride[] = [];
@@ -242,84 +246,50 @@ chart: Pick<HTMLElement, 'children' | 'getAttribute'>,
     chartConfig.labelOverflow ??
     normalizeOverflowStrategy(chart.getAttribute('label-overflow'));
   if (rawLabelOverflow !== undefined) {
-    const ov = normalizeOverflowInput(rawLabelOverflow);
-    if (Object.keys(ov).length > 0) {
-      overrides.push({
-        target: 'all',
-        overflow: ov,
-        ...(ov.maxWidth !== undefined ? { maxWidth: ov.maxWidth } : {}),
-        ...(ov.maxChars !== undefined ? { maxChars: ov.maxChars } : {}),
-        ...(ov.maxLines !== undefined ? { maxLines: ov.maxLines } : {}),
-        ...(ov.ellipsis !== undefined ? { ellipsis: ov.ellipsis } : {}),
-        ...(ov.maxRotation !== undefined
-          ? { maxRotation: ov.maxRotation }
-          : {}),
-        ...(ov.enableTooltip !== undefined
-          ? { enableTooltip: ov.enableTooltip }
-          : {}),
-        ...(ov.tooltip !== undefined ? { tooltip: ov.tooltip } : {})
-      });
-    }
-  }
-
-  if (chartConfig.label) {
-    const list = Array.isArray(chartConfig.label)
-      ? chartConfig.label
-      : [chartConfig.label];
-    for (const item of list) {
-      overrides.push({
-        target: item.target ?? 'all',
-        ...item
-      });
-    }
-  }
-
-  const declarativeEls = Array.from(chart.children).filter((el) => {
-    const tag = el.tagName.toLowerCase();
-    return tag === 'mc-label' || tag === 'mc-truncate';
-  });
-
-  for (const el of declarativeEls) {
-    const tag = el.tagName.toLowerCase();
-    if (tag === 'mc-truncate') {
-      const truncEl = el as MCTruncateElement;
-      if (typeof truncEl.toStyleOverride === 'function') {
-        overrides.push(truncEl.toStyleOverride());
-      } else {
-        const strat = normalizeOverflowStrategy(el.getAttribute('strategy'));
-        overrides.push({
-          target: (el.getAttribute('for') as any) || 'all',
-          overflow: strat ? { strategy: strat } : undefined,
-          maxWidth: el.hasAttribute('max-width')
-            ? Number(el.getAttribute('max-width'))
-            : undefined,
-          maxChars: el.hasAttribute('max-chars')
-            ? Number(el.getAttribute('max-chars'))
-            : undefined,
-          maxRotation: el.hasAttribute('max-rotation')
-            ? Number(el.getAttribute('max-rotation'))
-            : undefined,
-          enableTooltip: el.hasAttribute('enable-tooltip')
-            ? el.getAttribute('enable-tooltip') !== 'false'
-            : undefined
-        });
+    const overflow = normalizeOverflowInput(rawLabelOverflow);
+    if (Object.keys(overflow).length > 0) {
+      const override: LabelStyleOverride = { target: 'all', overflow };
+      for (const key of overflowOverrideKeys) {
+        if (overflow[key] !== undefined) Object.assign(override, { [key]: overflow[key] });
       }
+      overrides.push(override);
+    }
+  }
+
+  if (Array.isArray(chartConfig.labels)) {
+    for (const item of chartConfig.labels) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      overrides.push({ ...item, target: item.target ?? 'all' });
+    }
+  }
+
+  for (const el of Array.from(chart.children)) {
+    const tag = el.tagName.toLowerCase();
+    if (tag !== 'mc-label' && tag !== 'mc-truncate') continue;
+
+    const labelEl = el as MCLabelElement | MCTruncateElement;
+    if (typeof labelEl.toStyleOverride === 'function') {
+      overrides.push(labelEl.toStyleOverride());
       continue;
     }
 
-    const labelEl = el as MCLabelElement;
-    if (typeof labelEl.toStyleOverride === 'function') {
-      overrides.push(labelEl.toStyleOverride());
+    const fallback: LabelStyleOverride = {
+      target: (el.getAttribute('for') as LabelStyleOverride['target']) || 'all',
+      maxWidth: el.hasAttribute('max-width') ? Number(el.getAttribute('max-width')) : undefined,
+      maxChars: el.hasAttribute('max-chars') ? Number(el.getAttribute('max-chars')) : undefined
+    };
+    if (tag === 'mc-truncate') {
+      const strategy = normalizeOverflowStrategy(el.getAttribute('strategy'));
+      overrides.push({
+        ...fallback,
+        overflow: strategy ? { strategy } : undefined,
+        maxRotation: el.hasAttribute('max-rotation') ? Number(el.getAttribute('max-rotation')) : undefined,
+        enableTooltip: el.hasAttribute('enable-tooltip') ? el.getAttribute('enable-tooltip') !== 'false' : undefined
+      });
     } else {
       overrides.push({
-        target: (el.getAttribute('for') as any) || 'all',
-        renderMode: (el.getAttribute('mode') as any) || undefined,
-        maxWidth: el.hasAttribute('max-width')
-          ? Number(el.getAttribute('max-width'))
-          : undefined,
-        maxChars: el.hasAttribute('max-chars')
-          ? Number(el.getAttribute('max-chars'))
-          : undefined,
+        ...fallback,
+        renderMode: (el.getAttribute('mode') as LabelStyleOverride['renderMode']) || undefined,
         color: el.getAttribute('color') || undefined,
         ...readLabelTextOptions(el),
         background: el.getAttribute('bg-color') || undefined

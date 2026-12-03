@@ -12,6 +12,7 @@ import {
   type ChartCatalogEntry
 } from '../../catalog';
 import { escapeHtml } from '../../utils/html';
+import { getLabelOverrides } from '../../utils/label-config';
 import { generateRandomDataForChart } from '../../sample-data';
 import {
   getChartVirtualState,
@@ -582,16 +583,14 @@ export function renderChartDetailPage(
 
   if (showCurvedPieExample) {
     chartCard.querySelector('#btn-curved-label-example')?.addEventListener('click', () => {
-      const previousLabels = Array.isArray(config.label) ? config.label : [config.label];
+      const previousLabels = getLabelOverrides(config);
       const centerLabel = entry.id === 'pie' ? previousLabels.find(label => label?.target === 'center') : undefined;
       activeStream = undefined;
       stashedData = undefined;
       Object.assign(config, createCurvedPieExample());
       delete config.layers;
       delete config.loading;
-      if (centerLabel && config.label && !Array.isArray(config.label)) {
-        config.label = [centerLabel, config.label];
-      }
+      if (centerLabel) config.labels = [centerLabel, ...(config.labels ?? [])];
       chartEl.removeAttribute('loading');
       applyConfigUpdate(config, 'controls');
       attrPanel.syncAllControls();

@@ -33,7 +33,7 @@ apps/
     │   ├── custom-layers.ts      # Layers guide (#/guide/layers)
     │   ├── themes.ts             # Themes & Palettes guide (#/guide/themes)
     │   ├── d3.ts                 # Working with D3 guide (#/guide/d3)
-    │   ├── custom-labels.ts      # Custom Labels guide (#/guide/custom-labels)
+    │   ├── labels.ts             # Labels guide (#/guide/labels)
     │   ├── tooltips.ts           # Unified Tooltips guide (#/guide/tooltips)
     │   └── index.ts              # renderGuidePage() dispatcher
     └── styles/

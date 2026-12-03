@@ -167,7 +167,7 @@ describe('WebGL item selection', () => {
       ...entry.createDefaultConfig('dark'),
       width: 640, height: 424, animate: false, renderer: 'webgl',
       selection: { enabled: true },
-      label: { target: 'cell', overflow: { strategy: 'truncate', maxChars: 5, enableTooltip: true } }
+      labels: [{ target: 'cell', overflow: { strategy: 'truncate', maxChars: 5, enableTooltip: true } }]
     };
     document.body.appendChild(chart);
     const model: TreemapChartModel = Reflect.get(chart, '_chartState').model;

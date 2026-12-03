@@ -2,9 +2,8 @@ export type GuideId =
   | 'layers'
   | 'themes'
   | 'd3'
-  | 'custom-labels'
+  | 'labels'
   | 'tooltips'
-  | 'truncation'
   | 'events'
   | 'accessibility'
   | 'auto-size'
@@ -55,12 +54,12 @@ export const GUIDES_CATALOG: GuideMeta[] = [
       'Leverage ctx.d3, computed scales (ctx.xScale / ctx.yScale), SVG generators, statistical helpers, and tooltips directly inside modern-charts.'
   },
   {
-    id: 'custom-labels',
-    title: 'Custom Labels',
-    shortLabel: 'Custom Labels',
+    id: 'labels',
+    title: 'Labels',
+    shortLabel: 'Labels',
     icon: '🏷️',
     summary:
-      'Master <mc-label> and @chenglou/pretext zero-reflow typography: formatters, multi-line wrapping, <foreignObject> icons & pills, and custom labelRenderer.'
+      'Style chart labels with config, HTML, or CSS, and manage overflow in live examples.'
   },
   {
     id: 'tooltips',
@@ -70,14 +69,6 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     icon: '💬',
     summary:
       'Lazy-loaded built-in <mc-tooltip> (enabled by default) with item vs. follow positioning, custom formatter/renderer callbacks, declarative <mc-tooltip>, ::part() styling, features.tooltip: false opt-out, and custom slot="tooltip" UI.'
-  },
-  {
-    id: 'truncation',
-    title: 'Label Truncation & Overflow (<mc-truncate>)',
-    shortLabel: 'Truncation',
-    icon: '✂️',
-    summary:
-      'Explore wrapping, character and line limits, ellipses, rotation, and full-text tooltips across axes, legends, and standalone <mc-truncate>.'
   },
   {
     id: 'events',
@@ -256,7 +247,7 @@ export function wireGuideGroupPersistence(
 const GUIDE_GROUP_ORDER = [
   ['integrations', 'Integrations & Extensions', ['layers', 'd3', 'ssr']],
   ['colors-patterns-and-gradients', 'Colors, Patterns & Gradients', ['themes', 'patterns']],
-  ['labels-and-layout', 'Labels & Layout', ['auto-size', 'custom-labels', 'truncation']],
+  ['labels-and-layout', 'Labels & Layout', ['auto-size', 'labels']],
   ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'chart-state', 'tooltips', 'events']],
   ['optional-features', 'Optional Features', ['bootstrapping', 'webgl', 'view-zoom', 'csv-export', 'image-export', 'selection']],
   ['accessibility-and-localization', 'Accessibility & Localization', ['accessibility', 'i18n']]

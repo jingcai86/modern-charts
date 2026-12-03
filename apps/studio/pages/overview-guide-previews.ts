@@ -23,7 +23,7 @@ export const GUIDE_PREVIEW_SVGS: Record<GuideId | 'ai-context', string> = {
       <circle cx="114" cy="38" r="4.5" fill="#38bdf8"/>
       <circle cx="162" cy="27" r="4.5" fill="#10b981"/>
     </svg>`,
-  'custom-labels': `
+  labels: `
     <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
       <rect x="26" y="28" width="76" height="36" rx="10" fill="#6366f1" fill-opacity="0.24" stroke="#818cf8" stroke-width="1.5"/>
       <circle cx="44" cy="46" r="5" fill="#38bdf8"/>
@@ -40,16 +40,6 @@ export const GUIDE_PREVIEW_SVGS: Record<GuideId | 'ai-context', string> = {
       <circle cx="116" cy="34" r="4.5" fill="#06b6d4"/>
       <rect x="128" y="30" width="52" height="7" rx="3.5" fill="currentColor" fill-opacity="0.72"/>
       <rect x="114" y="46" width="46" height="6" rx="3" fill="currentColor" fill-opacity="0.38"/>
-    </svg>`,
-  truncation: `
-    <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
-      <rect x="26" y="22" width="168" height="22" rx="6" fill="#6366f1" fill-opacity="0.18" stroke="#818cf8" stroke-width="1.5"/>
-      <rect x="38" y="30" width="92" height="6" rx="3" fill="currentColor" fill-opacity="0.65"/>
-      <circle cx="142" cy="33" r="2.2" fill="#38bdf8"/>
-      <circle cx="150" cy="33" r="2.2" fill="#38bdf8"/>
-      <circle cx="158" cy="33" r="2.2" fill="#38bdf8"/>
-      <line x1="56" y1="68" x2="108" y2="54" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
-      <line x1="118" y1="68" x2="170" y2="54" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
     </svg>`,
   events: `
     <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">

@@ -170,6 +170,60 @@
   max-width: 100%;
 }
 
+.guide-label-css-setup > fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.guide-label-css-setup :is(textarea, button):disabled {
+  cursor: not-allowed;
+}
+
+.guide-label-css-setup button:disabled {
+  opacity: 0.6;
+}
+
+.guide-label-editor-inactive,
+.guide-label-css-setup fieldset:disabled .guide-code-live-badge:not(.guide-label-editor-inactive) {
+  display: none;
+}
+
+.guide-label-css-setup fieldset:disabled .guide-label-editor-inactive {
+  display: inline-block;
+  background: var(--bg-code);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+}
+
+.guide-label-css-setup fieldset:disabled .guide-code-wrap {
+  border-color: var(--text-muted);
+  border-style: dashed;
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide-label-css-setup .guide-code-wrap {
+    transition: opacity 200ms ease;
+  }
+}
+
+.guide-label-css-setup textarea:disabled {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  resize: none;
+}
+
+.guide-label-css-setup fieldset:disabled .guide-code-status {
+  visibility: hidden;
+}
+
+@media (min-width: 1025px) {
+  .guide-label-css-setup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1024px) {
   .guide-example-grid,
   .guide-dual-chart-grid {
@@ -397,6 +451,12 @@
   min-inline-size: 0;
 }
 
+@media (min-width: 901px) {
+  .layers-vtab[data-guide-tab-group="api"] {
+    padding-inline-start: 24px;
+  }
+}
+
 @media (max-width: 900px) {
   .layers-guide-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -424,6 +484,12 @@
 
   .layers-vtab-group-label {
     display: none;
+  }
+
+  .layers-vtab-group-label[data-guide-tab-group="api"] {
+    display: flex;
+    align-items: center;
+    padding-inline: 8px 2px;
   }
 
   .layers-vtab {

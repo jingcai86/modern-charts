@@ -2,16 +2,23 @@ import type { MCBaseChart } from '../../../src/index';
 
 export interface GuideTabSpec {
   id: string;
-  group: 'reference' | 'use-cases';
+  group?: 'reference' | 'use-cases' | 'api';
   label: string;
   cards: HTMLElement[];
 }
 
+const GROUP_LABELS: Record<NonNullable<GuideTabSpec['group']>, string> = {
+  reference: 'Reference',
+  'use-cases': 'Use Cases',
+  api: 'API'
+};
+
 interface GuideTabsOptions {
-  name: 'Layers' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL' | 'Bootstrapping';
+  name: 'Layers' | 'Labels' | 'Events' | 'Accessibility' | 'Internationalization' | 'Canvas WebGL' | 'Bootstrapping';
   id?: string;
   tabs: readonly GuideTabSpec[];
   legacyIds: Record<string, string>;
+  initialTab?: string;
 }
 
 function readStoredTab(storageKey: string, tabs: readonly GuideTabSpec[], legacyIds: Record<string, string>): string {
@@ -39,10 +46,20 @@ function resizeChartsIn(container: ParentNode): void {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(trigger);
 }
 
-export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacyIds }: GuideTabsOptions): void {
+function storeTab(storageKey: string, tabId: string): void {
+  try {
+    localStorage.setItem(storageKey, tabId);
+  } catch {
+    // Ignore storage failures in restricted contexts.
+  }
+}
+
+export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacyIds, initialTab }: GuideTabsOptions): void {
   const guideId = id ?? name.toLowerCase();
   const storageKey = `modern-charts-studio-${guideId}-guide-tab`;
-  const activeTabId = readStoredTab(storageKey, tabs, legacyIds);
+  const requestedTab = tabs.find(tab => tab.id === initialTab);
+  const activeTabId = requestedTab?.id ?? readStoredTab(storageKey, tabs, legacyIds);
+  if (requestedTab) storeTab(storageKey, requestedTab.id);
 
   const layout = document.createElement('div');
   layout.className = 'layers-guide-layout';
@@ -63,17 +80,18 @@ export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacy
   tabpanels.className = 'overview-tabpanels';
   tabpanels.id = `guide-${guideId}-tabpanels`;
 
-  let lastGroup: GuideTabSpec['group'] | null = null;
+  let lastGroup: GuideTabSpec['group'];
   const entries = tabs.map((spec) => {
-    if (spec.group !== lastGroup) {
+    if (spec.group && spec.group !== lastGroup) {
       const groupLabel = document.createElement('span');
       groupLabel.className = 'layers-vtab-group-label';
-      if (lastGroup !== null) groupLabel.classList.add('layers-vtab-group-label--spaced');
+      groupLabel.dataset.guideTabGroup = spec.group;
+      if (lastGroup) groupLabel.classList.add('layers-vtab-group-label--spaced');
       groupLabel.setAttribute('role', 'presentation');
-      groupLabel.textContent = spec.group === 'reference' ? 'Reference' : 'Use Cases';
+      groupLabel.textContent = GROUP_LABELS[spec.group];
       tablist.append(groupLabel);
-      lastGroup = spec.group;
     }
+    lastGroup = spec.group;
 
     const button = document.createElement('button');
     button.type = 'button';
@@ -81,6 +99,7 @@ export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacy
     button.className = 'layers-vtab';
     button.setAttribute('role', 'tab');
     button.setAttribute(`data-${guideId}-tab`, spec.id);
+    if (spec.group === 'api') button.dataset.guideTabGroup = spec.group;
     button.textContent = spec.label;
     tablist.append(button);
 
@@ -111,11 +130,7 @@ export function appendGuideTabs(container: HTMLElement, { name, id, tabs, legacy
   });
 
   const selectTab = (active: (typeof entries)[number]) => {
-    try {
-      localStorage.setItem(storageKey, active.id);
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
+    storeTab(storageKey, active.id);
     for (const entry of entries) entry.syncSelected(entry === active);
     active.button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     resizeChartsIn(active.panel);
