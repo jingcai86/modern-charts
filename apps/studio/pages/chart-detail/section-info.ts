@@ -281,7 +281,10 @@ export function wireSectionInfoTooltips(container: HTMLElement): void {
     trigger.addEventListener('mouseleave', scheduleHideInfo);
     trigger.addEventListener('focus', showInfo);
     trigger.addEventListener('blur', scheduleHideInfo);
-    if (trigger.classList.contains('section-info-btn')) {
+    if (
+      trigger.classList.contains('section-info-btn') ||
+      trigger.dataset.infoClick === 'open'
+    ) {
       trigger.addEventListener('click', (e) => {
         e.stopPropagation();
         showInfo();
