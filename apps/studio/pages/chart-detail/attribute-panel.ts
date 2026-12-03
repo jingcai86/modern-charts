@@ -34,6 +34,23 @@ function stripInlineAnnotations(text: string, annotation: RegExp): string {
   return parts.map((part, index) => index === parts.length - 1 ? part : part.trimEnd()).join('');
 }
 
+function renderCenterLabelBadge(chartTag: string): string {
+  const example = `<${chartTag} inner-radius="0.52">
+  <mc-label for="center"
+    format="{{totalLabel}}&#10;{{formattedTotal}}">
+  </mc-label>
+</${chartTag}>`;
+  return `
+    <button type="button" class="attr-html-badge attr-component-badge"
+      data-info-target="pie-center-label-info" data-info-click="open"
+      aria-describedby="pie-center-label-info" translate="no">&lt;mc-label&gt;</button>
+    <div id="pie-center-label-info" class="section-info-popover" popover="hint" role="tooltip">
+      <span>Use this HTML in your app with the center layer enabled.</span>
+      <pre class="attr-component-example" dir="ltr" translate="no"><code>${escapeHtml(example)}</code></pre>
+    </div>
+  `;
+}
+
 /**
  * Renders the collapsible attribute and config panel with search.
  */
@@ -341,9 +358,11 @@ export function createAttributePanel(opts: {
       row.className = 'attr-row';
       row.dataset.scope = scope.id;
       row.dataset.configPath = spec.configPath;
+      const hasCenterLabelBadge = entry.id === 'pie' && spec.configPath === 'centerLabel';
       if (spec.visibleWhen) conditionalRows.set(row, spec.visibleWhen);
       row.dataset.searchText =
-        `${spec.configPath} ${spec.attrName} ${spec.description} ${spec.category}`.toLowerCase();
+        `${spec.configPath} ${spec.attrName} ${spec.description} ${spec.category}`.toLowerCase() +
+        (hasCenterLabelBadge ? ' <mc-label>' : '');
 
       const cleanAttrBadge = stripInlineAnnotations(spec.attrName, /\/\s*mc-[a-z-]+\[[^[\]]+\]/)
         .replace(/^mc-[a-z-]+\[([^\]]+)\]$/, '$1');
@@ -358,6 +377,7 @@ export function createAttributePanel(opts: {
         <div class="attr-names">
           <span class="attr-config-path">${escapeHtml(displayTitle)}</span>
           <span class="attr-html-badge">${escapeHtml(cleanAttrBadge)}</span>
+          ${hasCenterLabelBadge ? renderCenterLabelBadge(entry.tagName) : ''}
         </div>
       `;
       const name = metaDiv.querySelector<HTMLElement>('.attr-config-path')!;

@@ -723,6 +723,7 @@
   "Waiting for valid chart registration:": "有効なグラフ登録を待っています：",
   "Waiting for valid chart.config:": "有効な chart.config を待っています:",
   "See markup": "HTML を表示",
+  "Use this HTML in your app with the center layer enabled.": "中央のレイヤーを有効にして、この HTML をアプリで使用してください。",
   "Web Component HTML Markup": "Web コンポーネントの HTML",
   "When calculations run": "計算が実行されるとき",
   "When none of those provides a size, width falls back to 640 px. Height falls back to the greater of 280 px and 56% of width with {{0}} on, or 380 px with it off. The SVG dimensions are rounded and clamped to at least 160 × 140. The host has a separate 240 px CSS minimum height by default.": "いずれもサイズを指定しない場合、幅は 640 px に戻ります。 高さは 280 px のより大きい方に戻り、幅の 56% は {{0}} がオンで、380 ピクセルがオフになっています。 SVG の寸法は丸められ、少なくとも 160 × 140 にクランプされます。ホストには、デフォルトで 240 ピクセルの CSS 最小高さがあります。",

@@ -723,6 +723,7 @@
   "Waiting for valid chart registration:": "In attesa di una registrazione valida del grafico:",
   "Waiting for valid chart.config:": "In attesa di validi chart.config:",
   "See markup": "Vedi il codice HTML",
+  "Use this HTML in your app with the center layer enabled.": "Usa questo codice HTML nella tua app con il livello centrale attivo.",
   "Web Component HTML Markup": "Codice HTML del componente web",
   "When calculations run": "Quando i calcoli vengono eseguiti",
   "When none of those provides a size, width falls back to 640 px. Height falls back to the greater of 280 px and 56% of width with {{0}} on, or 380 px with it off. The SVG dimensions are rounded and clamped to at least 160 × 140. The host has a separate 240 px CSS minimum height by default.": "Quando nessuno di questi fornisce una dimensione, la larghezza ricade a 640 px. L'altezza scende al maggiore di 280 px e del 56% di larghezza con {{0}} acceso o 380 px con esso spento. Le dimensioni SVG sono arrotondate e bloccate ad almeno 160 × 140. L'host ha un'altezza minima CSS di 240 px separata per impostazione predefinita.",
