@@ -170,6 +170,22 @@
   max-width: 100%;
 }
 
+.guide-label-css-setup > fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.guide-label-css-setup :is(textarea, button):disabled {
+  cursor: not-allowed;
+}
+
+.guide-label-css-setup fieldset:disabled .guide-code-live-badge {
+  background: var(--bg-code);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+}
+
 @media (min-width: 1025px) {
   .guide-label-css-setup {
     grid-template-columns: repeat(2, minmax(0, 1fr));
