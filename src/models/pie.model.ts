@@ -1,6 +1,7 @@
 import { arc, pie, type DefaultArcObject } from 'd3';
 import { createOrdinalColorScale } from '../core/theme';
 import type {
+  ArcLabelOrientation,
   ChartRenderContext,
   PieDatum,
   PieRoseType,
@@ -70,6 +71,7 @@ export interface PieChartModel {
   arcLinkLabelsStraightLength: number;
   total: number;
   arcs: ComputedPieArcModel[];
+  labelOrientation: ArcLabelOrientation;
   enableArcLabels: boolean;
   enableArcLinkLabels: boolean;
   centerLabel?: string;
@@ -88,6 +90,7 @@ export interface PieModelInput {
   arcLinkLabelsSkipAngle?: number;
   arcLinkLabelsDiagonalLength?: number;
   arcLinkLabelsStraightLength?: number;
+  labelOrientation?: ArcLabelOrientation;
   enableArcLabels: boolean;
   enableArcLinkLabels: boolean;
   centerLabel?: string;
@@ -270,6 +273,7 @@ export function computePieChartModel(
     arcLinkLabelsStraightLength,
     total,
     arcs,
+    labelOrientation: input.labelOrientation ?? 'horizontal',
     enableArcLabels: input.enableArcLabels,
     enableArcLinkLabels: input.enableArcLinkLabels,
     centerLabel: input.centerLabel

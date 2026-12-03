@@ -26,6 +26,7 @@ interface HierarchyNode {
 | :--- | :--- | :--- | :--- | :--- |
 | `cornerRadius` | `corner-radius` | `number` | `3` | Corner radius on partition arcs |
 | `enableLabels` | `enable-labels` | `boolean` | `true` | Render Pretext-wrapped labels inside arcs that have enough room |
+| `labelOrientation` | `label-orientation` | `horizontal`, `radial`, `tangential`, `curved` | `horizontal` | Layout of the labels inside the sectors |
 | `interactiveDrilldown` | `interactive-drilldown` | `boolean` | `true` | Allow clicking arcs / center circle to zoom hierarchy |
 
 ## Minimal Working Example
@@ -62,6 +63,10 @@ interface HierarchyNode {
   };
 </script>
 ```
+
+## Curved Sector Labels
+
+Set `labelOrientation: 'curved'` or `label-orientation="curved"` to make sector names follow the ring. `minArcAngleForLabel` sets the minimum sweep for a label.
 
 ## Common Pitfalls
 

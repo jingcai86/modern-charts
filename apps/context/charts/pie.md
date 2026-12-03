@@ -27,6 +27,7 @@ interface PieDatum {
 | `cornerRadius` | `corner-radius` | `number` | `5` | Rounded corner radius on slice arcs |
 | `centerLabel` | `center-label` | `string` | `'Total\n<sum>'` | Center text inside donut hole (shown when inner radius >= 25px) |
 | — | `enable-arc-labels` | `boolean` | `true` | Percentage labels inside slices |
+| `labelOrientation` | `label-orientation` | `horizontal`, `radial`, `tangential`, `curved` | `horizontal` | Layout of the `arcLabels` text inside slices |
 | — | `enable-arc-link-labels` | `boolean` | `true` | External callout leader lines & labels |
 
 ## Minimal Working Example
@@ -52,6 +53,10 @@ interface PieDatum {
   };
 </script>
 ```
+
+## Curved Slice Labels
+
+Set `labelOrientation: 'curved'` or `label-orientation="curved"` to make glyphs follow the slice. The default in-slice text is the slice’s percentage. To show the category name alongside it, set `label: { target: 'arc', formatter: '{{label}} · {{text}}' }`.
 
 ## Common Pitfalls
 

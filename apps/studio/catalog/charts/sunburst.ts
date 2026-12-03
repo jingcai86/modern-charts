@@ -1,4 +1,5 @@
 import { SAMPLE_SUNBURST_DATA } from '../../sample-data';
+import { SECTOR_LABEL_ORIENTATION_ATTRIBUTE } from '../sector-label-orientation';
 import type { ChartCatalogEntry } from '../types';
 
 export const SUNBURST_CHART_ENTRY: ChartCatalogEntry = {
@@ -56,6 +57,7 @@ export const SUNBURST_CHART_ENTRY: ChartCatalogEntry = {
       description: 'Center hole inner radius ratio of the sunburst chart.',
       defaultValue: 0.22
     },
+    SECTOR_LABEL_ORIENTATION_ATTRIBUTE,
     {
       configPath: 'padAngle',
       attrName: 'pad-angle',
@@ -134,19 +136,6 @@ export const SUNBURST_CHART_ENTRY: ChartCatalogEntry = {
         { label: 'None (Hovered Arc Only)', value: 'none' },
         { label: 'Ancestor (Path to Root)', value: 'ancestor' },
         { label: 'Descendant (Entire Subtree)', value: 'descendant' }
-      ]
-    },
-    {
-      configPath: 'labelOrientation',
-      attrName: 'label-orientation',
-      category: 'Chart-Specific',
-      control: 'select',
-      description: 'Orientation of text labels rendered inside sunburst rings.',
-      defaultValue: 'horizontal',
-      options: [
-        { label: 'Horizontal', value: 'horizontal' },
-        { label: 'Radial (Ray from Center)', value: 'radial' },
-        { label: 'Tangential (Along Ring)', value: 'tangential' }
       ]
     },
     {

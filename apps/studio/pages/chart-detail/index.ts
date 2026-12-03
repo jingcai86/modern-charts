@@ -23,6 +23,7 @@ import {
 import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
+import { createCurvedLabelExample } from './curved-label-example';
 import { createMemoryInspector } from './memory-inspector';
 import {
   renderChartActionButton,
@@ -47,6 +48,9 @@ export function renderChartDetailPage(
   const config = getOrInitChartConfig(entry);
   const vState = getChartVirtualState(entry.id);
   const allAttributes = getAllAttributesForChart(entry);
+  const curvedLabelExampleType = entry.id === 'pie' || entry.id === 'sunburst'
+    ? entry.id
+    : undefined;
 
   const studioGrid = document.createElement('section');
   studioGrid.className = 'detail-studio-grid';
@@ -129,6 +133,9 @@ export function renderChartDetailPage(
       <div class="chart-copy-banner" id="copy-ai-context-status" role="status"></div>
     </div>
 
+    ${curvedLabelExampleType ? `
+      <button type="button" class="chart-example-button" id="btn-curved-label-example" aria-controls="detail-chart-stage">Load curved label example</button>
+    ` : ''}
     <div class="detail-chart-stage" id="detail-chart-stage"></div>
   `;
 
@@ -511,6 +518,19 @@ export function renderChartDetailPage(
       chartEl.clearSelection();
     }
   });
+
+  if (curvedLabelExampleType) {
+    chartCard.querySelector('#btn-curved-label-example')?.addEventListener('click', () => {
+      activeStream = undefined;
+      stashedData = undefined;
+      Object.assign(config, createCurvedLabelExample(curvedLabelExampleType));
+      delete config.layers;
+      delete config.loading;
+      chartEl.removeAttribute('loading');
+      applyConfigUpdate(config, 'controls');
+      attrPanel.syncAllControls();
+    });
+  }
 
   loadingBtn.addEventListener('click', () => {
     if (loadingBtn.disabled || !features.chartState) return;

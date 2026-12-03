@@ -1,9 +1,10 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
 import { recordLayerItem } from '../../core/chart-layers';
+import { curvedLabelDescriptor, updateCurvedLabelGeometry } from '../../core/label-curved';
 import { physicalTextAnchor } from '../../core/i18n';
 import { formatGroupedNumber } from '../../core/format';
 import { renderLegendLayer } from '../../core/scale-manager';
-import type { ChartRenderContext, PieDatum } from '../../core/types';
+import type { ChartRenderContext, LabelDescriptor, PieDatum } from '../../core/types';
 import {
   pieArcCentroid,
   pieArcLinkPoints,
@@ -12,6 +13,7 @@ import {
   type PieArcGeometry,
   type PieChartModel
 } from '../../models/pie.model';
+import { normalizeUprightAngle } from '../../models/arc-label-rotation';
 import { renderPieArcItem } from '../items/arc.item';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -148,8 +150,26 @@ export function renderPieArcLabelsLayer(
   const g = document.createElementNS(SVG_NS, 'g');
   g.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
 
+  const isCurved = model.labelOrientation === 'curved';
+  const isRadial = model.labelOrientation === 'radial';
+  const isTangential = model.labelOrientation === 'tangential';
+
   model.arcs.forEach((arc, idx) => {
-    if (Math.abs(arc.endAngle - arc.startAngle) < 0.25) return;
+    const sweep = Math.abs(arc.endAngle - arc.startAngle);
+    if (sweep < 0.25) return;
+
+    let orientation: Partial<LabelDescriptor> = {};
+    if (isRadial || isTangential || isCurved) {
+      const { geometry } = arc;
+      const ringWidth = geometry.outerRadius - geometry.innerRadius;
+      const arcLength = sweep * (geometry.innerRadius + geometry.outerRadius) / 2;
+      orientation = {
+        rotation: normalizeUprightAngle(arc.midAngle * 180 / Math.PI - (isRadial ? 90 : 0)),
+        maxWidth: Math.max(1, (isRadial ? ringWidth : arcLength) - 6),
+        maxHeight: Math.max(1, (isRadial ? arcLength : ringWidth) - 4),
+        ...(isCurved ? curvedLabelDescriptor(geometry) : {})
+      };
+    }
     const label = ctx.renderLabel(g, {
       id: `arc-label-${idx}`,
       text: ctx.i18n.formatPercent(Math.round(arc.percentage) / 100, { maximumFractionDigits: 0 }),
@@ -158,6 +178,7 @@ export function renderPieArcLabelsLayer(
       type: 'arc',
       anchor: 'middle',
       baseline: 'middle',
+      ...orientation,
       fontSize: Math.max(10, ctx.theme.fontSize - 1),
       fontWeight: 700,
       color: '#ffffff',
@@ -168,16 +189,26 @@ export function renderPieArcLabelsLayer(
         percentage: Math.round(arc.percentage)
       }
     });
+    if (!label) return;
+    if (ctx.isSelectionEnabled && (isCurved || label.classList.contains('mc-label--interactive'))) {
+      label.setAttribute('data-selection-id', arc.data.id);
+    }
     recordLayerItem(ctx, arc, label, g);
     const moving = movingArcs.get(arc);
-    if (!label || !moving) return;
+    if (!moving) return;
     const transform = label.getAttribute('transform') ?? '';
     moving.motion(() => {
       const geometry = moving.current.geometry;
+      const hide = Math.abs(geometry.endAngle - geometry.startAngle) < 0.25;
+      if (isCurved && updateCurvedLabelGeometry(label, geometry)) {
+        if (hide) label.style.visibility = 'hidden';
+        return;
+      }
       const [x, y] = pieArcCentroid(geometry);
       label.setAttribute('transform', `translate(${x - arc.centroid[0]}, ${y - arc.centroid[1]}) ${transform}`);
-      label.style.visibility = Math.abs(geometry.endAngle - geometry.startAngle) < 0.25 ? 'hidden' : '';
+      label.style.visibility = hide ? 'hidden' : '';
     }, () => {
+      if (isCurved && updateCurvedLabelGeometry(label, arc.geometry)) return;
       label.setAttribute('transform', transform);
       label.style.visibility = '';
     });

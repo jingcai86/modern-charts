@@ -2131,5 +2131,8 @@
   "🛡️ CORS & Tainted Canvases": "🛡️ CORS & 오염된 캔버스",
   "🧊 Canvas WebGL": "🧊 WebGL 캔버스",
   "🧊 Canvas WebGL2 Rendering": "🧊 Canvas WebGL2 렌더링",
-  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Canvas WebGL2 렌더링 {{0}}"
+  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Canvas WebGL2 렌더링 {{0}}",
+  "Load curved label example": "곡선 레이블 예제 불러오기",
+  "Sector label orientation": "부채꼴 레이블 방향",
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "부채꼴 안의 텍스트 방향을 바꿉니다. 곡선 레이블은 호를 따라 표시됩니다."
 }

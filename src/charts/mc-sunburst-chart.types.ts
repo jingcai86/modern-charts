@@ -7,7 +7,9 @@ export type SunburstSortOrder = 'desc' | 'asc' | 'none';
 
 export type SunburstFocusMode = 'none' | 'ancestor' | 'descendant';
 
-export type SunburstLabelOrientation = 'horizontal' | 'radial' | 'tangential';
+export type ArcLabelOrientation = 'horizontal' | 'radial' | 'tangential' | 'curved';
+
+export type SunburstLabelOrientation = ArcLabelOrientation;
 
 export interface SunburstCenterLayerItem {
   readonly activeRootName: string;

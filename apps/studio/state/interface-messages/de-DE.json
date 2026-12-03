@@ -2131,5 +2131,8 @@
   "🛡️ CORS & Tainted Canvases": "🛡️ Cors & verdorbene Leinwände",
   "🧊 Canvas WebGL": "🧊 WebGL-Canvas",
   "🧊 Canvas WebGL2 Rendering": "🧊 Rendering mit WebGL2-Canvas",
-  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Rendering mit WebGL2-Canvas {{0}}"
+  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Rendering mit WebGL2-Canvas {{0}}",
+  "Load curved label example": "Beispiel mit gebogenen Beschriftungen laden",
+  "Sector label orientation": "Ausrichtung der Segmentbeschriftung",
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Ändert die Textrichtung innerhalb der Segmente. Gebogene Beschriftungen folgen dem Kreisbogen."
 }

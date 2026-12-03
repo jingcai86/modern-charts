@@ -2,7 +2,7 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "186 kB"
+    "limit": "187 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
@@ -46,13 +46,13 @@
   {
     "name": "Standalone Pie chart (modern-charts/pie) [brotli]",
     "path": "dist/pie.js",
-    "limit": "111 kB"
+    "limit": "112 kB"
   },
   {
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
     "path": "dist/pie.js",
     "gzip": true,
-    "limit": "127 kB"
+    "limit": "128 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
@@ -79,13 +79,13 @@
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [brotli]",
     "path": "dist/sunburst.js",
-    "limit": "139 kB"
+    "limit": "140 kB"
   },
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [gzip]",
     "path": "dist/sunburst.js",
     "gzip": true,
-    "limit": "160 kB"
+    "limit": "162 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",

@@ -11,7 +11,7 @@ import type {
 } from '../charts/mc-scatter-chart.types';
 import type {
   SunburstFocusMode,
-  SunburstLabelOrientation,
+  ArcLabelOrientation,
   SunburstSortOrder
 } from '../charts/mc-sunburst-chart.types';
 import type { TreemapColorBy, TreemapTileMethod } from '../charts/mc-treemap-chart.types';
@@ -254,7 +254,8 @@ export interface ChartConfig<
   sort?: SunburstSortOrder;
   inheritColorFromParent?: boolean;
   focusMode?: SankeyFocusMode | SunburstFocusMode;
-  labelOrientation?: SunburstLabelOrientation;
+  /** Orientation of labels inside Pie, Donut, and Sunburst sectors. */
+  labelOrientation?: ArcLabelOrientation;
   minArcAngleForLabel?: number;
   nodeWidth?: number;
   nodePadding?: number;

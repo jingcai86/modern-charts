@@ -5,6 +5,7 @@ import {
   type DefaultArcObject
 } from 'd3';
 import { createOrdinalColorScale } from '../core/theme';
+import { normalizeUprightAngle } from './arc-label-rotation';
 import type {
   ChartRenderContext,
   HierarchyNode,
@@ -126,19 +127,11 @@ function resolveFocus(root: HierarchyNode, path: string[]) {
   return { data: curr, path: path.slice(0, depth) };
 }
 
-function normalizeUprightAngle(deg: number): number {
-  let a = ((deg % 360) + 360) % 360;
-  if (a > 180) a -= 360;
-  if (a > 90) a -= 180;
-  if (a < -90) a += 180;
-  return Number(a.toFixed(2));
-}
-
 /**
  * Pure Model Layer for `<mc-sunburst-chart>`.
  * Supports `innerRadius`, `padAngle`, `startAngle` / `endAngle`, `sort` (`'desc' | 'asc' | 'none'`),
  * `inheritColorFromParent`, `focusMode` (`'none' | 'ancestor' | 'descendant'`),
- * `labelOrientation` (`'horizontal' | 'radial' | 'tangential'`), and `minArcAngleForLabel`.
+ * `labelOrientation` (`'horizontal' | 'radial' | 'tangential' | 'curved'`), and `minArcAngleForLabel`.
  */
 export function computeSunburstChartModel(
   ctx: ChartRenderContext<HierarchyNode>,

@@ -2131,5 +2131,8 @@
   "🛡️ CORS & Tainted Canvases": "🛡️ Cors et toiles teintées",
   "🧊 Canvas WebGL": "🧊 Rendu WebGL",
   "🧊 Canvas WebGL2 Rendering": "🧊 Rendu sur canvas avec WebGL2",
-  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Rendu sur canvas avec WebGL2 {{0}}"
+  "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Rendu sur canvas avec WebGL2 {{0}}",
+  "Load curved label example": "Charger un exemple d’étiquettes incurvées",
+  "Sector label orientation": "Orientation des étiquettes de secteur",
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Modifie la direction du texte à l’intérieur des secteurs. Les étiquettes incurvées suivent l’arc."
 }

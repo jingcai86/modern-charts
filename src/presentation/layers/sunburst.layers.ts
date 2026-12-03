@@ -1,5 +1,6 @@
 import { joinChartItems, type ItemMotion } from '../../core/chart-item-join';
 import { recordLayerItem } from '../../core/chart-layers';
+import { curvedLabelDescriptor, updateCurvedLabelGeometry } from '../../core/label-curved';
 import { formatGroupedNumber } from '../../core/format';
 import { renderLegendLayer } from '../../core/scale-manager';
 import type { ChartRenderContext, HierarchyNode } from '../../core/types';
@@ -107,7 +108,8 @@ export function renderSunburstLabelsLayer(
   g.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
   g.setAttribute('pointer-events', 'none');
   const minAngle = model.minArcAngleForLabel ?? 8;
-  const isTangential = model.labelOrientation === 'tangential';
+  const isCurved = model.labelOrientation === 'curved';
+  const followsArc = isCurved || model.labelOrientation === 'tangential';
   const isWebGL = ctx.renderer === 'webgl';
   let renderedLabels = 0;
 
@@ -129,11 +131,12 @@ export function renderSunburstLabelsLayer(
       type: 'arc',
       anchor: 'middle',
       baseline: 'middle',
-      rotation: arc.labelRotation ?? 0,
-      maxWidth: isTangential
+      rotation: (isCurved ? arc.tangentialRotation : arc.labelRotation) ?? 0,
+      ...(isCurved ? curvedLabelDescriptor(arc.geometry) : {}),
+      maxWidth: followsArc
         ? Math.max(28, arc.arcLength - 6)
         : Math.max(32, arc.ringThickness - 6),
-      maxHeight: isTangential
+      maxHeight: followsArc
         ? Math.max(14, arc.ringThickness - 4)
         : Math.max(16, arc.arcLength - 4),
       fontSize: Math.max(10, ctx.theme.fontSize - 1),
@@ -149,8 +152,9 @@ export function renderSunburstLabelsLayer(
     });
     if (!label) continue;
     renderedLabels++;
-    if (!isWebGL && ctx.isSelectionEnabled && label.classList.contains('mc-label--interactive')) {
-      // Full-text tooltips receive pointer events above their SVG sectors.
+    const labelReceivesClicks = isCurved || (!isWebGL && label.classList.contains('mc-label--interactive'));
+    if (ctx.isSelectionEnabled && labelReceivesClicks) {
+      // Label tooltips can receive clicks in place of the sector.
       label.setAttribute('data-selection-id', arc.name);
     }
     recordLayerItem(ctx, arc, label, g);
@@ -158,11 +162,16 @@ export function renderSunburstLabelsLayer(
     if (!transition) continue;
     const transform = label.getAttribute('transform') ?? '';
     transition.motion(() => {
+      const sweep = Math.abs(transition.frame.endAngle - transition.frame.startAngle) * 180 / Math.PI;
+      if (isCurved && updateCurvedLabelGeometry(label, transition.frame)) {
+        if (sweep < minAngle) label.style.visibility = 'hidden';
+        return;
+      }
       const [x, y] = sunburstArcCentroid(transition.frame);
       label.setAttribute('transform', `translate(${x - arc.centroid[0]}, ${y - arc.centroid[1]}) ${transform}`);
-      const sweep = Math.abs(transition.frame.endAngle - transition.frame.startAngle) * 180 / Math.PI;
       label.style.visibility = sweep < minAngle ? 'hidden' : '';
     }, () => {
+      if (isCurved && updateCurvedLabelGeometry(label, arc.geometry)) return;
       label.setAttribute('transform', transform);
       label.style.visibility = '';
     });
