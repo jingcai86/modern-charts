@@ -303,6 +303,7 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
     expect(stateEl.hidden).toBe(false);
     expect(stateEl.getAttribute('state')).toBe('loading');
     expect(indicator?.classList.contains('mc-state-indicator--loading')).toBe(true);
+    expect(getComputedStyle(indicator!).animation).toMatch(/\bmc-state-spin\b.*\binfinite\b/);
     expect(message?.textContent).toBe('Loading…');
     expect(events).toEqual([
       { state: 'loading', previousState: null, chartType: 'bar' }

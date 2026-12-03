@@ -119,7 +119,6 @@ function getChartStateStyleSheet(): CSSStyleSheet | null {
       }
 
       .mc-state-overlay[data-state="loading"],
-      .mc-state-default[data-state="loading"] .mc-state-indicator,
       .mc-state-default[data-state="loading"] .mc-state-message {
         animation: mc-state-enter-loading var(--mc-state-transition-duration, 220ms) cubic-bezier(0.22, 1, 0.36, 1);
       }
@@ -222,7 +221,6 @@ function getChartStateStyleSheet(): CSSStyleSheet | null {
 
         .mc-state-overlay[data-state="loading"],
         .mc-state-overlay[data-state="empty"],
-        .mc-state-default[data-state="loading"] .mc-state-indicator,
         .mc-state-default[data-state="loading"] .mc-state-message,
         .mc-state-default[data-state="empty"] .mc-state-indicator,
         .mc-state-default[data-state="empty"] .mc-state-message {
