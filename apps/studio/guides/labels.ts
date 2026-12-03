@@ -36,7 +36,7 @@ export function renderLabelsGuide(
     legacyIds: {},
     tabs: [
       { id: 'overview', label: 'Overview', cards: [...overview.children] as HTMLElement[] },
-      { id: 'overflow', label: 'Truncation & Overflow', cards: [...overflow.children] as HTMLElement[] },
+      { id: 'overflow', label: 'Overflowing Text', cards: [...overflow.children] as HTMLElement[] },
       { id: 'config', label: 'Config', group: 'api', cards: [...config.children] as HTMLElement[] },
       { id: 'html', label: 'HTML', group: 'api', cards: [...html.children] as HTMLElement[] },
       { id: 'css', label: 'CSS', group: 'api', cards: [...css.children] as HTMLElement[] },

@@ -2156,7 +2156,7 @@
   "🏷️ Labels": "🏷️ Etiquetas",
   "Labels topics": "Temas de etiquetas",
   "Labels guide sections": "Secciones de la guía de etiquetas",
-  "Truncation & Overflow": "Truncado y desbordamiento",
+  "Overflowing Text": "Desbordamiento de texto",
   "HTML Labels": "Etiquetas HTML",
   "Customize chart text, manage overflow, and add labels in HTML with <mc-label>.": "Personaliza el texto del gráfico, controla el desbordamiento y añade etiquetas en HTML con <mc-label>.",
   "Find which labels each chart supports. Customize text, icons, and renderers, then use wrapping, rotation, or truncation to fit your layout. The HTML tab shows how to style separate targets with <mc-label>.": "Descubre qué etiquetas admite cada gráfico. Personaliza texto, iconos y renderizadores, y usa ajuste de línea, rotación o truncado para adaptarlos al diseño. La pestaña HTML muestra cómo dar estilo a distintos elementos con <mc-label>.",

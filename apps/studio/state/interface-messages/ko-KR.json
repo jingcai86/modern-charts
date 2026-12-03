@@ -2156,7 +2156,7 @@
   "🏷️ Labels": "🏷️ 레이블",
   "Labels topics": "레이블 주제",
   "Labels guide sections": "레이블 가이드 섹션",
-  "Truncation & Overflow": "자르기 및 넘침",
+  "Overflowing Text": "넘치는 텍스트",
   "HTML Labels": "HTML 레이블",
   "Customize chart text, manage overflow, and add labels in HTML with <mc-label>.": "차트 텍스트를 사용자 지정하고 넘침을 관리하며 <mc-label>로 HTML에 레이블을 추가합니다.",
   "Find which labels each chart supports. Customize text, icons, and renderers, then use wrapping, rotation, or truncation to fit your layout. The HTML tab shows how to style separate targets with <mc-label>.": "각 차트에서 지원하는 레이블을 확인합니다. 텍스트, 아이콘, 렌더러를 사용자 지정한 다음 줄바꿈, 회전 또는 자르기로 레이아웃에 맞춥니다. HTML 탭에서는 <mc-label>로 서로 다른 대상의 스타일을 지정하는 방법을 보여 줍니다.",

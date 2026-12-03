@@ -2156,7 +2156,7 @@
   "🏷️ Labels": "🏷️ Beschriftungen",
   "Labels topics": "Themen zu Beschriftungen",
   "Labels guide sections": "Abschnitte des Beschriftungsleitfadens",
-  "Truncation & Overflow": "Kürzung & Textüberlauf",
+  "Overflowing Text": "Textüberlauf",
   "HTML Labels": "HTML-Beschriftungen",
   "Customize chart text, manage overflow, and add labels in HTML with <mc-label>.": "Passe Diagrammtexte an, verwalte Textüberlauf und füge mit <mc-label> Beschriftungen in HTML hinzu.",
   "Find which labels each chart supports. Customize text, icons, and renderers, then use wrapping, rotation, or truncation to fit your layout. The HTML tab shows how to style separate targets with <mc-label>.": "Erfahre, welche Beschriftungen jedes Diagramm unterstützt. Passe Text, Symbole und Renderer an und nutze Umbruch, Drehung oder Kürzung für dein Layout. Der HTML-Tab zeigt, wie du verschiedene Ziele mit <mc-label> gestaltest.",

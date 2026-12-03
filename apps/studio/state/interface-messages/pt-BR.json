@@ -2156,7 +2156,7 @@
   "🏷️ Labels": "🏷️ Rótulos",
   "Labels topics": "Tópicos de rótulos",
   "Labels guide sections": "Seções do guia de rótulos",
-  "Truncation & Overflow": "Truncamento e texto excedente",
+  "Overflowing Text": "Texto excedente",
   "HTML Labels": "Rótulos HTML",
   "Customize chart text, manage overflow, and add labels in HTML with <mc-label>.": "Personalize o texto do gráfico, controle o texto excedente e adicione rótulos em HTML com <mc-label>.",
   "Find which labels each chart supports. Customize text, icons, and renderers, then use wrapping, rotation, or truncation to fit your layout. The HTML tab shows how to style separate targets with <mc-label>.": "Descubra quais rótulos cada gráfico oferece. Personalize texto, ícones e renderizadores e use quebra de linha, rotação ou truncamento para ajustá-los ao layout. A aba HTML mostra como estilizar diferentes elementos com <mc-label>.",

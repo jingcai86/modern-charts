@@ -2156,7 +2156,7 @@
   "🏷️ Labels": "🏷️ ラベル",
   "Labels topics": "ラベルのトピック",
   "Labels guide sections": "ラベルガイドのセクション",
-  "Truncation & Overflow": "省略とテキストのはみ出し",
+  "Overflowing Text": "テキストのはみ出し",
   "HTML Labels": "HTML ラベル",
   "Customize chart text, manage overflow, and add labels in HTML with <mc-label>.": "チャートのテキストをカスタマイズし、はみ出しを調整して、<mc-label> で HTML にラベルを追加します。",
   "Find which labels each chart supports. Customize text, icons, and renderers, then use wrapping, rotation, or truncation to fit your layout. The HTML tab shows how to style separate targets with <mc-label>.": "各チャートが対応するラベルを確認します。テキスト、アイコン、レンダラーをカスタマイズし、折り返し、回転、省略でレイアウトに合わせます。HTML タブでは <mc-label> で異なる対象にスタイルを適用する方法を紹介します。",

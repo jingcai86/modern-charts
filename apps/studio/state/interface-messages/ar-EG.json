@@ -2156,7 +2156,7 @@
   "🏷️ Labels": "🏷️ التسميات",
   "Labels topics": "موضوعات التسميات",
   "Labels guide sections": "أقسام دليل التسميات",
-  "Truncation & Overflow": "الاقتطاع والنص الزائد",
+  "Overflowing Text": "تجاوز النص",
   "HTML Labels": "تسميات HTML",
   "Customize chart text, manage overflow, and add labels in HTML with <mc-label>.": "خصّص نص المخطط، وتحكم في النص الزائد، وأضف تسميات في HTML باستخدام <mc-label>.",
   "Find which labels each chart supports. Customize text, icons, and renderers, then use wrapping, rotation, or truncation to fit your layout. The HTML tab shows how to style separate targets with <mc-label>.": "تعرّف على التسميات التي يدعمها كل مخطط. خصّص النص والأيقونات والعارضات، ثم استخدم الالتفاف أو التدوير أو الاقتطاع ليناسب التخطيط. توضح علامة تبويب HTML كيفية تنسيق أهداف منفصلة باستخدام <mc-label>.",
