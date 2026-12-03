@@ -1325,7 +1325,7 @@
   "HTML and CSS example": "HTML 和 CSS 示例",
   "SVG Label Overrides & Formatters (Live)": "SVG 标签覆盖和格式化程序 (Live)",
   "Switch across all 10 chart types to test pointer and keyboard selection. Heatmap selection includes each cell’s {{0}}, {{1}}, and {{2}}.": "切换所有 10 种图表类型以测试指针和键盘选择。 热力图选择包括每个单元的 {{0}}、{{1}} 和 {{2}}。",
-  "Switch between the 3 label customization approaches — or edit {{0}} (e.g. {{1}}), {{2}}, {{3}}, and {{4}} directly in the live config editor.": "在 3 种标签自定义方法之间切换 — 或直接在实时配置编辑器中编辑 {{0}}（例如 {{1}}）、{{2}}、{{3}} 和 {{4}}。",
+  "SVG is the default. Use {{0}} to format the text, or set {{1}} on a {{2}} entry to render HTML and icons. Supply a {{3}} callback to draw a custom label. Switch examples with the buttons and try each setting in the live config.": "默认使用 SVG。使用 {{0}} 设置文本格式，或在 {{2}} 条目中设置 {{1}} 来渲染 HTML 和图标。提供 {{3}} 回调即可绘制自定义标签。使用按钮切换示例，并在实时配置中尝试各项设置。",
   "Switch chart types or edit selection.mode in chart.config to test single vs. multi-select.": "在 chart.config 中切换图表类型或编辑 selection.mode 以测试单个与多项选择。",
   "Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.": "切换图表类型以尝试在笛卡尔、径向、层次结构和流程图上尝试默认的放大、缩小和重置控件。",
   "Switch locale or edit i18n.locale. Hover a bar to inspect its localized tooltip; the numeric data stays unchanged. Custom currency and percent formatting appears below.": "切换区域设置或编辑 i18n.locale。 将鼠标悬停在条形图上以检查其本地化工具提示； 数字数据保持不变。 自定义货币和百分比格式显示如下。",

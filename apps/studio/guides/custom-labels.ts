@@ -22,7 +22,9 @@ export function renderCustomLabelsGuide(
       <div>
         <h2 class="panel-title">Formatters, Rich <code>&lt;foreignObject&gt;</code> Icons &amp; Custom <code>labelRenderer</code></h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Switch between the 3 label customization approaches — or edit <code>formatter</code> (e.g. <code>'\${{text}}K'</code>), <code>background</code>, <code>icon</code>, and <code>data</code> directly in the live config editor.
+          SVG is the default. Use <code>formatter</code> to format the text, or set <code>renderMode: 'foreignObject'</code>
+          on a <code>labels</code> entry to render HTML and icons. Supply a <code>labelRenderer</code> callback
+          to draw a custom label. Switch examples with the buttons and try each setting in the live config.
         </p>
       </div>
       <div class="guide-controls-row">

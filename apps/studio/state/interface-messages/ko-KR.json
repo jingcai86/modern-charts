@@ -1325,7 +1325,7 @@
   "HTML and CSS example": "HTML과 CSS 예제",
   "SVG Label Overrides & Formatters (Live)": "SVG 레이블 재정의 및 포맷터(라이브)",
   "Switch across all 10 chart types to test pointer and keyboard selection. Heatmap selection includes each cell’s {{0}}, {{1}}, and {{2}}.": "10개의 차트 유형을 모두 전환하여 포인터 및 키보드 선택을 테스트합니다. 히트맵 선택에는 각 셀의 {{0}}, {{1}} 및 {{2}}가 포함됩니다.",
-  "Switch between the 3 label customization approaches — or edit {{0}} (e.g. {{1}}), {{2}}, {{3}}, and {{4}} directly in the live config editor.": "3개의 라벨 맞춤설정 방식을 전환하거나 {{0}}(예: {{1}}), {{2}}, {{3}}, {{4}}를 직접 라이브 구성 편집기에서 수정합니다.",
+  "SVG is the default. Use {{0}} to format the text, or set {{1}} on a {{2}} entry to render HTML and icons. Supply a {{3}} callback to draw a custom label. Switch examples with the buttons and try each setting in the live config.": "SVG가 기본값입니다. {{0}}으로 텍스트 서식을 지정하거나 {{2}} 항목에 {{1}}을 설정해 HTML과 아이콘을 렌더링하세요. 사용자 지정 레이블을 그리려면 {{3}} 콜백을 제공하세요. 버튼으로 예제를 전환하고 실시간 구성에서 각 설정을 사용해 보세요.",
   "Switch chart types or edit selection.mode in chart.config to test single vs. multi-select.": "chart.config에서 차트 유형을 전환하거나 선택 항목을 편집합니다.",
   "Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.": "차트 유형을 전환하여 데카르트, 방사형, 계층 구조 및 순서도에서 기본 확대, 축소 및 재설정 컨트롤을 시도합니다.",
   "Switch locale or edit i18n.locale. Hover a bar to inspect its localized tooltip; the numeric data stays unchanged. Custom currency and percent formatting appears below.": "로케일을 전환하거나 i18n.locale을 편집합니다. 바를 마우스 커서로 이동하여 현지화된 툴팁을 검사합니다. 숫자 데이터는 변경되지 않습니다. 사용자 정의 통화 및 백분율 형식은 아래에 나타납니다.",

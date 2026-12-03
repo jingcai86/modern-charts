@@ -1325,7 +1325,7 @@
   "HTML and CSS example": "HTML と CSS の例",
   "SVG Label Overrides & Formatters (Live)": "SVG ラベルのオーバーライドとフォーマッター (ライブ)",
   "Switch across all 10 chart types to test pointer and keyboard selection. Heatmap selection includes each cell’s {{0}}, {{1}}, and {{2}}.": "ポインタとキーボードの選択をテストするには、10 種類のチャートすべてを切り替えます。 ヒートマップの選択には、各セルの {{0}}、{{1}}、{{2}} が含まれます。",
-  "Switch between the 3 label customization approaches — or edit {{0}} (e.g. {{1}}), {{2}}, {{3}}, and {{4}} directly in the live config editor.": "Live Config Editor で直接、3 つのラベルのカスタマイズ方法を切り替えるか ({{0}}) ({{1}})、{{2}}、{{3}}、{{4}} を直接編集します。",
+  "SVG is the default. Use {{0}} to format the text, or set {{1}} on a {{2}} entry to render HTML and icons. Supply a {{3}} callback to draw a custom label. Switch examples with the buttons and try each setting in the live config.": "既定では SVG を使います。{{0}} でテキストの書式を設定するか、{{2}} の項目で {{1}} を指定して HTML とアイコンを表示します。独自のラベルを描くには {{3}} コールバックを渡します。ボタンで例を切り替え、ライブ設定で各項目を試せます。",
   "Switch chart types or edit selection.mode in chart.config to test single vs. multi-select.": "chart.config でチャートの種類を切り替えるか、選択を編集します。モードで、シングルと複数選択をテストします。",
   "Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.": "チャートの種類を切り替えて、デカルト、ラジアル、階層、およびフローチャートのデフォルトのズームイン、ズームアウト、およびリセット コントロールを試すことができます。",
   "Switch locale or edit i18n.locale. Hover a bar to inspect its localized tooltip; the numeric data stays unchanged. Custom currency and percent formatting appears below.": "ロケールを切り替えるか、i18n.locale を編集します。 バーにカーソルを置いて、ローカライズされたツールチップを調べます。 数値データは変更されません。 カスタムの通貨とパーセントの書式設定は、下に表示されます。",
