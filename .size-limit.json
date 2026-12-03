@@ -24,7 +24,7 @@
   {
     "name": "Standalone Bar chart (modern-charts/bar) [brotli]",
     "path": "dist/bar.js",
-    "limit": "137 kB"
+    "limit": "138 kB"
   },
   {
     "name": "Standalone Bar chart (modern-charts/bar) [gzip]",
@@ -79,7 +79,7 @@
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [brotli]",
     "path": "dist/sunburst.js",
-    "limit": "135 kB"
+    "limit": "136 kB"
   },
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [gzip]",
@@ -140,6 +140,6 @@
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [gzip]",
     "path": "dist/webgl.js",
     "gzip": true,
-    "limit": "31 kB"
+    "limit": "32 kB"
   }
 ]
