@@ -1,5 +1,6 @@
 import type { MCBaseChart, PieDatum, ThemeModePreference } from '../../../src/index';
 import { getGlobalPalette } from '../state/theme';
+import { renderHtmlLabelPlaceholders } from './html-label-placeholders';
 import { createLiveHtmlEditor } from './shared';
 
 const INITIAL_MARKUP = `<mc-pie-chart
@@ -88,6 +89,6 @@ export function renderHtmlLabelsGuide(
   });
   editor.applyCurrent();
   card.querySelector('[data-html-labels-editor]')!.append(editor.element);
-  container.append(card);
+  container.append(card, renderHtmlLabelPlaceholders());
   return [chart];
 }
