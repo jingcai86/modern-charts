@@ -114,6 +114,18 @@
   letter-spacing: normal;
 }
 
+.guide-label-attributes-table th[scope="rowgroup"] {
+  background: transparent;
+  border-inline-end: 1px solid var(--border-subtle);
+  text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.guide-label-attributes-table code {
+  white-space: nowrap;
+}
+
 .guide-help-table th,
 .guide-help-table td {
   padding: 4px 6px;

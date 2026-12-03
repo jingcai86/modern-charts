@@ -78,6 +78,8 @@ const references: Record<LabelTargetType, LabelTargetReference> = {
   }
 };
 
+export const labelTargets = Object.keys(references);
+
 const xAxisExample = `chart.config = {
   ...chart.config,
   label: {
