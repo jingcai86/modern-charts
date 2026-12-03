@@ -6,6 +6,7 @@ export type AttributeControlType =
   | 'range'
   | 'select'
   | 'text'
+  | 'markup'
   | 'color';
 
 export interface ChartAttributeSpec {

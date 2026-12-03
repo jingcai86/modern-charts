@@ -83,7 +83,7 @@ describe('chart internationalization', () => {
     expect(chart.getStateElement()!.emptyText).toBe('Keine Daten');
   });
 
-  it('localizes pie percentages and totals in labels, focus text, and pointer tooltips', () => {
+  it('keeps the pie center blank by default and localizes explicit totals, focus text, and tooltips', () => {
     const pie = document.createElement('mc-pie-chart') as MCPieChart;
     pie.config = {
       data: [{ id: 'A', value: 1234.5 }, { id: 'B', value: 1234.5 }],
@@ -92,8 +92,22 @@ describe('chart internationalization', () => {
     };
     document.body.append(pie);
     const shadow = pie.shadowRoot!;
-    expect(shadow.querySelector('[data-label-id="pie-center-label"]')!.textContent).toContain('Gesamt');
-    expect(shadow.textContent).toContain('2.469');
+    const center = () => shadow.querySelector('[data-label-id="pie-center-label"]');
+    expect(center()).toBeNull();
+
+    pie.setAttribute('center-label', 'Kontostand');
+    expect(center()?.textContent).toBe('Kontostand');
+    pie.setAttribute('center-label', '');
+    expect(center()).toBeNull();
+
+    pie.config = {
+      ...pie.config,
+      label: { target: 'center', formatter: '{{totalLabel}}\n{{formattedTotal}}' }
+    };
+    expect([...center()!.querySelectorAll('tspan')].map(line => line.textContent)).toEqual([
+      'Gesamt',
+      '2.469'
+    ]);
     const slice = shadow.querySelector('.mc-pie-arc')!;
     expect(slice.getAttribute('aria-label')).toContain('1234,5 (50,0\u00a0%)');
     slice.dispatchEvent(new MouseEvent('mouseenter', { clientX: 120, clientY: 120 }));

@@ -1,6 +1,18 @@
+import type { LabelDescriptor } from '../../../../src/index';
+import { rememberGuideCallbackSource } from '../../guides/callback-source-registry';
 import { SAMPLE_PIE_DATA } from '../../sample-data';
 import { SECTOR_LABEL_ORIENTATION_ATTRIBUTE } from '../sector-label-orientation';
 import type { ChartCatalogEntry } from '../types';
+
+function formatPieCenter(_text: string, { datum }: LabelDescriptor): string {
+  const { totalLabel, formattedTotal } = datum as { totalLabel: string; formattedTotal: string };
+  return `${totalLabel}\n${formattedTotal}`;
+}
+
+rememberGuideCallbackSource(
+  formatPieCenter,
+  '(_text, { datum }) => `${datum.totalLabel}\\n${datum.formattedTotal}`'
+);
 
 export const PIE_CHART_ENTRY: ChartCatalogEntry = {
   id: 'pie',
@@ -21,6 +33,10 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
   supportsCartesianScales: false,
   supportsViewZoom: true,
   createDefaultConfig: (themeMode) => ({
+    label: [
+      { target: 'center', formatter: formatPieCenter },
+      { target: 'arc', fontSize: 14, fontWeight: 600 }
+    ],
     data: SAMPLE_PIE_DATA,
     autoSize: true,
     title: 'Runtime Footprint',
@@ -39,7 +55,6 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
     arcLinkLabelsSkipAngle: 8,
     arcLinkLabelsDiagonalLength: 14,
     arcLinkLabelsStraightLength: 16,
-    centerLabel: '',
     themeMode,
     palette: 'shadcn',
     view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 },
@@ -207,9 +222,9 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
       configPath: 'centerLabel',
       attrName: 'center-label',
       category: 'Chart-Specific',
-      control: 'text',
+      control: 'markup',
       description:
-        'Custom text shown in the donut center (leave empty for automatic Total).',
+        'Edit the center text or formatter in Web Component HTML Markup.',
       defaultValue: ''
     }
   ]

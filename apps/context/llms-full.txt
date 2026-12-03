@@ -730,7 +730,7 @@ interface PieDatum {
 | `innerRadius` | `inner-radius` | `number` (`0`–`0.9`) | `0.52` | Inner hole ratio (`0` = full pie, `0.52` = donut) |
 | `padAngle` | `pad-angle` | `number` (degrees) | `~1.15` (`0.02 rad`) | Angular gap between slices |
 | `cornerRadius` | `corner-radius` | `number` | `5` | Rounded corner radius on slice arcs |
-| `centerLabel` | `center-label` | `string` | `'Total\n<sum>'` | Center text inside donut hole (shown when inner radius >= 25px) |
+| `centerLabel` | `center-label` | `string` | Empty | Optional text in a donut hole with a radius of at least 25 px |
 | — | `enable-arc-labels` | `boolean` | `true` | Percentage labels inside slices |
 | `labelOrientation` | `label-orientation` | `horizontal`, `radial`, `tangential`, `curved` | `horizontal` | Layout of the `arcLabels` text inside slices |
 | — | `enable-arc-link-labels` | `boolean` | `true` | External callout leader lines & labels |
@@ -758,6 +758,19 @@ interface PieDatum {
   };
 </script>
 ```
+
+## Donut Center Label
+
+The donut center is empty by default. Set `centerLabel` in the chart config or `center-label` in HTML to provide text. To show the current total with the chart’s locale and messages, configure a formatter for the `center` label target.
+
+```js
+chart.config = {
+  ...chart.config,
+  label: { target: 'center', formatter: '{{totalLabel}}\n{{formattedTotal}}' }
+};
+```
+
+Center formatters receive `datum.total` as a number, `datum.formattedTotal` as localized text, and `datum.totalLabel` from the chart’s i18n messages.
 
 ## Curved Slice Labels
 

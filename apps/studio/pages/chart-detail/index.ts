@@ -584,11 +584,16 @@ export function renderChartDetailPage(
 
   if (curvedLabelExampleType) {
     chartCard.querySelector('#btn-curved-label-example')?.addEventListener('click', () => {
+      const previousLabels = Array.isArray(config.label) ? config.label : [config.label];
+      const centerLabel = entry.id === 'pie' ? previousLabels.find(label => label?.target === 'center') : undefined;
       activeStream = undefined;
       stashedData = undefined;
       Object.assign(config, createCurvedLabelExample(curvedLabelExampleType));
       delete config.layers;
       delete config.loading;
+      if (centerLabel && config.label && !Array.isArray(config.label)) {
+        config.label = [centerLabel, config.label];
+      }
       chartEl.removeAttribute('loading');
       applyConfigUpdate(config, 'controls');
       attrPanel.syncAllControls();
