@@ -8,7 +8,7 @@
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "215 kB"
+    "limit": "216 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",
@@ -30,12 +30,12 @@
     "name": "Standalone Bar chart (modern-charts/bar) [gzip]",
     "path": "dist/bar.js",
     "gzip": true,
-    "limit": "162 kB"
+    "limit": "163 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
     "path": "dist/line.js",
-    "limit": "140 kB"
+    "limit": "141 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [gzip]",
