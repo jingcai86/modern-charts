@@ -2222,7 +2222,7 @@
   "The current label text color.": "لون نص التسمية الحالي.",
   "The icon when configured as a string, such as SVG markup or an emoji.": "الأيقونة عند تعيينها كسلسلة نصية، مثل ترميز SVG أو رمز تعبيري.",
   "Config": "الإعدادات",
-  "HTML": "HTML",
+  "HTML Templates": "قوالب HTML",
   "CSS": "CSS",
   "API": "API",
   "Style chart labels with config, HTML, or CSS, and manage overflow in live examples.": "نسّق تسميات المخطط بالإعدادات أو HTML أو CSS، وجرّب التحكم في تجاوز النص في الأمثلة التفاعلية.",

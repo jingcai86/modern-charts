@@ -2222,7 +2222,7 @@
   "Treemap group headers": "En-têtes de groupe du Treemap",
   "Use {{0}} in {{1}} or inside a {{2}}. Use top-level field names. Missing values appear blank.": "Utilisez {{0}} dans {{1}} ou dans un {{2}}. Utilisez les noms des champs de premier niveau. Les valeurs manquantes restent vides.",
   "Config": "Configuration",
-  "HTML": "HTML",
+  "HTML Templates": "Modèles HTML",
   "CSS": "CSS",
   "API": "API",
   "Style chart labels with config, HTML, or CSS, and manage overflow in live examples.": "Stylisez les libellés du graphique avec la configuration, HTML ou CSS et gérez le débordement dans des exemples interactifs.",

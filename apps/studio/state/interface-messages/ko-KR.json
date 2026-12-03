@@ -2222,7 +2222,7 @@
   "Legend entries": "범례 항목",
   "Marker labels and annotations": "마커 레이블 및 주석",
   "Config": "설정",
-  "HTML": "HTML",
+  "HTML Templates": "HTML 템플릿",
   "CSS": "CSS",
   "API": "API",
   "Style chart labels with config, HTML, or CSS, and manage overflow in live examples.": "설정, HTML, CSS로 차트 레이블을 꾸미고 라이브 예제에서 텍스트 넘침을 조정하세요.",

@@ -2222,7 +2222,7 @@
   "The current label text color.": "A cor atual do texto do rótulo.",
   "The icon when configured as a string, such as SVG markup or an emoji.": "O ícone quando configurado como uma string, como uma marcação SVG ou um emoji.",
   "Config": "Configuração",
-  "HTML": "HTML",
+  "HTML Templates": "Modelos HTML",
   "CSS": "CSS",
   "API": "API",
   "Style chart labels with config, HTML, or CSS, and manage overflow in live examples.": "Estilize rótulos de gráficos com configuração, HTML ou CSS e gerencie o estouro de texto nos exemplos interativos.",

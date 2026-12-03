@@ -2222,7 +2222,7 @@
   "The current label text color.": "El color actual del texto de la etiqueta.",
   "The icon when configured as a string, such as SVG markup or an emoji.": "El icono cuando se configura como una cadena, como código SVG o un emoji.",
   "Config": "Configuración",
-  "HTML": "HTML",
+  "HTML Templates": "Plantillas HTML",
   "CSS": "CSS",
   "API": "API",
   "Style chart labels with config, HTML, or CSS, and manage overflow in live examples.": "Estiliza las etiquetas del gráfico con la configuración, HTML o CSS y ajusta el desbordamiento en ejemplos interactivos.",

@@ -2222,7 +2222,7 @@
   "Legend entries": "凡例項目",
   "Marker labels and annotations": "マーカーのラベルと注釈",
   "Config": "設定",
-  "HTML": "HTML",
+  "HTML Templates": "HTML テンプレート",
   "CSS": "CSS",
   "API": "API",
   "Style chart labels with config, HTML, or CSS, and manage overflow in live examples.": "設定、HTML、CSS でチャートラベルを装飾し、ライブサンプルで文字のはみ出しを調整できます。",

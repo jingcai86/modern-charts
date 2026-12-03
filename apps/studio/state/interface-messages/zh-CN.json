@@ -2222,7 +2222,7 @@
   "Legend entries": "图例项",
   "Marker labels and annotations": "标记标签和注释",
   "Config": "配置",
-  "HTML": "HTML",
+  "HTML Templates": "HTML 模板",
   "CSS": "CSS",
   "API": "API",
   "Style chart labels with config, HTML, or CSS, and manage overflow in live examples.": "通过配置、HTML 或 CSS 设置图表标签样式，并在交互示例中处理文本溢出。",
