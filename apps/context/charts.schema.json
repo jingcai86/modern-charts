@@ -62,7 +62,7 @@
         "default": "truncate"
       },
       "maxLines": "Maximum line count in truncating modes. The wrap strategy preserves all lines.",
-      "enableTooltip": "Shows full text on hover and keyboard focus when the label is truncated or automatically rotated. Enabled by default."
+      "enableTooltip": "Shows full text on hover and keyboard focus when the label is truncated or automatically rotated. Disabled by default."
     },
     "csvExport": {
       "columns": "Array<string | CsvColumnConfig>; ordered column keys or column descriptors",

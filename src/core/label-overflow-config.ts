@@ -49,7 +49,7 @@ export function normalizeOverflowInput(
 /**
  * Resolves the effective overflow configuration from a `LabelDescriptor` or
  * `LabelStyleOverride`, defaulting strategy to `'truncate'`, `maxRotation` to `45`,
- * `ellipsis` to `'…'`, and `enableTooltip` to `true`.
+ * `ellipsis` to `'…'`, and `enableTooltip` to `false`.
  */
 export function resolveLabelOverflowConfig(
   source: Partial<LabelDescriptor | LabelStyleOverride> = {}
@@ -91,14 +91,8 @@ export function resolveLabelOverflowConfig(
       ? source.enableTooltip
       : fromOverflow.enableTooltip;
 
-  let enableTooltip = true;
-  if (
-    explicitEnable === false ||
-    rawTooltip === false ||
-    tooltipConfig?.enabled === false
-  ) {
-    enableTooltip = false;
-  }
+  const tooltipRequested = explicitEnable ?? (rawTooltip === true || tooltipConfig !== undefined);
+  const enableTooltip = tooltipRequested && rawTooltip !== false && tooltipConfig?.enabled !== false;
 
   return {
     strategy,

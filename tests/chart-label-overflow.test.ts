@@ -108,7 +108,7 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
     expect(noneRes.appliedRotation).toBe(0);
   });
 
-  it('renders standalone <mc-truncate> with default hover/keyboard tooltip, custom formatter, and explicit disable', () => {
+  it('renders standalone <mc-truncate> with opt-in hover and keyboard tooltips', () => {
     expect(customElements.get('mc-truncate')).toBe(MCTruncateElement);
 
     const el = document.createElement('mc-truncate') as MCTruncateElement;
@@ -126,10 +126,16 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
     expect(textEl.getAttribute('aria-label')).toBe(
       'Distributed Edge Observability Pipeline'
     );
-    expect(textEl.getAttribute('tabindex')).toBe('0');
+    expect(el.enableTooltip).toBe(false);
+    expect(textEl.hasAttribute('tabindex')).toBe(false);
+    textEl.dispatchEvent(new MouseEvent('mouseenter'));
     expect(tip.hidden).toBe(true);
 
-    // Hover opens tooltip with full untruncated text by default
+    el.tooltip = true;
+    expect(el.enableTooltip).toBe(true);
+    expect(textEl.getAttribute('tabindex')).toBe('0');
+
+    // Hover opens the opt-in tooltip with full untruncated text.
     textEl.dispatchEvent(
       new MouseEvent('mouseenter', { clientX: 60, clientY: 40 })
     );
@@ -161,8 +167,8 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
     textEl.dispatchEvent(new MouseEvent('mouseleave'));
 
     // Explicitly disabling tooltip via enable-tooltip="false"
-    el.tooltip = undefined;
     el.setAttribute('enable-tooltip', 'false');
+    expect(el.enableTooltip).toBe(false);
     expect(textEl.hasAttribute('tabindex')).toBe(false);
     textEl.dispatchEvent(
       new MouseEvent('mouseenter', { clientX: 60, clientY: 40 })
@@ -180,7 +186,7 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
       { dept: 'Enterprise Security & Compliance Ops', Spend: 140 }
     ];
 
-    // 1. Default truncation on axis ticks & title + default hover/focus tooltip (isolated from chart item formatter)
+    // 1. Default truncation on axis ticks and titles leaves full-text tooltips off.
     bar.config = {
       data: longCategories,
       width: 420,
@@ -197,20 +203,24 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
       }
     };
 
-    const xTick0 = bar.shadowRoot?.querySelector(
-      '[data-label-id="x-tick-0"]'
-    ) as SVGGElement;
+    const findFirstTick = () => bar.shadowRoot!.querySelector<SVGGElement>('[data-label-id="x-tick-0"]')!;
+    const defaultTick = findFirstTick();
     const titleLabel = bar.shadowRoot?.querySelector(
       '[data-label-id="chart-title"]'
     ) as SVGGElement;
     const tooltip = bar.getTooltipElement() as MCTooltipElement;
 
-    expect(xTick0).not.toBeNull();
-    expect(xTick0.getAttribute('data-truncated')).toBe('true');
-    expect(xTick0.getAttribute('data-full-text')).toBe(
+    expect(defaultTick.getAttribute('data-truncated')).toBe('true');
+    expect(defaultTick.getAttribute('data-full-text')).toBe(
       'Cloud Infrastructure & Platform Engineering'
     );
-    expect(xTick0.textContent?.endsWith('â€¦')).toBe(true);
+    expect(defaultTick.textContent?.endsWith('â€¦')).toBe(true);
+    expect(defaultTick.hasAttribute('tabindex')).toBe(false);
+    defaultTick.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(tooltip.hidden).toBe(true);
+
+    bar.setConfig({ ...bar.config, labelOverflow: { maxChars: 14, enableTooltip: true } });
+    const xTick0 = findFirstTick();
     expect(xTick0.classList.contains('mc-label--interactive')).toBe(true);
     expect(xTick0.getAttribute('tabindex')).toBe('0');
 
@@ -295,7 +305,7 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
   it('supports declarative <mc-truncate> children inside charts, standalone <mc-label>, and applies across pie, sankey, treemap, and radar charts', () => {
     // Declarative <mc-truncate> targeting pie arc-link labels
     const pie = document.createElement('mc-pie-chart') as MCPieChart;
-    pie.innerHTML = `<mc-truncate for="arc-link" max-chars="10" strategy="truncate"></mc-truncate>`;
+    pie.innerHTML = `<mc-truncate for="arc-link" max-chars="10" strategy="truncate" enable-tooltip="true"></mc-truncate>`;
     document.body.appendChild(pie);
 
     pie.config = {
@@ -340,10 +350,11 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
     expect(radarAxis0.getAttribute('data-applied-rotation')).toBe('45');
     expect(radarAxis0.getAttribute('transform')).toContain('rotate(45)');
 
-    // Standalone <mc-label> with max-chars & automatic hover tooltip
+    // Standalone <mc-label> with max-chars and an opt-in hover tooltip.
     const standaloneLbl = document.createElement('mc-label') as MCLabelElement;
     standaloneLbl.setAttribute('text', 'Standalone Pretext Truncated Label');
     standaloneLbl.setAttribute('max-chars', '14');
+    standaloneLbl.setAttribute('enable-tooltip', 'true');
     document.body.appendChild(standaloneLbl);
 
     expect(standaloneLbl.lastMeasured?.truncated).toBe(true);

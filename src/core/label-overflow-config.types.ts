@@ -37,12 +37,12 @@ export interface LabelOverflowConfig {
   maxRotation?: number;
   /**
    * Show full text on hover and keyboard focus when a label is truncated or
-   * rotated because of overflow. Defaults to `true`.
+   * rotated because of overflow. Defaults to `false`.
    */
   enableTooltip?: boolean;
   /**
-   * Customize or explicitly disable (`false`) the full-text label tooltip using
-   * the standard `TooltipConfig` API.
+   * Enable (`true`) or configure the full-text tooltip with `TooltipConfig`.
+   * Pass `false` to disable it.
    */
   tooltip?: boolean | TooltipConfig<LabelDescriptor>;
 }

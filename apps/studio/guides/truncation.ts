@@ -1,6 +1,6 @@
 import { getGlobalPalette } from '../state/theme';
 import { LabelEngine } from '../../../src/core/label-engine';
-import { normalizeOverflowInput, normalizeOverflowStrategy } from '../../../src/core/label-truncate';
+import { normalizeOverflowInput, normalizeOverflowStrategy, resolveLabelOverflowConfig } from '../../../src/core/label-truncate';
 import type {
   LabelOverflowConfig,
   LabelOverflowStrategy,
@@ -55,8 +55,7 @@ export function renderTruncationGuide(
       Long category names, axis titles, chart headings, pie link labels, and legend items are measured via
       <code>@chenglou/pretext</code> with <strong>zero DOM layout reflow</strong>. Whenever text exceeds
       <code>maxWidth</code> (pixel width) or <code>maxChars</code> (grapheme-safe character count), it defaults to
-      ellipsis truncation (<code>'truncate'</code>) and automatically reveals the full text in a tooltip on hover and
-      keyboard <code>Tab</code> focus.
+      ellipsis truncation (<code>'truncate'</code>). Set <code>enableTooltip: true</code> to show full text on hover or keyboard focus.
     </p>
     <div class="guide-table-wrap">
       <table class="guide-table">
@@ -75,8 +74,8 @@ export function renderTruncationGuide(
           <tr><td><code>maxLines</code> / <code>max-lines</code></td><td><code>number</code></td><td>Unlimited</td><td>Limits the visible lines in the truncation strategies.</td></tr>
           <tr><td><code>ellipsis</code></td><td><code>string</code></td><td><code>'…'</code></td><td>Suffix appended when truncating text.</td></tr>
           <tr><td><code>maxRotation</code> / <code>max-rotation</code></td><td><code>number</code> (deg)</td><td><code>45</code></td><td>Rotation angle for <code>'rotate'</code>, <code>'both'</code>, and <code>'rotate-wrap-truncate'</code>. Negative angles are supported.</td></tr>
-          <tr><td><code>enableTooltip</code> / <code>enable-tooltip</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Shows full text when hovering or focusing a label that overflow handling rotated or truncated.</td></tr>
-          <tr><td><code>tooltip</code></td><td><code>boolean | TooltipConfig</code></td><td>Default label tooltip</td><td>Customize the full-text tooltip via <code>formatter</code>, <code>renderer</code>, or a nested <code>&lt;mc-tooltip&gt;</code>.</td></tr>
+          <tr><td><code>enableTooltip</code> / <code>enable-tooltip</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows full text when hovering or focusing a label that overflow handling rotated or truncated.</td></tr>
+          <tr><td><code>tooltip</code></td><td><code>boolean | TooltipConfig</code></td><td><code>undefined</code></td><td>Customize the full-text tooltip via <code>formatter</code>, <code>renderer</code>, or a nested <code>&lt;mc-tooltip&gt;</code>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -176,7 +175,7 @@ export function renderTruncationGuide(
     maxLines: 2,
     maxRotation: -45,
     ellipsis: '…',
-    enableTooltip: true
+    enableTooltip: false
   };
   const defaultConfig = {
     title: 'Long Category Labels',
@@ -351,9 +350,8 @@ export function renderTruncationGuide(
         else if (capabilities[key]) options[key] = key === 'maxLines' ? 0 : defaultOptions[key];
       }
       const ellipsis = label?.ellipsis ?? overflow.ellipsis;
-      const enabled = label?.enableTooltip ?? overflow.enableTooltip;
       if (typeof ellipsis === 'string' || capabilities.ellipsis) options.ellipsis = ellipsis ?? defaultOptions.ellipsis;
-      if (typeof enabled === 'boolean' || capabilities.enableTooltip) options.enableTooltip = enabled ?? defaultOptions.enableTooltip;
+      options.enableTooltip = resolveLabelOverflowConfig(label).enableTooltip;
       tooltip = label?.tooltip ?? overflow.tooltip ?? (capabilities.enableTooltip ? undefined : tooltip);
       currentConfig = nextCfg;
       syncEx1Controls();

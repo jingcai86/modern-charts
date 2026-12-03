@@ -94,8 +94,8 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
     'Grapheme limit for truncating modes, or a trigger for Rotate. Set 0 for unlimited.', { min: 0, max: 32, step: 1 }),
   label.range('labelOverflow.maxRotation', 'mc-truncate[max-rotation]', 45,
     'Automatic rotation angle in degrees for rotate, both, and rotate-wrap-truncate. Defaults to 45 and accepts negative angles.', { min: -90, max: 90, step: 5 }),
-  label.toggle('labelOverflow.enableTooltip', 'mc-truncate[enable-tooltip]', true,
-    'Shows the full text of truncated or automatically rotated labels on hover and keyboard focus. Enabled by default.'),
+  label.toggle('labelOverflow.enableTooltip', 'mc-truncate[enable-tooltip]', false,
+    'Shows the full text of truncated or automatically rotated labels on hover and keyboard focus. Disabled by default.'),
 
   selection.toggle('selection.enabled', 'selectable', false,
     'Selectable items: Enables selecting and deselecting chart items with a pointer click or keyboard Enter / Space.', { label: 'Selectable items' }),
