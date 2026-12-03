@@ -395,6 +395,38 @@ Target types (`for` attribute on `<mc-label>` / `<mc-truncate>` or `target` in `
 <mc-truncate text="Quarterly Cloud Infrastructure Analysis" max-width="120" max-chars="20"></mc-truncate>
 ```
 
+### Style generated label text with CSS
+
+Use `textStyle` for inline CSS declarations on the built-in SVG or HTML text element. Use `textPart` to expose one or more space-separated CSS part names on that element. A global class on the chart host can scope the selector.
+
+```js
+chart.config = {
+  ...chart.config,
+  label: {
+    target: 'arc',
+    textStyle: 'text-decoration: underline',
+    textPart: 'slice-text'
+  }
+};
+```
+
+In HTML, use `text-style` and `text-part` on a direct child `<mc-label>`. Load the stylesheet in the page.
+
+```html
+<link rel="stylesheet" href="./report.css">
+<mc-pie-chart class="report">
+  <mc-label for="arc" text-style="text-decoration: underline" text-part="slice-text"></mc-label>
+</mc-pie-chart>
+```
+
+```css
+mc-pie-chart.report::part(slice-text) {
+  fill: #fef08a;
+}
+```
+
+Keep layout settings such as font size, font family, line height, and padding in the typed label options so Pretext can measure the label. Style your markup directly in custom templates and renderers. A renderer that calls `defaultRender()` uses the built-in text styles.
+
 ---
 
 ## 5. Custom Layers (`layers` & `<mc-custom-layer>`)

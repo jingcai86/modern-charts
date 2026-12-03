@@ -23,6 +23,13 @@ export function needsForeignObject(descriptor: LabelDescriptor): boolean {
     (typeof descriptor.icon === 'string' && descriptor.icon.trim().startsWith('<'));
 }
 
+export function readLabelTextOptions(element: Element): Pick<LabelDescriptor, 'textStyle' | 'textPart'> {
+  return {
+    textStyle: element.getAttribute('text-style') ?? undefined,
+    textPart: element.getAttribute('text-part') ?? undefined
+  };
+}
+
 function ensureForeignObjectDimensions(
   fo: SVGForeignObjectElement,
   descriptor: LabelDescriptor,
@@ -97,6 +104,11 @@ function createGroupWrapper(
   return g;
 }
 
+function applyTextStyle(text: SVGTextElement | HTMLSpanElement, descriptor: LabelDescriptor): void {
+  if (descriptor.textStyle) text.style.cssText = descriptor.textStyle;
+  if (descriptor.textPart) text.setAttribute('part', descriptor.textPart);
+}
+
 function renderSvgTextLabel(
   descriptor: LabelDescriptor,
   measured: MeasuredLabel,
@@ -165,6 +177,7 @@ function renderSvgTextLabel(
   textEl.setAttribute('font-size', `${fontSize}px`);
   textEl.setAttribute('font-weight', String(fontWeight));
   textEl.setAttribute('font-family', fontFamily);
+  applyTextStyle(textEl, descriptor);
 
   const iconPrefix =
     typeof descriptor.icon === 'string' &&
@@ -354,6 +367,7 @@ function createForeignObjectNode(
     if (textSpan) {
       textSpan.className = 'mc-fo-label-text';
       textSpan.textContent = measured.displayText;
+      applyTextStyle(textSpan, descriptor);
     }
 
     if (iconNode && textSpan && descriptor.iconPosition === 'end') {

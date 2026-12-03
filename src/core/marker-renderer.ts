@@ -243,6 +243,8 @@ function renderMarkerLabel(
     fontWeight: style?.fontWeight ?? 600,
     fontFamily: style?.fontFamily,
     color: style?.color ?? fallbackColor,
+    textStyle: style?.textStyle,
+    textPart: style?.textPart,
     ...(!isPoint && style?.renderMode ? { renderMode: style.renderMode } : {}),
     ...(style?.background ? { background: style.background } : {}),
     ...(style?.borderColor ? { borderColor: style.borderColor } : {}),

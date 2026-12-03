@@ -52,7 +52,7 @@
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
     "path": "dist/pie.js",
     "gzip": true,
-    "limit": "128 kB"
+    "limit": "128.2 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
@@ -79,7 +79,7 @@
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [brotli]",
     "path": "dist/sunburst.js",
-    "limit": "140 kB"
+    "limit": "140.2 kB"
   },
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [gzip]",
@@ -107,7 +107,7 @@
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "159 kB"
+    "limit": "159.2 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",

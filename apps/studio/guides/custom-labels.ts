@@ -1,5 +1,6 @@
 import { layoutWithLines, prepareWithSegments } from '@chenglou/pretext';
 import { getGlobalPalette } from '../state/theme';
+import { appendLabelCssExample } from './custom-labels-css';
 import type {
   LabelDescriptor,
   MCBaseChart,
@@ -40,6 +41,7 @@ export function renderCustomLabelsGuide(
     </div>
   `;
   container.appendChild(introCard);
+  appendLabelCssExample(container);
 
   // Example 1: Interactive 3-Mode Label Switcher on <mc-bar-chart>
   const ex1 = document.createElement('section');
@@ -152,6 +154,8 @@ export function renderCustomLabelsGuide(
             {
               target: 'data',
               formatter: '${{text}}K',
+              textStyle: 'text-decoration: underline',
+              textPart: 'bar-value-text',
               fontWeight: 700,
               fontSize: 12,
               color: '#ffffff',

@@ -1,12 +1,30 @@
+import { readLabelTextOptions } from '../../core/label-markup';
 import type {
   BuiltInLayerExtension,
   ChartRenderContext,
-  CustomLayerRenderer
+  CustomLayerRenderer,
+  LabelDescriptor
 } from '../../core/types';
 import type { MCLabelElement } from '../mc-label';
 import { MCConfigBaseElement } from './mc-config-base';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function readLayerLabel(
+  label: Element, x: number, y: number, textColor: string
+): LabelDescriptor {
+  return {
+    text: label.getAttribute('text') || label.textContent || '',
+    x,
+    y,
+    type: 'custom',
+    color: label.getAttribute('color') || textColor,
+    background: label.getAttribute('bg-color') || undefined,
+    anchor: (label.getAttribute('anchor') as LabelDescriptor['anchor']) || 'end',
+    renderMode: (label.getAttribute('mode') as LabelDescriptor['renderMode']) || undefined,
+    ...readLabelTextOptions(label)
+  };
+}
 
 /**
  * `<mc-chart-layer>`
@@ -163,22 +181,7 @@ export class MCCustomLayer extends MCConfigBaseElement {
         const desc =
           typeof labelEl.toDescriptor === 'function'
             ? labelEl.toDescriptor(x, y)
-            : {
-                text: child.getAttribute('text') || child.textContent || '',
-                x,
-                y,
-                type: 'custom' as const,
-                color: child.getAttribute('color') || ctx.theme.textColor,
-                background: child.getAttribute('bg-color') || undefined,
-                anchor:
-                  (child.getAttribute('anchor') as
-                    | 'start'
-                    | 'middle'
-                    | 'end') || 'end',
-                renderMode:
-                  (child.getAttribute('mode') as 'svg' | 'foreignObject') ||
-                  undefined
-              };
+            : readLayerLabel(child, x, y, ctx.theme.textColor);
         desc.x = x;
         desc.y = y;
         ctx.renderLabel(ctx.layerGroup, desc);
@@ -242,19 +245,7 @@ export class MCCustomLayer extends MCConfigBaseElement {
         const y = child.hasAttribute('data-y')
           ? resolveY(child.getAttribute('data-y'), 0) - 8
           : resolveY(child.getAttribute('y'), 0);
-        ctx.renderLabel(svgEl, {
-          text: child.getAttribute('text') || child.textContent || '',
-          x,
-          y,
-          type: 'custom',
-          anchor:
-            (child.getAttribute('anchor') as 'start' | 'middle' | 'end') ||
-            'end',
-          color: child.getAttribute('color') || ctx.theme.textColor,
-          background: child.getAttribute('bg-color') || undefined,
-          renderMode:
-            (child.getAttribute('mode') as 'svg' | 'foreignObject') || undefined
-        });
+        ctx.renderLabel(svgEl, readLayerLabel(child, x, y, ctx.theme.textColor));
       } else {
         const clonedChild = this.cloneToSvgNamespace(
           child,
