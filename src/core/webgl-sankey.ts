@@ -1,4 +1,5 @@
 import { resolveChartPointAnchor } from './tooltip-anchor';
+import type { WebGLSankeyRenderOptions } from './webgl-renderer.types';
 import type {
   ChartEventTargetRegistration,
   ChartRenderContext,
@@ -75,6 +76,7 @@ export interface SankeyGpuBufferSet {
   linkParams: Float32Array;
   linkSourceColors: Float32Array;
   linkTargetColors: Float32Array;
+  linkPaintAlphas: Float32Array;
   nodeRects: Float32Array;
   nodeColors: Float32Array;
   nodeCornerShape: Float32Array;
@@ -261,15 +263,17 @@ function resolveSolidColor(resolved: string | undefined, fallback: string): stri
 export function packSankeyGpuBuffers(
   model: SankeyChartModel,
   ctx: ChartRenderContext<SankeyData>,
-  resolveRgba: WebGLSankeyDeps['resolveRgba']
+  resolveRgba: WebGLSankeyDeps['resolveRgba'],
+  options: WebGLSankeyRenderOptions
 ): SankeyGpuBufferSet {
-  const linkCount = model.links.length;
-  const nodeCount = model.nodes.length;
+  const linkCount = options.renderLinks ? model.links.length : 0;
+  const nodeCount = options.renderNodes ? model.nodes.length : 0;
 
   const linkEndpoints = new Float32Array(linkCount * 4);
   const linkParams = new Float32Array(linkCount * 3);
   const linkSourceColors = new Float32Array(linkCount * 4);
   const linkTargetColors = new Float32Array(linkCount * 4);
+  const linkPaintAlphas = new Float32Array(linkCount * 2);
 
   const nodeRects = new Float32Array(nodeCount * 4);
   const nodeColors = new Float32Array(nodeCount * 4);
@@ -313,18 +317,21 @@ export function packSankeyGpuBuffers(
     const srcColor = hasCustomSolid ? customFill! : link.source.color;
     const dstColor = hasCustomSolid ? customFill! : link.target.color;
 
-    const srcRgba = resolveRgba(srcColor, colorCache, link.opacity);
-    const dstRgba = resolveRgba(dstColor, colorCache, link.opacity);
+    const srcRgba = resolveRgba(srcColor, colorCache);
+    const dstRgba = resolveRgba(dstColor, colorCache);
+    const opacity = Math.max(0, Math.min(1, link.opacity));
+    linkPaintAlphas[i * 2] = srcRgba[3];
+    linkPaintAlphas[i * 2 + 1] = dstRgba[3];
 
     linkSourceColors[o4] = srcRgba[0];
     linkSourceColors[o4 + 1] = srcRgba[1];
     linkSourceColors[o4 + 2] = srcRgba[2];
-    linkSourceColors[o4 + 3] = srcRgba[3];
+    linkSourceColors[o4 + 3] = srcRgba[3] * opacity;
 
     linkTargetColors[o4] = dstRgba[0];
     linkTargetColors[o4 + 1] = dstRgba[1];
     linkTargetColors[o4 + 2] = dstRgba[2];
-    linkTargetColors[o4 + 3] = dstRgba[3];
+    linkTargetColors[o4 + 3] = dstRgba[3] * opacity;
   }
 
   for (let i = 0; i < nodeCount; i++) {
@@ -366,6 +373,7 @@ export function packSankeyGpuBuffers(
     linkParams,
     linkSourceColors,
     linkTargetColors,
+    linkPaintAlphas,
     nodeRects,
     nodeColors,
     nodeCornerShape
@@ -407,8 +415,8 @@ export function computeSankeyFocusColorArrays(
     const linkTargetColors = new Float32Array(base.linkTargetColors);
     const idx = target.link.index;
     const hoverAlpha = Math.min(0.92, target.link.opacity + 0.35);
-    linkSourceColors[idx * 4 + 3] = hoverAlpha;
-    linkTargetColors[idx * 4 + 3] = hoverAlpha;
+    linkSourceColors[idx * 4 + 3] = base.linkPaintAlphas[idx * 2] * hoverAlpha;
+    linkTargetColors[idx * 4 + 3] = base.linkPaintAlphas[idx * 2 + 1] * hoverAlpha;
     return {
       linkSourceColors,
       linkTargetColors,
@@ -421,17 +429,17 @@ export function computeSankeyFocusColorArrays(
   const linkTargetColors = new Float32Array(base.linkTargetColors);
   const nodeColors = new Float32Array(base.nodeColors);
 
-  for (let i = 0; i < model.links.length; i++) {
+  for (let i = 0; i < linkSourceColors.length / 4; i++) {
     const link = model.links[i];
     const isActive = activeLinkIds.has(link.id);
     const alpha = isActive
       ? Math.min(0.92, link.opacity + 0.35)
       : Math.max(0.06, link.opacity * 0.18);
-    linkSourceColors[i * 4 + 3] = alpha;
-    linkTargetColors[i * 4 + 3] = alpha;
+    linkSourceColors[i * 4 + 3] = base.linkPaintAlphas[i * 2] * alpha;
+    linkTargetColors[i * 4 + 3] = base.linkPaintAlphas[i * 2 + 1] * alpha;
   }
 
-  for (let i = 0; i < model.nodes.length; i++) {
+  for (let i = 0; i < nodeColors.length / 4; i++) {
     const node = model.nodes[i];
     const isActive = activeNodeIds.has(node.id);
     nodeColors[i * 4 + 3] = isActive
@@ -502,26 +510,41 @@ function pointHitsSankeyLink(
   return Math.abs(ly - centerY) <= halfW;
 }
 
+function pointHitsSankeyNode(
+  node: ComputedSankeyNodeModel,
+  x: number,
+  y: number
+): boolean {
+  const w = Math.max(4, node.x1 - node.x0);
+  const h = Math.max(4, node.y1 - node.y0);
+  const lx = x - node.x0;
+  const ly = y - node.y0;
+  if (lx < 0 || ly < 0 || lx > w || ly > h) return false;
+
+  const minHalf = Math.min(w, h) / 2;
+  if (minHalf < 3) return true;
+  const r = Math.min(node.borderRadius, minHalf);
+  const dx = Math.max(0, r - lx, lx - (w - r));
+  const dy = Math.max(0, r - ly, ly - (h - r));
+  return dx * dx + dy * dy <= r * r;
+}
+
 export function pickSankeyTarget(
   model: SankeyChartModel,
   lx: number,
-  ly: number
+  ly: number,
+  options: WebGLSankeyRenderOptions
 ): SankeyHoverTarget | null {
-  for (let i = model.nodes.length - 1; i >= 0; i--) {
+  const nodeCount = options.renderNodes ? model.nodes.length : 0;
+  for (let i = nodeCount - 1; i >= 0; i--) {
     const node = model.nodes[i];
-    const w = Math.max(4, node.x1 - node.x0);
-    const h = Math.max(4, node.y1 - node.y0);
-    if (
-      lx >= node.x0 &&
-      lx <= node.x0 + w &&
-      ly >= node.y0 &&
-      ly <= node.y0 + h
-    ) {
+    if (pointHitsSankeyNode(node, lx, ly)) {
       return { kind: 'node', id: node.id, node };
     }
   }
 
-  for (let i = model.links.length - 1; i >= 0; i--) {
+  const linkCount = options.renderLinks ? model.links.length : 0;
+  for (let i = linkCount - 1; i >= 0; i--) {
     const link = model.links[i];
     if (pointHitsSankeyLink(link, lx, ly)) {
       return { kind: 'link', id: link.id, link };
@@ -705,6 +728,7 @@ export function mountSankeyInteraction(
   model: SankeyChartModel,
   ctx: ChartRenderContext<SankeyData>,
   deps: Pick<WebGLSankeyDeps, 'resolvePlotCoords' | 'resolveHighlightAnchor'>,
+  options: WebGLSankeyRenderOptions,
   onFocusChange: (target: SankeyHoverTarget | null) => void
 ): void {
   if (
@@ -736,7 +760,7 @@ export function mountSankeyInteraction(
   const pickFromEvent = (ev: Event): SankeyHoverTarget | null => {
     if (typeof (ev as MouseEvent).clientX !== 'number') return null;
     const { x, y } = deps.resolvePlotCoords(ev as MouseEvent, ctx);
-    return pickSankeyTarget(model, x, y);
+    return pickSankeyTarget(model, x, y, options);
   };
 
   ctx.registerEventTargetResolver?.(hitRect, (ev) => {
