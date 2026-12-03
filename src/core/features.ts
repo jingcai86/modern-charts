@@ -1,3 +1,4 @@
+import type { WebGLSelectionItem } from './webgl-selection.types';
 import type {
   ActiveChartRenderer,
   AriaItemDescriptor,
@@ -94,7 +95,8 @@ export interface ImageExporterImplementation {
 
 export interface SelectableItemEntry {
   id: string;
-  element: SVGElement;
+  element?: SVGElement;
+  webglItem?: WebGLSelectionItem;
   ariaItem?: AriaItemDescriptor;
   eventReg?: ChartEventTargetRegistration;
 }

@@ -80,6 +80,7 @@ import type {
   ChartEventHandler,
   ChartEventName,
   ChartEventsConfig,
+  ChartEventPayload,
   ChartEventTargetRegistration,
   ChartFeaturesConfig,
   ChartGradientConfig,
@@ -1265,21 +1266,34 @@ export abstract class MCBaseChart<
     };
   }
 
-  #handleUnifiedClickForSelection(ev: {
-    target: string;
-    category: string;
-    targetId?: string;
-    element: Element;
-    nativeEvent: Event;
-    chartX: number;
-    chartY: number;
-    data?: Record<string, any>;
-  }): void {
-    getSelectionEngine()?.handleClick(
+  #handleUnifiedClickForSelection(ev: ChartEventPayload): void {
+    const engine = getSelectionEngine();
+    if (!engine) return;
+    engine.handleClick(
       this.#selectionAdapter(),
-      ev,
+      this.#resolveWebGLSelectionClick(ev),
       this.#isKeyboardActivating
     );
+  }
+
+  #resolveWebGLSelectionClick(ev: ChartEventPayload): ChartEventPayload {
+    if (this.#activeRenderer !== 'webgl' || ev.category !== 'canvas') return ev;
+    const target = ev.nativeEvent.target;
+    if (!(target instanceof Element) || !target.closest('.mc-label--interactive')) return ev;
+
+    // Full-text label tooltips capture pointer events above the GPU hit surface.
+    // Use the same picker for selection while leaving the label's events intact.
+    const hit = this.shadowRoot?.querySelector('.mc-webgl-selection-hit');
+    const resolved = this.eventEngine.resolveTarget(hit ?? null, ev.nativeEvent);
+    if (resolved?.reg.category !== 'item') return ev;
+    return {
+      ...ev,
+      category: resolved.reg.category,
+      target: resolved.reg.target,
+      targetId: resolved.reg.id,
+      data: resolved.reg.data,
+      element: resolved.element
+    };
   }
 
   get animationConfig(): Partial<AnimationConfig> | null {
@@ -1942,8 +1956,14 @@ export abstract class MCBaseChart<
         resolver: (nativeEvent: Event) => ChartEventTargetRegistration | null
       ) => {
         if (!isInteractive) return element;
+        if (isSelectionEnabled && ctx.renderer === 'webgl') {
+          element.classList.add('mc-webgl-selection-hit');
+        }
         return this.eventEngine.registerTargetResolver(element, resolver);
       },
+      registerWebGLSelectionItem: isSelectionEnabled
+        ? (id, item) => this.#selectableRecords.set(id, { id, webglItem: item })
+        : undefined,
       evaluateThresholds: initialThresholdCtrl.evaluate,
       showTooltip: (
         content: TooltipInput,

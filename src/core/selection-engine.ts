@@ -17,11 +17,18 @@ export function normalizeSelectionMode(raw: unknown): SelectionMode {
   return raw === 'multiple' || raw === 'multi' ? 'multiple' : 'single';
 }
 
+function readEventRegistration(record: SelectableItemEntry) {
+  const item = record.webglItem;
+  return record.eventReg ?? item?.source.buildEventRegistration(item.index);
+}
+
 function buildSelectedItem(
   chartType: string,
   record: SelectableItemEntry
 ): SelectedChartItem {
-  const { id, element, ariaItem, eventReg } = record;
+  const { id, element, webglItem } = record;
+  const ariaItem = record.ariaItem ?? webglItem?.source.describe(webglItem.index);
+  const eventReg = readEventRegistration(record);
   const regData =
     eventReg?.data && typeof eventReg.data === 'object'
       ? { ...(eventReg.data as Record<string, any>) }
@@ -96,6 +103,23 @@ function buildSelectedItem(
   };
 }
 
+function syncWebGLOutline(record: SelectableItemEntry, isSelected: boolean): void {
+  const item = record.webglItem;
+  if (!item) return;
+  if (!isSelected) {
+    record.element?.remove();
+    record.element = undefined;
+  } else if (!record.element) {
+    const outline = item.source.createOutline(item.index);
+    outline.setAttribute('class', 'mc-webgl-selection-outline');
+    outline.setAttribute('fill', 'none');
+    outline.setAttribute('pointer-events', 'none');
+    outline.setAttribute('aria-hidden', 'true');
+    item.source.rootGroup.appendChild(outline);
+    record.element = outline;
+  }
+}
+
 function syncDomState(
   adapter: SelectionHostAdapter,
   selCfg: ResolvedSelectionConfig
@@ -119,8 +143,10 @@ function syncDomState(
   }
 
   for (const [id, rec] of adapter.records) {
-    const el = rec.element;
     const isSelected = isEnabled && selectedSet.has(id);
+    syncWebGLOutline(rec, isSelected);
+    const el = rec.element;
+    if (!el) continue;
     if (isEnabled) {
       el.setAttribute('data-selectable', 'true');
       el.setAttribute('data-selection-id', id);
@@ -202,7 +228,7 @@ export const selectionEngineImpl: SelectionEngineImplementation = {
     );
     if (hasPoints) {
       for (const [id, r] of adapter.records) {
-        if (!r.ariaItem) adapter.records.delete(id);
+        if (!r.ariaItem && !r.webglItem) adapter.records.delete(id);
       }
     }
     const selCfg = adapter.resolveConfig();
@@ -294,7 +320,7 @@ export const selectionEngineImpl: SelectionEngineImplementation = {
 
   handleClick(adapter, ev, isKeyboard) {
     const selCfg = adapter.resolveConfig();
-    if (!selCfg.enabled) return;
+    if (!selCfg.enabled || ev.target === 'sunburstCenter') return;
 
     const findIdFromEl = (start: Element | null | undefined): string | undefined => {
       const svg = adapter.shadowRoot?.querySelector('.mc-chart-svg');
@@ -328,12 +354,12 @@ export const selectionEngineImpl: SelectionEngineImplementation = {
             : undefined;
         let bestD = Infinity;
         for (const [id, rec] of adapter.records) {
-          const d = rec.eventReg?.data as Record<string, any> | undefined;
+          const d = readEventRegistration(rec)?.data as Record<string, any> | undefined;
           if (sliceIdx !== undefined && d?.pointIndex !== undefined && d.pointIndex !== sliceIdx) continue;
           if (seriesId && rec.ariaItem?.seriesId && rec.ariaItem.seriesId !== seriesId) continue;
           const a = rec.ariaItem?.anchor;
-          const px = d?.position?.x ?? (a ? a.left - adapter.margin.left + a.width / 2 : Number(rec.element.getAttribute('cx')));
-          const py = d?.position?.y ?? (a ? a.top - adapter.margin.top + a.height / 2 : Number(rec.element.getAttribute('cy')));
+          const px = d?.position?.x ?? (a ? a.left - adapter.margin.left + a.width / 2 : Number(rec.element?.getAttribute('cx')));
+          const py = d?.position?.y ?? (a ? a.top - adapter.margin.top + a.height / 2 : Number(rec.element?.getAttribute('cy')));
           const dist = Number.isFinite(px) && Number.isFinite(py) ? (px - ev.chartX) ** 2 + (py - ev.chartY) ** 2 : 0;
           if (dist < bestD) {
             bestD = dist;

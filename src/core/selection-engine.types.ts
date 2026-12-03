@@ -48,7 +48,7 @@ export interface SelectedChartItem<TDatum = any> {
   data: Record<string, any>;
   /** Original source datum for this item. */
   datum: TDatum;
-  /** Live SVG element representing this item in the chart shadow DOM. */
+  /** Live SVG element for this item, or its WebGL2 selection outline if present. */
   element?: SVGElement;
 }
 
