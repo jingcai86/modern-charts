@@ -2140,5 +2140,8 @@
   "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Renderização em canvas com WebGL2 {{0}}",
   "Load curved label example": "Carregar exemplo de rótulos curvos",
   "Sector label orientation": "Orientação dos rótulos dos setores",
-  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Altera a direção do texto dentro dos setores. Os rótulos curvos acompanham o arco."
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "Altera a direção do texto dentro dos setores. Os rótulos curvos acompanham o arco.",
+  "HTML labels ({{0}})": "Rótulos HTML ({{0}})",
+  "About HTML label export": "Sobre a exportação de rótulos HTML",
+  "{{0}} embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.": "{{0}} incorpora HTML no SVG. Alguns visualizadores de imagens não exibem esse conteúdo. A exportação de imagens rasterizadas pelo navegador pode omitir conteúdo ou falhar. Os rótulos SVG têm maior compatibilidade."
 }

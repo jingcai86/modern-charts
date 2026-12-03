@@ -2140,5 +2140,8 @@
   "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Canvas WebGL2 レンダリング {{0}}",
   "Load curved label example": "曲線ラベルのサンプルを読み込む",
   "Sector label orientation": "セクターラベルの向き",
-  "Changes the direction of text inside sectors. Curved labels follow the arc.": "セクター内のテキストの向きを変更します。曲線ラベルは円弧に沿って表示されます。"
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "セクター内のテキストの向きを変更します。曲線ラベルは円弧に沿って表示されます。",
+  "HTML labels ({{0}})": "HTML ラベル（{{0}}）",
+  "About HTML label export": "HTML ラベルのエクスポートについて",
+  "{{0}} embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.": "{{0}} は HTML を SVG 内に埋め込みます。一部の画像ビューアーでは埋め込んだ内容が表示されません。ブラウザーでラスター画像に書き出すと、内容が欠落したり、書き出しに失敗したりすることがあります。SVG ラベルの方が幅広い環境で使えます。"
 }
