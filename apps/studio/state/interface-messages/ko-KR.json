@@ -1372,6 +1372,7 @@
   "Wrap + truncate": "줄바꿈 + 잘라내기",
   "Zoom": "줌",
   "Stream AI Layers": "AI 레이어를 순서대로 표시",
+  "Copy HTML markup": "HTML 마크업 복사",
   "Copy AI Context": "AI 컨텍스트 복사",
   "Randomize Data": "무작위 데이터 생성",
   "Stream HTML layers for AI": "AI용 HTML 레이어를 순차적으로 스트리밍",

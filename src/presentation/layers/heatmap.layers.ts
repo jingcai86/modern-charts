@@ -49,6 +49,7 @@ export function renderHeatmapCellsLayer(
   model: HeatmapChartModel,
   ctx: ChartRenderContext<HeatmapRow[]>
 ): void {
+  ctx.layerGroup.removeAttribute('shape-rendering');
   if (ctx.state.__webglPending) {
     ctx.layerGroup.replaceChildren();
     return;
@@ -57,6 +58,13 @@ export function renderHeatmapCellsLayer(
     return;
   }
 
+  const firstCell = model.cells[0];
+  if (firstCell?.shape === 'rect' && firstCell.rx === 0 &&
+    model.xInnerPadding === 0 && model.yInnerPadding === 0 &&
+    model.sizeVariation === 0 && !model.forceSquare) {
+    // Antialiasing adjacent fractional SVG edges can leave visible seams.
+    ctx.layerGroup.setAttribute('shape-rendering', 'crispEdges');
+  }
   ctx.layerGroup.querySelector('.mc-heatmap-webgl-hit')?.remove();
   const updateContext: typeof ctx = {
     ...ctx,
