@@ -1,3 +1,4 @@
+import { setStudioCopyMessage } from '../state/interface-copy';
 import { CHART_CATALOG } from '../catalog';
 import { getGlobalPalette } from '../state/theme';
 import type { MCBaseChart } from '../../../src/core/base-chart';
@@ -611,17 +612,20 @@ function createBootstrapPlayground(
     const savedPct = Math.round((savedDl / FULL_WITH_ALL_FEATURES_KB.downloadKb) * 100);
 
     liveDl.textContent = `${dl.toFixed(1)} KB`;
-    liveDlSub.textContent = isStandalone
-      ? `modern-charts/${chartId} (${base.downloadKb.toFixed(1)} KB) + chunks`
-      : `modern-charts (${base.downloadKb.toFixed(1)} KB) + chunks`;
+    setStudioCopyMessage(liveDlSub, '{{0}} ({{1}} KB) + chunks', [
+      isStandalone ? `modern-charts/${chartId}` : 'modern-charts',
+      base.downloadKb.toFixed(1)
+    ]);
     liveMem.textContent = `${mem.toFixed(1)} KB`;
     liveMemSub.textContent = tooltip.checked
       ? 'Includes <mc-tooltip> Shadow DOM hosts'
       : 'Skips 2 <mc-tooltip> Shadow DOM hosts/chart';
     liveChunks.textContent = `${activeChunks} / ${totalChunks}`;
-    liveChunksSub.textContent = `${skippedChunks} skipped (0 KB dl & mem, incl. WebGL2)`;
+    setStudioCopyMessage(liveChunksSub, 'Skipped chunks: {{0}} (0 KB download and memory, including WebGL2)', [
+      String(skippedChunks)
+    ]);
     liveSaved.textContent = `−${savedDl.toFixed(1)} KB (${savedPct}%)`;
-    liveSavedSub.textContent = `−${savedMem.toFixed(1)} KB parsed JS in memory`;
+    setStudioCopyMessage(liveSavedSub, '−{{0}} KB parsed JS in memory', [savedMem.toFixed(1)]);
   };
 
   const bootstrapCode = () => formatBootstrap(

@@ -1,3 +1,4 @@
+import { setStudioCopyMessage } from '../state/interface-copy';
 import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
@@ -368,15 +369,25 @@ export function renderImageExportGuide(
       const sizeKb = payload.blob
         ? `${(payload.blob.size / 1024).toFixed(1)} KB`
         : `${(payload.dataUrl.length / 1024).toFixed(1)} KB`;
-      metaEl.textContent = `${payload.filename} · ${payload.format.toUpperCase()} · ${pxW}×${pxH}px (${payload.scale}×) · renderer: ${payload.renderer} · ${sizeKb}`;
+      setStudioCopyMessage(metaEl, '{{0}} · {{1}} · {{2}} px ({{3}}×) · renderer: {{4}} · {{5}}', [
+        payload.filename,
+        payload.format.toUpperCase(),
+        `${pxW}×${pxH}`,
+        String(payload.scale),
+        payload.renderer,
+        sizeKb
+      ]);
       if (payload.dataUrl) {
         previewImg.src = payload.dataUrl;
         previewImg.hidden = false;
         placeholder.hidden = true;
       }
     } catch (error) {
-      metaEl.textContent =
-        error instanceof Error ? error.message : 'Unable to export chart image.';
+      if (error instanceof Error) {
+        setStudioCopyMessage(metaEl, 'Unable to export chart image. {{0}}', [error.message]);
+      } else {
+        metaEl.textContent = 'Unable to export chart image.';
+      }
     }
   };
 

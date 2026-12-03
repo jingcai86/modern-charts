@@ -1,3 +1,4 @@
+import { setStudioCopyMessage } from '../state/interface-copy';
 import type {
   BarDatum,
   ChartRendererMode,
@@ -544,7 +545,7 @@ export function renderWebGLGuide(
         </select>
       </label>
     </div>
-    <output id="webgl-demo-stats" class="guide-prose" style="display: block; margin-bottom: 12px; font-weight: 600;" translate="no"></output>
+    <output id="webgl-demo-stats" class="guide-prose" style="display: block; margin-bottom: 12px; font-weight: 600;"></output>
     <div id="webgl-demo-stage" style="width: 100%; height: 380px;"></div>
   `;
 
@@ -670,11 +671,16 @@ export function renderWebGLGuide(
 
     const syncMs = Math.round((performance.now() - t0) * 10) / 10;
     const svgNodes = activeChart.shadowRoot?.querySelectorAll('svg *').length ?? 0;
-    statsOut.textContent =
-      `Active renderer: ${activeChart.activeRenderer.toUpperCase()} · ` +
-      `Marks: ${actualCount.toLocaleString()} · ` +
-      `JS render: ${syncMs} ms · ` +
-      `SVG DOM nodes: ${svgNodes.toLocaleString()}`;
+    setStudioCopyMessage(
+      statsOut,
+      'Active renderer: {{0}} · Marks: {{1}} · JS render: {{2}} ms · SVG DOM nodes: {{3}}',
+      [
+        activeChart.activeRenderer.toUpperCase(),
+        actualCount.toLocaleString(),
+        String(syncMs),
+        svgNodes.toLocaleString()
+      ]
+    );
     charts.length = 0;
     charts.push(activeChart);
   };
