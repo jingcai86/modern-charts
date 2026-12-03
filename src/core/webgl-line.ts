@@ -1,3 +1,10 @@
+import { line as d3Line } from 'd3';
+import { getD3CurveFactory } from '../models/line-geometry';
+import {
+  computePartialClipPlan,
+  type PartialClipPlan,
+  type PixelInterval
+} from './threshold-clip';
 import type {
   ChartEventTargetRegistration,
   ChartRenderContext,
@@ -13,6 +20,13 @@ import type { WebGLLineRenderOptions } from './webgl-renderer.types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SMOOTH_SUBDIVISION_POINT_LIMIT = 1500;
+const UNCLIPPED_BOUND = 1e6;
+const UNCLIPPED_CLIP_BOUNDS: readonly [number, number, number, number] = [
+  -UNCLIPPED_BOUND,
+  -UNCLIPPED_BOUND,
+  UNCLIPPED_BOUND,
+  UNCLIPPED_BOUND
+];
 
 export type LineNormalizedRgba = readonly [number, number, number, number];
 
@@ -52,6 +66,8 @@ layout(location = 1) in vec4 aTop;
 layout(location = 2) in vec4 aBotAndAlpha;
 layout(location = 3) in vec4 aColor;
 layout(location = 4) in float aGroupId;
+layout(location = 5) in vec4 aClipBounds;
+layout(location = 6) in vec2 aGradY;
 
 uniform vec2 uCanvasSize;
 uniform vec2 uMargin;
@@ -59,6 +75,10 @@ uniform vec3 uZoom;
 uniform vec4 uBrushRect;
 uniform vec3 uHighlight;
 
+out vec2 vPlotPos;
+out vec4 vClipBounds;
+out vec2 vGradY;
+out vec2 vGradAlphas;
 out vec4 vColor;
 
 void main() {
@@ -66,7 +86,6 @@ void main() {
   float yTop = mix(aTop.y, aTop.w, aQuadPos.x);
   float yBot = mix(aBotAndAlpha.x, aBotAndAlpha.y, aQuadPos.x);
   float y = mix(yTop, yBot, aQuadPos.y);
-  float gradAlpha = mix(aBotAndAlpha.z, aBotAndAlpha.w, aQuadPos.y);
 
   vec2 plotPos = vec2(x, y);
   vec2 screenPos = (plotPos + uMargin) * uZoom.z + uZoom.xy;
@@ -94,20 +113,40 @@ void main() {
   }
 
   gl_Position = vec4(clipPos, 0.0, 1.0);
-  vColor = vec4(aColor.rgb, aColor.a * gradAlpha * alphaScale);
+  vPlotPos = plotPos;
+  vClipBounds = aClipBounds;
+  vGradY = aGradY;
+  vGradAlphas = aBotAndAlpha.zw;
+  vColor = vec4(aColor.rgb, aColor.a * alphaScale);
 }
 `;
 
 export const LINE_AREA_FRAG = `#version 300 es
 precision highp float;
 
+in vec2 vPlotPos;
+in vec4 vClipBounds;
+in vec2 vGradY;
+in vec2 vGradAlphas;
 in vec4 vColor;
 
 out vec4 outColor;
 
 void main() {
-  if (vColor.a <= 0.002) discard;
-  outColor = vColor;
+  if (
+    vPlotPos.x < vClipBounds.x ||
+    vPlotPos.x > vClipBounds.z ||
+    vPlotPos.y < vClipBounds.y ||
+    vPlotPos.y > vClipBounds.w
+  ) {
+    discard;
+  }
+  float spanY = max(1e-5, vGradY.y - vGradY.x);
+  float u = clamp((vPlotPos.y - vGradY.x) / spanY, 0.0, 1.0);
+  float gradAlpha = mix(vGradAlphas.x, vGradAlphas.y, u);
+  float finalAlpha = vColor.a * gradAlpha;
+  if (finalAlpha <= 0.002) discard;
+  outColor = vec4(vColor.rgb, finalAlpha);
 }
 `;
 
@@ -119,6 +158,7 @@ layout(location = 1) in vec4 aPoints;
 layout(location = 2) in vec4 aColor;
 layout(location = 3) in vec4 aStyle;
 layout(location = 4) in float aGroupId;
+layout(location = 5) in vec4 aClipBounds;
 
 uniform vec2 uCanvasSize;
 uniform vec2 uMargin;
@@ -127,6 +167,8 @@ uniform vec4 uBrushRect;
 uniform vec3 uHighlight;
 
 out vec2 vLocal;
+out vec2 vPlotPos;
+out vec4 vClipBounds;
 out float vSegLen;
 out float vHalfWidth;
 out vec3 vDash;
@@ -170,6 +212,8 @@ void main() {
 
   gl_Position = vec4(clipPos, 0.0, 1.0);
   vLocal = vec2(along, across);
+  vPlotPos = plotPos;
+  vClipBounds = aClipBounds;
   vSegLen = segLen;
   vHalfWidth = halfW;
   vDash = aStyle.yzw;
@@ -181,6 +225,8 @@ export const LINE_SEG_FRAG = `#version 300 es
 precision highp float;
 
 in vec2 vLocal;
+in vec2 vPlotPos;
+in vec4 vClipBounds;
 in float vSegLen;
 in float vHalfWidth;
 in vec3 vDash;
@@ -189,9 +235,17 @@ in vec4 vColor;
 out vec4 outColor;
 
 void main() {
+  if (
+    vPlotPos.x < vClipBounds.x ||
+    vPlotPos.x > vClipBounds.z ||
+    vPlotPos.y < vClipBounds.y ||
+    vPlotPos.y > vClipBounds.w
+  ) {
+    discard;
+  }
   float clampedX = clamp(vLocal.x, 0.0, vSegLen);
   float d = length(vec2(vLocal.x - clampedX, vLocal.y)) - vHalfWidth;
-  float aa = max(fwidth(d), 0.5);
+  float aa = max(fwidth(d) * 0.75, 0.35);
   float alpha = 1.0 - smoothstep(-aa, aa, d);
 
   float dashLen = vDash.x;
@@ -218,6 +272,8 @@ export interface LineAreaProgramHandles {
   botAlphaVbo: WebGLBuffer;
   colorVbo: WebGLBuffer;
   groupVbo: WebGLBuffer;
+  clipBoundsVbo: WebGLBuffer;
+  gradYVbo: WebGLBuffer;
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
@@ -233,6 +289,7 @@ export interface LineSegProgramHandles {
   colorVbo: WebGLBuffer;
   styleVbo: WebGLBuffer;
   groupVbo: WebGLBuffer;
+  clipBoundsVbo: WebGLBuffer;
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
@@ -245,11 +302,14 @@ export interface LineWebGLGeometry {
   areaBotAlpha: Float32Array;
   areaColor: Float32Array;
   areaGroup: Float32Array;
+  areaClipBounds: Float32Array;
+  areaGradY: Float32Array;
   areaCount: number;
   segPoints: Float32Array;
   segColor: Float32Array;
   segStyle: Float32Array;
   segGroup: Float32Array;
+  segClipBounds: Float32Array;
   segCount: number;
   pointPosRadRot: Float32Array;
   pointFill: Float32Array;
@@ -265,19 +325,26 @@ interface SampledVertex {
   px: number;
   py: number;
   py0: number;
-  strokeColor: string;
-  strokeWidth: number;
-  strokeOpacity: number;
-  areaColor: string;
 }
 
-interface SeriesStrokeDefaults {
-  strokeColor: string;
+interface AreaBandSpec {
+  color: string;
+  topAlpha: number;
+  botAlpha: number;
+  clipBounds: readonly [number, number, number, number];
+  axis: 'x' | 'y' | null;
+  interval: PixelInterval | null;
+}
+
+interface LineBandSpec {
+  color: string;
   strokeWidth: number;
   strokeOpacity: number;
   dashLen: number;
   gapLen: number;
-  areaColor: string;
+  clipBounds: readonly [number, number, number, number];
+  axis: 'x' | 'y' | null;
+  interval: PixelInterval | null;
 }
 
 function parseDashPattern(raw?: string): [number, number] {
@@ -317,81 +384,6 @@ function collectContiguousRuns(
   return runs;
 }
 
-function computeSmoothTangents(
-  xs: readonly number[],
-  ys: readonly number[],
-  monotone: boolean
-): number[] {
-  const n = xs.length;
-  const slopes = new Array<number>(n - 1);
-  for (let i = 0; i < n - 1; i++) {
-    const dx = xs[i + 1] - xs[i];
-    slopes[i] = Math.abs(dx) > 1e-6 ? (ys[i + 1] - ys[i]) / dx : 0;
-  }
-  const tangents = new Array<number>(n);
-  tangents[0] = slopes[0];
-  tangents[n - 1] = slopes[n - 2];
-  for (let i = 1; i < n - 1; i++) {
-    const s0 = slopes[i - 1];
-    const s1 = slopes[i];
-    if (monotone && s0 * s1 <= 0) {
-      tangents[i] = 0;
-    } else {
-      let m = (s0 + s1) * 0.5;
-      if (monotone) {
-        const limit = 3 * Math.min(Math.abs(s0), Math.abs(s1));
-        if (Math.abs(m) > limit) m = Math.sign(m) * limit;
-      }
-      tangents[i] = m;
-    }
-  }
-  return tangents;
-}
-
-function evalHermite(
-  y0: number,
-  y1: number,
-  m0: number,
-  m1: number,
-  dx: number,
-  t: number
-): number {
-  const t2 = t * t;
-  const t3 = t2 * t;
-  return (
-    (2 * t3 - 3 * t2 + 1) * y0 +
-    (t3 - 2 * t2 + t) * dx * m0 +
-    (-2 * t3 + 3 * t2) * y1 +
-    (t3 - t2) * dx * m1
-  );
-}
-
-function resolvePointVertex(
-  pt: ComputedLinePointModel,
-  defaults: SeriesStrokeDefaults,
-  itemScopeActive: boolean
-): SampledVertex {
-  const matched = !itemScopeActive && pt.threshold.matched;
-  const style = pt.threshold.style;
-  return {
-    px: pt.px,
-    py: pt.py,
-    py0: Number.isFinite(pt.py0) ? pt.py0 : pt.py,
-    strokeColor: matched
-      ? style.stroke || style.color || pt.color
-      : defaults.strokeColor,
-    strokeWidth: matched
-      ? (style.strokeWidth ?? defaults.strokeWidth)
-      : defaults.strokeWidth,
-    strokeOpacity: matched
-      ? (style.opacity ?? defaults.strokeOpacity)
-      : defaults.strokeOpacity,
-    areaColor: matched
-      ? style.color || pt.color
-      : defaults.areaColor
-  };
-}
-
 function expandStepVertices(
   base: readonly SampledVertex[],
   curve: string
@@ -415,59 +407,214 @@ function expandStepVertices(
   return out;
 }
 
+function sampleD3CurveCoords(
+  coords: ReadonlyArray<{ x: number; y: number }>,
+  curveName: string,
+  forcedSteps?: readonly number[]
+): { pts: Array<{ x: number; y: number }>; spanSteps: number[] } {
+  const factory = getD3CurveFactory(curveName);
+  const pts: Array<{ x: number; y: number }> = [];
+  const spanSteps: number[] = [];
+  let curX = coords[0].x;
+  let curY = coords[0].y;
+  let spanIdx = 0;
+
+  const recorder = {
+    moveTo(x: number, y: number) {
+      curX = x;
+      curY = y;
+      pts.push({ x, y });
+    },
+    lineTo(x: number, y: number) {
+      curX = x;
+      curY = y;
+      pts.push({ x, y });
+    },
+    bezierCurveTo(
+      cx1: number,
+      cy1: number,
+      cx2: number,
+      cy2: number,
+      x: number,
+      y: number
+    ) {
+      const x0 = curX;
+      const y0 = curY;
+      const chord = Math.hypot(x - x0, y - y0);
+      const steps =
+        forcedSteps?.[spanIdx] ??
+        Math.min(16, Math.max(4, Math.ceil(chord / 8)));
+      spanSteps.push(steps);
+      spanIdx++;
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps;
+        const mt = 1 - t;
+        const mt2 = mt * mt;
+        const t2 = t * t;
+        pts.push({
+          x:
+            mt2 * mt * x0 +
+            3 * mt2 * t * cx1 +
+            3 * mt * t2 * cx2 +
+            t2 * t * x,
+          y:
+            mt2 * mt * y0 +
+            3 * mt2 * t * cy1 +
+            3 * mt * t2 * cy2 +
+            t2 * t * y
+        });
+      }
+      curX = x;
+      curY = y;
+    }
+  };
+
+  d3Line<{ x: number; y: number }>()
+    .x((d) => d.x)
+    .y((d) => d.y)
+    .curve(factory)
+    .context(recorder as any)(coords);
+
+  return {
+    pts: pts.length >= 2 ? pts : coords.map((p) => ({ x: p.x, y: p.y })),
+    spanSteps
+  };
+}
+
+function interpolatePolylineY(
+  poly: ReadonlyArray<{ x: number; y: number }>,
+  targetX: number
+): number {
+  if (poly.length === 0) return 0;
+  if (targetX <= poly[0].x) return poly[0].y;
+  for (let i = 1; i < poly.length; i++) {
+    const prev = poly[i - 1];
+    const curr = poly[i];
+    if (targetX <= curr.x) {
+      const dx = curr.x - prev.x;
+      if (Math.abs(dx) <= 1e-6) return curr.y;
+      const t = (targetX - prev.x) / dx;
+      return prev.y + (curr.y - prev.y) * t;
+    }
+  }
+  return poly[poly.length - 1].y;
+}
+
 function expandSmoothVertices(
   base: readonly SampledVertex[],
-  monotone: boolean
+  curveName: string
 ): SampledVertex[] {
-  const xs = base.map((v) => v.px);
-  const ys = base.map((v) => v.py);
-  const y0s = base.map((v) => v.py0);
-  const my = computeSmoothTangents(xs, ys, monotone);
-  const my0 = computeSmoothTangents(xs, y0s, monotone);
-
-  const out: SampledVertex[] = [base[0]];
-  for (let i = 0; i < base.length - 1; i++) {
-    const a = base[i];
-    const b = base[i + 1];
-    const dx = b.px - a.px;
-    const dist = Math.hypot(dx, b.py - a.py);
-    const steps = Math.min(8, Math.max(2, Math.ceil(dist / 16)));
-    for (let s = 1; s < steps; s++) {
-      const t = s / steps;
-      out.push({
-        ...(t < 0.5 ? a : b),
-        px: a.px + dx * t,
-        py: evalHermite(a.py, b.py, my[i], my[i + 1], dx, t),
-        py0: evalHermite(a.py0, b.py0, my0[i], my0[i + 1], dx, t)
-      });
-    }
-    out.push(b);
+  const topSampled = sampleD3CurveCoords(
+    base.map((v) => ({ x: v.px, y: v.py })),
+    curveName
+  );
+  const firstPy0 = base[0].py0;
+  const constantBaseline = base.every(
+    (v) => Math.abs(v.py0 - firstPy0) <= 1e-4
+  );
+  if (constantBaseline) {
+    return topSampled.pts.map((p) => ({ px: p.x, py: p.y, py0: firstPy0 }));
   }
-  return out;
+
+  const botSampled = sampleD3CurveCoords(
+    base.map((v) => ({ x: v.px, y: v.py0 })),
+    curveName,
+    topSampled.spanSteps
+  );
+  const matchedLength = botSampled.pts.length === topSampled.pts.length;
+  return topSampled.pts.map((p, idx) => ({
+    px: p.x,
+    py: p.y,
+    py0: matchedLength
+      ? botSampled.pts[idx].y
+      : interpolatePolylineY(botSampled.pts, p.x)
+  }));
 }
 
 function expandRunVertices(
   run: readonly ComputedLinePointModel[],
   curve: string,
-  subdivideSmooth: boolean,
-  defaults: SeriesStrokeDefaults,
-  itemScopeActive: boolean
+  subdivideSmooth: boolean
 ): SampledVertex[] {
-  const base = run.map((pt) => resolvePointVertex(pt, defaults, itemScopeActive));
+  const base: SampledVertex[] = run.map((pt) => ({
+    px: pt.px,
+    py: pt.py,
+    py0: Number.isFinite(pt.py0) ? pt.py0 : pt.py
+  }));
   if (base.length < 2 || curve === 'linear') return base;
   if (curve === 'step' || curve === 'stepAfter' || curve === 'stepBefore') {
     return expandStepVertices(base, curve);
   }
   if (subdivideSmooth && base.length >= 3) {
-    return expandSmoothVertices(base, curve === 'monotoneX');
+    return expandSmoothVertices(base, curve);
   }
   return base;
 }
 
-function resolveSeriesDefaults(
+function resolveSeriesPartialPlan(
+  series: ComputedLineSeriesModel,
+  ctx: ChartRenderContext<LineSeries[]>,
+  includeBaseline: boolean
+): PartialClipPlan {
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  for (const pt of series.points) {
+    if (!pt.defined) continue;
+    if (Number.isFinite(pt.py)) {
+      if (pt.py < minY) minY = pt.py;
+      if (pt.py > maxY) maxY = pt.py;
+    }
+    if (includeBaseline && Number.isFinite(pt.py0)) {
+      if (pt.py0 < minY) minY = pt.py0;
+      if (pt.py0 > maxY) maxY = pt.py0;
+    }
+    if (Number.isFinite(pt.px)) {
+      if (pt.px < minX) minX = pt.px;
+      if (pt.px > maxX) maxX = pt.px;
+    }
+  }
+  const yPlan = computePartialClipPlan(
+    'y',
+    Number.isFinite(minY) ? minY : 0,
+    Number.isFinite(maxY) ? maxY : ctx.innerHeight,
+    ctx
+  );
+  if (yPlan.isPartial || yPlan.isFullMatch) {
+    return yPlan;
+  }
+  return computePartialClipPlan(
+    'x',
+    Number.isFinite(minX) ? minX : 0,
+    Number.isFinite(maxX) ? maxX : ctx.innerWidth,
+    ctx
+  );
+}
+
+function intervalToClipBounds(
+  axis: 'x' | 'y',
+  iv: PixelInterval
+): readonly [number, number, number, number] {
+  return axis === 'y'
+    ? [-UNCLIPPED_BOUND, iv.start, UNCLIPPED_BOUND, iv.end]
+    : [iv.start, -UNCLIPPED_BOUND, iv.end, UNCLIPPED_BOUND];
+}
+
+function resolveAreaGradientAlphas(opacity: number): [number, number] {
+  return opacity > 0 ? [Math.min(0.65, opacity * 1.9), 0.02] : [0, 0];
+}
+
+function resolveSeriesBands(
   series: ComputedLineSeriesModel,
   ctx: ChartRenderContext<LineSeries[]>
-): { defaults: SeriesStrokeDefaults; itemScopeActive: boolean } {
+): { areaBands: AreaBandSpec[]; lineBands: LineBandSpec[] } {
+  const linePlan = resolveSeriesPartialPlan(series, ctx, false);
+  const areaPlan =
+    linePlan.isPartial || linePlan.isFullMatch
+      ? resolveSeriesPartialPlan(series, ctx, true)
+      : linePlan;
+
   const itemScopeMarker = ctx.markers.find(
     (m) =>
       m.condition &&
@@ -475,50 +622,175 @@ function resolveSeriesDefaults(
   );
   const itemScopeActive = Boolean(series.hasThresholdMatches && itemScopeMarker);
 
-  let strokeColor = series.color;
-  let strokeWidth = series.strokeWidth;
-  let strokeDasharray = series.strokeDasharray;
-  let strokeOpacity = 1;
-  let areaColor = series.color;
-
-  if (itemScopeActive && itemScopeMarker) {
-    strokeColor =
-      itemScopeMarker.matchStyle?.stroke ||
-      itemScopeMarker.matchStyle?.color ||
-      itemScopeMarker.stroke ||
-      '#ef4444';
-    strokeWidth =
-      itemScopeMarker.matchStyle?.strokeWidth ?? series.strokeWidth;
-    strokeDasharray =
-      itemScopeMarker.matchStyle?.strokeDasharray ?? series.strokeDasharray;
-    strokeOpacity = itemScopeMarker.matchStyle?.opacity ?? 1;
-    areaColor =
-      itemScopeMarker.matchStyle?.color ||
-      itemScopeMarker.matchStyle?.stroke ||
-      series.color;
+  // Resolve area bands (matching src/presentation/items/line.item.ts)
+  const areaBands: AreaBandSpec[] = [];
+  const [baseTopA, baseBotA] = resolveAreaGradientAlphas(series.areaOpacity);
+  if (areaPlan.isPartial) {
+    for (const iv of areaPlan.baseIntervals) {
+      areaBands.push({
+        color: series.color,
+        topAlpha: baseTopA,
+        botAlpha: baseBotA,
+        clipBounds: intervalToClipBounds(areaPlan.axis, iv),
+        axis: areaPlan.axis,
+        interval: iv
+      });
+    }
+    for (const overlay of areaPlan.overlays) {
+      const ovColor =
+        overlay.style.fill || overlay.style.color || series.color;
+      const ovOpacity = overlay.style.opacity ?? series.areaOpacity;
+      const [ovTopA, ovBotA] = resolveAreaGradientAlphas(ovOpacity);
+      for (const iv of overlay.intervals) {
+        areaBands.push({
+          color: ovColor,
+          topAlpha: ovTopA,
+          botAlpha: ovBotA,
+          clipBounds: intervalToClipBounds(areaPlan.axis, iv),
+          axis: areaPlan.axis,
+          interval: iv
+        });
+      }
+    }
+  } else {
+    const fullOverlay = areaPlan.isFullMatch
+      ? areaPlan.overlays[areaPlan.overlays.length - 1]
+      : undefined;
+    const areaColor = fullOverlay
+      ? fullOverlay.style.fill || fullOverlay.style.color || series.color
+      : itemScopeActive && itemScopeMarker
+        ? itemScopeMarker.matchStyle?.color ||
+          itemScopeMarker.matchStyle?.stroke ||
+          series.color
+        : series.color;
+    const areaOp = fullOverlay?.style.opacity ?? series.areaOpacity;
+    const [topA, botA] = resolveAreaGradientAlphas(areaOp);
+    areaBands.push({
+      color: areaColor,
+      topAlpha: topA,
+      botAlpha: botA,
+      clipBounds: UNCLIPPED_CLIP_BOUNDS,
+      axis: null,
+      interval: null
+    });
   }
 
-  const [dashLen, gapLen] = parseDashPattern(strokeDasharray);
-  return {
-    defaults: {
-      strokeColor,
+  // Resolve line stroke bands (matching src/presentation/items/line.item.ts)
+  const lineBands: LineBandSpec[] = [];
+  const [baseDash, baseGap] = parseDashPattern(series.strokeDasharray);
+  if (linePlan.isPartial) {
+    for (const iv of linePlan.baseIntervals) {
+      lineBands.push({
+        color: series.color,
+        strokeWidth: series.strokeWidth,
+        strokeOpacity: 1,
+        dashLen: baseDash,
+        gapLen: baseGap,
+        clipBounds: intervalToClipBounds(linePlan.axis, iv),
+        axis: linePlan.axis,
+        interval: iv
+      });
+    }
+    for (const overlay of linePlan.overlays) {
+      const [ovDash, ovGap] = parseDashPattern(
+        overlay.style.strokeDasharray ?? series.strokeDasharray
+      );
+      for (const iv of overlay.intervals) {
+        lineBands.push({
+          color: overlay.style.stroke || overlay.style.color || series.color,
+          strokeWidth: overlay.style.strokeWidth ?? series.strokeWidth,
+          strokeOpacity: overlay.style.opacity ?? 1,
+          dashLen: ovDash,
+          gapLen: ovGap,
+          clipBounds: intervalToClipBounds(linePlan.axis, iv),
+          axis: linePlan.axis,
+          interval: iv
+        });
+      }
+    }
+  } else {
+    const fullOverlay = linePlan.isFullMatch
+      ? linePlan.overlays[linePlan.overlays.length - 1]
+      : undefined;
+    let strokeColor = series.color;
+    let strokeWidth = series.strokeWidth;
+    let strokeDasharray = series.strokeDasharray;
+    let strokeOpacity = 1;
+    if (fullOverlay) {
+      strokeColor =
+        fullOverlay.style.stroke || fullOverlay.style.color || series.color;
+      strokeWidth = fullOverlay.style.strokeWidth ?? series.strokeWidth;
+      strokeDasharray =
+        fullOverlay.style.strokeDasharray ?? series.strokeDasharray;
+      strokeOpacity = fullOverlay.style.opacity ?? 1;
+    } else if (itemScopeActive && itemScopeMarker) {
+      strokeColor =
+        itemScopeMarker.matchStyle?.stroke ||
+        itemScopeMarker.matchStyle?.color ||
+        itemScopeMarker.stroke ||
+        '#ef4444';
+      strokeWidth =
+        itemScopeMarker.matchStyle?.strokeWidth ?? series.strokeWidth;
+      strokeDasharray =
+        itemScopeMarker.matchStyle?.strokeDasharray ?? series.strokeDasharray;
+      strokeOpacity = itemScopeMarker.matchStyle?.opacity ?? 1;
+    }
+    const [dashLen, gapLen] = parseDashPattern(strokeDasharray);
+    lineBands.push({
+      color: strokeColor,
       strokeWidth,
       strokeOpacity,
       dashLen,
       gapLen,
-      areaColor
-    },
-    itemScopeActive
-  };
+      clipBounds: UNCLIPPED_CLIP_BOUNDS,
+      axis: null,
+      interval: null
+    });
+  }
+
+  return { areaBands, lineBands };
 }
 
 interface PreparedRun {
   verts: SampledVertex[];
-  dashLen: number;
-  gapLen: number;
-  topAlpha: number;
-  botAlpha: number;
   groupId: number;
+  gradMinY: number;
+  gradMaxY: number;
+  areaBands: AreaBandSpec[];
+  lineBands: LineBandSpec[];
+}
+
+function areaSegmentOverlapsBand(
+  a: SampledVertex,
+  b: SampledVertex,
+  band: AreaBandSpec
+): boolean {
+  if (!band.axis || !band.interval) return true;
+  if (band.axis === 'y') {
+    const lo = Math.min(a.py, b.py, a.py0, b.py0);
+    const hi = Math.max(a.py, b.py, a.py0, b.py0);
+    return hi >= band.interval.start && lo <= band.interval.end;
+  }
+  const lo = Math.min(a.px, b.px);
+  const hi = Math.max(a.px, b.px);
+  return hi >= band.interval.start && lo <= band.interval.end;
+}
+
+function lineSegmentOverlapsBand(
+  a: SampledVertex,
+  b: SampledVertex,
+  band: LineBandSpec
+): boolean {
+  if (!band.axis || !band.interval) return true;
+  const pad = band.strokeWidth * 0.5 + 2;
+  if (band.axis === 'y') {
+    const lo = Math.min(a.py, b.py) - pad;
+    const hi = Math.max(a.py, b.py) + pad;
+    return hi >= band.interval.start && lo <= band.interval.end;
+  }
+  const lo = Math.min(a.px, b.px) - pad;
+  const hi = Math.max(a.px, b.px) + pad;
+  return hi >= band.interval.start && lo <= band.interval.end;
 }
 
 function countLinePoints(
@@ -542,43 +814,72 @@ function countLinePoints(
 function collectPreparedRuns(
   model: LineChartModel,
   ctx: ChartRenderContext<LineSeries[]>,
-  subdivideSmooth: boolean
-): { runs: PreparedRun[]; totalSegments: number } {
+  subdivideSmooth: boolean,
+  renderAreas: boolean,
+  renderLines: boolean
+): { runs: PreparedRun[]; areaCount: number; segCount: number } {
   const preparedRuns: PreparedRun[] = [];
-  let totalSegments = 0;
+  let areaCount = 0;
+  let segCount = 0;
 
   for (let seriesIndex = 0; seriesIndex < model.series.length; seriesIndex++) {
     const s = model.series[seriesIndex];
-    const { defaults, itemScopeActive } = resolveSeriesDefaults(s, ctx);
+    const { areaBands, lineBands } = resolveSeriesBands(s, ctx);
     const runs = collectContiguousRuns(s.points, model.connectNulls);
-    const topAlpha =
-      s.areaOpacity > 0 ? Math.min(0.65, s.areaOpacity * 1.9) : 0;
-    const botAlpha = s.areaOpacity > 0 ? 0.02 : 0;
+    const expandedRuns: SampledVertex[][] = [];
 
+    let seriesMinY = Infinity;
+    let seriesMaxY = -Infinity;
     for (const run of runs) {
       if (run.length < 2) continue;
-      const verts = expandRunVertices(
-        run,
-        model.curve,
-        subdivideSmooth,
-        defaults,
-        itemScopeActive
-      );
-      const segs = verts.length - 1;
-      if (segs <= 0) continue;
+      const verts = expandRunVertices(run, model.curve, subdivideSmooth);
+      if (verts.length < 2) continue;
+      expandedRuns.push(verts);
+      for (const v of verts) {
+        if (v.py < seriesMinY) seriesMinY = v.py;
+        if (v.py > seriesMaxY) seriesMaxY = v.py;
+        if (v.py0 < seriesMinY) seriesMinY = v.py0;
+        if (v.py0 > seriesMaxY) seriesMaxY = v.py0;
+      }
+    }
+
+    const gradMinY = Number.isFinite(seriesMinY) ? seriesMinY : 0;
+    const gradMaxY =
+      Number.isFinite(seriesMaxY) && seriesMaxY - gradMinY > 1e-4
+        ? seriesMaxY
+        : gradMinY + 1;
+
+    for (const verts of expandedRuns) {
+      if (renderAreas) {
+        for (const band of areaBands) {
+          for (let i = 0; i < verts.length - 1; i++) {
+            if (areaSegmentOverlapsBand(verts[i], verts[i + 1], band)) {
+              areaCount++;
+            }
+          }
+        }
+      }
+      if (renderLines) {
+        for (const band of lineBands) {
+          for (let i = 0; i < verts.length - 1; i++) {
+            if (lineSegmentOverlapsBand(verts[i], verts[i + 1], band)) {
+              segCount++;
+            }
+          }
+        }
+      }
       preparedRuns.push({
         verts,
-        dashLen: defaults.dashLen,
-        gapLen: defaults.gapLen,
-        topAlpha,
-        botAlpha,
-        groupId: seriesIndex
+        groupId: seriesIndex,
+        gradMinY,
+        gradMaxY,
+        areaBands,
+        lineBands
       });
-      totalSegments += segs;
     }
   }
 
-  return { runs: preparedRuns, totalSegments };
+  return { runs: preparedRuns, areaCount, segCount };
 }
 
 function fillPointBuffers(
@@ -662,74 +963,102 @@ export function buildLineWebGLGeometry(
   const subdivideSmooth = totalDefined <= SMOOTH_SUBDIVISION_POINT_LIMIT;
   const colorCache = new Map<string, LineNormalizedRgba>();
 
-  const { runs: preparedRuns, totalSegments } =
+  const { runs: preparedRuns, areaCount, segCount } =
     renderAreas || renderLines
-      ? collectPreparedRuns(model, ctx, subdivideSmooth)
-      : { runs: [], totalSegments: 0 };
+      ? collectPreparedRuns(model, ctx, subdivideSmooth, renderAreas, renderLines)
+      : { runs: [], areaCount: 0, segCount: 0 };
 
-  const areaCount = renderAreas ? totalSegments : 0;
-  const segCount = renderLines ? totalSegments : 0;
   const areaTop = new Float32Array(areaCount * 4);
   const areaBotAlpha = new Float32Array(areaCount * 4);
   const areaColor = new Float32Array(areaCount * 4);
   const areaGroup = new Float32Array(areaCount);
+  const areaClipBounds = new Float32Array(areaCount * 4);
+  const areaGradY = new Float32Array(areaCount * 2);
+
   const segPoints = new Float32Array(segCount * 4);
   const segColor = new Float32Array(segCount * 4);
   const segStyle = new Float32Array(segCount * 4);
   const segGroup = new Float32Array(segCount);
+  const segClipBounds = new Float32Array(segCount * 4);
 
   let areaIdx = 0;
   let segIdx = 0;
   for (const run of preparedRuns) {
-    let dashOffset = 0;
     const verts = run.verts;
-    for (let i = 0; i < verts.length - 1; i++) {
-      const a = verts[i];
-      const b = verts[i + 1];
+    if (renderAreas) {
+      for (const band of run.areaBands) {
+        const col = resolveRgba(band.color, colorCache, 1);
+        for (let i = 0; i < verts.length - 1; i++) {
+          const a = verts[i];
+          const b = verts[i + 1];
+          if (!areaSegmentOverlapsBand(a, b, band)) continue;
+          const o4 = areaIdx * 4;
+          const o2 = areaIdx * 2;
+          areaTop[o4] = a.px;
+          areaTop[o4 + 1] = a.py;
+          areaTop[o4 + 2] = b.px;
+          areaTop[o4 + 3] = b.py;
 
-      if (renderAreas) {
-        const o4 = areaIdx * 4;
-        areaTop[o4] = a.px;
-        areaTop[o4 + 1] = a.py;
-        areaTop[o4 + 2] = b.px;
-        areaTop[o4 + 3] = b.py;
+          areaBotAlpha[o4] = a.py0;
+          areaBotAlpha[o4 + 1] = b.py0;
+          areaBotAlpha[o4 + 2] = band.topAlpha;
+          areaBotAlpha[o4 + 3] = band.botAlpha;
 
-        areaBotAlpha[o4] = a.py0;
-        areaBotAlpha[o4 + 1] = b.py0;
-        areaBotAlpha[o4 + 2] = run.topAlpha;
-        areaBotAlpha[o4 + 3] = run.botAlpha;
+          areaColor[o4] = col[0];
+          areaColor[o4 + 1] = col[1];
+          areaColor[o4 + 2] = col[2];
+          areaColor[o4 + 3] = col[3];
 
-        const col = resolveRgba(a.areaColor, colorCache, 1);
-        areaColor[o4] = col[0];
-        areaColor[o4 + 1] = col[1];
-        areaColor[o4 + 2] = col[2];
-        areaColor[o4 + 3] = col[3];
-        areaGroup[areaIdx] = run.groupId;
-        areaIdx++;
+          areaClipBounds[o4] = band.clipBounds[0];
+          areaClipBounds[o4 + 1] = band.clipBounds[1];
+          areaClipBounds[o4 + 2] = band.clipBounds[2];
+          areaClipBounds[o4 + 3] = band.clipBounds[3];
+
+          areaGradY[o2] = run.gradMinY;
+          areaGradY[o2 + 1] = run.gradMaxY;
+
+          areaGroup[areaIdx] = run.groupId;
+          areaIdx++;
+        }
       }
+    }
 
-      if (renderLines) {
-        const o4 = segIdx * 4;
-        segPoints[o4] = a.px;
-        segPoints[o4 + 1] = a.py;
-        segPoints[o4 + 2] = b.px;
-        segPoints[o4 + 3] = b.py;
+    if (renderLines) {
+      for (const band of run.lineBands) {
+        const col = resolveRgba(band.color, colorCache, band.strokeOpacity);
+        let dashOffset = 0;
+        for (let i = 0; i < verts.length - 1; i++) {
+          const a = verts[i];
+          const b = verts[i + 1];
+          const segLen = Math.hypot(b.px - a.px, b.py - a.py);
+          if (lineSegmentOverlapsBand(a, b, band)) {
+            const o4 = segIdx * 4;
+            segPoints[o4] = a.px;
+            segPoints[o4 + 1] = a.py;
+            segPoints[o4 + 2] = b.px;
+            segPoints[o4 + 3] = b.py;
 
-        const col = resolveRgba(a.strokeColor, colorCache, a.strokeOpacity);
-        segColor[o4] = col[0];
-        segColor[o4 + 1] = col[1];
-        segColor[o4 + 2] = col[2];
-        segColor[o4 + 3] = col[3];
+            segColor[o4] = col[0];
+            segColor[o4 + 1] = col[1];
+            segColor[o4 + 2] = col[2];
+            segColor[o4 + 3] = col[3];
 
-        segStyle[o4] = a.strokeWidth;
-        segStyle[o4 + 1] = run.dashLen;
-        segStyle[o4 + 2] = run.gapLen;
-        segStyle[o4 + 3] = dashOffset;
-        segGroup[segIdx] = run.groupId;
-        segIdx++;
+            segStyle[o4] = band.strokeWidth;
+            segStyle[o4 + 1] = band.dashLen;
+            segStyle[o4 + 2] = band.gapLen;
+            segStyle[o4 + 3] = dashOffset;
+
+            segClipBounds[o4] = band.clipBounds[0];
+            segClipBounds[o4 + 1] = band.clipBounds[1];
+            segClipBounds[o4 + 2] = band.clipBounds[2];
+            segClipBounds[o4 + 3] = band.clipBounds[3];
+
+            segGroup[segIdx] = run.groupId;
+            segIdx++;
+          }
+          dashOffset += segLen;
+        }
       }
-
-      dashOffset += Math.hypot(b.px - a.px, b.py - a.py);
     }
   }
 
@@ -742,11 +1071,14 @@ export function buildLineWebGLGeometry(
     areaBotAlpha,
     areaColor,
     areaGroup,
+    areaClipBounds,
+    areaGradY,
     areaCount,
     segPoints,
     segColor,
     segStyle,
     segGroup,
+    segClipBounds,
     segCount,
     pointPosRadRot,
     pointFill,
