@@ -1,9 +1,8 @@
 import { HTMLElementBase } from '../../core/dom';
-import { formatGroupedNumber } from '../../core/format';
-import { resolveElementAnchor } from '../../core/tooltip-anchor';
 import type { ChartRenderContext } from '../../core/types';
 import type { ComputedHeatmapCellModel } from '../../models/heatmap.model';
 import type { ComputedTreemapLeafModel } from '../../models/treemap.model';
+import { showHeatmapCellTooltip, showTreemapTileTooltip } from './rect-tooltip';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -105,29 +104,7 @@ export function renderHeatmapCellItem(
   if (interactive) {
     node.addEventListener('mouseenter', (e) => {
       node.style.filter = 'brightness(1.12)';
-      ctx.showTooltip(
-        {
-          title: `${cell.rowId} × ${cell.colId}`,
-          label: ctx.i18n.messages.value,
-          seriesId: cell.rowId,
-          category: cell.colId,
-          value: cell.value,
-          formattedValue: ctx.i18n.formatNumber(cell.value, { useGrouping: false }),
-          color: cell.color,
-          anchor: resolveElementAnchor(node, fallbackAnchor),
-          datum: {
-            row: cell.rowId,
-            column: cell.colId,
-            rowId: cell.rowId,
-            colId: cell.colId,
-            x: cell.colId,
-            y: cell.value,
-            value: cell.value
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+      showHeatmapCellTooltip(cell, ctx, e as MouseEvent, node);
     });
     node.addEventListener('mouseleave', () => {
       node.style.filter = 'none';
@@ -240,24 +217,7 @@ export function renderTreemapTileItem(
   if (interactive) {
     rect.addEventListener('mouseenter', (e) => {
       rect.style.filter = 'brightness(1.1)';
-      ctx.showTooltip(
-        {
-          title: `${leaf.category} › ${leaf.name}`,
-          label: ctx.i18n.messages.value,
-          category: leaf.category,
-          value: leaf.value,
-          formattedValue: formatGroupedNumber(leaf.value, ctx.i18n),
-          color: leaf.color,
-          anchor: resolveElementAnchor(rect, fallbackAnchor),
-          datum: {
-            name: leaf.name,
-            category: leaf.category,
-            value: leaf.value
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+      showTreemapTileTooltip(leaf, ctx, e as MouseEvent, rect);
     });
     rect.addEventListener('mouseleave', () => {
       rect.style.filter = 'none';

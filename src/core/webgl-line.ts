@@ -6,6 +6,18 @@ import { line as d3Line } from 'd3';
 import { getD3CurveFactory } from '../models/line-geometry';
 import { buildScatterSymbolPath } from '../presentation/items/scatter-presentation';
 import {
+  LINE_POINT_HOVER_GROWTH,
+  setLinePointRadius,
+  showLinePointTooltip
+} from '../presentation/items/line-point-hover';
+import {
+  buildLineSliceEventReg,
+  createLineCrosshairs,
+  getLineSliceBounds,
+  showLineSliceTooltip
+} from '../presentation/layers/line-slice-interaction';
+import { createPointHitTest } from './point-hit';
+import {
   computePartialClipPlan,
   type PartialClipPlan,
   type PixelInterval
@@ -45,23 +57,6 @@ export type ResolvePlotCoordsFn = (
   e: MouseEvent,
   ctx: ChartRenderContext<any>
 ) => { x: number; y: number };
-
-export type ResolveHighlightAnchorFn = (
-  el: SVGElement,
-  fallback: {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-    relative?: boolean;
-  }
-) => {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  relative?: boolean;
-};
 
 export const LINE_AREA_VERT = `#version 300 es
 precision highp float;
@@ -488,7 +483,8 @@ function sampleD3CurveCoords(
 
 function interpolatePolylineY(
   poly: ReadonlyArray<{ x: number; y: number }>,
-  targetX: number
+  targetX: number,
+  afterEqual = false
 ): number {
   if (poly.length === 0) return 0;
   if (targetX <= poly[0].x) return poly[0].y;
@@ -1096,12 +1092,6 @@ export function buildLineWebGLGeometry(
   };
 }
 
-interface IndexedSeriesPoints {
-  points: ComputedLinePointModel[];
-  sortedX: boolean;
-  maxHitR: number;
-}
-
 function isSortedByPx(points: readonly ComputedLinePointModel[]): boolean {
   for (let i = 1; i < points.length; i++) {
     if (points[i].px < points[i - 1].px) return false;
@@ -1111,100 +1101,69 @@ function isSortedByPx(points: readonly ComputedLinePointModel[]): boolean {
 
 function lowerBoundPx(
   points: readonly ComputedLinePointModel[],
-  targetX: number
+  targetX: number,
+  afterEqual = false
 ): number {
   let lo = 0;
   let hi = points.length;
   while (lo < hi) {
     const mid = Math.trunc((lo + hi) / 2);
-    if (points[mid].px < targetX) lo = mid + 1;
+    if (points[mid].px < targetX || (afterEqual && points[mid].px === targetX)) lo = mid + 1;
     else hi = mid;
   }
   return lo;
 }
 
-function pickClosestInSeries(
-  entry: IndexedSeriesPoints,
-  lx: number,
-  ly: number,
-  best: { point: ComputedLinePointModel | null; distSq: number }
-): void {
-  const pts = entry.points;
-  const start = entry.sortedX ? lowerBoundPx(pts, lx - entry.maxHitR) : 0;
-  for (let i = start; i < pts.length; i++) {
-    const pt = pts[i];
-    if (entry.sortedX && pt.px > lx + entry.maxHitR) break;
-    const hitR = Math.max(pt.radius + 4, 8);
-    const dx = pt.px - lx;
-    const dy = pt.py - ly;
-    const dSq = dx * dx + dy * dy;
-    if (dSq <= hitR * hitR && dSq <= best.distSq) {
-      best.distSq = dSq;
-      best.point = pt;
-    }
-  }
+function getLinePointStrokeWidth(point: ComputedLinePointModel): number {
+  return point.threshold.style.strokeWidth ?? point.borderWidth;
 }
 
-function createLinePicker(model: LineChartModel) {
-  const indexedSeries: IndexedSeriesPoints[] = model.series.map((s) => {
-    const pts = s.points.filter(
-      (p) => p.defined && Number.isFinite(p.px) && Number.isFinite(p.py)
+function createLinePointPicker(model: LineChartModel) {
+  let offset = 0;
+  const indexedSeries = model.series.map(({ points }) => {
+    const visible = points.filter(
+      (p) => p.defined && p.radius > 0 && Number.isFinite(p.px) && Number.isFinite(p.py)
     );
-    let maxR = 4.5;
-    for (let i = 0; i < pts.length; i++) {
-      if (pts[i].radius > maxR) maxR = pts[i].radius;
-    }
-    return {
-      points: pts,
-      sortedX: isSortedByPx(pts),
-      maxHitR: Math.max(maxR + 4, 8)
-    };
+    const maxHitR = visible.reduce((max, point) =>
+      Math.max(max, point.radius * 1.12 + getLinePointStrokeWidth(point) * 2), 0);
+    const firstIndex = offset;
+    offset += visible.length;
+    return { points: visible, sorted: isSortedByPx(visible), maxHitR, firstIndex };
   });
+  const hitsPoint = createPointHitTest();
 
-  const firstPoints = model.series[0]?.points ?? [];
-  const firstSorted =
-    firstPoints.length > 0 &&
-    firstPoints.every((p) => Number.isFinite(p.px)) &&
-    isSortedByPx(firstPoints);
-
-  const pickPoint = (lx: number, ly: number): ComputedLinePointModel | null => {
-    const best = {
-      point: null as ComputedLinePointModel | null,
-      distSq: Infinity
-    };
-    for (let sIdx = 0; sIdx < indexedSeries.length; sIdx++) {
-      if (indexedSeries[sIdx].points.length > 0) {
-        pickClosestInSeries(indexedSeries[sIdx], lx, ly, best);
+  return (x: number, y: number, activePoint: ComputedLinePointModel | null) => {
+    // In SVG, the last painted point receives the event when points overlap.
+    for (let seriesIdx = indexedSeries.length - 1; seriesIdx >= 0; seriesIdx--) {
+      const { points, sorted, maxHitR, firstIndex } = indexedSeries[seriesIdx];
+      const maxRadius = maxHitR + (activePoint ? LINE_POINT_HOVER_GROWTH * 1.12 : 0);
+      const start = sorted ? lowerBoundPx(points, x - maxRadius) : 0;
+      const end = sorted ? lowerBoundPx(points, x + maxRadius, true) : points.length;
+      for (let i = end - 1; i >= start; i--) {
+        const point = points[i];
+        const radius = point.radius + (point === activePoint ? LINE_POINT_HOVER_GROWTH : 0);
+        if (hitsPoint(point.symbol, radius, getLinePointStrokeWidth(point), x - point.px, y - point.py)) {
+          return { point, gpuIndex: firstIndex + i };
+        }
       }
     }
-    return best.point;
+    return null;
   };
+}
 
-  const pickSliceIndex = (lx: number): number => {
-    const n = firstPoints.length;
-    if (n === 0) return -1;
-    if (firstSorted) {
-      const idx = lowerBoundPx(firstPoints, lx);
-      if (idx <= 0) return 0;
-      if (idx >= n) return n - 1;
-      return Math.abs(firstPoints[idx - 1].px - lx) <=
-        Math.abs(firstPoints[idx].px - lx)
-        ? idx - 1
-        : idx;
+function createLineSlicePicker(model: LineChartModel, width: number) {
+  const points = model.series[0].points;
+  const step = width / points.length;
+  const ordered = points.every((point) => Number.isFinite(point.px)) && isSortedByPx(points);
+  return (x: number): number => {
+    let idx = ordered ? lowerBoundPx(points, x + step / 2, true) - 1 : points.length - 1;
+    for (; idx >= 0; idx--) {
+      const bounds = getLineSliceBounds(points[idx].px, width, step);
+      if (x >= bounds.left && x <= bounds.left + bounds.width) return idx;
+      if (ordered && x > bounds.left + bounds.width) break;
     }
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < n; i++) {
-      const d = Math.abs(firstPoints[i].px - lx);
-      if (d < bestDist) {
-        bestDist = d;
-        bestIdx = i;
-      }
-    }
-    return bestIdx;
+    return -1;
   };
-
-  return { pickPoint, pickSliceIndex, firstPoints };
 }
 
 export function registerLineWebGLSelection(
@@ -1255,227 +1214,20 @@ function buildLinePointEventReg(
   };
 }
 
-function buildLineSliceEventReg(
-  model: LineChartModel,
-  sliceIdx: number
-): ChartEventTargetRegistration | null {
-  const firstPoints = model.series[0]?.points ?? [];
-  const pt = firstPoints[sliceIdx];
-  if (!pt) return null;
-
-  const slicePoints = model.series
-    .map((s) => {
-      const p = s.points[sliceIdx];
-      if (!p) return null;
-      return {
-        seriesId: s.id,
-        x: p.xValue,
-        y: p.yValue,
-        value: p.yValue,
-        color: p.color,
-        datum: p.raw
-      };
-    })
-    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-
-  return {
-    target: 'lineSlice',
-    category: 'item',
-    id: String(pt.xValue),
-    data: {
-      x: pt.xValue,
-      index: sliceIdx,
-      count: firstPoints.length,
-      seriesCount: model.series.length,
-      points: slicePoints
-    }
-  };
-}
-
-function createCrosshairLine(
-  cls: string,
-  stroke: string,
-  attrs: Record<string, string>
-): SVGLineElement {
-  const line = document.createElementNS(SVG_NS, 'line');
-  line.setAttribute('class', `mc-crosshair ${cls}`);
-  for (const [k, v] of Object.entries(attrs)) {
-    line.setAttribute(k, v);
-  }
-  line.setAttribute('stroke', stroke);
-  line.setAttribute('stroke-width', '1');
-  line.setAttribute('stroke-dasharray', '3 3');
-  line.style.opacity = '0';
-  line.style.pointerEvents = 'none';
-  return line;
-}
-
-function updatePointHighlight(
-  highlight: SVGCircleElement,
-  pt: ComputedLinePointModel | null,
-  themeStroke: string
-): void {
-  if (!pt) {
-    highlight.setAttribute('display', 'none');
-    highlight.removeAttribute('data-series-id');
-    highlight.removeAttribute('data-point-index');
-    return;
-  }
-  const r = Math.max(3, pt.radius) + 2;
-  highlight.setAttribute('cx', String(pt.px));
-  highlight.setAttribute('cy', String(pt.py));
-  highlight.setAttribute('r', String(r));
-  highlight.setAttribute('fill', pt.color);
-  highlight.setAttribute('stroke', pt.threshold.style.stroke || themeStroke);
-  highlight.setAttribute(
-    'stroke-width',
-    String(pt.threshold.style.strokeWidth ?? pt.borderWidth ?? 2.2)
-  );
-  highlight.setAttribute('data-series-id', pt.seriesId);
-  highlight.setAttribute('data-point-index', String(pt.pointIndex));
-  highlight.removeAttribute('display');
-}
-
-function formatLineX(value: unknown, ctx: ChartRenderContext<any>): string {
-  const v = ctx.scaleConfig.x.type === 'time' ? new Date(value as string | number | Date) : value;
-  if (v instanceof Date) {
-    return Number.isNaN(v.getTime())
-      ? ''
-      : ctx.i18n.formatDate(v, { month: 'short', day: '2-digit' });
-  }
-  if (typeof v === 'number') {
-    return ctx.i18n.formatNumber(v, { useGrouping: false });
-  }
-  return v == null ? '' : String(v);
-}
-
-function showLinePointTooltip(
-  pt: ComputedLinePointModel,
-  highlight: SVGCircleElement,
-  ctx: ChartRenderContext<LineSeries[]>,
-  clientX: number,
-  clientY: number,
-  resolveHighlightAnchor: ResolveHighlightAnchorFn
-): void {
-  const formattedX = formatLineX(pt.xValue, ctx);
-  const fallbackAnchor = {
-    left: ctx.margin.left + pt.px - pt.radius,
-    top: ctx.margin.top + pt.py - pt.radius,
-    width: pt.radius * 2,
-    height: pt.radius * 2,
-    relative: true
-  };
-  ctx.showTooltip(
-    {
-      title: pt.seriesId,
-      label: formattedX,
-      seriesId: pt.seriesId,
-      category: formattedX,
-      value: pt.yValue,
-      formattedValue: ctx.i18n.formatNumber(pt.yValue, { useGrouping: false }),
-      color: pt.color,
-      badge: pt.threshold.isUnderThreshold
-        ? `⚠ ${ctx.i18n.messages.underThreshold} (${pt.threshold.matchedMarkerIds.join(', ')})`
-        : undefined,
-      threshold: pt.threshold,
-      anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-      datum: {
-        seriesId: pt.seriesId,
-        x: pt.xValue,
-        y: pt.yValue,
-        ...pt.raw
-      }
-    },
-    clientX,
-    clientY
-  );
-}
-
-function showLineSliceTooltip(
-  model: LineChartModel,
-  sliceIdx: number,
-  highlight: SVGCircleElement,
-  ctx: ChartRenderContext<LineSeries[]>,
-  clientX: number,
-  clientY: number,
-  resolveHighlightAnchor: ResolveHighlightAnchorFn
-): { px: number; topPy: number; closestPoint: ComputedLinePointModel | null } | null {
-  const firstPt = model.series[0]?.points[sliceIdx];
-  if (!firstPt) return null;
-
-  const items = model.series
-    .map((s) => {
-      const p = s.points[sliceIdx];
-      if (!p || p.defined === false) return null;
-      return {
-        id: s.id,
-        label: s.id,
-        value: p.yValue,
-        formattedValue: ctx.i18n.formatNumber(p.yValue, { useGrouping: false }),
-        color: p.color,
-        badge: p.threshold.isUnderThreshold ? '⚠' : undefined,
-        datum: {
-          seriesId: s.id,
-          x: p.xValue,
-          y: p.yValue,
-          isUnderThreshold: p.threshold.isUnderThreshold,
-          ...p.raw
-        }
-      };
-    })
-    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-
-  let topPy = firstPt.py;
-  let closestPoint: ComputedLinePointModel | null = null;
-  for (const s of model.series) {
-    const p = s.points[sliceIdx];
-    if (p && p.defined !== false) {
-      if (!closestPoint || p.py < topPy) {
-        topPy = p.py;
-        closestPoint = p;
-      }
-    }
-  }
-
-  const formattedX = formatLineX(firstPt.xValue, ctx);
-  const fallbackAnchor = {
-    left: ctx.margin.left + firstPt.px - 6,
-    top: ctx.margin.top + topPy - 6,
-    width: 12,
-    height: 12,
-    relative: true
-  };
-  ctx.showTooltip(
-    {
-      title: formattedX,
-      category: formattedX,
-      items,
-      anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-      datum: {
-        x: firstPt.xValue,
-        points: items.map((it) => it.datum)
-      }
-    },
-    clientX,
-    clientY
-  );
-
-  return { px: firstPt.px, topPy, closestPoint };
-}
-
 export function mountLineWebGLInteraction(
   model: LineChartModel,
   ctx: ChartRenderContext<LineSeries[]>,
   options: WebGLLineRenderOptions,
   resolvePlotCoords: ResolvePlotCoordsFn,
-  resolveHighlightAnchor: ResolveHighlightAnchorFn
+  updateHover: (gpuIndex: number) => void
 ): void {
   if (ctx.isInteractive === false || model.series.length === 0) return;
+  const enableSlices = (options.enableSlices ?? model.enableSlices) && model.series[0].points.length > 0;
+  const pickSlice = enableSlices ? createLineSlicePicker(model, ctx.innerWidth) : undefined;
+  const pickPoint = options.renderPoints === false ? undefined : createLinePointPicker(model);
+  if (!pickPoint && !pickSlice) return;
 
-  const picker = createLinePicker(model);
-  const slicesEnabled =
-    (options.enableSlices ?? model.enableSlices) &&
-    picker.firstPoints.length > 0;
+  const crosshairs = enableSlices ? createLineCrosshairs(model, ctx) : null;
 
   const hitRect = document.createElementNS(SVG_NS, 'rect');
   hitRect.setAttribute('class', 'mc-line-webgl-hit');
@@ -1484,119 +1236,70 @@ export function mountLineWebGLInteraction(
   hitRect.setAttribute('width', String(Math.max(0, ctx.innerWidth)));
   hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight)));
   hitRect.setAttribute('fill', 'transparent');
-  if (slicesEnabled) hitRect.style.cursor = 'crosshair';
+  ctx.layerGroup.appendChild(hitRect);
 
-  let crosshairX: SVGLineElement | null = null;
-  let crosshairY: SVGLineElement | null = null;
-  if (slicesEnabled) {
-    const crosshairType = model.crosshairType ?? 'x';
-    if (crosshairType === 'x' || crosshairType === 'cross') {
-      crosshairX = createCrosshairLine(
-        'mc-crosshair--x',
-        ctx.theme.mutedTextColor,
-        { y1: '0', y2: String(ctx.innerHeight) }
-      );
-      ctx.layerGroup.appendChild(crosshairX);
-    }
-    if (crosshairType === 'y' || crosshairType === 'cross') {
-      crosshairY = createCrosshairLine(
-        'mc-crosshair--y',
-        ctx.theme.mutedTextColor,
-        { x1: '0', x2: String(ctx.innerWidth) }
-      );
-      ctx.layerGroup.appendChild(crosshairY);
-    }
-  }
-
-  const highlight = document.createElementNS(SVG_NS, 'circle');
+  const highlight = document.createElementNS(SVG_NS, 'path');
   highlight.setAttribute('class', 'mc-line-webgl-highlight');
   highlight.setAttribute('pointer-events', 'none');
   highlight.setAttribute('display', 'none');
-
-  ctx.layerGroup.appendChild(hitRect);
   ctx.layerGroup.appendChild(highlight);
 
-  ctx.registerEventTargetResolver?.(hitRect, (ev) => {
-    if (typeof (ev as MouseEvent).clientX !== 'number') return null;
-    const { x, y } = resolvePlotCoords(ev as MouseEvent, ctx);
-    const directPt = picker.pickPoint(x, y);
-    if (directPt) return buildLinePointEventReg(directPt);
-    if (slicesEnabled) {
-      const sliceIdx = picker.pickSliceIndex(x);
-      if (sliceIdx >= 0) return buildLineSliceEventReg(model, sliceIdx);
-    }
-    return null;
-  });
-
-  const updateCrosshairs = (cx: number, cy: number) => {
-    if (crosshairX) {
-      crosshairX.setAttribute('x1', String(cx));
-      crosshairX.setAttribute('x2', String(cx));
-      crosshairX.style.opacity = '0.75';
-    }
-    if (crosshairY) {
-      crosshairY.setAttribute('y1', String(cy));
-      crosshairY.setAttribute('y2', String(cy));
-      crosshairY.style.opacity = '0.75';
-    }
+  let activePoint: ComputedLinePointModel | null = null;
+  let activeSlice: number | undefined;
+  const pick = (event: MouseEvent) => {
+    const { x, y } = resolvePlotCoords(event, ctx);
+    const slice = pickSlice?.(x) ?? -1;
+    const mark = slice < 0 || options.pointsAboveSlices ? pickPoint?.(x, y, activePoint) : null;
+    return { slice: mark ? -1 : slice, point: mark?.point ?? null, gpuIndex: mark?.gpuIndex ?? -1 };
   };
 
-  hitRect.addEventListener('mousemove', (e) => {
-    const me = e as MouseEvent;
-    const { x, y } = resolvePlotCoords(me, ctx);
-    const directPt = picker.pickPoint(x, y);
-
-    if (directPt && (!slicesEnabled || model.series.length === 1)) {
-      updatePointHighlight(highlight, directPt, ctx.theme.textColor);
-      if (!slicesEnabled) hitRect.style.cursor = 'pointer';
-      if (slicesEnabled) updateCrosshairs(directPt.px, directPt.py);
-      showLinePointTooltip(
-        directPt,
-        highlight,
-        ctx,
-        me.clientX,
-        me.clientY,
-        resolveHighlightAnchor
-      );
-      return;
-    }
-
-    if (slicesEnabled) {
-      const sliceIdx = picker.pickSliceIndex(x);
-      if (sliceIdx >= 0) {
-        const res = showLineSliceTooltip(
-          model,
-          sliceIdx,
-          highlight,
-          ctx,
-          me.clientX,
-          me.clientY,
-          resolveHighlightAnchor
-        );
-        if (res) {
-          updateCrosshairs(res.px, res.topPy);
-          updatePointHighlight(
-            highlight,
-            directPt ?? res.closestPoint,
-            ctx.theme.textColor
-          );
-          return;
-        }
-      }
-    }
-
-    updatePointHighlight(highlight, null, ctx.theme.textColor);
-    if (!slicesEnabled) hitRect.style.cursor = 'default';
-    if (crosshairX) crosshairX.style.opacity = '0';
-    if (crosshairY) crosshairY.style.opacity = '0';
-    ctx.hideTooltip();
+  ctx.registerEventTargetResolver?.(hitRect, (event) => {
+    if (typeof (event as MouseEvent).clientX !== 'number') return null;
+    const { point, slice } = pick(event as MouseEvent);
+    if (point) return buildLinePointEventReg(point);
+    return slice >= 0 ? buildLineSliceEventReg(model, slice) : null;
   });
 
-  hitRect.addEventListener('mouseleave', () => {
-    updatePointHighlight(highlight, null, ctx.theme.textColor);
-    if (!slicesEnabled) hitRect.style.cursor = 'default';
-    if (crosshairX) crosshairX.style.opacity = '0';
-    if (crosshairY) crosshairY.style.opacity = '0';
+  const clearHover = () => {
+    activePoint = null;
+    activeSlice = -1;
+    highlight.setAttribute('display', 'none');
+    highlight.removeAttribute('data-series-id');
+    highlight.removeAttribute('data-point-index');
+    crosshairs?.hide();
+    hitRect.style.cursor = 'default';
     ctx.hideTooltip();
+  };
+  hitRect.addEventListener('mousemove', (event) => {
+    const { point, slice, gpuIndex } = pick(event);
+    if (point === activePoint && slice === activeSlice) return;
+    clearHover();
+    activePoint = point;
+    activeSlice = slice;
+    updateHover(gpuIndex);
+    if (point) {
+      setLinePointRadius(highlight, point, point.radius + LINE_POINT_HOVER_GROWTH);
+      highlight.setAttribute('fill', point.color);
+      highlight.setAttribute('stroke', point.threshold.style.stroke || point.color);
+      highlight.setAttribute('stroke-width', String(getLinePointStrokeWidth(point)));
+      highlight.setAttribute('opacity', String(point.threshold.style.opacity ?? 1));
+      if (point.threshold.style.strokeDasharray) {
+        highlight.setAttribute('stroke-dasharray', point.threshold.style.strokeDasharray);
+      } else {
+        highlight.removeAttribute('stroke-dasharray');
+      }
+      highlight.setAttribute('data-series-id', point.seriesId);
+      highlight.setAttribute('data-point-index', String(point.pointIndex));
+      highlight.removeAttribute('display');
+      hitRect.style.cursor = 'pointer';
+      showLinePointTooltip(point, highlight, ctx, event);
+    } else if (slice >= 0 && crosshairs) {
+      hitRect.style.cursor = 'crosshair';
+      showLineSliceTooltip(model, slice, ctx, event, crosshairs);
+    }
+  });
+  hitRect.addEventListener('mouseleave', () => {
+    clearHover();
+    updateHover(-1);
   });
 }

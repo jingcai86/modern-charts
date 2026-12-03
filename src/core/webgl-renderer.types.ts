@@ -45,11 +45,13 @@ export interface WebGLLineRenderOptions {
   renderLines?: boolean;
   renderPoints?: boolean;
   enableSlices?: boolean;
+  pointsAboveSlices?: boolean;
 }
 
 export interface WebGLSankeyRenderOptions {
   renderLinks: boolean;
   renderNodes: boolean;
+  linksOnTop?: boolean;
 }
 
 export interface WebGLChartSurface {

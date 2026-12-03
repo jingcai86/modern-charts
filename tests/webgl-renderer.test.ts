@@ -392,7 +392,6 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
 
     const svg = heatmap.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
     const hitRect = heatmap.shadowRoot!.querySelector('.mc-heatmap-webgl-hit')!;
-    const highlight = heatmap.shadowRoot!.querySelector('.mc-heatmap-webgl-highlight')!;
     const cells = (heatmap as any)._chartState.cells as Array<{
       rowId: string;
       colId: string;
@@ -420,10 +419,17 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const cx = margin.left + target.x + target.width / 2;
     const cy = margin.top + target.y + target.height / 2;
 
+    const tooltipShows = vi.fn();
+    heatmap.addEventListener('mc-tooltip-show', tooltipShows);
     hitRect.dispatchEvent(
       new MouseEvent('mousemove', { bubbles: true, clientX: cx, clientY: cy })
     );
-    expect(highlight.getAttribute('display')).toBeNull();
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: cx + 1, clientY: cy })
+    );
+    expect(tooltipShows).toHaveBeenCalledTimes(1);
+    expect(heatmap.shadowRoot!.querySelector('.mc-heatmap-webgl-highlight')).toBeNull();
+    expect(mock.uniforms.get('uMarkHover')?.[1]).toBe(1.12);
 
     hitRect.dispatchEvent(
       new MouseEvent('click', { bubbles: true, clientX: cx, clientY: cy })
@@ -438,8 +444,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
       ...heatmap.config,
       cellShape: 'circle'
     };
-    const circleHighlight = heatmap.shadowRoot!.querySelector('.mc-heatmap-webgl-highlight')!;
-    expect(circleHighlight.tagName.toLowerCase()).toBe('circle');
+    expect(mock.getAttributeBuffer(3)?.[1]).toBe(1);
   });
 
   it('redraws WebGL directly from cached GPU buffers on zoom without re-uploading VBOs', () => {
@@ -644,16 +649,22 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const margin = (treemap as any)._lastMargin;
     const target = leaves.find((l) => l.name === 'Labels')!;
     const hitRect = treemap.shadowRoot!.querySelector('.mc-treemap-webgl-hit')!;
-    const highlight = treemap.shadowRoot!.querySelector('.mc-treemap-webgl-highlight')!;
 
     const cx = margin.left + target.x0 + target.width / 2;
     const cy = margin.top + target.y0 + target.height / 2;
 
-    // Hover shows highlight + tooltip
+    // Hover brightens the tile and opens its tooltip
+    const tooltipShows = vi.fn();
+    treemap.addEventListener('mc-tooltip-show', tooltipShows);
     hitRect.dispatchEvent(
       new MouseEvent('mousemove', { bubbles: true, clientX: cx, clientY: cy })
     );
-    expect(highlight.getAttribute('display')).toBeNull();
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: cx + 1, clientY: cy })
+    );
+    expect(tooltipShows).toHaveBeenCalledTimes(1);
+    expect(treemap.shadowRoot!.querySelector('.mc-treemap-webgl-highlight')).toBeNull();
+    expect(mock.uniforms.get('uMarkHover')?.[1]).toBe(1.1);
     const tooltip = treemap.shadowRoot!.querySelector<HTMLElement>('.mc-tooltip')!;
     expect(tooltip.hidden).toBe(false);
 
@@ -949,7 +960,6 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const negBar = computedBars.find((b) => b.indexValue === 'Q2' && b.key === 'Edge')!;
     const margin = (bar as any)._lastMargin;
     const hitRect = bar.shadowRoot!.querySelector('.mc-bar-webgl-hit')!;
-    const highlight = bar.shadowRoot!.querySelector('.mc-bar-webgl-highlight')!;
 
     vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
       left: 0,
@@ -966,12 +976,17 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const cx = margin.left + negBar.x + negBar.width / 2;
     const cy = margin.top + negBar.y + negBar.height / 2;
 
+    const tooltipShows = vi.fn();
+    bar.addEventListener('mc-tooltip-show', tooltipShows);
     hitRect.dispatchEvent(
       new MouseEvent('mousemove', { bubbles: true, clientX: cx, clientY: cy })
     );
-    expect(highlight.getAttribute('display')).toBeNull();
-    expect(highlight.getAttribute('data-key')).toBe('Edge');
-    expect(highlight.getAttribute('data-index')).toBe('Q2');
+    hitRect.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: cx + 1, clientY: cy })
+    );
+    expect(tooltipShows).toHaveBeenCalledTimes(1);
+    expect(bar.shadowRoot!.querySelector('.mc-bar-webgl-highlight')).toBeNull();
+    expect(mock.uniforms.get('uMarkHover')?.[1]).toBe(1.1);
     expect(hovered).toEqual(['Edge-Q2']);
 
     hitRect.dispatchEvent(
@@ -983,7 +998,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(clicked[0].value).toBe(-40);
 
     hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
-    expect(highlight.getAttribute('display')).toBe('none');
+    expect(mock.uniforms.get('uMarkHover')?.[0]).toBe(-1);
     expect(unhovered).toEqual(['Edge-Q2']);
 
     // Horizontal stacked mode in WebGL2
@@ -1159,12 +1174,11 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(canvas.hidden).toBe(false);
     expect(svg.style.background).toBe('transparent');
 
-    // Zero per-arc SVG paths; center circle, visible arc labels, legend, and WebGL hit/highlight layers stay intact
+    // Zero per-arc SVG paths; center circle, visible arc labels, legend, and WebGL hit area stay intact
     expect(sunburst.shadowRoot!.querySelectorAll('.mc-sunburst-arc').length).toBe(0);
     expect(sunburst.shadowRoot!.querySelector('.mc-sunburst-center')).not.toBeNull();
     expect(sunburst.shadowRoot!.querySelector('.mc-layer--legends')).not.toBeNull();
     expect(sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-hit')).not.toBeNull();
-    expect(sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-highlight')).not.toBeNull();
 
     // Verify instanced polar-arc draw call & packed GPU attributes
     expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
@@ -1195,15 +1209,13 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const margin = (sunburst as any)._lastMargin;
     const coreArc = model.arcs.find((a: any) => a.name === 'Core');
     const hitRect = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-hit')!;
-    const highlight = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-highlight')!;
     const clientX = margin.left + model.cx + coreArc.centroid[0];
     const clientY = margin.top + model.cy + coreArc.centroid[1];
 
     hitRect.dispatchEvent(
       new MouseEvent('mousemove', { bubbles: true, clientX, clientY })
     );
-    expect(highlight.getAttribute('display')).toBeNull();
-    expect(highlight.getAttribute('data-name')).toBe('Core');
+    expect(mock.uniforms.get('uHoveredArc')).toEqual([coreArc.index]);
     expect(hoveredArcs.length).toBe(1);
     expect(hoveredArcs[0].name).toBe('Core');
     const tooltip = sunburst.shadowRoot!.querySelector('.mc-tooltip') as HTMLElement;
@@ -1317,7 +1329,6 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const margin = (sunburst as any)._lastMargin;
     const target = model.arcs.find((a: any) => a.depth === 1)!;
     const hitRect = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-hit')!;
-    const highlight = sunburst.shadowRoot!.querySelector('.mc-sunburst-webgl-highlight')!;
     hitRect.dispatchEvent(
       new MouseEvent('mousemove', {
         bubbles: true,
@@ -1325,8 +1336,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
         clientY: margin.top + model.cy + target.centroid[1]
       })
     );
-    expect(highlight.getAttribute('display')).toBeNull();
-    expect(highlight.getAttribute('data-name')).toBe(target.name);
+    expect(mock.uniforms.get('uHoveredArc')).toEqual([target.index]);
   });
 
   it('handles sunburst WebGL context loss/restoration and cleans up all GPU resources on disconnect', () => {
@@ -1421,7 +1431,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     expect(frameDraws[1].instanceCount).toBe(6);
     expect(frameDraws[2].instanceCount).toBe(8);
 
-    // Hit-test hover & click on the first point of Latency
+    // The slice layer sits above the points, so it owns this hover and click.
     const series = (line as any)._chartState.computedSeries as Array<{
       id: string;
       points: Array<{ px: number; py: number; xValue: string; yValue: number }>;
@@ -1450,7 +1460,8 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
         clientY: margin.top + firstPt.py
       })
     );
-    expect(highlight.getAttribute('display')).toBeNull();
+    expect(highlight.getAttribute('display')).toBe('none');
+    expect(line.shadowRoot!.querySelector<SVGElement>('.mc-crosshair--x')?.style.opacity).toBe('0.75');
     expect(line.getTooltipElement()?.hidden).toBe(false);
 
     hitRect.dispatchEvent(
@@ -1460,10 +1471,8 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
         clientY: margin.top + firstPt.py
       })
     );
-    expect(pointClicks.length).toBe(1);
-    expect(pointClicks[0].seriesId).toBe('Latency');
-    expect(pointClicks[0].x).toBe('T1');
-    expect(pointClicks[0].y).toBe(40);
+    expect(pointClicks).toHaveLength(0);
+    expect(sliceClicks[0].x).toBe('T1');
 
     // Clicking away from points inside the plot column triggers lineSlice:click
     hitRect.dispatchEvent(
@@ -1473,8 +1482,8 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
         clientY: margin.top + 2
       })
     );
-    expect(sliceClicks.length).toBe(1);
-    expect(sliceClicks[0].x).toBe('T2');
+    expect(sliceClicks).toHaveLength(2);
+    expect(sliceClicks[1].x).toBe('T2');
 
     hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
     expect(highlight.getAttribute('display')).toBe('none');
@@ -1722,8 +1731,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     // Hit-testing nodes & links
     const model = (sankey as any)._chartState.model;
     const margin = (sankey as any)._lastMargin;
-    const hitRect = sankey.shadowRoot!.querySelector('.mc-sankey-webgl-hit')!;
-    const highlight = sankey.shadowRoot!.querySelector('.mc-sankey-webgl-highlight')!;
+    const hitRect = sankey.shadowRoot!.querySelector<SVGRectElement>('.mc-sankey-webgl-hit')!;
 
     vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
       left: 0,
@@ -1742,9 +1750,7 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const nx = margin.left + (gridNode.x0 + gridNode.x1) / 2;
     const ny = margin.top + (gridNode.y0 + gridNode.y1) / 2;
     hitRect.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: nx, clientY: ny }));
-    expect(highlight.getAttribute('display')).toBeNull();
-    expect(highlight.getAttribute('data-target-kind')).toBe('node');
-    expect(highlight.getAttribute('data-target-id')).toBe('Grid');
+    expect(hoveredEvents).toEqual(['node:Grid']);
 
     hitRect.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: nx, clientY: ny }));
     expect(clickedNodes.length).toBe(1);
@@ -1756,18 +1762,15 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     const lx = margin.left + (firstLink.sx + firstLink.tx) / 2;
     const ly = margin.top + (firstLink.sy + firstLink.ty) / 2;
     hitRect.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: lx, clientY: ly }));
-    expect(highlight.getAttribute('data-target-kind')).toBe('link');
-    expect(highlight.getAttribute('data-target-id')).toBe(firstLink.id);
+    expect(hoveredEvents).toEqual(['node:Grid', `link:${firstLink.id}`]);
 
     hitRect.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: lx, clientY: ly }));
     expect(clickedLinks.length).toBe(1);
     expect(clickedLinks[0].source).toBe('Solar');
     expect(clickedLinks[0].target).toBe('Grid');
     expect(clickedLinks[0].value).toBe(45);
-    expect(hoveredEvents).toEqual(['node:Grid', `link:${firstLink.id}`]);
-
     hitRect.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
-    expect(highlight.getAttribute('display')).toBe('none');
+    expect(hitRect.style.cursor).toBe('default');
 
     // Solid link color override via fill rule
     sankey.config = {

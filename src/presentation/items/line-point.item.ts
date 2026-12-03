@@ -1,8 +1,11 @@
-import { formatDisplayValue } from '../../core/format';
-import { resolveElementAnchor } from '../../core/tooltip-anchor';
 import type { ChartRenderContext } from '../../core/types';
 import type { ComputedLinePointModel } from '../../models/line.model';
-import { buildScatterSymbolPath } from './scatter.item';
+import {
+  formatLineX,
+  LINE_POINT_HOVER_GROWTH,
+  setLinePointRadius,
+  showLinePointTooltip
+} from './line-point-hover';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -36,13 +39,8 @@ export function renderLinePointItem(
   if (isCircle) {
     node.setAttribute('cx', String(pt.px));
     node.setAttribute('cy', String(pt.py));
-    node.setAttribute('r', String(radius));
-  } else {
-    node.setAttribute(
-      'd',
-      buildScatterSymbolPath(symbol, pt.px, pt.py, radius)
-    );
   }
+  setLinePointRadius(node, pt, radius);
   node.setAttribute(
     'fill',
     pt.threshold.matched ? pt.color : ctx.theme.background
@@ -94,7 +92,7 @@ export function renderLinePointItem(
     id: pt.id,
     label: `${pt.seriesId} ${pt.xValue}`,
     seriesId: pt.seriesId,
-    category: formatDisplayValue(ctx.scaleConfig.x.type === 'time' ? new Date(pt.xValue) : pt.xValue, ctx.i18n),
+    category: formatLineX(pt.xValue, ctx),
     value: pt.yValue,
     formattedValue: ctx.i18n.formatNumber(pt.yValue, { useGrouping: false }),
     color: pt.color,
@@ -146,49 +144,12 @@ export function renderLinePointItem(
 
   if (interactive) {
     node.addEventListener('mouseenter', (e) => {
-      if (isCircle) {
-        node.setAttribute('r', String(radius + 2));
-      } else {
-        node.setAttribute(
-          'd',
-          buildScatterSymbolPath(symbol, pt.px, pt.py, radius + 2)
-        );
-      }
+      setLinePointRadius(node, pt, radius + LINE_POINT_HOVER_GROWTH);
       node.setAttribute('fill', pt.color);
-      ctx.showTooltip(
-        {
-          title: pt.seriesId,
-          label: formatDisplayValue(ctx.scaleConfig.x.type === 'time' ? new Date(pt.xValue) : pt.xValue, ctx.i18n),
-          seriesId: pt.seriesId,
-          category: formatDisplayValue(ctx.scaleConfig.x.type === 'time' ? new Date(pt.xValue) : pt.xValue, ctx.i18n),
-          value: pt.yValue,
-          formattedValue: ctx.i18n.formatNumber(pt.yValue, { useGrouping: false }),
-          color: pt.color,
-          badge: pt.threshold.isUnderThreshold
-            ? `⚠ ${ctx.i18n.messages.underThreshold} (${pt.threshold.matchedMarkerIds.join(', ')})`
-            : undefined,
-          threshold: pt.threshold,
-          anchor: resolveElementAnchor(node, fallbackAnchor),
-          datum: {
-            seriesId: pt.seriesId,
-            x: pt.xValue,
-            y: pt.yValue,
-            ...pt.raw
-          }
-        },
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
+      showLinePointTooltip(pt, node, ctx, e as MouseEvent);
     });
     node.addEventListener('mouseleave', () => {
-      if (isCircle) {
-        node.setAttribute('r', String(radius));
-      } else {
-        node.setAttribute(
-          'd',
-          buildScatterSymbolPath(symbol, pt.px, pt.py, radius)
-        );
-      }
+      setLinePointRadius(node, pt, radius);
       node.setAttribute(
         'fill',
         pt.threshold.matched ? pt.color : ctx.theme.background

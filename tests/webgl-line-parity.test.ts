@@ -18,7 +18,8 @@ import type {
   ScatterSymbolType
 } from '../src/core/types';
 import { computeLineChartModel } from '../src/models/line.model';
-import { createMockWebGL2Capture } from './helpers/renderer-harness';
+import type { TooltipPayload } from '../src/components/mc-tooltip.types';
+import { createMockWebGL2Capture, dispatchPlotPointerEvent } from './helpers/renderer-harness';
 
 const SYMBOL_CODES: Record<ScatterSymbolType, number> = {
   circle: 0,
@@ -183,6 +184,104 @@ describe('WebGL2 Line visual parity with SVG', () => {
     getContextSpy = null;
     document.body.innerHTML = '';
     getSharedWebGLContextPool().reset();
+  });
+
+  it('matches SVG slice tooltips and crosshairs without covering gaps between slices', () => {
+    const mock = createMockWebGL2Capture();
+    getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) => type === 'webgl2' ? (mock.gl as any) : null);
+    const chart = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(chart);
+    chart.config = {
+      width: 500,
+      height: 320,
+      renderer: 'svg',
+      enableSlices: true,
+      crosshairType: 'cross',
+      xScale: { type: 'linear' },
+      tooltip: { position: 'item' },
+      data: SAMPLE_SERIES
+    };
+    const root = chart.shadowRoot!;
+    const firstPoint = root.querySelector('.mc-line-point')!;
+    const firstSlice = root.querySelector('.mc-slice-hit')!;
+    const px = Number(firstPoint.getAttribute('cx'));
+    const py = Number(firstPoint.getAttribute('cy'));
+    const gap = Number(firstSlice.getAttribute('x')) + Number(firstSlice.getAttribute('width')) + 1;
+    const shown: TooltipPayload[] = [];
+    chart.addEventListener('mc-tooltip-show', (event) =>
+      shown.push((event as CustomEvent<TooltipPayload>).detail)
+    );
+
+    dispatchPlotPointerEvent(chart, 'svg', 'mousemove', px, py, firstSlice);
+    dispatchPlotPointerEvent(chart, 'svg', 'mousemove', px + 1, py, firstSlice);
+    expect(shown).toHaveLength(1);
+    dispatchPlotPointerEvent(chart, 'svg', 'mouseleave', px, py, firstSlice);
+
+    chart.renderer = 'webgl';
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', px, py);
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', px + 1, py);
+    expect(shown).toHaveLength(2);
+    expect(shown[1]).toEqual(shown[0]);
+    expect(root.querySelector('.mc-line-webgl-highlight')?.getAttribute('display')).toBe('none');
+    expect(root.querySelector('.mc-crosshair--x')?.getAttribute('x1')).toBe(String(px));
+    expect(root.querySelector('.mc-crosshair--y')?.getAttribute('y1')).toBe(String(py));
+
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', gap, py);
+    expect(chart.getTooltipElement()?.hidden).toBe(true);
+    expect(root.querySelector<SVGElement>('.mc-crosshair--x')?.style.opacity).toBe('0');
+  });
+
+  it('shows the same point symbol, paint, and tooltip and ignores hidden points', () => {
+    const mock = createMockWebGL2Capture();
+    getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((type: string) => type === 'webgl2' ? (mock.gl as any) : null);
+    const chart = document.createElement('mc-line-chart') as MCLineChart;
+    document.body.appendChild(chart);
+    chart.config = {
+      width: 500,
+      height: 320,
+      renderer: 'svg',
+      symbol: 'triangle',
+      xScale: { type: 'linear' },
+      pointSize: 8,
+      enableSlices: false,
+      tooltip: { position: 'item' },
+      data: SAMPLE_SERIES
+    };
+    const root = chart.shadowRoot!;
+    const svgPoint = root.querySelector('.mc-line-point')!;
+    const { points } = (chart as any)._chartState.computedSeries[0];
+    const { px, py } = points[1];
+    const point = root.querySelector('.mc-line-point[data-point-index="1"]')!;
+    const pointClicks: string[] = [];
+    chart.on('linePoint:click', (event) => pointClicks.push(event.targetId!));
+    const shown: TooltipPayload[] = [];
+    chart.addEventListener('mc-tooltip-show', (event) =>
+      shown.push((event as CustomEvent<TooltipPayload>).detail)
+    );
+    expect(svgPoint.localName).toBe('path');
+    dispatchPlotPointerEvent(chart, 'svg', 'mouseenter', px, py, point);
+    dispatchPlotPointerEvent(chart, 'svg', 'mousemove', px + 1, py, point);
+    const attributes = ['d', 'fill', 'stroke', 'stroke-width'] as const;
+    const paint = attributes.map((attr) => point.getAttribute(attr));
+    dispatchPlotPointerEvent(chart, 'svg', 'mouseleave', px, py, point);
+
+    chart.renderer = 'webgl';
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', px, py);
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', px + 1, py);
+    const highlight = root.querySelector('.mc-line-webgl-highlight')!;
+    expect(attributes.map((attr) => highlight.getAttribute(attr))).toEqual(paint);
+    expect(highlight.getAttribute('display')).toBeNull();
+    expect(shown).toHaveLength(2);
+    expect(shown[1]).toEqual(shown[0]);
+    dispatchPlotPointerEvent(chart, 'webgl', 'click', px, py);
+    expect(pointClicks).toEqual([points[1].id]);
+
+    chart.config = { ...chart.config, pointSize: 0 };
+    dispatchPlotPointerEvent(chart, 'webgl', 'mousemove', px, py);
+    expect(chart.getTooltipElement()?.hidden).toBe(true);
+    expect(shown).toHaveLength(2);
   });
 
   it('uses premultipliedAlpha: true on WebGL2 context to match Porter-Duff source-over blending without darkening translucent fills', () => {

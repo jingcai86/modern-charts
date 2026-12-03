@@ -1,4 +1,4 @@
-import { resolveChartPointAnchor } from './tooltip-anchor';
+import { showSankeyLinkTooltip, showSankeyNodeTooltip } from '../presentation/items/sankey-tooltip';
 import type { WebGLSankeyRenderOptions } from './webgl-renderer.types';
 import type {
   ChartEventTargetRegistration,
@@ -40,22 +40,6 @@ export interface WebGLSankeyDeps {
     e: MouseEvent,
     ctx: ChartRenderContext<any>
   ) => { x: number; y: number };
-  resolveHighlightAnchor: (
-    el: SVGElement,
-    fallback: {
-      left: number;
-      top: number;
-      width: number;
-      height: number;
-      relative?: boolean;
-    }
-  ) => {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-    relative?: boolean;
-  };
 }
 
 export interface SankeyRibbonProgramHandles {
@@ -529,29 +513,42 @@ function pointHitsSankeyNode(
   return dx * dx + dy * dy <= r * r;
 }
 
+function pickSankeyNode(
+  nodes: readonly ComputedSankeyNodeModel[],
+  x: number,
+  y: number
+): SankeyHoverTarget | null {
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const node = nodes[i];
+    if (pointHitsSankeyNode(node, x, y)) return { kind: 'node', id: node.id, node };
+  }
+  return null;
+}
+
+function pickSankeyLink(
+  links: readonly ComputedSankeyLinkModel[],
+  x: number,
+  y: number
+): SankeyHoverTarget | null {
+  for (let i = links.length - 1; i >= 0; i--) {
+    const link = links[i];
+    if (pointHitsSankeyLink(link, x, y)) return { kind: 'link', id: link.id, link };
+  }
+  return null;
+}
+
 export function pickSankeyTarget(
   model: SankeyChartModel,
-  lx: number,
-  ly: number,
+  x: number,
+  y: number,
   options: WebGLSankeyRenderOptions
 ): SankeyHoverTarget | null {
-  const nodeCount = options.renderNodes ? model.nodes.length : 0;
-  for (let i = nodeCount - 1; i >= 0; i--) {
-    const node = model.nodes[i];
-    if (pointHitsSankeyNode(node, lx, ly)) {
-      return { kind: 'node', id: node.id, node };
-    }
+  if (options.linksOnTop && options.renderLinks) {
+    return pickSankeyLink(model.links, x, y) ??
+      (options.renderNodes ? pickSankeyNode(model.nodes, x, y) : null);
   }
-
-  const linkCount = options.renderLinks ? model.links.length : 0;
-  for (let i = linkCount - 1; i >= 0; i--) {
-    const link = model.links[i];
-    if (pointHitsSankeyLink(link, lx, ly)) {
-      return { kind: 'link', id: link.id, link };
-    }
-  }
-
-  return null;
+  const node = options.renderNodes ? pickSankeyNode(model.nodes, x, y) : null;
+  return node ?? (options.renderLinks ? pickSankeyLink(model.links, x, y) : null);
 }
 
 export function buildSankeyNodeEventReg(
@@ -601,133 +598,10 @@ export function buildSankeyLinkEventReg(
   };
 }
 
-function roundedRectPath(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  rx: number
-): string {
-  const r = Math.max(0, Math.min(rx, w / 2, h / 2));
-  if (r <= 0) {
-    return `M${x},${y}H${x + w}V${y + h}H${x}Z`;
-  }
-  return (
-    `M${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}` +
-    `V${y + h - r}A${r},${r} 0 0 1 ${x + w - r},${y + h}` +
-    `H${x + r}A${r},${r} 0 0 1 ${x},${y + h - r}` +
-    `V${y + r}A${r},${r} 0 0 1 ${x + r},${y}Z`
-  );
-}
-
-function updateSankeyHighlight(
-  highlight: SVGPathElement,
-  hitRect: SVGRectElement,
-  target: SankeyHoverTarget | null,
-  strokeColor: string
-): void {
-  if (!target) {
-    highlight.setAttribute('display', 'none');
-    highlight.removeAttribute('data-target-kind');
-    highlight.removeAttribute('data-target-id');
-    hitRect.style.cursor = 'default';
-    return;
-  }
-
-  if (target.kind === 'node') {
-    const n = target.node;
-    const w = Math.max(4, n.x1 - n.x0);
-    const h = Math.max(4, n.y1 - n.y0);
-    highlight.setAttribute('d', roundedRectPath(n.x0, n.y0, w, h, n.borderRadius));
-    highlight.setAttribute('stroke', strokeColor);
-    highlight.setAttribute('stroke-width', '1.8');
-  } else {
-    highlight.setAttribute('d', target.link.pathD);
-    highlight.setAttribute('stroke', strokeColor);
-    highlight.setAttribute('stroke-width', '1.5');
-  }
-  highlight.setAttribute('data-target-kind', target.kind);
-  highlight.setAttribute('data-target-id', target.id);
-  highlight.removeAttribute('display');
-  hitRect.style.cursor = 'pointer';
-}
-
-function formatSankeyValue(
-  value: number,
-  ctx: ChartRenderContext<SankeyData>
-): string {
-  return Number.isFinite(value)
-    ? ctx.i18n.formatNumber(value, { maximumFractionDigits: 20 })
-    : String(value);
-}
-
-function showSankeyTargetTooltip(
-  target: SankeyHoverTarget,
-  highlight: SVGPathElement,
-  ctx: ChartRenderContext<SankeyData>,
-  e: MouseEvent,
-  resolveHighlightAnchor: WebGLSankeyDeps['resolveHighlightAnchor']
-): void {
-  if (target.kind === 'node') {
-    const node = target.node;
-    const fallbackAnchor = {
-      left: ctx.margin.left + node.x0,
-      top: ctx.margin.top + node.y0,
-      width: Math.max(4, node.x1 - node.x0),
-      height: Math.max(4, node.y1 - node.y0),
-      relative: true
-    };
-    ctx.showTooltip(
-      {
-        title: node.name,
-        label: ctx.i18n.messages.totalFlow,
-        value: node.value,
-        formattedValue: formatSankeyValue(node.value, ctx),
-        color: node.color,
-        anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-        datum: {
-          id: node.id,
-          name: node.name,
-          column: node.column,
-          value: node.value
-        }
-      },
-      e.clientX,
-      e.clientY
-    );
-    return;
-  }
-
-  const link = target.link;
-  const midX = (link.sx + link.tx) / 2;
-  const midY = (link.sy + link.ty) / 2;
-  const anchorW = link.isVertical ? Math.max(8, link.width) : 16;
-  const anchorH = link.isVertical ? 16 : Math.max(8, link.width);
-  ctx.showTooltip(
-    {
-      title: `${link.source.name} → ${link.target.name}`,
-      label: ctx.i18n.messages.flow,
-      value: link.value,
-      formattedValue: formatSankeyValue(link.value, ctx),
-      color: link.source.color,
-      anchor: resolveChartPointAnchor(ctx, midX, midY, anchorW, anchorH),
-      datum: {
-        source: link.source.id,
-        sourceName: link.source.name,
-        target: link.target.id,
-        targetName: link.target.name,
-        value: link.value
-      }
-    },
-    e.clientX,
-    e.clientY
-  );
-}
-
 export function mountSankeyInteraction(
   model: SankeyChartModel,
   ctx: ChartRenderContext<SankeyData>,
-  deps: Pick<WebGLSankeyDeps, 'resolvePlotCoords' | 'resolveHighlightAnchor'>,
+  resolvePlotCoords: WebGLSankeyDeps['resolvePlotCoords'],
   options: WebGLSankeyRenderOptions,
   onFocusChange: (target: SankeyHoverTarget | null) => void
 ): void {
@@ -746,20 +620,11 @@ export function mountSankeyInteraction(
   hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight)));
   hitRect.setAttribute('fill', 'transparent');
 
-  const highlight = document.createElementNS(SVG_NS, 'path');
-  highlight.setAttribute('class', 'mc-sankey-webgl-highlight');
-  highlight.setAttribute('fill', 'none');
-  highlight.setAttribute('stroke', ctx.theme.textColor);
-  highlight.setAttribute('stroke-width', '1.8');
-  highlight.setAttribute('pointer-events', 'none');
-  highlight.setAttribute('display', 'none');
-
   ctx.layerGroup.appendChild(hitRect);
-  ctx.layerGroup.appendChild(highlight);
 
   const pickFromEvent = (ev: Event): SankeyHoverTarget | null => {
     if (typeof (ev as MouseEvent).clientX !== 'number') return null;
-    const { x, y } = deps.resolvePlotCoords(ev as MouseEvent, ctx);
+    const { x, y } = resolvePlotCoords(ev as MouseEvent, ctx);
     return pickSankeyTarget(model, x, y, options);
   };
 
@@ -774,31 +639,22 @@ export function mountSankeyInteraction(
   let hovered: SankeyHoverTarget | null = null;
   hitRect.addEventListener('mousemove', (e) => {
     const next = pickFromEvent(e);
-    const changed =
-      next?.kind !== hovered?.kind || next?.id !== hovered?.id;
-    if (changed) {
-      hovered = next;
-      updateSankeyHighlight(highlight, hitRect, next, ctx.theme.textColor);
-      onFocusChange(next);
-    }
-    if (next) {
-      showSankeyTargetTooltip(
-        next,
-        highlight,
-        ctx,
-        e as MouseEvent,
-        deps.resolveHighlightAnchor
-      );
-    } else {
-      ctx.hideTooltip();
-    }
+    // The chart's pointer handler moves an open follow tooltip within the same mark.
+    if (next?.kind === hovered?.kind && next?.id === hovered?.id) return;
+
+    if (hovered) ctx.hideTooltip();
+    hovered = next;
+    hitRect.style.cursor = next ? 'pointer' : 'default';
+    onFocusChange(next);
+    if (next?.kind === 'node') showSankeyNodeTooltip(next.node, ctx, e);
+    else if (next?.kind === 'link') showSankeyLinkTooltip(next.link, ctx, e);
   });
 
   hitRect.addEventListener('mouseleave', () => {
-    const hadHover = hovered !== null;
+    if (!hovered) return;
     hovered = null;
-    updateSankeyHighlight(highlight, hitRect, null, ctx.theme.textColor);
-    if (hadHover) onFocusChange(null);
+    hitRect.style.cursor = 'default';
+    onFocusChange(null);
     ctx.hideTooltip();
   });
 }

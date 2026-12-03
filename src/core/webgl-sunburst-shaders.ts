@@ -1,3 +1,5 @@
+import { SUNBURST_HOVER_BRIGHTNESS } from '../presentation/items/sunburst-hover';
+
 export const SUNBURST_VERT = `#version 300 es
 precision highp float;
 
@@ -12,6 +14,7 @@ layout(location = 12) in mat2x4 aBoundary2;
 uniform vec2 uCanvasSize;
 uniform vec2 uMargin;
 uniform vec3 uZoom;
+uniform float uHoveredArc;
 
 out vec2 vLocal;
 flat out vec2 vRadii;
@@ -77,7 +80,8 @@ void main() {
   vBoundary0 = aBoundary0;
   vBoundary1 = aBoundary1;
   vBoundary2 = aBoundary2;
-  vFill = aFillColor;
+  float brightness = float(gl_InstanceID) == uHoveredArc ? ${SUNBURST_HOVER_BRIGHTNESS} : 1.0;
+  vFill = vec4(min(vec3(1.0), aFillColor.rgb * brightness), aFillColor.a);
 }
 `;
 

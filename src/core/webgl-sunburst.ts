@@ -11,6 +11,7 @@ import type {
   HierarchyNode
 } from './types';
 import { computeSunburstFocusSet } from '../models/sunburst-focus';
+import { showSunburstArcTooltip } from '../presentation/items/sunburst-hover';
 import type {
   ComputedSunburstArcModel,
   SunburstChartModel
@@ -37,6 +38,7 @@ export interface SunburstProgramHandles {
   uCanvasSize: WebGLUniformLocation | null;
   uMargin: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
+  uHoveredArc: WebGLUniformLocation | null;
 }
 
 export interface SunburstPackedInstances {
@@ -55,12 +57,8 @@ export interface SunburstDrawDims {
 
 export interface SunburstInteractionHelpers {
   resolvePlotCoords: (e: MouseEvent, ctx: ChartRenderContext<any>) => { x: number; y: number };
-  resolveHighlightAnchor: (
-    el: SVGElement,
-    fallback: { left: number; top: number; width: number; height: number; relative?: boolean }
-  ) => { left: number; top: number; width: number; height: number; relative?: boolean };
   packed: SunburstPackedInstances;
-  onFocusFillUpdate: (nextFillColors: Float32Array) => void;
+  onHoverChange: (hoveredIndex: number, focusFill?: Float32Array) => void;
   callbacks?: SunburstWebGLCallbacks;
 }
 
@@ -126,7 +124,8 @@ export function createSunburstProgram(
     boundaryVbo,
     uCanvasSize: gl.getUniformLocation(program, 'uCanvasSize'),
     uMargin: gl.getUniformLocation(program, 'uMargin'),
-    uZoom: gl.getUniformLocation(program, 'uZoom')
+    uZoom: gl.getUniformLocation(program, 'uZoom'),
+    uHoveredArc: gl.getUniformLocation(program, 'uHoveredArc')
   };
 }
 
@@ -247,12 +246,14 @@ export function drawSunburstInstances(
   handles: SunburstProgramHandles,
   dims: SunburstDrawDims,
   transform: WebGLViewportTransform,
-  count: number
+  count: number,
+  hoveredArcIndex: number
 ): void {
   gl.useProgram(handles.program);
   gl.uniform2f(handles.uCanvasSize, dims.width, dims.height);
   gl.uniform2f(handles.uMargin, dims.marginLeft, dims.marginTop);
   gl.uniform3f(handles.uZoom, transform.x, transform.y, transform.k);
+  gl.uniform1f(handles.uHoveredArc, hoveredArcIndex);
 
   gl.bindVertexArray(handles.vao);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
@@ -442,45 +443,6 @@ function buildDimmedFillColors(
   return next;
 }
 
-function showSunburstTooltip(
-  arc: ComputedSunburstArcModel,
-  model: SunburstChartModel,
-  ctx: ChartRenderContext<HierarchyNode>,
-  highlight: SVGPathElement,
-  e: MouseEvent,
-  resolveHighlightAnchor: SunburstInteractionHelpers['resolveHighlightAnchor']
-): void {
-  const fallbackAnchor = {
-    left: ctx.margin.left + model.cx + arc.centroid[0] - 8,
-    top: ctx.margin.top + model.cy + arc.centroid[1] - 8,
-    width: 16,
-    height: 16,
-    relative: true
-  };
-  ctx.showTooltip(
-    {
-      title: arc.breadcrumb,
-      label: arc.name,
-      category: arc.pathNames[0] || arc.name,
-      value: arc.value,
-      formattedValue: `${ctx.i18n.formatNumber(arc.value, { useGrouping: false })} (${ctx.i18n.formatPercent(arc.percentage / 100, { minimumFractionDigits: 1, maximumFractionDigits: 1 })})`,
-      color: arc.color,
-      percentage: arc.percentage,
-      anchor: resolveHighlightAnchor(highlight, fallbackAnchor),
-      datum: {
-        name: arc.name,
-        breadcrumb: arc.breadcrumb,
-        pathNames: arc.pathNames,
-        depth: arc.depth,
-        value: arc.value,
-        percentage: arc.percentage
-      }
-    },
-    e.clientX,
-    e.clientY
-  );
-}
-
 export function mountSunburstInteraction(
   model: SunburstChartModel,
   ctx: ChartRenderContext<HierarchyNode>,
@@ -496,17 +458,7 @@ export function mountSunburstInteraction(
   hitRect.setAttribute('height', String(Math.max(0, ctx.innerHeight)));
   hitRect.setAttribute('fill', 'transparent');
 
-  const highlight = document.createElementNS(SVG_NS, 'path');
-  highlight.setAttribute('class', 'mc-sunburst-webgl-highlight');
-  highlight.setAttribute('transform', `translate(${model.cx}, ${model.cy})`);
-  highlight.setAttribute('fill', 'none');
-  highlight.setAttribute('stroke', ctx.theme.textColor);
-  highlight.setAttribute('stroke-width', '2');
-  highlight.setAttribute('pointer-events', 'none');
-  highlight.setAttribute('display', 'none');
-
   ctx.layerGroup.appendChild(hitRect);
-  ctx.layerGroup.appendChild(highlight);
 
   const pickArc = createSunburstPolarPicker(model, helpers.packed);
   const pickFromEvent = (ev: Event): ComputedSunburstArcModel | null => {
@@ -520,67 +472,32 @@ export function mountSunburstInteraction(
     return arc ? buildSunburstArcEventReg(arc) : null;
   });
 
-  const hasFocusMode = Boolean(model.focusMode && model.focusMode !== 'none');
   let hoveredArc: ComputedSunburstArcModel | null = null;
-  let focusDimmed = false;
 
-  const clearHoverVisuals = () => {
-    hoveredArc = null;
-    highlight.setAttribute('display', 'none');
-    highlight.removeAttribute('data-name');
-    highlight.removeAttribute('data-path');
-    highlight.removeAttribute('data-active-index');
-    hitRect.style.cursor = 'default';
-    if (focusDimmed) {
-      focusDimmed = false;
-      helpers.onFocusFillUpdate(helpers.packed.fillColors);
+  const setHoveredArc = (arc: ComputedSunburstArcModel | null) => {
+    if (hoveredArc) ctx.hideTooltip();
+    hoveredArc = arc;
+    hitRect.style.cursor =
+      model.interactiveDrilldown && arc?.hasChildren ? 'pointer' : 'default';
+
+    let focusFill: Float32Array | undefined;
+    if (model.focusMode !== 'none') {
+      const baseFill = helpers.packed.fillColors;
+      const activeSet = arc ? computeSunburstFocusSet(model, arc.pathNames) : null;
+      focusFill = activeSet ? buildDimmedFillColors(model, baseFill, activeSet) : baseFill;
     }
+    helpers.onHoverChange(arc?.index ?? -1, focusFill);
   };
 
   hitRect.addEventListener('mousemove', (e) => {
     const arc = pickFromEvent(e);
-    if (arc !== hoveredArc) {
-      hoveredArc = arc;
-      if (!arc) {
-        clearHoverVisuals();
-      } else {
-        highlight.setAttribute('d', arc.pathD);
-        highlight.setAttribute('data-name', arc.name);
-        highlight.setAttribute('data-path', arc.pathKey);
-        highlight.setAttribute('data-active-index', String(arc.index));
-        highlight.removeAttribute('display');
-        hitRect.style.cursor =
-          model.interactiveDrilldown && arc.hasChildren ? 'pointer' : 'default';
-
-        if (hasFocusMode) {
-          const activeSet = computeSunburstFocusSet(model, arc.pathNames);
-          if (activeSet) {
-            focusDimmed = true;
-            helpers.onFocusFillUpdate(
-              buildDimmedFillColors(model, helpers.packed.fillColors, activeSet)
-            );
-          }
-        }
-      }
-    }
-
-    if (arc) {
-      showSunburstTooltip(
-        arc,
-        model,
-        ctx,
-        highlight,
-        e as MouseEvent,
-        helpers.resolveHighlightAnchor
-      );
-    } else {
-      ctx.hideTooltip();
-    }
+    if (arc === hoveredArc) return;
+    setHoveredArc(arc);
+    if (arc) showSunburstArcTooltip(arc, ctx, model.cx, model.cy, e);
   });
 
   hitRect.addEventListener('mouseleave', () => {
-    clearHoverVisuals();
-    ctx.hideTooltip();
+    if (hoveredArc) setHoveredArc(null);
   });
 
   if (model.interactiveDrilldown && helpers.callbacks?.onDrilldown) {
