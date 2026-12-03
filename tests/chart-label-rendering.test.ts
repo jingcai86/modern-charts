@@ -27,6 +27,62 @@ describe('Chart label text styling', () => {
     return chart;
   }
 
+  it('applies labels in order between shared overflow and declarative overrides', () => {
+    const chart = mountBar();
+    const declarativeLabel = document.createElement('mc-label');
+    declarativeLabel.setAttribute('for', 'axis-tick');
+    declarativeLabel.setAttribute('text-part', 'declarative-axis');
+    chart.append(declarativeLabel);
+
+    chart.config = {
+      ...chart.config,
+      labelOverflow: { maxChars: 20 },
+      label: { target: 'data', textPart: 'legacy-value' },
+      labels: [
+        { target: undefined, fontSize: 13 },
+        { target: 'data', textPart: 'first-value' },
+        { target: 'data', textPart: 'current-value' },
+        { target: 'axis-tick', textPart: 'config-axis' }
+      ]
+    };
+
+    const overrides = chart.resolveLabelOverrides();
+    expect(overrides.map(({ target }) => target)).toEqual(['all', 'all', 'data', 'data', 'axis-tick', 'axis-tick']);
+    expect(overrides[0].maxChars).toBe(20);
+    const dataText = chart.shadowRoot!.querySelector('.mc-label--data text');
+    expect(dataText?.getAttribute('font-size')).toBe('13px');
+    expect(dataText?.getAttribute('part')).toBe('current-value');
+    expect(chart.shadowRoot!.querySelector('[data-label-id="x-tick-0"] text')?.getAttribute('part')).toBe('declarative-axis');
+  });
+
+  it('supports the legacy object and array and gives an explicit empty labels array precedence', () => {
+    const chart = mountBar();
+    const baseConfig = chart.config;
+    const legacyLabel = { target: 'data', textPart: 'legacy-value' } as const;
+    const parts = () => chart.shadowRoot!.querySelector('.mc-label--data text')!.getAttribute('part');
+
+    chart.setConfig({ ...baseConfig, label: legacyLabel });
+    expect(parts()).toBe('legacy-value');
+    chart.setConfig({ ...baseConfig, label: [legacyLabel] });
+    expect(parts()).toBe('legacy-value');
+
+    chart.setAttribute('config', JSON.stringify({ ...baseConfig, label: [legacyLabel], labels: [] }));
+    expect(chart.resolveLabelOverrides()).toEqual([]);
+    expect(parts()).toBeNull();
+  });
+
+  it('ignores object shorthand on labels and skips malformed entries in an array', () => {
+    const chart = mountBar();
+    const baseConfig = chart.config;
+    const label = { target: 'data', textPart: 'data-value' };
+
+    chart.setAttribute('config', JSON.stringify({ ...baseConfig, labels: label }));
+    expect(chart.resolveLabelOverrides()).toEqual([]);
+
+    chart.setAttribute('config', JSON.stringify({ ...baseConfig, labels: [null, 'data', [], label] }));
+    expect(chart.resolveLabelOverrides()).toEqual([label]);
+  });
+
   it('applies styles and multiple parts to the selected target and updates them without affecting other labels', () => {
     const chart = mountBar();
     chart.setConfig({

@@ -33,7 +33,7 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
   supportsCartesianScales: false,
   supportsViewZoom: true,
   createDefaultConfig: (themeMode) => ({
-    label: [
+    labels: [
       { target: 'center', formatter: formatPieCenter },
       { target: 'arc', fontSize: 14, fontWeight: 600 }
     ],

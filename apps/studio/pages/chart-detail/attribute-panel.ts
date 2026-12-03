@@ -12,6 +12,7 @@ import { rememberGuideCallbackSource } from '../../guides/callback-source-regist
 import { formatConfigAsJsObject } from '../../utils/code-sync';
 import { escapeHtml } from '../../utils/html';
 import { getByPath, setByPath } from '../../utils/object-path';
+import { getLabelOverrides } from '../../utils/label-config';
 import { createAttributeControl } from './attribute-control';
 import {
   renderChartActionButton,
@@ -252,7 +253,7 @@ export function createAttributePanel(opts: {
       (vState as any)[spec.configPath] = rawVal;
       if (spec.configPath === '__labelIconPreset') {
         const iconSvg = SVG_ICON_PRESETS[String(rawVal)];
-        const labels = Array.isArray(config.label) ? [...config.label] : [config.label ?? {}];
+        const labels = getLabelOverrides(config);
         const index = labels.findIndex(label => !label.target || label.target === 'all');
         const nextLabel = { ...labels[index] };
         if (iconSvg) {
@@ -268,7 +269,8 @@ export function createAttributePanel(opts: {
         } else if (iconSvg) {
           labels.unshift({ ...nextLabel, target: 'all' });
         }
-        config.label = Array.isArray(config.label) || labels.length > 1 ? labels : labels[0];
+        config.labels = labels;
+        delete config.label;
         controlSyncCallbacks.get('labelMode')?.();
       } else {
         config.markers = buildMarkersForVirtualState(entry, vState);

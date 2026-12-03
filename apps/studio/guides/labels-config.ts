@@ -29,7 +29,7 @@ const initialConfig: ChartConfig<PieDatum[]> = {
     { id: 'Build', value: 460 },
     { id: 'Test', value: 260 }
   ],
-  label: [
+  labels: [
     {
       target: 'arc',
       formatter: '{{label}} · {{text}}',
@@ -64,7 +64,7 @@ export function renderLabelsConfigGuide(
   card.innerHTML = `
     <h2 class="panel-title">Edit donut labels with config</h2>
     <p class="guide-prose">
-      Give each label target its own entry in <code>chart.config.label</code>.
+      Give each label target its own entry in <code>chart.config.labels</code>.
       The <code>arc</code> formatter combines the slice name and percentage. The <code>center</code>
       callback reads the formatted total from the label's data.
     </p>

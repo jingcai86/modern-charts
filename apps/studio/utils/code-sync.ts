@@ -1,6 +1,7 @@
 import type { ChartConfig, ThemeModePreference } from '../../../src/index';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../catalog';
 import { isValidJsIdentifier } from './js-identifiers';
+import { withCanonicalLabels } from './label-config';
 import { isUnsafePathKey, setByPath } from './object-path';
 
 export { parseConfigObjectLiteral } from './parse-config-object';
@@ -124,8 +125,9 @@ export function generateWebComponentHtmlSnippet(
   const labelMode = config.labelMode ?? 'svg';
   const exportId = options?.imageExport ? `export-${entry.id}-image` : undefined;
   const centerNotes = CENTER_NOTES[entry.id];
-  const { layers, ...configFields } = config;
-  const snippetConfig = centerNotes ? { layers: layers ?? entry.defaultLayers, ...configFields } : config;
+  const canonicalConfig = withCanonicalLabels(config);
+  const { layers, ...configFields } = canonicalConfig;
+  const snippetConfig = centerNotes ? { layers: layers ?? entry.defaultLayers, ...configFields } : canonicalConfig;
 
   const indentScript = (code: string) => code.split('\n').map(line => line ? `  ${line}` : '');
 

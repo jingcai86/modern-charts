@@ -1,10 +1,12 @@
 import type {
   LabelOverflowConfig,
   LabelOverflowStrategy,
+  LabelStyleOverride,
   MCBaseChart,
   ThemeModePreference
 } from '../../../src/index';
 import { resolveLabelOverflowConfig } from '../../../src/core/label-truncate';
+import { getLabelOverrides } from '../utils/label-config';
 import { getLabelOverflowCapabilities, LABEL_OVERFLOW_MODES } from './label-overflow-controls';
 import { createLiveConfigEditor } from './shared';
 
@@ -19,7 +21,7 @@ export function appendLabelOverflowExample(
       <div>
         <h2 class="panel-title">Example 3: Overflow on Axis and Bar Labels</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          The same <code>label.overflow</code> settings apply to the axis labels and the text centered inside each bar.
+          The same <code>overflow</code> settings apply to the axis labels and the text centered inside each bar.
           Edit a row’s <code>dept</code> or <code>centerLabel</code> to change its text.
         </p>
       </div>
@@ -70,6 +72,18 @@ export function appendLabelOverflowExample(
   let labelMaxRotation = -45;
   let labelEnableTooltip = false;
 
+  const defaultLabels: LabelStyleOverride[] = [
+    { target: 'axis-tick', fontSize: 11 },
+    {
+      target: 'data',
+      formatter: '{{centerLabel}}',
+      background: 'rgba(15, 23, 42, 0.8)',
+      color: '#fff',
+      borderRadius: 5,
+      padding: { top: 3, right: 3, bottom: 3, left: 3 },
+      fontSize: 11
+    }
+  ];
   const defaultPreview = {
     title: 'Technology spending',
     data: [
@@ -78,9 +92,18 @@ export function appendLabelOverflowExample(
       { dept: 'Security & Compliance Ops', Spend: 129, centerLabel: 'Application Security Operations' },
       { dept: 'Developer Experience Tools', Spend: 158, centerLabel: 'Developer Tools and Build Systems' }
     ],
-    label: { fontSize: 11 }
+    labels: defaultLabels
   };
   let activePreview: Record<string, any> = defaultPreview;
+
+  const getPreviewLabels = (config: Record<string, any>) => {
+    const overrides = getLabelOverrides(config);
+    const [shared] = overrides;
+    if (!Array.isArray(config.labels) && !Array.isArray(config.label) && shared) {
+      return defaultLabels.map(label => ({ ...label, ...shared, target: label.target }));
+    }
+    return overrides;
+  };
 
   const buildOverflowConfig = () => {
     const capabilities = getLabelOverflowCapabilities(overflowStrategy);
@@ -91,18 +114,22 @@ export function appendLabelOverflowExample(
     if (capabilities.maxRotation) overflowCfg.maxRotation = labelMaxRotation;
     if (capabilities.enableTooltip) overflowCfg.enableTooltip = labelEnableTooltip;
 
-    return {
-      ...activePreview,
-      label: {
-        ...activePreview.label,
-        overflow: overflowCfg
+    const labels = getPreviewLabels(activePreview);
+    for (const label of defaultLabels) {
+      const index = labels.findLastIndex(entry => entry.target === label.target);
+      if (index === -1) {
+        labels.push({ ...label, overflow: overflowCfg });
+      } else {
+        labels[index] = { ...labels[index], overflow: overflowCfg };
       }
-    };
+    }
+    const { label: _legacyLabel, ...config } = activePreview;
+    return { ...config, labels };
   };
 
   const applyOverflowConfig = (cfg: Record<string, any>) => {
     activePreview = cfg;
-    const { data, label, ...chartOptions } = cfg;
+    const { data, label: _legacyLabel, ...chartOptions } = cfg;
     overflowChart.setConfig({
       autoSize: true,
       animate: false,
@@ -116,18 +143,7 @@ export function appendLabelOverflowExample(
       layers: ['grid', 'axes', 'bars', 'labels'],
       ...chartOptions,
       data: Array.isArray(data) ? data : [],
-      label: [
-        { ...label, target: 'axis-tick' },
-        {
-          formatter: '{{centerLabel}}',
-          background: 'rgba(15, 23, 42, 0.8)',
-          color: '#fff',
-          borderRadius: 5,
-          padding: { top: 3, right: 3, bottom: 3, left: 3 },
-          ...label,
-          target: 'data'
-        }
-      ]
+      labels: getPreviewLabels(cfg)
     });
   };
 
@@ -180,17 +196,18 @@ export function appendLabelOverflowExample(
     title: 'Shared Label Overflow Config (Live)',
     initialConfig: initialOvCfg,
     assignPrefix: 'const config =',
-    hint: 'Edit label.overflow to update both sets of labels.',
+    hint: 'Edit the overflow settings for either label target.',
     onConfigChange: (nextCfg) => {
-      const ov = nextCfg.label?.overflow;
-      if (ov) {
-        if (ov.strategy) overflowStrategy = ov.strategy;
-        if (typeof ov.maxWidth === 'number') labelMaxWidth = ov.maxWidth;
-        if (typeof ov.maxChars === 'number') labelMaxChars = ov.maxChars;
-        if (typeof ov.maxLines === 'number') labelMaxLines = ov.maxLines;
-        if (typeof ov.maxRotation === 'number') labelMaxRotation = ov.maxRotation;
-      }
-      labelEnableTooltip = resolveLabelOverflowConfig(nextCfg.label).enableTooltip;
+      const labels = getPreviewLabels(nextCfg);
+      const label = labels.findLast(entry => entry.target === 'axis-tick')
+        ?? labels.findLast(entry => entry.target === 'data');
+      const overflow = resolveLabelOverflowConfig(label);
+      overflowStrategy = overflow.strategy;
+      if (overflow.maxWidth !== undefined) labelMaxWidth = overflow.maxWidth;
+      labelMaxChars = overflow.maxChars ?? 0;
+      labelMaxLines = overflow.maxLines ?? 0;
+      labelMaxRotation = overflow.maxRotation;
+      labelEnableTooltip = overflow.enableTooltip;
       syncOverflowControls();
       applyOverflowConfig(nextCfg);
     },

@@ -4,12 +4,14 @@ import { createLiveConfigEditor } from './shared';
 const barConfig: ChartConfig<BarDatum[]> = {
   data: [{ category: 'Sales', value: 84 }],
   keys: ['value'],
-  label: {
-    target: 'data',
-    formatter: '{{text}} units',
-    color: '#ffffff',
-    fontSize: 16
-  }
+  labels: [
+    {
+      target: 'data',
+      formatter: '{{text}} units',
+      color: '#ffffff',
+      fontSize: 16
+    }
+  ]
 };
 
 export function renderLabelsOverview(
@@ -23,7 +25,7 @@ export function renderLabelsOverview(
     <p class="guide-prose">
       The shared label engine formats and positions chart text, including axis ticks, chart titles, and legends.
       It uses <code>@chenglou/pretext</code> to measure text on a canvas and calculate line breaks before rendering,
-      helping avoid forced browser layout reflows. With <code>label.target</code>, you can style a specific kind of
+      helping avoid forced browser layout reflows. With <code>target</code>, you can style a specific kind of
       text, such as the value inside a bar or the text in the center of a donut. A formatter changes the words or
       numbers shown on the chart while preserving the underlying data. You can render labels as SVG text,
       use HTML templates for icons and markup, or supply a custom renderer.

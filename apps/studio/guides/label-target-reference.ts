@@ -82,15 +82,17 @@ export const labelTargets = Object.keys(references);
 
 const xAxisExample = `chart.config = {
   ...chart.config,
-  label: {
-    target: 'axis-tick',
-    renderer(descriptor) {
-      if (descriptor.datum?.axis === 'x') {
-        descriptor.color = '#2563eb';
+  labels: [
+    {
+      target: 'axis-tick',
+      renderer(descriptor) {
+        if (descriptor.datum?.axis === 'x') {
+          descriptor.color = '#2563eb';
+        }
+        return undefined;
       }
-      return undefined;
     }
-  }
+  ]
 };`;
 
 export function renderLabelTargetReference(): HTMLElement {

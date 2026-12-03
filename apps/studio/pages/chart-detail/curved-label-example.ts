@@ -13,10 +13,10 @@ export function createCurvedPieExample(): ChartConfig<PieDatum[]> {
     innerRadius: 0.55,
     roseType: 'none',
     enableArcLabels: true,
-    label: {
+    labels: [{
       target: 'arc',
       formatter: '{{label}} · {{text}}',
       overflow: { strategy: 'truncate', enableTooltip: true }
-    }
+    }]
   };
 }

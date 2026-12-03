@@ -14,7 +14,7 @@ const data: PieDatum[] = [
 ];
 const initialConfig: ChartConfig<PieDatum[]> = {
   data,
-  label: { target: 'arc', textPart: 'slice-text' }
+  labels: [{ target: 'arc', textPart: 'slice-text' }]
 };
 const htmlExample = `<link rel="stylesheet" href="./report.css">
 

@@ -121,7 +121,7 @@ export function renderCustomLabelsGuide(
           title: 'Mode 1: SVG Formatter + Pill Background',
           data: defaultSalesData,
           labelMode: 'svg',
-          label: [
+          labels: [
             {
               target: 'data',
               formatter: '${{text}}K',
@@ -150,21 +150,23 @@ export function renderCustomLabelsGuide(
           title: 'Mode 2: Pretext-Measured <foreignObject> with SVG Icons',
           data: defaultSalesData,
           labelMode: 'foreignObject',
-          label: {
-            target: 'data',
-            renderMode: 'foreignObject',
-            formatter: '${{text}}K',
-            icon: TREND_UP_SVG,
-            iconPosition: 'start',
-            iconSize: 12,
-            iconGap: 4,
-            fontSize: 12,
-            fontWeight: 700,
-            color: '#ecfdf5',
-            background: 'rgba(5, 150, 105, 0.85)',
-            borderRadius: 999,
-            padding: { top: 3, right: 8, bottom: 3, left: 7 }
-          }
+          labels: [
+            {
+              target: 'data',
+              renderMode: 'foreignObject',
+              formatter: '${{text}}K',
+              icon: TREND_UP_SVG,
+              iconPosition: 'start',
+              iconSize: 12,
+              iconGap: 4,
+              fontSize: 12,
+              fontWeight: 700,
+              color: '#ecfdf5',
+              background: 'rgba(5, 150, 105, 0.85)',
+              borderRadius: 999,
+              padding: { top: 3, right: 8, bottom: 3, left: 7 }
+            }
+          ]
         }
       };
     }
@@ -199,7 +201,6 @@ export function renderCustomLabelsGuide(
       margin: { top: 44, right: 24, bottom: 52, left: 54 },
       layers: ['grid', 'axes', 'bars', 'labels'],
       labelRenderer: undefined,
-      label: undefined,
       ...cfg
     });
   };

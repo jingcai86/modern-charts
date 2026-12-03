@@ -71,7 +71,7 @@ export function appendLabelConfigReference(container: HTMLElement): void {
       Both modes use the same label targets.
     </p>
     <p class="guide-prose">
-      Set <code>label.target</code> or <code>&lt;mc-label for="…"&gt;</code> to style a label type.
+      Set <code>target</code> or <code>&lt;mc-label for="…"&gt;</code> to style a label type.
       Chart titles and visible legend labels use <code>title</code> and <code>legend</code>.
     </p>
     <div tabindex="0" role="region" aria-labelledby="labels-support-caption" class="guide-table-wrap">

@@ -158,7 +158,7 @@ interface SharedChartConfig<TData> {
   // Universal Labels & Truncation (<mc-label> & <mc-truncate>, powered by @chenglou/pretext)
   enableLabels?: boolean;
   labelMode?: 'svg' | 'foreignObject' | 'custom';
-  label?: Partial<LabelStyleOverride> | Partial<LabelStyleOverride>[];
+  labels?: Partial<LabelStyleOverride>[];
   labelRenderer?: CustomLabelRenderer;
   labelOverflow?: 'truncate' | 'rotate' | 'both' | 'wrap' | 'wrap-truncate' | 'rotate-wrap-truncate' | 'none' | {
     strategy?: 'truncate' | 'rotate' | 'both' | 'wrap' | 'wrap-truncate' | 'rotate-wrap-truncate' | 'none'; // default 'truncate'
@@ -338,7 +338,10 @@ Label overflow defaults to `'truncate'`. Select a strategy to control how long l
 
 Full-text tooltips default to off. Set `enableTooltip: true` or `enable-tooltip="true"` to reveal truncated or automatically rotated text on hover and keyboard focus. Set `tooltip: true` or supply a `tooltip` configuration to enable it. An explicit `false` takes precedence.
 
-Target types (`for` attribute on `<mc-label>` / `<mc-truncate>` or `target` in `config.label`):
+Use a `labels` array in chart config, even for a single override. Each entry can target its own label type.
+The `labels` array takes precedence when both `labels` and the legacy `label` option are supplied. Existing `label` objects and arrays are accepted as a compatibility alias.
+
+Target types (`for` attribute on `<mc-label>` / `<mc-truncate>` or `target` in a `config.labels` entry):
 `'all' | 'axis-tick' | 'axis-title' | 'data' | 'bar-outer' | 'arc' | 'arc-link' | 'cell' | 'radar-axis' | 'radar-point' | 'node' | 'link' | 'legend' | 'title' | 'center' | 'marker' | 'custom'`.
 
 ```html
@@ -358,11 +361,11 @@ Use `textStyle` for inline CSS declarations on the built-in SVG or HTML text ele
 ```js
 chart.config = {
   ...chart.config,
-  label: {
+  labels: [{
     target: 'arc',
     textStyle: 'text-decoration: underline',
     textPart: 'slice-text'
-  }
+  }]
 };
 ```
 

@@ -39,7 +39,7 @@ export const SUNBURST_CHART_ENTRY: ChartCatalogEntry = {
   supportsCartesianScales: false,
   supportsViewZoom: true,
   createDefaultConfig: (themeMode) => ({
-    label: { target: 'center', formatter: '{{text}}' },
+    labels: [{ target: 'center', formatter: '{{text}}' }],
     data: SAMPLE_SUNBURST_DATA,
     autoSize: true,
     title: 'Module Hierarchy',
