@@ -225,7 +225,6 @@
 }
 
 .header-home-tabs .overview-tablist {
-  --overview-tab-inset: 3px;
   --overview-tab-gap: 3px;
   position: relative;
   isolation: isolate;
@@ -233,11 +232,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: var(--overview-tab-gap);
-  padding: var(--overview-tab-inset);
   overflow: visible;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  background: var(--bg-controls);
 }
 
 .header-home-tabs .overview-tablist::before {
@@ -245,9 +240,9 @@
   position: absolute;
   box-sizing: border-box;
   z-index: -1;
-  inset-block: var(--overview-tab-inset);
-  inset-inline-start: var(--overview-tab-inset);
-  inline-size: calc((100% - 2 * var(--overview-tab-inset) - var(--overview-tab-gap)) / 2);
+  inset-block: var(--header-control-padding-block);
+  inset-inline-start: var(--header-control-padding-inline);
+  inline-size: calc((100% - 2 * var(--header-control-padding-inline) - var(--overview-tab-gap)) / 2);
   border: 1px solid var(--border-focus);
   border-radius: 7px;
   background: var(--pill-purple-bg);

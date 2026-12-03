@@ -73,7 +73,7 @@
 
 .brand-subtitle {
   margin: 5px 0 0;
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
 }
 
@@ -108,10 +108,16 @@
   inline-size: fit-content;
   min-inline-size: 0;
   max-inline-size: 100%;
-  background: var(--bg-controls);
-  padding: 8px 12px;
-  border-radius: 12px;
+}
+
+.global-controls,
+.header-home-tabs .overview-tablist {
+  --header-control-padding-block: 8px;
+  --header-control-padding-inline: 12px;
+  padding: var(--header-control-padding-block) var(--header-control-padding-inline);
   border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-controls);
 }
 
 .header-github-link {
@@ -132,11 +138,6 @@
 
 .global-controls .control-group {
   min-inline-size: 0;
-  font-size: 0.92rem;
-}
-
-.global-controls :is(.nav-dropdown-trigger, .control-group select) {
-  font-size: 0.92rem;
 }
 
 .global-controls .control-group label {
