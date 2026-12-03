@@ -2030,7 +2030,11 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const leaves = model.leaves.filter(
       (leaf) => leaf.width > 1 && leaf.height > 1
     );
-    const count = leaves.length;
+    const parents = model.parents.filter(
+      (parent) => parent.width > 2 && parent.height > 2
+    );
+    const tiles = [...parents, ...leaves];
+    const count = tiles.length;
 
     ctx.layerGroup.replaceChildren();
     ctx.state.renderedLeaves = leaves;
@@ -2053,24 +2057,22 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const colorCache = new Map<string, NormalizedRgba>();
 
     for (let i = 0; i < count; i++) {
-      const leaf = leaves[i];
+      const tile = tiles[i];
       const o4 = i * 4;
       const o2 = i * 2;
-      rects[o4] = leaf.x0;
-      rects[o4 + 1] = leaf.y0;
-      rects[o4 + 2] = leaf.width;
-      rects[o4 + 3] = leaf.height;
+      rects[o4] = tile.x0;
+      rects[o4 + 1] = tile.y0;
+      rects[o4 + 2] = tile.width;
+      rects[o4 + 3] = tile.height;
 
-      const opacity = leaf.opacity ?? 1;
-      const col = resolveNormalizedRgba(leaf.color, colorCache, opacity);
+      const col = resolveNormalizedRgba(tile.color, colorCache, tile.opacity);
       fillColors[o4] = col[0];
       fillColors[o4 + 1] = col[1];
       fillColors[o4 + 2] = col[2];
       fillColors[o4 + 3] = col[3];
 
-      cornerAndShape[o2] = leaf.rx;
-      cornerAndShape[o2 + 1] = 0;
-      groupIds[i] = getOrAssignGroupId(groupMap, leaf.pathNames[0] || leaf.name);
+      cornerAndShape[o2] = tile.rx;
+      groupIds[i] = getOrAssignGroupId(groupMap, tile.pathNames[0] || tile.name);
     }
 
     this.#groupNameToIndex = groupMap;
