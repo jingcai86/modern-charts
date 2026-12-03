@@ -2224,7 +2224,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     mountSunburstInteraction(model, ctx, {
       resolvePlotCoords,
       resolveHighlightAnchor,
-      baseFillColors: packed.fillColors,
+      packed,
       onFocusFillUpdate: (nextFillColors) => {
         if (!this.isAvailable || !this.#gl || !this.#sunburst) return;
         uploadSunburstFillColors(this.#gl, this.#sunburst, nextFillColors);

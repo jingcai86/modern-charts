@@ -694,7 +694,7 @@ export function readRenderedSunburstArcs(
   const lastDraw = capture!.drawCalls.at(-1);
   const count = lastDraw?.instanceCount ?? 0;
   const centerRadii = capture!.getAttributeBuffer(1)!;
-  const anglesPadStroke = capture!.getAttributeBuffer(2)!;
+  const arcBounds = capture!.getAttributeBuffer(2)!;
   const fillColors = capture!.getAttributeBuffer(3)!;
 
   let hasAnyDimmed = false;
@@ -723,10 +723,10 @@ export function readRenderedSunburstArcs(
       cy: centerRadii[o4 + 1],
       innerRadius: centerRadii[o4 + 2],
       outerRadius: centerRadii[o4 + 3],
-      startAngle: anglesPadStroke[o4],
-      endAngle: anglesPadStroke[o4 + 1],
-      padAngle: anglesPadStroke[o4 + 2],
-      strokeWidth: anglesPadStroke[o4 + 3],
+      startAngle: arcBounds[o4],
+      endAngle: arcBounds[o4 + 1],
+      padAngle: arcBounds[o4 + 2],
+      strokeWidth: 0,
       centroid: arc?.centroid ?? [0, 0],
       fillRgb: [
         Math.round(fillColors[o4] * 255),
