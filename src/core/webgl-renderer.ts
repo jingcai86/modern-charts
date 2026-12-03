@@ -52,6 +52,7 @@ import type {
   WebGLChartSurface,
   WebGLHighlightState,
   WebGLLineRenderOptions,
+  WebGLSankeyRenderOptions,
   WebGLViewportTransform
 } from './webgl-renderer.types';
 import {
@@ -2237,16 +2238,16 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
   renderSankeyLayer(
     model: SankeyChartModel,
-    ctx: ChartRenderContext<SankeyData>
+    ctx: ChartRenderContext<SankeyData>,
+    options: WebGLSankeyRenderOptions = { renderLinks: true, renderNodes: true }
   ): boolean {
     if (!this.isAvailable) return false;
     const gl = this.#gl!;
-    const sankeyHandles = this.#ensureSankeyProgram(gl);
-    const nodeHandles = this.#ensureHeatmapProgram(gl);
-    if (!sankeyHandles || !nodeHandles) return false;
-
-    const linkCount = model.links.length;
-    const nodeCount = model.nodes.length;
+    const linkCount = options.renderLinks ? model.links.length : 0;
+    const nodeCount = options.renderNodes ? model.nodes.length : 0;
+    const sankeyHandles = linkCount > 0 ? this.#ensureSankeyProgram(gl) : null;
+    const nodeHandles = nodeCount > 0 ? this.#ensureHeatmapProgram(gl) : null;
+    if ((linkCount > 0 && !sankeyHandles) || (nodeCount > 0 && !nodeHandles)) return false;
 
     ctx.layerGroup.replaceChildren();
 
@@ -2262,9 +2263,9 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       return true;
     }
 
-    const buffers = packSankeyGpuBuffers(model, ctx, resolveNormalizedRgba);
+    const buffers = packSankeyGpuBuffers(model, ctx, resolveNormalizedRgba, options);
 
-    if (linkCount > 0) {
+    if (sankeyHandles) {
       gl.bindVertexArray(sankeyHandles.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, sankeyHandles.endpointsVbo);
       gl.bufferData(gl.ARRAY_BUFFER, buffers.linkEndpoints, gl.DYNAMIC_DRAW);
@@ -2277,7 +2278,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bindVertexArray(null);
     }
 
-    if (nodeCount > 0) {
+    if (nodeHandles) {
       const nodeGroupIds = new Float32Array(nodeCount).fill(-1);
       gl.bindVertexArray(nodeHandles.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, nodeHandles.rectVbo);
@@ -2296,6 +2297,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       model,
       ctx,
       { resolvePlotCoords, resolveHighlightAnchor },
+      options,
       (target) => this.#applySankeyFocus(model, buffers, target)
     );
     return true;

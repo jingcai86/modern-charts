@@ -1,5 +1,6 @@
 import { MCBaseChart } from '../core/base-chart';
 import { loadWebGLRendererChunk } from '../core/webgl-loader';
+import type { WebGLSankeyRenderOptions } from '../core/webgl-renderer.types';
 import type {
   ChartMargin,
   ChartRenderContext,
@@ -53,14 +54,17 @@ export class MCSankeyChart extends MCBaseChart<
   }
 
   protected override get supportsWebGL(): boolean {
-    return true;
+    const options = this._chartState.__sankeyWebglOptions as WebGLSankeyRenderOptions | undefined;
+    return !options || options.renderLinks || options.renderNodes;
   }
 
   protected override getWebGLItemCount(
     ctx: ChartRenderContext<SankeyData>
   ): number {
     const model = ctx.state.model as SankeyChartModel | undefined;
-    return (model?.nodes.length ?? 0) + (model?.links.length ?? 0);
+    const { renderLinks, renderNodes } = ctx.state.__sankeyWebglOptions as WebGLSankeyRenderOptions;
+    if (!model) return 0;
+    return (renderNodes ? model.nodes.length : 0) + (renderLinks ? model.links.length : 0);
   }
 
   protected override loadWebGLRenderer(): Promise<void> | undefined {
@@ -119,6 +123,15 @@ export class MCSankeyChart extends MCBaseChart<
     ctx.state.nodes = model.nodes;
     ctx.state.links = model.links;
     ctx.state.__sankeyWebglRendered = null;
+    const builtInLayers = new Set(
+      this.getResolvedLayerSequence()
+        .filter((layer) => layer.builtIn)
+        .map((layer) => layer.name)
+    );
+    ctx.state.__sankeyWebglOptions = {
+      renderLinks: builtInLayers.has('links'),
+      renderNodes: builtInLayers.has('nodes')
+    } satisfies WebGLSankeyRenderOptions;
   }
 
   protected getLayerRenderers(): Record<
