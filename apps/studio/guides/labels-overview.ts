@@ -20,14 +20,14 @@ export function renderLabelsOverview(
   architecture.className = 'panel-card guide-section';
   architecture.innerHTML = `
     <h2 class="panel-title">Universal Label Architecture (<code>&lt;mc-label&gt;</code>)</h2>
-    <div>
-      <p class="guide-prose">The shared label engine formats and lays out text across chart types.</p>
-      <p class="guide-prose">
-        It uses <code>@chenglou/pretext</code> to measure text on a canvas and calculate line breaks before rendering,
-        helping avoid forced layout reflows.
-      </p>
-      <p class="guide-prose">Choose an SVG label, rich HTML, or a custom renderer.</p>
-    </div>
+    <p class="guide-prose">
+      The shared label engine formats and positions chart text, including axis ticks, chart titles, and legends.
+      It uses <code>@chenglou/pretext</code> to measure text on a canvas and calculate line breaks before rendering,
+      helping avoid forced browser layout reflows. With <code>label.target</code>, you can style a specific kind of
+      text, such as the value inside a bar or the text in the center of a donut. A formatter changes the words or
+      numbers shown on the chart while preserving the underlying data. You can render labels as SVG text,
+      use HTML templates for icons and markup, or supply a custom renderer.
+    </p>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
         <h3>SVG Mode (<code>'svg'</code>)</h3>
