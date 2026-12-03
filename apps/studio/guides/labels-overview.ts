@@ -2,7 +2,6 @@ import type { BarDatum, ChartConfig, MCBaseChart, ThemeModePreference } from '..
 import { createLiveConfigEditor } from './shared';
 
 const barConfig: ChartConfig<BarDatum[]> = {
-  autoSize: true,
   data: [{ category: 'Sales', value: 84 }],
   keys: ['value'],
   label: {
