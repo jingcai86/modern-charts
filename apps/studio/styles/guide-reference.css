@@ -109,6 +109,11 @@
   color: var(--pill-cyan-fg);
 }
 
+.guide-label-attributes-table th[scope="row"] {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 .guide-help-table th,
 .guide-help-table td {
   padding: 4px 6px;
