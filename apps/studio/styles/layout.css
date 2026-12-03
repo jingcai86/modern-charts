@@ -89,6 +89,29 @@
   border: 1px solid var(--border-subtle);
 }
 
+.header-color-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.header-github-link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: 34px;
+  min-block-size: 34px;
+  border-radius: 8px;
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+.header-github-link:hover {
+  background-color: var(--bg-elevated);
+  color: var(--pill-purple-fg);
+}
+
 .global-controls .control-group {
   min-inline-size: 0;
 }
@@ -122,6 +145,10 @@
   .global-controls .nav-dropdown-trigger {
     inline-size: 100%;
     min-inline-size: 0;
+  }
+
+  .header-color-controls {
+    flex: 1 1 13rem;
   }
 
   .global-controls .control-group {
@@ -314,6 +341,7 @@ details[open] > :is(.nav-dropdown-group-label, .overview-guide-group-summary)::a
 .nav-dropdown-trigger:focus-visible,
 .nav-dropdown-group-label:focus-visible,
 .overview-guide-group-summary:focus-visible,
+.header-github-link:focus-visible,
 #global-palette-select:focus-visible,
 #global-appearance-select:focus-visible,
 #global-language-select:focus-visible {
@@ -528,6 +556,11 @@ body {
   ) {
     min-block-size: 44px;
     min-inline-size: 44px;
+  }
+
+  .header-github-link {
+    min-inline-size: 44px;
+    min-block-size: 44px;
   }
 
   label:has(input[type="checkbox"], input[type="radio"]) {
