@@ -32,6 +32,7 @@ import type {
   ScatterSeries
 } from '../src/core/types';
 import { SANKEY_RIBBON_VERTEX_COUNT } from '../src/core/webgl-sankey';
+import { SUNBURST_BOUNDARY_STRIDE } from '../src/core/webgl-sunburst-boundary';
 import { createMockWebGL2Capture } from './helpers/renderer-harness';
 
 const createMockWebGL2Context = createMockWebGL2Capture;
@@ -1168,13 +1169,13 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
     // Verify instanced polar-arc draw call & packed GPU attributes
     expect(mock.drawCalls.at(-1)?.instanceCount).toBe(6);
     const centerRadii = mock.getAttributeBuffer(1)!;
-    const anglesPadStroke = mock.getAttributeBuffer(2)!;
+    const arcBounds = mock.getAttributeBuffer(2)!;
     const fillColors = mock.getAttributeBuffer(3)!;
-    const strokeColors = mock.getAttributeBuffer(4)!;
+    const boundaries = mock.getAttributeBuffer(4)!;
     expect(centerRadii.length).toBe(24);
-    expect(anglesPadStroke.length).toBe(24);
+    expect(arcBounds.length).toBe(24);
     expect(fillColors.length).toBe(24);
-    expect(strokeColors.length).toBe(24);
+    expect(boundaries.length).toBe(6 * SUNBURST_BOUNDARY_STRIDE);
     expect(centerRadii[3]).toBeGreaterThan(centerRadii[2]); // outerRadius > innerRadius
 
     // Polar hit-test hover and click drilldown on 'Core'

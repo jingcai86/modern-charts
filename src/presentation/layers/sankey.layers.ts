@@ -117,7 +117,7 @@ function tryRenderSankeyWebGL(
     ctx.layerGroup.replaceChildren();
     return true;
   }
-  if (ctx.webgl?.renderSankeyLayer(model, ctx)) {
+  if (ctx.webgl?.renderSankeyLayer(model, ctx, ctx.state.__sankeyWebglOptions)) {
     ctx.state.__sankeyWebglRendered = model;
     previousNodes.delete(ctx.svg);
     return true;
