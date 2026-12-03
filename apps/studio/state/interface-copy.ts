@@ -7,10 +7,28 @@ const excluded = [
 ].join(', ');
 const literal = 'code, kbd, pre, textarea, title, [data-studio-literal]';
 const inlineTags = new Set(['A', 'B', 'CODE', 'EM', 'KBD', 'SAMP', 'STRONG', 'SUB', 'SUP']);
-const rebuildable = 'h1, h2, h3, h4, p, td, th, li, figcaption, summary, .section-info-copy';
+const rebuildable = 'h1, h2, h3, h4, p, td, th, li, figcaption, summary, .section-info-copy, [data-studio-message]';
 const attributes = ['alt', 'aria-label', 'placeholder', 'title'];
 const word = /[a-z]{2}/i;
 const tokenPattern = /\{\{(\d+)\}\}/g;
+
+/** Renders a translatable phrase while keeping interpolated values literal. */
+export function setStudioCopyMessage(
+  element: Element,
+  source: string,
+  values: readonly string[]
+): void {
+  element.setAttribute('data-studio-message', '');
+  const parts = source.split(tokenPattern);
+  const content = parts.map((part, index) => {
+    if (index % 2 === 0) return part;
+    const value = element.ownerDocument.createElement('bdi');
+    value.setAttribute('translate', 'no');
+    value.textContent = values[Number(part)];
+    return value;
+  });
+  element.replaceChildren(...content);
+}
 
 function normalize(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
@@ -28,8 +46,11 @@ interface RichSource {
 }
 
 function readRichSource(element: Element): RichSource | undefined {
+  const isMessage = element.hasAttribute('data-studio-message');
   if (!element.matches(rebuildable) || !element.children.length ||
-      !Array.from(element.children).every(child => inlineTags.has(child.tagName))) return;
+      !Array.from(element.children).every(child =>
+        inlineTags.has(child.tagName) || (isMessage && child.matches('[translate="no"]'))
+      )) return;
   const original = Array.from(element.childNodes);
   const parts = Array.from(element.children);
   const source = normalize(original.map(node => {
