@@ -44,6 +44,7 @@ let activeDetailEntry: ChartCatalogEntry | null = null;
 let activeGuide: { id: GuideId } | null = null;
 let renderGuidePage: typeof import('./guides/index').renderGuidePage | undefined;
 let chartD3Ready = false;
+let destinationFade: Animation | undefined;
 
 // Primary Navigation Popover Dropdown
 const siteNav = document.querySelector('.site-nav') as HTMLElement | null;
@@ -165,35 +166,50 @@ function syncTopNavActiveState(activeKey: string, showDropdown: boolean): void {
   }
 }
 
-async function loadGuidePage(root: HTMLElement, id: GuideId, hash: string, initialTab?: string): Promise<void> {
-  const guide = { id };
-  activeGuide = guide;
-  if (renderGuidePage) {
-    renderGuidePage(root, id, getGlobalThemeMode(), initialTab);
-    return;
+function fadeInDestination(root: HTMLElement): void {
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    destinationFade = root.animate?.(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 240, easing: 'ease-out' }
+    );
   }
-
-  const status = document.createElement('p');
-  status.setAttribute('role', 'status');
-  status.textContent = 'Loading guide…';
-  root.replaceChildren(status);
-
-  const isCurrentGuide = () => activeGuide === guide && window.location.hash === hash;
-  try {
-    ({ renderGuidePage } = await import('./guides/index'));
-  } catch {
-    if (isCurrentGuide()) {
-      status.textContent = 'Could not load this guide. Reload the page to try again.';
-    }
-    return;
-  }
-  if (isCurrentGuide()) renderGuidePage(root, id, getGlobalThemeMode(), initialTab);
 }
 
-function showChartDetailPage(root: HTMLElement, entry: ChartCatalogEntry, hash: string): void {
+async function loadGuidePage(
+  root: HTMLElement,
+  id: GuideId,
+  hash: string,
+  fromOverview: boolean,
+  initialTab?: string
+): Promise<void> {
+  const guide = { id };
+  activeGuide = guide;
+  if (!renderGuidePage) {
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = 'Loading guide…';
+    root.replaceChildren(status);
+
+    const isCurrentGuide = () => activeGuide === guide && window.location.hash === hash;
+    try {
+      ({ renderGuidePage } = await import('./guides/index'));
+    } catch {
+      if (isCurrentGuide()) {
+        status.textContent = 'Could not load this guide. Reload the page to try again.';
+      }
+      return;
+    }
+    if (!isCurrentGuide()) return;
+  }
+  renderGuidePage(root, id, getGlobalThemeMode(), initialTab);
+  if (fromOverview) fadeInDestination(root);
+}
+
+function showChartDetailPage(root: HTMLElement, entry: ChartCatalogEntry, hash: string, fromOverview: boolean): void {
   const showDetail = () => {
     renderChartDetailPage(root, entry);
     activeDetailEntry = entry;
+    if (fromOverview) fadeInDestination(root);
   };
   if (chartD3Ready && customElements.get(entry.tagName)) {
     showDetail();
@@ -229,6 +245,9 @@ function handleRoute(): void {
   const root = document.getElementById('app-root');
   if (!root || !homeTabs) return;
 
+  destinationFade?.cancel();
+  destinationFade = undefined;
+  const fromOverview = !homeTabs.hidden;
   const hash = window.location.hash || '#/';
 
   const guideMatch = hash.match(/^#\/guides?(?:\/([a-z0-9-]+))?$/i);
@@ -247,7 +266,7 @@ function handleRoute(): void {
     const currentHash = window.location.hash || hash;
     activeDetailEntry = null;
     activeOverviewCharts = [];
-    void loadGuidePage(root, resolvedId, currentHash, labelsTab);
+    void loadGuidePage(root, resolvedId, currentHash, fromOverview, labelsTab);
     syncTopNavActiveState(`guide:${resolvedId}`, true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
@@ -261,7 +280,7 @@ function handleRoute(): void {
       disposeOverviewPage(root);
       activeGuide = null;
       activeOverviewCharts = [];
-      showChartDetailPage(root, entry, hash);
+      showChartDetailPage(root, entry, hash, fromOverview);
       syncTopNavActiveState('overview', true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
