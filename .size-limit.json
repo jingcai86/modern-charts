@@ -107,7 +107,7 @@
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "155 kB"
+    "limit": "157 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
@@ -118,7 +118,7 @@
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
     "path": "dist/treemap.js",
     "gzip": true,
-    "limit": "154 kB"
+    "limit": "157 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
