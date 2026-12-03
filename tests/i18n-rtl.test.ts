@@ -96,7 +96,7 @@ describe('direction-aware label geometry', () => {
     engine.setTooltipHandlers({ showTooltip: vi.fn(), hideTooltip: vi.fn() });
     const truncated = engine.renderLabel(makeSvg(), {
       text: 'مرحبا بالعالم الطويل', x: 0, y: 0, type: 'custom',
-      anchor: 'start', maxChars: 5
+      anchor: 'start', maxChars: 5, enableTooltip: true
     }, theme)!;
     const hit = truncated.querySelector('.mc-label-hit')!;
     expect(truncated.getAttribute('data-truncated')).toBe('true');

@@ -32,7 +32,7 @@ function parseOptionalNumber(raw: string | null): number | undefined {
  * Powered by `@chenglou/pretext` (zero DOM layout reflow), supporting:
  * - Width (`max-width`) and/or character-count (`max-chars`) overflow triggers
  * - Overflow strategies: `'truncate'` (default), `'rotate'`, `'both'`, `'wrap'`, `'wrap-truncate'`, `'rotate-wrap-truncate'`, and `'none'`
- * - Full-text tooltips for truncation or automatic overflow rotation on hover and keyboard focus. Use `enable-tooltip="false"` or `.tooltip = false` to disable them.
+ * - Optional full-text tooltips for truncation or automatic overflow rotation on hover and keyboard focus. Enable them with `enable-tooltip="true"`.
  *
  * Dual role:
  * 1. **Declarative config element** inside any `<mc-*-chart>` or `<mc-label>` (with optional `for="axis-tick|data|title|..."` targeting and nested `<mc-tooltip>`).
@@ -167,19 +167,7 @@ export class MCTruncateElement extends HTMLElementBase {
   }
 
   get enableTooltip(): boolean {
-    if (this.#tooltipConfig === false) return false;
-    if (
-      this.#tooltipConfig &&
-      typeof this.#tooltipConfig === 'object' &&
-      this.#tooltipConfig.enabled === false
-    ) {
-      return false;
-    }
-    const attr = this.getAttribute('enable-tooltip');
-    if (attr !== null) return attr !== 'false';
-    const nestedTip = this.#getNestedTooltipConfig();
-    if (nestedTip?.enabled === false) return false;
-    return true;
+    return resolveLabelOverflowConfig({ overflow: this.toOverflowConfig() }).enableTooltip;
   }
   set enableTooltip(val: boolean) {
     this.setAttribute('enable-tooltip', String(Boolean(val)));
@@ -227,8 +215,8 @@ export class MCTruncateElement extends HTMLElementBase {
       resolvedTooltip = nestedTooltip
         ? { ...nestedTooltip, ...this.#tooltipConfig }
         : { ...this.#tooltipConfig };
-    } else if (nestedTooltip) {
-      resolvedTooltip = nestedTooltip;
+    } else {
+      resolvedTooltip = nestedTooltip ?? this.#tooltipConfig;
     }
 
     const enableTooltip =

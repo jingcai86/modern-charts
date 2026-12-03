@@ -18,6 +18,7 @@ describe('standalone label and truncation updates', () => {
     truncate.maxWidth = 80;
     truncate.maxLines = 2;
     truncate.maxRotation = -45;
+    truncate.enableTooltip = true;
     document.body.append(truncate);
 
     const text = truncate.shadowRoot!.querySelector('.mc-truncate-text')!;
@@ -68,6 +69,9 @@ describe('standalone label and truncation updates', () => {
     const text = truncate.shadowRoot!.querySelector('.mc-truncate-text')!;
     expect(text.textContent).toBe('Octobe~');
     expect(text.getAttribute('aria-label')).toBe('October revenue');
+    expect(text.hasAttribute('tabindex')).toBe(false);
+
+    truncate.enableTooltip = true;
     expect(text.getAttribute('tabindex')).toBe('0');
 
     truncate.tooltip = { enabled: false };
