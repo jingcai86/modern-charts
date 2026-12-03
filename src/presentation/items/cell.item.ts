@@ -19,10 +19,7 @@ export function renderHeatmapCellItem(
     const circle = document.createElementNS(SVG_NS, 'circle');
     circle.setAttribute('cx', String(cell.x + cell.width / 2));
     circle.setAttribute('cy', String(cell.y + cell.height / 2));
-    circle.setAttribute(
-      'r',
-      String(Math.max(4, Math.min(cell.width, cell.height) / 2))
-    );
+    circle.setAttribute('r', String(cell.width / 2));
     node = circle;
   } else {
     const rect = document.createElementNS(SVG_NS, 'rect');
