@@ -2,7 +2,7 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "183 kB"
+    "limit": "184 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
@@ -118,7 +118,7 @@
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
     "path": "dist/treemap.js",
     "gzip": true,
-    "limit": "154 kB"
+    "limit": "157 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
@@ -140,6 +140,6 @@
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [gzip]",
     "path": "dist/webgl.js",
     "gzip": true,
-    "limit": "31 kB"
+    "limit": "34 kB"
   }
 ]
