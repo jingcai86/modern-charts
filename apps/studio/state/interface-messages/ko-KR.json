@@ -2137,5 +2137,8 @@
   "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Canvas WebGL2 렌더링 {{0}}",
   "Load curved label example": "곡선 레이블 예제 불러오기",
   "Sector label orientation": "부채꼴 레이블 방향",
-  "Changes the direction of text inside sectors. Curved labels follow the arc.": "부채꼴 안의 텍스트 방향을 바꿉니다. 곡선 레이블은 호를 따라 표시됩니다."
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "부채꼴 안의 텍스트 방향을 바꿉니다. 곡선 레이블은 호를 따라 표시됩니다.",
+  "HTML labels ({{0}})": "HTML 레이블({{0}})",
+  "About HTML label export": "HTML 레이블 내보내기 정보",
+  "{{0}} embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.": "{{0}}은 HTML을 SVG 안에 삽입합니다. 일부 이미지 뷰어에서는 삽입된 내용이 표시되지 않습니다. 브라우저에서 래스터 이미지로 내보낼 때 내용이 누락되거나 내보내기에 실패할 수 있습니다. SVG 레이블은 호환성이 더 높습니다."
 }

@@ -2137,5 +2137,8 @@
   "🧊 Canvas WebGL2 Rendering {{0}}": "🧊 Canvas WebGL2 渲染 {{0}}",
   "Load curved label example": "加载弧形标签示例",
   "Sector label orientation": "扇区标签方向",
-  "Changes the direction of text inside sectors. Curved labels follow the arc.": "更改扇区内部文字的方向。弧形标签沿圆弧排列。"
+  "Changes the direction of text inside sectors. Curved labels follow the arc.": "更改扇区内部文字的方向。弧形标签沿圆弧排列。",
+  "HTML labels ({{0}})": "HTML 标签（{{0}}）",
+  "About HTML label export": "关于导出 HTML 标签",
+  "{{0}} embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.": "{{0}} 可在 SVG 中嵌入 HTML。部分图片查看器不会显示这些内容，浏览器导出位图时也可能丢失内容或导出失败。SVG 标签的兼容性更好。"
 }

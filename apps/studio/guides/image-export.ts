@@ -1,5 +1,6 @@
 import { setStudioCopyMessage } from '../state/interface-copy';
 import { getGlobalPalette } from '../state/theme';
+import { renderSectionInfoTooltip, wireSectionInfoTooltips } from '../pages/chart-detail/section-info';
 import {
   SAMPLE_BAR_DATA,
   SAMPLE_LINE_DATA,
@@ -222,12 +223,25 @@ export function renderImageExportGuide(
           <option value="#0f172a">Slate (#0f172a)</option>
         </select>
       </label>
+    </div>
+    <div class="guide-controls-row" style="margin-top: 8px;">
       <label>WebGL SVG Mode
         <select id="ie-webgl-svg">
           <option value="embed" selected>Embed GPU snapshot</option>
           <option value="svg-only">SVG chrome only</option>
         </select>
       </label>
+      <div class="guide-control-with-help">
+        <label>
+          <input type="checkbox" id="ie-html-labels" aria-describedby="ie-html-labels-info" />
+          <span data-studio-message>HTML labels (<code>foreignObject</code>)</span>
+        </label>
+        ${renderSectionInfoTooltip(
+          'ie-html-labels-info',
+          'About HTML label export',
+          '<p><code>&lt;foreignObject&gt;</code> embeds HTML inside SVG. Some image viewers omit it, and browser raster exports may lose content or fail. SVG labels are more portable.</p>'
+        )}
+      </div>
       <button type="button" id="ie-preview-btn" class="btn-primary">Preview Export</button>
       <button type="button" id="ie-download-btn">Download Image</button>
     </div>
@@ -258,6 +272,7 @@ export function renderImageExportGuide(
   const scaleSelect = demo.querySelector<HTMLSelectElement>('#ie-scale')!;
   const bgSelect = demo.querySelector<HTMLSelectElement>('#ie-bg')!;
   const webglSvgSelect = demo.querySelector<HTMLSelectElement>('#ie-webgl-svg')!;
+  const htmlLabelsToggle = demo.querySelector<HTMLInputElement>('#ie-html-labels')!;
   const previewBtn = demo.querySelector<HTMLButtonElement>('#ie-preview-btn')!;
   const downloadBtn = demo.querySelector<HTMLButtonElement>('#ie-download-btn')!;
   const stage = demo.querySelector<HTMLElement>('#ie-chart-stage')!;
@@ -274,6 +289,8 @@ export function renderImageExportGuide(
   const snippetCode = snippetBlock.querySelector('code')!;
   snippetHost.appendChild(snippetBlock);
 
+  const getLabelMode = () => htmlLabelsToggle.checked ? 'foreignObject' : 'svg';
+
   const syncSnippet = () => {
     const format = formatSelect.value as ImageExportFormat;
     const scale = Number(scaleSelect.value);
@@ -283,6 +300,9 @@ export function renderImageExportGuide(
       "import { configureChartFeatures } from 'modern-charts/core';",
       'await configureChartFeatures({ features: { imageExport: true } });',
       '',
+      ...(htmlLabelsToggle.checked
+        ? ["chart.setConfig({ ...chart.config, labelMode: 'foreignObject' });", '']
+        : []),
       'const result = await chart.exportImage({',
       `  format: '${format}',`,
       ...(format !== 'svg' ? [`  scale: ${scale},`] : []),
@@ -339,6 +359,7 @@ export function renderImageExportGuide(
       autoSize: true,
       themeMode,
       palette: getGlobalPalette(),
+      labelMode: getLabelMode(),
       animate: false
     });
     stage.replaceChildren(chart);
@@ -399,6 +420,11 @@ export function renderImageExportGuide(
   scaleSelect.addEventListener('change', syncSnippet);
   bgSelect.addEventListener('change', syncSnippet);
   webglSvgSelect.addEventListener('change', syncSnippet);
+  htmlLabelsToggle.addEventListener('change', () => {
+    if (htmlLabelsToggle.checked) formatSelect.value = 'svg';
+    if (activeChart) activeChart.setConfig({ ...activeChart.config, labelMode: getLabelMode() });
+    syncSnippet();
+  });
   previewBtn.addEventListener('click', () => {
     void runExport(false);
   });
@@ -447,5 +473,6 @@ export function renderImageExportGuide(
   );
 
   container.append(intro, demo, recipes);
+  wireSectionInfoTooltips(demo);
   return mounted;
 }
