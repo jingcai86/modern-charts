@@ -717,3 +717,38 @@
   margin: 0;
   white-space: pre-wrap;
 }
+
+.dense-heatmap-example {
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-code);
+}
+
+.dense-heatmap-example summary {
+  cursor: pointer;
+  font-size: 0.87rem;
+  font-weight: 650;
+}
+
+.dense-heatmap-content {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+.dense-heatmap-count {
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.dense-heatmap-content > p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.81rem;
+}
+
+.dense-heatmap-content .guide-code-wrap {
+  margin-block-start: 8px;
+}

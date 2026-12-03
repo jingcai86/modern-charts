@@ -1,4 +1,5 @@
 import { setStudioCopyMessage } from '../state/interface-copy';
+import { generateHeatmapDataset } from '../heatmap-dataset';
 import type {
   BarDatum,
   ChartRendererMode,
@@ -107,22 +108,6 @@ function generateScatterDataset(totalPoints: number): ScatterSeries[] {
     }
     return { id: c.id, symbol: c.symbol, data };
   });
-}
-
-function generateHeatmapDataset(dim: number): HeatmapRow[] {
-  const rows: HeatmapRow[] = new Array(dim);
-  for (let r = 0; r < dim; r++) {
-    const data = new Array(dim);
-    for (let c = 0; c < dim; c++) {
-      const dx = (c / dim - 0.5) * 4;
-      const dy = (r / dim - 0.5) * 4;
-      const wave = Math.sin(dx * 2.2) * Math.cos(dy * 2.2) * 35;
-      const peak = Math.exp(-(dx * dx + dy * dy) * 0.7) * 65;
-      data[c] = { x: `C${c}`, y: Math.round((50 + wave + peak) * 10) / 10 };
-    }
-    rows[r] = { id: `R${r}`, data };
-  }
-  return rows;
 }
 
 const BAR_DEMO_KEYS = Array.from({ length: 10 }, (_, i) => `S${i + 1}`);
@@ -622,7 +607,7 @@ export function renderWebGLGuide(
       actualCount = dim * dim;
       let data = heatmapCache.get(dim);
       if (!data) {
-        data = generateHeatmapDataset(dim);
+        data = generateHeatmapDataset(dim, dim);
         heatmapCache.set(dim, data);
       }
       const el = document.createElement('mc-heatmap-chart') as MCHeatmapChart;

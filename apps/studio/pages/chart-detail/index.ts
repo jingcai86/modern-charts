@@ -21,6 +21,7 @@ import {
   setStoredChartFeatures
 } from '../../state/config-store';
 import type { BootstrapFeatures } from '../../utils/bootstrap-code';
+import { createDenseHeatmapExample } from './dense-heatmap';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import { createMemoryInspector } from './memory-inspector';
@@ -706,6 +707,9 @@ export function renderChartDetailPage(
   bottomGrid.appendChild(editorPanel.element);
   bottomGrid.appendChild(inspectorCard);
 
+  if (entry.id === 'heatmap') {
+    chartCard.appendChild(createDenseHeatmapExample(config.themeMode, config.palette));
+  }
   studioGrid.appendChild(chartCard);
   studioGrid.appendChild(attrPanel.element);
   root.appendChild(studioGrid);
