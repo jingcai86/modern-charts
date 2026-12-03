@@ -1,7 +1,26 @@
-const labelsCssGif = new URL('./assets/labels-overview-css.gif', import.meta.url).href;
-const labelsCssPoster = new URL('./assets/labels-overview-css-poster.png', import.meta.url).href;
+import type { BarDatum, ChartConfig, MCBaseChart, ThemeModePreference } from '../../../src/index';
+import { createLiveConfigEditor } from './shared';
 
-export function renderLabelsOverview(container: HTMLElement): void {
+const barConfig: ChartConfig<BarDatum[]> = {
+  autoSize: true,
+  data: [{ category: 'Sales', value: 84 }],
+  keys: ['value'],
+  colors: ['#4338ca'],
+  barMaxWidth: 144,
+  enableLabels: true,
+  layers: ['bars', 'labels'],
+  label: {
+    target: 'data',
+    formatter: '{{text}} units',
+    color: '#ffffff',
+    fontSize: 16
+  }
+};
+
+export function renderLabelsOverview(
+  container: HTMLElement,
+  themeMode: ThemeModePreference
+): MCBaseChart<BarDatum[]> {
   const architecture = document.createElement('section');
   architecture.className = 'panel-card guide-section';
   architecture.innerHTML = `
@@ -33,28 +52,24 @@ export function renderLabelsOverview(container: HTMLElement): void {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   section.innerHTML = `
-    <div class="auto-size-split-grid auto-size-split-grid--media-wide">
-      <div class="auto-size-copy-stack">
-        <h2 class="panel-title">Style labels with CSS</h2>
-        <p class="guide-prose">
-          Expose the generated text as a CSS part and style it from your application. In the
-          CSS example, changing a custom property updates the pie labels while the chart stays in place.
-        </p>
-      </div>
-      <figure class="auto-size-figure auto-size-card">
-        <a href="${labelsCssGif}" target="_blank" rel="noopener">
-          <picture>
-            <source srcset="${labelsCssPoster}" media="(prefers-reduced-motion: reduce)" />
-            <img src="${labelsCssGif}" width="800" height="445" loading="lazy"
-              alt="Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan." />
-          </picture>
-        </a>
-        <figcaption class="guide-prose">
-          <strong>CSS changes update chart labels.</strong> The editor changes a custom property used by
-          the exposed text part. A static frame is shown when reduced motion is preferred.
-        </figcaption>
-      </figure>
+    <h2 class="panel-title">Label inside a bar</h2>
+    <div class="guide-example-grid">
+      <div class="guide-chart-stage"></div>
     </div>
   `;
+  const chart = document.createElement('mc-bar-chart') as MCBaseChart<BarDatum[]>;
+  const applyConfig = (config: ChartConfig<BarDatum[]>) => chart.setConfig({ themeMode, ...config });
+  applyConfig(barConfig);
+  section.querySelector('.guide-chart-stage')!.append(chart);
+
+  const editor = createLiveConfigEditor({
+    title: 'Bar label config',
+    initialConfig: barConfig,
+    hint: 'Edit the formatter or color to change the label.',
+    onConfigChange: applyConfig
+  });
+  section.querySelector('.guide-example-grid')!.append(editor.element);
+
   container.append(architecture, section);
+  return chart;
 }

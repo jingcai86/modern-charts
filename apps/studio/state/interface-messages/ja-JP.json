@@ -2244,11 +2244,9 @@
   "Live editable Donut label config": "ドーナツチャートのラベル設定のライブ編集",
   "Change a slice value to update the total and percentages. Edit a formatter, font size, or padding to change the labels.": "セグメントの値を変更すると、合計と割合が更新されます。ラベルの表示を変えるには、フォーマッター、文字サイズ、内側の余白を編集します。",
   "Chart setup": "チャートの初期化",
-  "Style labels with CSS": "CSS でラベルを装飾",
-  "Chart labels can use SVG text, HTML, or a custom renderer. Choose a target to style only the labels you want, then use a formatter or an HTML template to change their content.": "チャートのラベルには SVG テキスト、HTML、カスタムレンダラーを使用できます。対象を選んで必要なラベルだけにスタイルを適用し、フォーマッターや HTML テンプレートで内容を変更します。",
-  "Expose the generated text as a CSS part and style it from your application. In the CSS example, changing a custom property updates the pie labels while the chart stays in place.": "生成されたテキストを CSS パーツとして公開し、アプリケーションからスタイルを設定します。CSS の例では、カスタムプロパティを変更するとチャートを移動せずに円グラフのラベルが更新されます。",
-  "Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan.": "Studio の CSS エディターと円グラフ。エディターで扇形ラベルの色を変更すると、チャートのラベルが黄色からシアンに変わります。",
-  "CSS changes update chart labels.": "CSS の変更でチャートのラベルが更新されます。",
-  "{{0}} The editor changes a custom property used by the exposed text part. A static frame is shown when reduced motion is preferred.": "{{0}} エディターで公開されたテキストパーツが使うカスタムプロパティを変更します。モーションを減らす設定では静止画を表示します。",
+  "Label inside a bar": "棒の内側のラベル",
+  "Bar label config": "棒グラフのラベル設定",
+  "Live editable Bar label config": "棒グラフのラベル設定をライブ編集",
+  "Edit the formatter or color to change the label.": "フォーマッターや色を編集して、ラベルを変更します。",
   "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "すべてのラベルのラッパーには {{0}} を、スライスラベルのラッパーには {{1}} を使います。生成されたテキストを直接指定するには {{2}} を使います。"
 }

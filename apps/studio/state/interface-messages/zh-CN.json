@@ -2244,11 +2244,9 @@
   "Live editable Donut label config": "可实时编辑的环形图标签配置",
   "Change a slice value to update the total and percentages. Edit a formatter, font size, or padding to change the labels.": "更改扇区的数值以更新总计和百分比。可以编辑格式化函数、字号或内边距来调整标签。",
   "Chart setup": "图表初始化",
-  "Style labels with CSS": "使用 CSS 设置标签样式",
-  "Chart labels can use SVG text, HTML, or a custom renderer. Choose a target to style only the labels you want, then use a formatter or an HTML template to change their content.": "图表标签可以使用 SVG 文本、HTML 或自定义渲染器。选择目标，只为需要的标签设置样式，再使用格式化函数或 HTML 模板更改其内容。",
-  "Expose the generated text as a CSS part and style it from your application. In the CSS example, changing a custom property updates the pie labels while the chart stays in place.": "将生成的文本暴露为 CSS 部件，并在应用中设置样式。在 CSS 示例中，更改自定义属性即可更新饼图标签，图表保持原位。",
-  "Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan.": "Studio CSS 编辑器和饼图：在编辑器中更改扇区标签颜色，图表标签会从黄色变为青色。",
-  "CSS changes update chart labels.": "CSS 更改会更新图表标签。",
-  "{{0}} The editor changes a custom property used by the exposed text part. A static frame is shown when reduced motion is preferred.": "{{0}} 编辑器更改公开文本部件所用的自定义属性。偏好减少动态效果时会显示静态画面。",
+  "Label inside a bar": "柱内标签",
+  "Bar label config": "柱状图标签配置",
+  "Live editable Bar label config": "可实时编辑的柱状图标签配置",
+  "Edit the formatter or color to change the label.": "编辑格式化函数或颜色来更改标签。",
   "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "使用 {{0}} 选择所有标签的外层容器，或使用 {{1}} 选择扇区标签的外层容器。要直接选择生成的文本，请使用 {{2}}。"
 }

@@ -2244,11 +2244,9 @@
   "Live editable Donut label config": "Konfiguration für Ringdiagramm-Beschriftungen mit Live-Vorschau",
   "Change a slice value to update the total and percentages. Edit a formatter, font size, or padding to change the labels.": "Ändere einen Segmentwert, um die Summe und die Prozentanteile zu aktualisieren. Passe den Formatierer, die Schriftgröße oder den Innenabstand an, um die Beschriftungen zu ändern.",
   "Chart setup": "Diagrammeinrichtung",
-  "Style labels with CSS": "Beschriftungen mit CSS gestalten",
-  "Chart labels can use SVG text, HTML, or a custom renderer. Choose a target to style only the labels you want, then use a formatter or an HTML template to change their content.": "Diagrammbeschriftungen können SVG-Text, HTML oder einen eigenen Renderer verwenden. Wähle ein Ziel, um nur die gewünschten Beschriftungen zu gestalten, und ändere ihren Inhalt mit einem Formatierer oder einer HTML-Vorlage.",
-  "Expose the generated text as a CSS part and style it from your application. In the CSS example, changing a custom property updates the pie labels while the chart stays in place.": "Stelle den generierten Text als CSS-Part bereit und gestalte ihn aus deiner Anwendung. Im CSS-Beispiel aktualisiert eine geänderte benutzerdefinierte Eigenschaft die Beschriftungen des Kreisdiagramms, ohne das Diagramm zu verschieben.",
-  "Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan.": "Studio-CSS-Editor und Kreisdiagramm: Eine Änderung der Segmentbeschriftungsfarbe im Editor färbt die Beschriftungen von Gelb zu Cyan.",
-  "CSS changes update chart labels.": "CSS-Änderungen aktualisieren Diagrammbeschriftungen.",
-  "{{0}} The editor changes a custom property used by the exposed text part. A static frame is shown when reduced motion is preferred.": "{{0}} Der Editor ändert eine benutzerdefinierte Eigenschaft des bereitgestellten Text-Parts. Bei bevorzugter reduzierter Bewegung wird ein Standbild angezeigt.",
+  "Label inside a bar": "Beschriftung im Balken",
+  "Bar label config": "Balkenbeschriftung konfigurieren",
+  "Live editable Bar label config": "Live bearbeitbare Konfiguration der Balkenbeschriftung",
+  "Edit the formatter or color to change the label.": "Ändere den Formatierer oder die Farbe, um die Beschriftung anzupassen.",
   "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Verwende {{0}} für die Container aller Beschriftungen oder {{1}} für die Beschriftungscontainer der Segmente. Mit {{2}} sprichst du den erzeugten Text direkt an."
 }

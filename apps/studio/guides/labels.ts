@@ -19,9 +19,9 @@ export function renderLabelsGuide(
   const html = document.createElement('div');
   const css = document.createElement('div');
   const customization = document.createElement('div');
-  renderLabelsOverview(overview);
 
   const charts = [
+    renderLabelsOverview(overview, themeMode),
     ...renderTruncationGuide(overflow, themeMode),
     appendLabelOverflowExample(overflow, themeMode),
     ...renderLabelsConfigGuide(config, themeMode),

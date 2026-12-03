@@ -2244,11 +2244,9 @@
   "Live editable Donut label config": "Configuração dos rótulos do gráfico de rosca com edição ao vivo",
   "Change a slice value to update the total and percentages. Edit a formatter, font size, or padding to change the labels.": "Altere o valor de uma fatia para atualizar o total e as porcentagens. Edite o formatador, o tamanho da fonte ou o espaçamento interno para mudar os rótulos.",
   "Chart setup": "Inicialização do gráfico",
-  "Style labels with CSS": "Estilizar rótulos com CSS",
-  "Chart labels can use SVG text, HTML, or a custom renderer. Choose a target to style only the labels you want, then use a formatter or an HTML template to change their content.": "Os rótulos do gráfico podem usar texto SVG, HTML ou um renderizador personalizado. Escolha um alvo para estilizar apenas os rótulos desejados e use um formatador ou modelo HTML para alterar seu conteúdo.",
-  "Expose the generated text as a CSS part and style it from your application. In the CSS example, changing a custom property updates the pie labels while the chart stays in place.": "Exponha o texto gerado como uma parte CSS e estilize-o no seu aplicativo. No exemplo de CSS, alterar uma propriedade personalizada atualiza os rótulos do gráfico de pizza sem mover o gráfico.",
-  "Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan.": "Editor CSS do Studio e gráfico de pizza: alterar no editor a cor dos rótulos das fatias muda os rótulos do gráfico de amarelo para ciano.",
-  "CSS changes update chart labels.": "Alterações de CSS atualizam os rótulos do gráfico.",
-  "{{0}} The editor changes a custom property used by the exposed text part. A static frame is shown when reduced motion is preferred.": "{{0}} O editor altera uma propriedade personalizada usada pela parte de texto exposta. Uma imagem estática é exibida quando a redução de movimento é preferida.",
+  "Label inside a bar": "Rótulo dentro de uma barra",
+  "Bar label config": "Configuração do rótulo da barra",
+  "Live editable Bar label config": "Configuração do rótulo da barra editável ao vivo",
+  "Edit the formatter or color to change the label.": "Edite o formatador ou a cor para alterar o rótulo.",
   "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Use {{0}} para os contêineres de todos os rótulos ou {{1}} para os rótulos das fatias. Use {{2}} para selecionar diretamente o texto gerado."
 }

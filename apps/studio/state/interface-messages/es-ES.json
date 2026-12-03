@@ -2244,11 +2244,9 @@
   "Live editable Donut label config": "Configuración de etiquetas del gráfico de anillo editable en directo",
   "Change a slice value to update the total and percentages. Edit a formatter, font size, or padding to change the labels.": "Cambia el valor de un sector para actualizar el total y los porcentajes. Edita un formateador, el tamaño de letra o el espacio interior para cambiar las etiquetas.",
   "Chart setup": "Inicialización del gráfico",
-  "Style labels with CSS": "Dar estilo a las etiquetas con CSS",
-  "Chart labels can use SVG text, HTML, or a custom renderer. Choose a target to style only the labels you want, then use a formatter or an HTML template to change their content.": "Las etiquetas del gráfico pueden usar texto SVG, HTML o un renderizador personalizado. Elige un objetivo para dar estilo solo a las etiquetas deseadas y cambia su contenido con un formateador o una plantilla HTML.",
-  "Expose the generated text as a CSS part and style it from your application. In the CSS example, changing a custom property updates the pie labels while the chart stays in place.": "Expón el texto generado como una parte CSS y dale estilo desde tu aplicación. En el ejemplo de CSS, cambiar una propiedad personalizada actualiza las etiquetas del gráfico circular sin mover el gráfico.",
-  "Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan.": "Editor CSS de Studio y gráfico circular: al cambiar en el editor el color de las etiquetas de los sectores, estas pasan de amarillo a cian.",
-  "CSS changes update chart labels.": "Los cambios de CSS actualizan las etiquetas del gráfico.",
-  "{{0}} The editor changes a custom property used by the exposed text part. A static frame is shown when reduced motion is preferred.": "{{0}} El editor cambia una propiedad personalizada utilizada por la parte de texto expuesta. Se muestra una imagen fija si se prefiere reducir el movimiento.",
+  "Label inside a bar": "Etiqueta dentro de una barra",
+  "Bar label config": "Configuración de la etiqueta de barra",
+  "Live editable Bar label config": "Configuración editable en vivo de la etiqueta de barra",
+  "Edit the formatter or color to change the label.": "Edita el formateador o el color para cambiar la etiqueta.",
   "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "Usa {{0}} para los contenedores de todas las etiquetas o {{1}} para los de las etiquetas de los sectores. Usa {{2}} para seleccionar directamente el texto generado."
 }

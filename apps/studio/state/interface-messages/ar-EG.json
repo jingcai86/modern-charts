@@ -2244,11 +2244,9 @@
   "Live editable Donut label config": "إعدادات تسميات مخطط الحلقة القابلة للتحرير المباشر",
   "Change a slice value to update the total and percentages. Edit a formatter, font size, or padding to change the labels.": "غيّر قيمة شريحة لتحديث الإجمالي والنسب المئوية. عدّل المنسّق أو حجم الخط أو المساحة الداخلية لتغيير التسميات.",
   "Chart setup": "تهيئة المخطط",
-  "Style labels with CSS": "تنسيق التسميات باستخدام CSS",
-  "Chart labels can use SVG text, HTML, or a custom renderer. Choose a target to style only the labels you want, then use a formatter or an HTML template to change their content.": "يمكن أن تستخدم تسميات المخطط نص SVG أو HTML أو عارضًا مخصصًا. اختر هدفًا لتنسيق التسميات المطلوبة فقط، ثم استخدم منسقًا أو قالب HTML لتغيير محتواها.",
-  "Expose the generated text as a CSS part and style it from your application. In the CSS example, changing a custom property updates the pie labels while the chart stays in place.": "أظهر النص المُنشأ كجزء CSS ونسّقه من تطبيقك. في مثال CSS، يؤدي تغيير خاصية مخصصة إلى تحديث تسميات المخطط الدائري مع بقاء المخطط في مكانه.",
-  "Studio CSS editor and pie chart: changing the slice label color in the editor changes the chart labels from yellow to cyan.": "محرر CSS في Studio ومخطط دائري: يؤدي تغيير لون تسمية القطاع في المحرر إلى تغيير لون التسميات من الأصفر إلى السماوي.",
-  "CSS changes update chart labels.": "تُحدّث تغييرات CSS تسميات المخطط.",
-  "{{0}} The editor changes a custom property used by the exposed text part. A static frame is shown when reduced motion is preferred.": "{{0}} يغيّر المحرر خاصية مخصصة يستخدمها جزء النص المُعلن. تظهر صورة ثابتة عند تفضيل تقليل الحركة.",
+  "Label inside a bar": "تسمية داخل شريط",
+  "Bar label config": "إعدادات تسمية الشريط",
+  "Live editable Bar label config": "إعدادات تسمية الشريط قابلة للتحرير مباشرةً",
+  "Edit the formatter or color to change the label.": "عدّل دالة التنسيق أو اللون لتغيير التسمية.",
   "Use {{0}} for all label wrappers or {{1}} for slice label wrappers. Use {{2}} when you want to target the generated text directly.": "استخدم {{0}} لكل حاويات التسميات أو {{1}} لحاويات تسميات الشرائح. استخدم {{2}} لاستهداف النص المُولَّد مباشرةً."
 }
