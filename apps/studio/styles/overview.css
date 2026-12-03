@@ -388,7 +388,7 @@
     box-shadow 220ms ease;
 }
 
-.overview-guides-grid:has(.overview-guide-card:hover, .overview-guide-card:focus-visible)
+#overview-panel-guides:has(.overview-guide-card:hover, .overview-guide-card:focus-visible)
   .overview-guide-card:not(:hover):not(:focus-visible) {
   filter: blur(1.2px);
   opacity: 0.72;
