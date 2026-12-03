@@ -52,6 +52,22 @@ function validateColorRamp(compile: GuideCallbackCompiler): GuideCallbackCompile
   };
 }
 
+function validateCenterFormatter(compile: GuideCallbackCompiler): GuideCallbackCompiler {
+  return (source, bindings, path, onError) => {
+    const run = compile(source, bindings, path, onError);
+    return (...args) => {
+      const text = run(...args);
+      if (typeof text !== 'string') throw new TypeError('Return a string for the center label.');
+      return text;
+    };
+  };
+}
+
+function isCenterFormatter(path: readonly string[], parent?: Readonly<Record<string, unknown>>): boolean {
+  if (parent?.target !== 'center' || path[0] !== 'label' || path.at(-1) !== 'formatter') return false;
+  return path.length === 2 || (path.length === 3 && /^\d+$/.test(path[1]));
+}
+
 function hasOuterLabelsEnabled(cfg: ChartConfig<any>): boolean {
   return cfg.outerLabels === true || (typeof cfg.outerLabels === 'object' && cfg.outerLabels?.enabled === true);
 }
@@ -88,6 +104,7 @@ export function createCodeEditorPanel(opts: {
     onFeaturesChanged
   } = opts;
   const isHeatmap = entry.id === 'heatmap';
+  const supportsCallbackEditing = isHeatmap || entry.id === 'pie';
 
   const editorCard = document.createElement('section');
   editorCard.className = 'panel-card';
@@ -144,7 +161,7 @@ export function createCodeEditorPanel(opts: {
   runButton.textContent = 'Run callback edits';
   runButton.setAttribute('aria-controls', htmlPreviewBox.id);
   runButton.hidden = true;
-  if (isHeatmap) editorHelperDesc.before(runButton);
+  if (supportsCallbackEditing) editorHelperDesc.before(runButton);
 
   let lastSyncedTagAttrs: Map<string, string>;
   let editVersion = 0;
@@ -181,9 +198,10 @@ export function createCodeEditorPanel(opts: {
       generatedData ? { ...snippetConfig, data: undefined } : snippetConfig,
       getGlobalThemeMode(),
       formatBootstrap(entry.id, features),
-      isHeatmap ? (callback) => callback === snippetConfig.colorScheme
-        ? getRememberedGuideCallback(callback)?.source
-        : undefined : undefined,
+      supportsCallbackEditing ? (callback) => {
+        if (isHeatmap && callback !== snippetConfig.colorScheme) return undefined;
+        return getRememberedGuideCallback(callback)?.source;
+      } : undefined,
       { ...generatedData, imageExport: features.imageExport }
     );
     htmlPreviewBox.value = nextSnippet;
@@ -214,7 +232,9 @@ export function createCodeEditorPanel(opts: {
       if (configBlock !== null) {
         if (callbackParser) {
           const result = callbackParser.parseGuideConfig(configBlock.literal, config, {
-            allowCallback: (path) => path.length === 1 && path[0] === 'colorScheme',
+            allowCallback: isHeatmap
+              ? (path) => path.length === 1 && path[0] === 'colorScheme'
+              : isCenterFormatter,
             compileCallback,
             onCallbackError: (error) => {
               if (editorCard.isConnected) showEditorError(error instanceof Error ? error.message : 'Could not run callback edits');
@@ -247,7 +267,7 @@ export function createCodeEditorPanel(opts: {
         }
       }
     } catch (error) {
-      if (isHeatmap && !callbackParser && (rawMarkup.includes('=>') || /\bfunction\b/.test(rawMarkup))) {
+      if (supportsCallbackEditing && !callbackParser && (rawMarkup.includes('=>') || /\bfunction\b/.test(rawMarkup))) {
         void import('../../guides/callback-config').then((parser) => {
           if (version !== editVersion || !editorCard.isConnected) return;
           callbackParser = parser;
@@ -306,7 +326,9 @@ export function createCodeEditorPanel(opts: {
     try {
       const { loadGuideCallbackCompiler } = await import('../../guides/callback-runtime');
       const compile = await loadGuideCallbackCompiler();
-      if (version === editVersion && editorCard.isConnected) applyMarkup(validateColorRamp(compile));
+      if (version === editVersion && editorCard.isConnected) {
+        applyMarkup(isHeatmap ? validateColorRamp(compile) : validateCenterFormatter(compile));
+      }
     } catch (error) {
       if (version === editVersion && editorCard.isConnected) {
         showEditorError(error instanceof Error ? error.message : 'Could not run callback edits');

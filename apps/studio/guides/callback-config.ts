@@ -9,7 +9,7 @@ import {
 interface GuideCallbackOptions {
   layerRegistry?: Record<string, any>;
   compileCallback?: GuideCallbackCompiler;
-  allowCallback?: (path: readonly string[]) => boolean;
+  allowCallback?: (path: readonly string[], parent?: Readonly<Record<string, unknown>>) => boolean;
   onCallbackError?: (error: unknown) => void;
 }
 
@@ -84,9 +84,9 @@ export function parseGuideConfig(
       ? layerRegistry[name]
       : undefined;
 
-  const restore = (value: any, prior: any, path: string[]): any => {
+  const restore = (value: any, prior: any, path: string[], parent?: Record<string, unknown>): any => {
     if (value instanceof CallbackExpression) {
-      if (allowCallback && !allowCallback(path)) {
+      if (allowCallback && !allowCallback(path, parent)) {
         throw new SyntaxError(`Callback edits are unavailable for ${path.join('.')}.`);
       }
       const previous = typeof prior === 'function' ? prior : undefined;
@@ -123,7 +123,7 @@ export function parseGuideConfig(
     if (value && typeof value === 'object') {
       return Object.fromEntries(Object.entries(value).map(([key, item]) => [
         key,
-        restore(item, prior && Object.hasOwn(prior, key) ? prior[key] : undefined, [...path, key])
+        restore(item, prior && Object.hasOwn(prior, key) ? prior[key] : undefined, [...path, key], value)
       ]));
     }
     return value;

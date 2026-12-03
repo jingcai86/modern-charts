@@ -194,6 +194,25 @@
   color: var(--pill-purple-fg);
 }
 
+button.attr-component-badge {
+  min-block-size: 24px;
+  border: 1px solid transparent;
+  background: var(--pill-cyan-bg);
+  color: var(--pill-cyan-fg);
+}
+
+button.attr-component-badge:hover,
+button.attr-component-badge:focus-visible {
+  border-color: var(--pill-cyan-fg);
+}
+
+.attr-component-example {
+  margin: 6px 0 0;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .attr-control-cell {
   display: flex;
   align-items: center;

@@ -162,13 +162,13 @@ describe('Default chart layers and animated items', () => {
   it('renders <mc-pie-chart> with animated ARIA arcs, radial link labels, and center label', () => {
     const el = document.createElement('mc-pie-chart') as MCPieChart;
     document.body.appendChild(el);
-    el.config = { data: SAMPLE_PIE_DATA, width: 540, height: 360 };
+    el.config = { data: SAMPLE_PIE_DATA, width: 540, height: 360, centerLabel: 'Runtime' };
 
     expect(
       el.shadowRoot?.querySelectorAll('.mc-pie-arc.mc-aria-item').length
     ).toBe(5);
     expect(el.shadowRoot?.querySelectorAll('.mc-pie-link-line').length).toBe(5);
-    expect(el.shadowRoot?.querySelector('.mc-label--center')).not.toBeNull();
+    expect(el.shadowRoot?.querySelector('.mc-label--center')?.textContent).toBe('Runtime');
   });
 
   it('renders <mc-heatmap-chart> with animated ARIA matrix cells and Pretext cell labels', () => {

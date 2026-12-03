@@ -158,6 +158,15 @@ export function createAttributeControl(
 
     controlCell.appendChild(colorInput);
     controlCell.appendChild(hexLabel);
+  } else if (spec.control === 'markup') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'See markup';
+    button.setAttribute('aria-controls', 'detail-html-preview');
+    button.addEventListener('click', () => {
+      document.getElementById('detail-html-preview')?.focus();
+    });
+    controlCell.appendChild(button);
   } else {
     const textInput = document.createElement('input');
     textInput.type = 'text';

@@ -285,7 +285,7 @@
         "innerRadius": { "type": "number", "min": 0, "max": 0.9, "default": 0.52 },
         "padAngle": { "type": "number", "default": 1.15 },
         "cornerRadius": { "type": "number", "default": 5 },
-        "centerLabel": { "type": "string" },
+        "centerLabel": { "type": "string", "default": "", "description": "Optional text in the donut hole. Use a center label formatter to render the total." },
         "labelOrientation": { "enum": ["horizontal", "radial", "tangential", "curved"], "default": "horizontal" }
       },
       "minimalConfig": {
