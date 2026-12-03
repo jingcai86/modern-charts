@@ -197,12 +197,16 @@
 }
 
 .guide-label-css-setup fieldset:disabled .guide-code-wrap {
-  border-color: var(--text-muted);
-  border-style: dashed;
+  background: var(--bg-elevated);
+  background: color-mix(in srgb, var(--text-muted) 22%, var(--bg-code));
+  border-color: var(--border-subtle);
+}
+
+.guide-label-css-setup fieldset:disabled :is(.guide-code-header, .guide-code-editor, .guide-code-footer) {
+  background: transparent;
 }
 
 .guide-label-css-setup textarea:disabled {
-  background: var(--bg-elevated);
   color: var(--text-muted);
   resize: none;
 }
