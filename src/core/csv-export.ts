@@ -1,6 +1,7 @@
 import { createChartI18n, type ChartI18n } from './i18n';
 import { registerCsvExporter } from './features';
 import type {
+  CandlestickDatum,
   ChartConfig,
   CsvCellContext,
   CsvColumnConfig,
@@ -89,6 +90,38 @@ export function extractChartCsvData(
   config?: ChartConfig<any>
 ): { rows: Record<string, unknown>[]; defaultColumns: string[] } {
   const type = (chartType || '').toLowerCase().replace(/^mc-|-chart$/g, '');
+
+  if (type === 'candlestick') {
+    const list = (Array.isArray(data) ? data : []) as CandlestickDatum[];
+    let hasVolume = false;
+    const indexBy = config?.indexBy || 'date';
+    const rows = list
+      .filter((d): d is CandlestickDatum => Boolean(d && typeof d === 'object'))
+      .map((d) => {
+        const rawDate = (d as Record<string, unknown>)[indexBy] ?? d.date ?? d.x ?? '';
+        const date =
+          rawDate instanceof Date
+            ? Number.isNaN(rawDate.getTime())
+              ? ''
+              : rawDate.toISOString()
+            : rawDate;
+        if (d.volume !== undefined && d.volume !== null) hasVolume = true;
+        return {
+          ...d,
+          date,
+          open: d.open,
+          high: d.high,
+          low: d.low,
+          close: d.close
+        };
+      });
+    return {
+      rows,
+      defaultColumns: hasVolume
+        ? ['date', 'open', 'high', 'low', 'close', 'volume']
+        : ['date', 'open', 'high', 'low', 'close']
+    };
+  }
 
   if (type === 'bar' || type === 'radar') {
     const defIdx = type === 'radar' ? 'metric' : 'category';

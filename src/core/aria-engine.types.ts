@@ -2,6 +2,7 @@ import type { TooltipAnchorRect } from './tooltip-anchor.types';
 
 export type AriaItemType =
   | 'bar'
+  | 'candlestick'
   | 'point'
   | 'series'
   | 'arc'

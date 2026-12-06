@@ -21,6 +21,7 @@ export default defineConfig({
         index: resolve(import.meta.dirname, 'src/index.ts'),
         core: resolve(import.meta.dirname, 'src/entries/core.ts'),
         bar: resolve(import.meta.dirname, 'src/entries/bar.ts'),
+        candlestick: resolve(import.meta.dirname, 'src/entries/candlestick.ts'),
         line: resolve(import.meta.dirname, 'src/entries/line.ts'),
         pie: resolve(import.meta.dirname, 'src/entries/pie.ts'),
         heatmap: resolve(import.meta.dirname, 'src/entries/heatmap.ts'),

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "modern-charts AI Context Catalog",
-  "description": "Machine-readable catalog of all 11 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
+  "description": "Machine-readable catalog of all 12 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
   "package": "modern-charts",
   "version": "0.1.0-alpha.1",
   "runtimeDependencies": ["@chenglou/pretext", "d3"],
@@ -622,6 +622,55 @@
         "layout": "horizontal",
         "initialTreeDepth": 2,
         "title": "Platform Hierarchy"
+      }
+    },
+    {
+      "id": "candlestick",
+      "tag": "mc-candlestick-chart",
+      "subpath": "modern-charts/candlestick",
+      "className": "MCCandlestickChart",
+      "itemTags": ["mc-candlestick-item"],
+      "useCases": ["OHLC price movements", "stock market candlestick chart", "financial trading sessions"],
+      "defaultLayers": ["grid", "axes", "candles", "markers", "legends"],
+      "supportsMarkers": true,
+      "supportsCartesianScales": true,
+      "supportsViewZoom": true,
+      "dataType": "CandlestickDatum[]",
+      "dataShape": "Array<{ date: string | number | Date, open: number, high: number, low: number, close: number, volume?: number }>",
+      "attributes": [
+        "index-by",
+        "up-color",
+        "down-color",
+        "up-border-color",
+        "down-border-color",
+        "neutral-color",
+        "candle-width",
+        "wick-width",
+        "border-radius",
+        "padding",
+        "hollow-up",
+        "min",
+        "max",
+        "x-title",
+        "y-title"
+      ],
+      "configOptions": {
+        "upColor": { "type": "string", "default": "#16a34a" },
+        "downColor": { "type": "string", "default": "#dc2626" },
+        "hollowUp": { "type": "boolean", "default": false },
+        "wickWidth": { "type": "number", "default": 1.75 },
+        "borderRadius": { "type": "number", "default": 2 },
+        "padding": { "type": "number", "default": 0.32 }
+      },
+      "minimalConfig": {
+        "data": [
+          { "date": "Jan 02", "open": 142.0, "high": 146.5, "low": 140.2, "close": 145.4 },
+          { "date": "Jan 03", "open": 145.4, "high": 148.8, "low": 143.9, "close": 147.6 },
+          { "date": "Jan 04", "open": 147.6, "high": 149.2, "low": 144.0, "close": 144.8 },
+          { "date": "Jan 05", "open": 144.8, "high": 146.1, "low": 141.5, "close": 142.3 }
+        ],
+        "title": "Daily Price Action",
+        "yTitle": "Price (USD)"
       }
     },
     {

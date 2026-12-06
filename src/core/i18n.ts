@@ -39,6 +39,7 @@ export interface ChartMessages {
   ariaSankeyNode: string;
   ariaSankeyLink: string;
   ariaRoleBar: string;
+  ariaRoleCandlestick: string;
   ariaRolePoint: string;
   ariaRoleSeries: string;
   ariaRoleArc: string;
@@ -125,6 +126,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaSankeyNode: '{{label}}: total flow {{value}}',
   ariaSankeyLink: '{{source}} to {{target}}: flow {{value}}',
   ariaRoleBar: 'bar',
+  ariaRoleCandlestick: 'candlestick',
   ariaRolePoint: 'data point',
   ariaRoleSeries: 'data series',
   ariaRoleArc: 'pie slice',

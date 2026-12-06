@@ -146,6 +146,7 @@
 
 :is(
   mc-bar-chart,
+  mc-candlestick-chart,
   mc-line-chart,
   mc-pie-chart,
   mc-heatmap-chart,

@@ -29,6 +29,12 @@ const CHART_EVENT_MATRIX: readonly ChartEventSupportRow[] = [
     'All 13 standard events on <code>barItem</code> (focusable, selectable, tooltips); pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
   ],
   [
+    'Candlestick',
+    '<code>candlestickItem</code> (OHLC wick &amp; body)',
+    CARTESIAN_TARGETS,
+    'All 13 standard events + focus/selection/OHLC tooltip on <code>candlestickItem</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
     'Line',
     '<code>linePoint</code> (points), <code>lineSeries</code> (paths/areas), <code>lineSlice</code> (hover slice bands)',
     CARTESIAN_TARGETS,
@@ -95,7 +101,7 @@ type SpecialEventRow = [name: string, targets: string, payload: string];
 const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   [
     '<code>mc-tooltip-show</code> / <code>mc-tooltip-hide</code>',
-    ': data items (<code>barItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>sunburstArc</code>), truncated labels, and marker annotations (Bar, Line, Scatter, Heatmap)',
+    ': data items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>sunburstArc</code>), truncated labels, and marker annotations (Bar, Candlestick, Line, Scatter, Heatmap)',
     '<code>TooltipPayload</code> (<code>chartType</code>, <code>seriesId</code>, <code>category</code>, <code>value</code>, <code>datum</code>, <code>positionMode</code>, <code>source</code>, <code>clientX</code>, <code>clientY</code>)'
   ],
   [
@@ -105,7 +111,7 @@ const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   ],
   [
     '<code>mc-aria-focus</code>',
-    ': keyboard-focused items (<code>barItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>sunburstArc</code>)',
+    ': keyboard-focused items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>sunburstArc</code>)',
     '<code>{ item, label, description, chartType }</code>'
   ],
   [

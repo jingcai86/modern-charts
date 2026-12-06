@@ -1,5 +1,6 @@
 import type {
   BarDatum,
+  CandlestickDatum,
   GaugeDatum,
   HeatmapRow,
   HierarchyNode,
@@ -48,6 +49,24 @@ export const SAMPLE_LINE_DATA: LineSeries[] = [
       { x: 'Jul', y: 72 }
     ]
   }
+];
+
+export const SAMPLE_CANDLESTICK_DATA: CandlestickDatum[] = [
+  { date: 'Jan 02', open: 142.0, high: 146.5, low: 140.2, close: 145.4 },
+  { date: 'Jan 03', open: 145.4, high: 148.8, low: 143.9, close: 147.6 },
+  { date: 'Jan 04', open: 147.6, high: 149.2, low: 144.0, close: 144.8 },
+  { date: 'Jan 05', open: 144.8, high: 146.1, low: 141.5, close: 142.3 },
+  { date: 'Jan 06', open: 142.3, high: 145.7, low: 140.8, close: 145.1 },
+  { date: 'Jan 09', open: 145.1, high: 150.4, low: 144.6, close: 149.8 },
+  { date: 'Jan 10', open: 149.8, high: 153.2, low: 148.5, close: 152.1 },
+  { date: 'Jan 11', open: 152.1, high: 154.0, low: 149.7, close: 152.1 },
+  { date: 'Jan 12', open: 152.1, high: 153.5, low: 147.4, close: 148.6 },
+  { date: 'Jan 13', open: 148.6, high: 151.9, low: 147.0, close: 151.2 },
+  { date: 'Jan 16', open: 151.2, high: 156.4, low: 150.5, close: 155.3 },
+  { date: 'Jan 17', open: 155.3, high: 158.1, low: 153.8, close: 156.9 },
+  { date: 'Jan 18', open: 156.9, high: 157.5, low: 151.2, close: 152.4 },
+  { date: 'Jan 19', open: 152.4, high: 155.0, low: 150.1, close: 154.6 },
+  { date: 'Jan 20', open: 154.6, high: 159.3, low: 153.9, close: 158.5 }
 ];
 
 export const SAMPLE_BAR_DATA: BarDatum[] = [
@@ -323,6 +342,27 @@ export function generateRandomDataForChart(
           }
         });
         return nextRow;
+      });
+    }
+
+    case 'candlestick': {
+      const base: CandlestickDatum[] =
+        Array.isArray(currentData) && currentData.length > 0
+          ? currentData
+          : SAMPLE_CANDLESTICK_DATA;
+      let prevClose = Number(base[0]?.open) || 142;
+      return base.map((row) => {
+        const open = Number((prevClose + (Math.random() - 0.5) * 2.2).toFixed(2));
+        const delta = (Math.random() - 0.46) * 7.5;
+        const close = Number(Math.max(40, open + delta).toFixed(2));
+        const high = Number(
+          (Math.max(open, close) + Math.random() * 3.8 + 0.4).toFixed(2)
+        );
+        const low = Number(
+          Math.max(10, Math.min(open, close) - Math.random() * 3.8 - 0.4).toFixed(2)
+        );
+        prevClose = close;
+        return { ...row, open, high, low, close };
       });
     }
 

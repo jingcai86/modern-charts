@@ -38,6 +38,7 @@ const FULL_LIBRARY_GZ_KB = 148.6;
 /** Exact measured package sizes from dist/ (brotli, gzip level 9, and uncompressed JS). */
 const STANDALONE_CHART_PKG: Readonly<Record<string, ChartPackageMetrics>> = {
   bar: { br: 69.6, gz: 83.0, raw: 316.5, chartOnlyGz: 9.3, chartOnlyRaw: 30.7 },
+  candlestick: { br: 66.8, gz: 79.8, raw: 303.0, chartOnlyGz: 5.2, chartOnlyRaw: 15.0 },
   line: { br: 68.5, gz: 81.9, raw: 318.4, chartOnlyGz: 9.4, chartOnlyRaw: 35.5 },
   pie: { br: 66.8, gz: 79.7, raw: 301.8, chartOnlyGz: 4.6, chartOnlyRaw: 13.4 },
   scatter: { br: 65.5, gz: 78.5, raw: 298.8, chartOnlyGz: 4.5, chartOnlyRaw: 12.5 },

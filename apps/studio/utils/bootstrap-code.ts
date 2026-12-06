@@ -15,6 +15,7 @@ export const BOOTSTRAP_DEFAULTS: BootstrapFeatures = {
 
 const REGISTER_FN_BY_ID: Record<string, string> = {
   bar: 'registerBarChart',
+  candlestick: 'registerCandlestickChart',
   line: 'registerLineChart',
   pie: 'registerPieChart',
   heatmap: 'registerHeatmapChart',

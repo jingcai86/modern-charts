@@ -30,6 +30,7 @@ export type ChartEventType =
  */
 export type ChartEventTargetKind =
   | 'barItem'
+  | 'candlestickItem'
   | 'linePoint'
   | 'lineSeries'
   | 'lineSlice'

@@ -308,4 +308,20 @@ export interface ChartConfig<
   pointerType?: GaugePointerType;
   pointerLength?: number;
   pointerWidth?: number;
+  /** Candlestick bullish/rising candle fill color. */
+  upColor?: string;
+  /** Candlestick bearish/falling candle fill color. */
+  downColor?: string;
+  /** Candlestick bullish/rising candle border & wick color (defaults to `upColor`). */
+  upBorderColor?: string;
+  /** Candlestick bearish/falling candle border & wick color (defaults to `downColor`). */
+  downBorderColor?: string;
+  /** Candlestick color when `open === close` (defaults to `upColor`). */
+  neutralColor?: string;
+  /** Optional explicit candle body width in pixels. */
+  candleWidth?: number;
+  /** Stroke width of candlestick high-low wicks in pixels. */
+  wickWidth?: number;
+  /** When true, rising candles render hollow (background fill with colored stroke). */
+  hollowUp?: boolean;
 }
