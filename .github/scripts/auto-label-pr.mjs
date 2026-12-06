@@ -15,6 +15,7 @@ const LABEL_DEFINITIONS = {
   'chart:heatmap': { color: '2563eb', description: '<mc-heatmap-chart> component, model, and layers' },
   'chart:sunburst': { color: '2563eb', description: '<mc-sunburst-chart> component, model, and layers' },
   'chart:treemap': { color: '2563eb', description: '<mc-treemap-chart> component, model, and layers' },
+  'chart:tree': { color: '2563eb', description: '<mc-tree-chart> component, model, and layers' },
   'chart:sankey': { color: '2563eb', description: '<mc-sankey-chart> component, model, and layers' },
   'chart:gauge': { color: '2563eb', description: '<mc-gauge-chart> component, model, and layers' }
 };
@@ -28,6 +29,7 @@ const CHART_NAMES = [
   'heatmap',
   'sunburst',
   'treemap',
+  'tree',
   'sankey',
   'gauge'
 ];

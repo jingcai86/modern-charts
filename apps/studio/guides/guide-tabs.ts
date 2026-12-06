@@ -37,7 +37,7 @@ function readStoredTab(storageKey: string, tabs: readonly GuideTabSpec[], legacy
 function resizeChartsIn(container: ParentNode): void {
   const trigger = () => {
     for (const chart of container.querySelectorAll<MCBaseChart<any>>(
-      'mc-bar-chart, mc-line-chart, mc-pie-chart, mc-scatter-chart, mc-heatmap-chart, mc-radar-chart, mc-gauge-chart, mc-sankey-chart, mc-treemap-chart, mc-sunburst-chart'
+      'mc-bar-chart, mc-line-chart, mc-pie-chart, mc-scatter-chart, mc-heatmap-chart, mc-radar-chart, mc-gauge-chart, mc-sankey-chart, mc-treemap-chart, mc-tree-chart, mc-sunburst-chart'
     )) {
       if (typeof chart.resize === 'function') chart.resize();
     }

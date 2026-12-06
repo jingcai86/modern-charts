@@ -320,7 +320,7 @@ export const selectionEngineImpl: SelectionEngineImplementation = {
 
   handleClick(adapter, ev, isKeyboard) {
     const selCfg = adapter.resolveConfig();
-    if (!selCfg.enabled || ev.target === 'sunburstCenter') return;
+    if (!selCfg.enabled || ev.target === 'sunburstCenter' || ev.target === 'treeLink') return;
 
     const findIdFromEl = (start: Element | null | undefined): string | undefined => {
       const svg = adapter.shadowRoot?.querySelector('.mc-chart-svg');

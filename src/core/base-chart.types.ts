@@ -14,6 +14,12 @@ import type {
   ArcLabelOrientation,
   SunburstSortOrder
 } from '../charts/mc-sunburst-chart.types';
+import type {
+  TreeEdgeShape,
+  TreeFocusMode,
+  TreeLayout,
+  TreeOrient
+} from '../charts/mc-tree-chart.types';
 import type { TreemapColorBy, TreemapTileMethod } from '../charts/mc-treemap-chart.types';
 import type { TooltipConfig, TooltipPositionMode } from '../components/mc-tooltip.types';
 import type { BarOuterLabelConfig } from '../presentation/layers/bar.layers.types';
@@ -208,7 +214,14 @@ export interface ChartConfig<
   reverse?: boolean;
   indexBy?: string;
   groupMode?: 'grouped' | 'stacked';
-  layout?: 'vertical' | 'horizontal';
+  layout?: TreeLayout;
+  orient?: TreeOrient;
+  edgeShape?: TreeEdgeShape;
+  edgeForkPosition?: number;
+  initialTreeDepth?: number;
+  expandAndCollapse?: boolean;
+  nodeSize?: number;
+  linkWidth?: number;
   outerLabels?: boolean | BarOuterLabelConfig;
   curve?: string;
   enableArea?: boolean;
@@ -255,7 +268,7 @@ export interface ChartConfig<
   interactiveDrilldown?: boolean;
   sort?: SunburstSortOrder;
   inheritColorFromParent?: boolean;
-  focusMode?: SankeyFocusMode | SunburstFocusMode;
+  focusMode?: SankeyFocusMode | SunburstFocusMode | TreeFocusMode;
   /** Orientation of labels inside Pie, Donut, and Sunburst sectors. */
   labelOrientation?: ArcLabelOrientation;
   minArcAngleForLabel?: number;

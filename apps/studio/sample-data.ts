@@ -7,7 +7,8 @@ import type {
   PieDatum,
   RadarDatum,
   SankeyData,
-  ScatterSeries
+  ScatterSeries,
+  TreeNode
 } from '../../src/index';
 
 export const SAMPLE_LINE_DATA: LineSeries[] = [
@@ -159,6 +160,60 @@ export const SAMPLE_SUNBURST_DATA: HierarchyNode = {
         { name: 'mc-view-layer', value: 150 },
         { name: 'mc-theme-layer', value: 120 },
         { name: 'mc-custom-layer', value: 160 }
+      ]
+    }
+  ]
+};
+
+export const SAMPLE_TREE_DATA: TreeNode = {
+  name: 'Platform',
+  children: [
+    {
+      name: 'Engineering',
+      children: [
+        {
+          name: 'Core Runtime',
+          children: [
+            { name: 'Scheduler', value: 14 },
+            { name: 'Memory Pool', value: 11 },
+            { name: 'WASM Bridge', value: 9 }
+          ]
+        },
+        {
+          name: 'Frontend',
+          children: [
+            { name: 'Design System', value: 16 },
+            { name: 'Chart Engine', value: 18 },
+            { name: 'Accessibility', value: 10 }
+          ]
+        },
+        { name: 'Infrastructure', value: 24 }
+      ]
+    },
+    {
+      name: 'Product',
+      children: [
+        {
+          name: 'Analytics',
+          children: [
+            { name: 'Funnels', value: 12 },
+            { name: 'Retention', value: 10 }
+          ]
+        },
+        { name: 'Studio', value: 18 }
+      ]
+    },
+    {
+      name: 'Data & AI',
+      children: [
+        {
+          name: 'Pipelines',
+          children: [
+            { name: 'Streaming', value: 15 },
+            { name: 'Batch ETL', value: 13 }
+          ]
+        },
+        { name: 'Eval Suite', value: 15 }
       ]
     }
   ]
@@ -318,6 +373,14 @@ export function generateRandomDataForChart(
         currentData && typeof currentData === 'object' && currentData.children
           ? currentData
           : SAMPLE_SUNBURST_DATA;
+      return randomizeHierarchy(base);
+    }
+
+    case 'tree': {
+      const base: TreeNode =
+        currentData && typeof currentData === 'object' && currentData.children
+          ? currentData
+          : SAMPLE_TREE_DATA;
       return randomizeHierarchy(base);
     }
 

@@ -50,6 +50,7 @@ export interface ChartMessages {
   ariaRoleSankeyLink: string;
   ariaRoleScatterNode: string;
   ariaRoleTreemapTile: string;
+  ariaRoleTreeNode: string;
   ariaRoleGaugeArc: string;
   ariaRoleItem: string;
   legend: string;
@@ -135,6 +136,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaRoleSankeyLink: 'flow link',
   ariaRoleScatterNode: 'scatter point',
   ariaRoleTreemapTile: 'treemap tile',
+  ariaRoleTreeNode: 'tree node',
   ariaRoleGaugeArc: 'gauge metric',
   ariaRoleItem: 'chart item',
   legend: 'Chart legend',

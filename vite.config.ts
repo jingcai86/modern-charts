@@ -29,6 +29,7 @@ export default defineConfig({
         sankey: resolve(import.meta.dirname, 'src/entries/sankey.ts'),
         scatter: resolve(import.meta.dirname, 'src/entries/scatter.ts'),
         treemap: resolve(import.meta.dirname, 'src/entries/treemap.ts'),
+        tree: resolve(import.meta.dirname, 'src/entries/tree.ts'),
         gauge: resolve(import.meta.dirname, 'src/entries/gauge.ts'),
         webgl: resolve(import.meta.dirname, 'src/entries/webgl.ts')
       },

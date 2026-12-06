@@ -50,6 +50,7 @@ const ENTRY_FOOTPRINT_KB: Readonly<Record<string, { downloadKb: number; memoryKb
   gauge: { downloadKb: 80.3, memoryKb: 303.5 },
   sankey: { downloadKb: 78.3, memoryKb: 298.9 },
   treemap: { downloadKb: 77.5, memoryKb: 294.1 },
+  tree: { downloadKb: 79.5, memoryKb: 302.0 },
   sunburst: { downloadKb: 78.1, memoryKb: 295.0 }
 };
 

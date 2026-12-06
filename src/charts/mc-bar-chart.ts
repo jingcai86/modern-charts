@@ -154,7 +154,9 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
   }
 
   get layout(): 'vertical' | 'horizontal' {
-    return this.getOption('layout', 'layout', 'vertical') || 'vertical';
+    return this.getOption('layout', 'layout', 'vertical') === 'horizontal'
+      ? 'horizontal'
+      : 'vertical';
   }
   set layout(val: 'vertical' | 'horizontal') {
     this._config.layout = val;

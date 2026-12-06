@@ -75,6 +75,12 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     itemTypes: '<code>tiles</code> / <code>labels</code>: TreemapTileLayerItem (<code>kind: \'leaf\' | \'parent\'</code>)'
   },
   {
+    chart: 'Tree',
+    tag: 'mc-tree-chart',
+    defaultKeys: ['links', 'nodes', 'labels', 'legends'],
+    itemTypes: '<code>links</code>: ComputedTreeLinkModel · <code>nodes</code> / <code>labels</code>: ComputedTreeNodeModel'
+  },
+  {
     chart: 'Sunburst',
     tag: 'mc-sunburst-chart',
     defaultKeys: ['arcs', 'labels', 'center', 'legends'],

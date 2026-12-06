@@ -38,6 +38,8 @@ export type ChartEventTargetKind =
   | 'sunburstCenter'
   | 'heatmapCell'
   | 'treemapTile'
+  | 'treeNode'
+  | 'treeLink'
   | 'radarDot'
   | 'radarPolygon'
   | 'scatterPoint'

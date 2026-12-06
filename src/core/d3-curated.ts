@@ -31,6 +31,7 @@ import {
   selectAll,
   stack,
   sum,
+  tree,
   treemap
 } from 'd3';
 import type * as d3Types from 'd3';
@@ -90,6 +91,7 @@ export function registerCuratedChartD3(): void {
     selectAll,
     stack,
     sum,
+    tree,
     treemap
   } as unknown as typeof d3Types);
 }

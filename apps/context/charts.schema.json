@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "modern-charts AI Context Catalog",
-  "description": "Machine-readable catalog of all 10 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
+  "description": "Machine-readable catalog of all 11 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
   "package": "modern-charts",
   "version": "0.1.0-alpha.1",
   "runtimeDependencies": ["@chenglou/pretext", "d3"],
@@ -548,6 +548,80 @@
           ]
         },
         "title": "Budget Allocation"
+      }
+    },
+    {
+      "id": "tree",
+      "tag": "mc-tree-chart",
+      "subpath": "modern-charts/tree",
+      "className": "MCTreeChart",
+      "itemTags": ["mc-tree-node-item", "mc-tree-link-item"],
+      "useCases": ["organization chart", "file tree", "dependency hierarchy", "collapsible node-link tree"],
+      "defaultLayers": ["links", "nodes", "labels", "legends"],
+      "supportsMarkers": false,
+      "supportsCartesianScales": false,
+      "supportsViewZoom": true,
+      "dataType": "TreeNode",
+      "dataShape": "{ name: string, value?: number, color?: string, collapsed?: boolean, children?: TreeNode[] }",
+      "attributes": [
+        "layout",
+        "orient",
+        "edge-shape",
+        "edge-fork-position",
+        "initial-tree-depth",
+        "expand-and-collapse",
+        "node-size",
+        "link-width",
+        "link-opacity",
+        "curveness",
+        "inherit-color-from-parent",
+        "focus-mode",
+        "enable-labels"
+      ],
+      "configOptions": {
+        "layout": { "type": "enum", "values": ["horizontal", "vertical", "radial"], "default": "horizontal" },
+        "orient": { "type": "enum", "values": ["LR", "RL", "TB", "BT"], "default": "LR" },
+        "edgeShape": { "type": "enum", "values": ["curve", "polyline"], "default": "curve" },
+        "edgeForkPosition": { "type": "number", "default": 0.5 },
+        "initialTreeDepth": { "type": "number", "default": 2 },
+        "expandAndCollapse": { "type": "boolean", "default": true },
+        "nodeSize": { "type": "number", "default": 10 },
+        "linkWidth": { "type": "number", "default": 1.75 },
+        "linkOpacity": { "type": "number", "default": 0.65 },
+        "curveness": { "type": "number", "default": 0.5 },
+        "inheritColorFromParent": { "type": "boolean", "default": true },
+        "focusMode": { "type": "enum", "values": ["none", "ancestor", "descendant"], "default": "none" },
+        "enableLabels": { "type": "boolean", "default": true }
+      },
+      "minimalConfig": {
+        "data": {
+          "name": "Platform",
+          "children": [
+            {
+              "name": "Engineering",
+              "children": [
+                {
+                  "name": "Runtime",
+                  "children": [
+                    { "name": "Scheduler", "value": 14 },
+                    { "name": "Memory", "value": 11 }
+                  ]
+                },
+                { "name": "Frontend", "value": 18 }
+              ]
+            },
+            {
+              "name": "Product",
+              "children": [
+                { "name": "Analytics", "value": 12 },
+                { "name": "Studio", "value": 16 }
+              ]
+            }
+          ]
+        },
+        "layout": "horizontal",
+        "initialTreeDepth": 2,
+        "title": "Platform Hierarchy"
       }
     },
     {

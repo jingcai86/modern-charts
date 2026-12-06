@@ -105,7 +105,7 @@ describe('Opt-in zoom feature bootstrapping (default false across all charts)', 
 describe('Viewport zoom controls across all chart types', () => {
   it('renders only Zoom In, Zoom Out, and Reset and supports programmatic locking', async () => {
     await registerModernCharts({ features: { zoom: true } });
-    expect(CHART_CATALOG).toHaveLength(10);
+    expect(CHART_CATALOG).toHaveLength(11);
 
     for (const entry of CHART_CATALOG) {
       const chart = document.createElement(entry.tagName) as MCBaseChart<any>;

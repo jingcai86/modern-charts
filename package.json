@@ -51,6 +51,10 @@
       "types": "./dist/entries/treemap.d.ts",
       "import": "./dist/treemap.js"
     },
+    "./tree": {
+      "types": "./dist/entries/tree.d.ts",
+      "import": "./dist/tree.js"
+    },
     "./gauge": {
       "types": "./dist/entries/gauge.d.ts",
       "import": "./dist/gauge.js"
@@ -79,6 +83,7 @@
     "./dist/sankey.js",
     "./dist/scatter.js",
     "./dist/treemap.js",
+    "./dist/tree.js",
     "./dist/gauge.js",
     "./dist/webgl.js"
   ],
