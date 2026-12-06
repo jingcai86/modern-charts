@@ -30,6 +30,8 @@ const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages>
   'sunburst-arc': 'ariaRoleSunburstArc',
   'sankey-node': 'ariaRoleSankeyNode',
   'sankey-link': 'ariaRoleSankeyLink',
+  'chord-arc': 'ariaRoleChordArc',
+  'chord-ribbon': 'ariaRoleChordRibbon',
   'scatter-node': 'ariaRoleScatterNode',
   'treemap-tile': 'ariaRoleTreemapTile',
   'tree-node': 'ariaRoleTreeNode',
@@ -143,8 +145,10 @@ export class AriaEngine {
           ...values, label: item.seriesId || item.id, category: category || item.label
         });
       case 'sankey-node':
+      case 'chord-arc':
         return i18n.message('ariaSankeyNode', values);
       case 'sankey-link':
+      case 'chord-ribbon':
         return i18n.message('ariaSankeyLink', { ...values, source: item.source, target: item.target });
       case 'tree-node':
         return value ? i18n.message('ariaLabelValue', values) : label;
@@ -178,7 +182,8 @@ export class AriaEngine {
     } else if (
       (item.type === 'arc' ||
         item.type === 'sunburst-arc' ||
-        item.type === 'gauge-arc') &&
+        item.type === 'gauge-arc' ||
+        item.type === 'chord-arc') &&
       chartConfig.arcAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.arcAriaLabel;
@@ -192,7 +197,10 @@ export class AriaEngine {
       chartConfig.nodeAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.nodeAriaLabel;
-    } else if (item.type === 'sankey-link' && chartConfig.linkAriaLabel) {
+    } else if (
+      (item.type === 'sankey-link' || item.type === 'chord-ribbon') &&
+      chartConfig.linkAriaLabel
+    ) {
       typeSpecificAccessor = chartConfig.linkAriaLabel;
     }
 

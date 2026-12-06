@@ -16,6 +16,10 @@ import {
   MCSankeyLinkItem,
   MCSankeyNodeItem
 } from './presentation/items/sankey.item';
+import {
+  MCChordArcItem,
+  MCChordRibbonItem
+} from './presentation/items/chord.item';
 import { MCScatterItem } from './presentation/items/scatter.item';
 import {
   MCTreeLinkItem,
@@ -30,6 +34,7 @@ import { MCHeatmapChart } from './charts/mc-heatmap-chart';
 import { MCRadarChart } from './charts/mc-radar-chart';
 import { MCSunburstChart } from './charts/mc-sunburst-chart';
 import { MCSankeyChart } from './charts/mc-sankey-chart';
+import { MCChordChart } from './charts/mc-chord-chart';
 import { MCScatterChart } from './charts/mc-scatter-chart';
 import { MCTreemapChart } from './charts/mc-treemap-chart';
 import { MCTreeChart } from './charts/mc-tree-chart';
@@ -69,6 +74,7 @@ export * from './models/heatmap.model';
 export * from './models/radar.model';
 export * from './models/sunburst.model';
 export * from './models/sankey.model';
+export * from './models/chord.model';
 export * from './models/scatter.model';
 export * from './models/treemap.model';
 export * from './models/tree.model';
@@ -83,6 +89,7 @@ export * from './presentation/items/arc.item';
 export * from './presentation/items/cell.item';
 export * from './presentation/items/radar.item';
 export * from './presentation/items/sankey.item';
+export * from './presentation/items/chord.item';
 export * from './presentation/items/scatter.item';
 export * from './presentation/items/tree.item';
 export * from './presentation/items/funnel.item';
@@ -96,6 +103,7 @@ export * from './presentation/layers/heatmap.layers';
 export * from './presentation/layers/radar.layers';
 export * from './presentation/layers/sunburst.layers';
 export * from './presentation/layers/sankey.layers';
+export * from './presentation/layers/chord.layers';
 export * from './presentation/layers/scatter.layers';
 export * from './presentation/layers/treemap.layers';
 export * from './presentation/layers/tree.layers';
@@ -123,6 +131,7 @@ export * from './charts/mc-heatmap-chart';
 export * from './charts/mc-radar-chart';
 export * from './charts/mc-sunburst-chart';
 export * from './charts/mc-sankey-chart';
+export * from './charts/mc-chord-chart';
 export * from './charts/mc-scatter-chart';
 export * from './charts/mc-treemap-chart';
 export * from './charts/mc-tree-chart';
@@ -143,6 +152,8 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-radar-item': MCRadarItem,
   'mc-sankey-node-item': MCSankeyNodeItem,
   'mc-sankey-link-item': MCSankeyLinkItem,
+  'mc-chord-arc-item': MCChordArcItem,
+  'mc-chord-ribbon-item': MCChordRibbonItem,
   'mc-scatter-item': MCScatterItem,
   'mc-tree-node-item': MCTreeNodeItem,
   'mc-tree-link-item': MCTreeLinkItem,
@@ -157,6 +168,7 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-radar-chart': MCRadarChart,
   'mc-sunburst-chart': MCSunburstChart,
   'mc-sankey-chart': MCSankeyChart,
+  'mc-chord-chart': MCChordChart,
   'mc-scatter-chart': MCScatterChart,
   'mc-treemap-chart': MCTreemapChart,
   'mc-tree-chart': MCTreeChart,

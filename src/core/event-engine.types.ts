@@ -46,6 +46,8 @@ export type ChartEventTargetKind =
   | 'scatterPoint'
   | 'sankeyNode'
   | 'sankeyLink'
+  | 'chordArc'
+  | 'chordRibbon'
   | 'gaugeArc'
   | 'gaugeNeedle'
   | 'funnelStage'

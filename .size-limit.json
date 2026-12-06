@@ -2,13 +2,13 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "202 kB"
+    "limit": "208 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "234 kB"
+    "limit": "241 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",
@@ -24,13 +24,13 @@
   {
     "name": "Standalone Bar chart (modern-charts/bar) [brotli]",
     "path": "dist/bar.js",
-    "limit": "142.5 kB"
+    "limit": "143 kB"
   },
   {
     "name": "Standalone Bar chart (modern-charts/bar) [gzip]",
     "path": "dist/bar.js",
     "gzip": true,
-    "limit": "163 kB"
+    "limit": "164 kB"
   },
   {
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [brotli]",
@@ -107,7 +107,7 @@
     "name": "Standalone Sankey chart (modern-charts/sankey) [gzip]",
     "path": "dist/sankey.js",
     "gzip": true,
-    "limit": "158.5 kB"
+    "limit": "159.5 kB"
   },
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [brotli]",
@@ -156,13 +156,24 @@
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [brotli]",
     "path": "dist/funnel.js",
-    "limit": "107 kB"
+    "limit": "108 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [gzip]",
     "path": "dist/funnel.js",
     "gzip": true,
-    "limit": "123.5 kB"
+    "limit": "124.5 kB"
+  },
+  {
+    "name": "Standalone Chord chart (modern-charts/chord) [brotli]",
+    "path": "dist/chord.js",
+    "limit": "114.5 kB"
+  },
+  {
+    "name": "Standalone Chord chart (modern-charts/chord) [gzip]",
+    "path": "dist/chord.js",
+    "gzip": true,
+    "limit": "131.5 kB"
   },
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [brotli]",

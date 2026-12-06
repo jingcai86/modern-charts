@@ -28,6 +28,7 @@ export default defineConfig({
         radar: resolve(import.meta.dirname, 'src/entries/radar.ts'),
         sunburst: resolve(import.meta.dirname, 'src/entries/sunburst.ts'),
         sankey: resolve(import.meta.dirname, 'src/entries/sankey.ts'),
+        chord: resolve(import.meta.dirname, 'src/entries/chord.ts'),
         scatter: resolve(import.meta.dirname, 'src/entries/scatter.ts'),
         treemap: resolve(import.meta.dirname, 'src/entries/treemap.ts'),
         tree: resolve(import.meta.dirname, 'src/entries/tree.ts'),

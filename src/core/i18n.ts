@@ -49,6 +49,8 @@ export interface ChartMessages {
   ariaRoleSunburstArc: string;
   ariaRoleSankeyNode: string;
   ariaRoleSankeyLink: string;
+  ariaRoleChordArc: string;
+  ariaRoleChordRibbon: string;
   ariaRoleScatterNode: string;
   ariaRoleTreemapTile: string;
   ariaRoleTreeNode: string;
@@ -137,6 +139,8 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaRoleSunburstArc: 'hierarchy arc',
   ariaRoleSankeyNode: 'flow node',
   ariaRoleSankeyLink: 'flow link',
+  ariaRoleChordArc: 'chord category',
+  ariaRoleChordRibbon: 'chord flow',
   ariaRoleScatterNode: 'scatter point',
   ariaRoleTreemapTile: 'treemap tile',
   ariaRoleTreeNode: 'tree node',

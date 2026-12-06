@@ -425,6 +425,7 @@ export function renderChartDetailPage(
   function emptyDataForChart(chartId: string): any {
     if (chartId === 'sankey') return { nodes: [], links: [] };
     if (chartId === 'tree') return { name: '', children: [] };
+    if (chartId === 'chord') return { keys: [], matrix: [] };
     if (chartId === 'treemap' || chartId === 'sunburst') {
       return { name: 'Root', children: [] };
     }

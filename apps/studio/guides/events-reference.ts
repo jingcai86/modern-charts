@@ -77,6 +77,12 @@ const CHART_EVENT_MATRIX: readonly ChartEventSupportRow[] = [
     'All 13 standard events + focus/selection/tooltip on both <code>sankeyNode</code> and <code>sankeyLink</code>; pointer/click/hover on <code>legend</code>, <code>title</code>, <code>canvas</code>'
   ],
   [
+    'Chord',
+    '<code>chordArc</code> (category arcs), <code>chordRibbon</code> (flow ribbons)',
+    SHARED_TARGETS,
+    'All 13 standard events + focus/selection/tooltip on both <code>chordArc</code> and <code>chordRibbon</code>; pointer/click/hover on <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
     'Treemap',
     '<code>treemapTile</code> (leaf tiles)',
     SHARED_TARGETS,
@@ -107,7 +113,7 @@ type SpecialEventRow = [name: string, targets: string, payload: string];
 const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   [
     '<code>mc-tooltip-show</code> / <code>mc-tooltip-hide</code>',
-    ': data items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>sunburstArc</code>, <code>funnelStage</code>), truncated labels, and marker annotations (Bar, Candlestick, Line, Scatter, Heatmap)',
+    ': data items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>chordArc</code>/<code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>sunburstArc</code>, <code>funnelStage</code>), truncated labels, and marker annotations (Bar, Candlestick, Line, Scatter, Heatmap)',
     '<code>TooltipPayload</code> (<code>chartType</code>, <code>seriesId</code>, <code>category</code>, <code>value</code>, <code>datum</code>, <code>positionMode</code>, <code>source</code>, <code>clientX</code>, <code>clientY</code>)'
   ],
   [
@@ -117,7 +123,7 @@ const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   ],
   [
     '<code>mc-aria-focus</code>',
-    ': keyboard-focused items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>)',
+    ': keyboard-focused items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>chordArc</code>, <code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>)',
     '<code>{ item, label, description, chartType }</code>'
   ],
   [

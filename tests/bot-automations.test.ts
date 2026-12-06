@@ -31,7 +31,7 @@ describe('GitHub Actions Bot Automations', () => {
 
   it('verifies all 11 chart defaultLayers stay synchronized with apps/context/charts.schema.json', () => {
     const report = syncAiContextSchema({ writeChanges: false });
-    expect(report.totalCharts).toBe(13);
+    expect(report.totalCharts).toBe(14);
     expect(report.inSync).toBe(true);
     expect(report.updatedCharts).toBe(0);
     expect(report.updatedChartIds).toEqual([]);

@@ -3,6 +3,7 @@ import { registerCsvExporter } from './features';
 import type {
   CandlestickDatum,
   ChartConfig,
+  ChordData,
   CsvCellContext,
   CsvColumnConfig,
   CsvColumnInput,
@@ -260,6 +261,27 @@ export function extractChartCsvData(
           rows: nodes.map((n) => ({ ...n, name: n.name ?? n.id })),
           defaultColumns: nodes.length ? ['id', 'name'] : ['source', 'target', 'value']
         };
+  }
+
+  if (type === 'chord') {
+    const chordData = (data && typeof data === 'object' ? data : {}) as ChordData;
+    const keys = Array.isArray(chordData.keys) ? chordData.keys : [];
+    const matrix = Array.isArray(chordData.matrix) ? chordData.matrix : [];
+    const rows: Record<string, unknown>[] = [];
+    for (let i = 0; i < keys.length; i++) {
+      const row = Array.isArray(matrix[i]) ? matrix[i] : [];
+      for (let j = 0; j < keys.length; j++) {
+        const value = Number(row[j] ?? 0);
+        if (Number.isFinite(value) && value > 0) {
+          rows.push({
+            source: String(keys[i]),
+            target: String(keys[j]),
+            value
+          });
+        }
+      }
+    }
+    return { rows, defaultColumns: ['source', 'target', 'value'] };
   }
 
   if (type === 'gauge') {

@@ -47,6 +47,10 @@
       "types": "./dist/entries/sankey.d.ts",
       "import": "./dist/sankey.js"
     },
+    "./chord": {
+      "types": "./dist/entries/chord.d.ts",
+      "import": "./dist/chord.js"
+    },
     "./scatter": {
       "types": "./dist/entries/scatter.d.ts",
       "import": "./dist/scatter.js"
@@ -90,6 +94,7 @@
     "./dist/radar.js",
     "./dist/sunburst.js",
     "./dist/sankey.js",
+    "./dist/chord.js",
     "./dist/scatter.js",
     "./dist/treemap.js",
     "./dist/tree.js",
