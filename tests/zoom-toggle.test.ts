@@ -16,6 +16,7 @@ import { registerSankeyChart } from '../src/entries/sankey';
 import { registerChordChart } from '../src/entries/chord';
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerTreemapChart } from '../src/entries/treemap';
+import { registerCirclePackingChart } from '../src/entries/circle-packing';
 import { registerGaugeChart } from '../src/entries/gauge';
 import { registerFunnelChart } from '../src/entries/funnel';
 import { CHART_CATALOG } from '../apps/studio/catalog';
@@ -49,6 +50,7 @@ describe('Opt-in zoom feature bootstrapping (default false across all charts)', 
       registerChordChart,
       registerScatterChart,
       registerTreemapChart,
+      registerCirclePackingChart,
       registerGaugeChart,
       registerFunnelChart
     ];
@@ -109,7 +111,7 @@ describe('Opt-in zoom feature bootstrapping (default false across all charts)', 
 describe('Viewport zoom controls across all chart types', () => {
   it('renders only Zoom In, Zoom Out, and Reset and supports programmatic locking', async () => {
     await registerModernCharts({ features: { zoom: true } });
-    expect(CHART_CATALOG).toHaveLength(14);
+    expect(CHART_CATALOG).toHaveLength(15);
 
     for (const entry of CHART_CATALOG) {
       const chart = document.createElement(entry.tagName) as MCBaseChart<any>;

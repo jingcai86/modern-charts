@@ -41,6 +41,7 @@ export type ChartEventTargetKind =
   | 'treemapTile'
   | 'treeNode'
   | 'treeLink'
+  | 'circlePackingNode'
   | 'radarDot'
   | 'radarPolygon'
   | 'scatterPoint'

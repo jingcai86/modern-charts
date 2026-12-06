@@ -17,6 +17,7 @@ export type AriaItemType =
   | 'scatter-node'
   | 'treemap-tile'
   | 'tree-node'
+  | 'circle-packing-node'
   | 'gauge-arc'
   | 'funnel-stage';
 

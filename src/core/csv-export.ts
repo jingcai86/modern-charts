@@ -221,8 +221,10 @@ export function extractChartCsvData(
     return { rows, defaultColumns: ['row', 'x', 'y'] };
   }
 
-  if (type === 'sunburst' || type === 'treemap' || type === 'tree') {
-    const leavesOnly = type === 'treemap' && Boolean(config?.leavesOnly);
+  if (type === 'sunburst' || type === 'treemap' || type === 'tree' || type === 'circle-packing') {
+    const leavesOnly =
+      (type === 'treemap' || type === 'circle-packing') &&
+      Boolean(config?.leavesOnly);
     const roots = Array.isArray(data)
       ? (data as HierarchyNode[])
       : data && typeof data === 'object'

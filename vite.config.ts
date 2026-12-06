@@ -32,6 +32,7 @@ export default defineConfig({
         scatter: resolve(import.meta.dirname, 'src/entries/scatter.ts'),
         treemap: resolve(import.meta.dirname, 'src/entries/treemap.ts'),
         tree: resolve(import.meta.dirname, 'src/entries/tree.ts'),
+        'circle-packing': resolve(import.meta.dirname, 'src/entries/circle-packing.ts'),
         gauge: resolve(import.meta.dirname, 'src/entries/gauge.ts'),
         funnel: resolve(import.meta.dirname, 'src/entries/funnel.ts'),
         webgl: resolve(import.meta.dirname, 'src/entries/webgl.ts')

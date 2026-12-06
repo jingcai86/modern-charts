@@ -49,6 +49,7 @@ const STANDALONE_CHART_PKG: Readonly<Record<string, ChartPackageMetrics>> = {
   chord: { br: 66.5, gz: 79.4, raw: 302.0, chartOnlyGz: 5.5, chartOnlyRaw: 17.5 },
   treemap: { br: 65.2, gz: 78.0, raw: 296.1, chartOnlyGz: 4.1, chartOnlyRaw: 11.3 },
   tree: { br: 67.0, gz: 80.0, raw: 304.0, chartOnlyGz: 5.5, chartOnlyRaw: 16.0 },
+  'circle-packing': { br: 65.6, gz: 78.4, raw: 297.2, chartOnlyGz: 4.5, chartOnlyRaw: 12.4 },
   sunburst: { br: 65.7, gz: 78.6, raw: 297.0, chartOnlyGz: 3.1, chartOnlyRaw: 8.0 },
   funnel: { br: 65.8, gz: 78.7, raw: 298.0, chartOnlyGz: 3.5, chartOnlyRaw: 10.2 }
 };

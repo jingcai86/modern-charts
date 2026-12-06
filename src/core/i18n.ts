@@ -54,6 +54,7 @@ export interface ChartMessages {
   ariaRoleScatterNode: string;
   ariaRoleTreemapTile: string;
   ariaRoleTreeNode: string;
+  ariaRoleCirclePackingNode: string;
   ariaRoleGaugeArc: string;
   ariaRoleFunnelStage: string;
   ariaRoleItem: string;
@@ -144,6 +145,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaRoleScatterNode: 'scatter point',
   ariaRoleTreemapTile: 'treemap tile',
   ariaRoleTreeNode: 'tree node',
+  ariaRoleCirclePackingNode: 'packed circle',
   ariaRoleGaugeArc: 'gauge metric',
   ariaRoleFunnelStage: 'funnel stage',
   ariaRoleItem: 'chart item',

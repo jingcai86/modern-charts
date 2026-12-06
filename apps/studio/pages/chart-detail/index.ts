@@ -426,7 +426,11 @@ export function renderChartDetailPage(
     if (chartId === 'sankey') return { nodes: [], links: [] };
     if (chartId === 'tree') return { name: '', children: [] };
     if (chartId === 'chord') return { keys: [], matrix: [] };
-    if (chartId === 'treemap' || chartId === 'sunburst') {
+    if (
+      chartId === 'treemap' ||
+      chartId === 'sunburst' ||
+      chartId === 'circle-packing'
+    ) {
       return { name: 'Root', children: [] };
     }
     return [];

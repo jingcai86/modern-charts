@@ -726,6 +726,41 @@
       }
     },
     {
+      "id": "circle-packing",
+      "tag": "mc-circle-packing-chart",
+      "subpath": "modern-charts/circle-packing",
+      "className": "MCCirclePackingChart",
+      "itemTags": ["mc-circle-packing-item"],
+      "useCases": ["nested circle hierarchy", "package or bundle size breakdown", "zoomable hierarchical clustering"],
+      "defaultLayers": ["circles", "labels", "legends"],
+      "supportsMarkers": false,
+      "supportsCartesianScales": false,
+      "supportsViewZoom": true,
+      "dataType": "HierarchyNode",
+      "dataShape": "{ name: string, value?: number, color?: string, children?: HierarchyNode[] }",
+      "attributes": ["padding", "leaves-only", "color-by", "inherit-color-from-parent", "node-opacity", "min-radius-for-label", "enable-labels", "interactive-drilldown"],
+      "configOptions": {
+        "padding": { "type": "number", "default": 4 },
+        "leavesOnly": { "type": "boolean", "default": false },
+        "colorBy": { "type": "string", "enum": ["branch", "depth", "node"], "default": "branch" },
+        "inheritColorFromParent": { "type": "boolean", "default": true },
+        "nodeOpacity": { "type": "number", "default": 0.9 },
+        "minRadiusForLabel": { "type": "number", "default": 20 },
+        "enableLabels": { "type": "boolean", "default": true },
+        "interactiveDrilldown": { "type": "boolean", "default": true }
+      },
+      "minimalConfig": {
+        "data": {
+          "name": "Workspace",
+          "children": [
+            { "name": "Core", "children": [{ "name": "Engine", "value": 320 }, { "name": "Scales", "value": 210 }] },
+            { "name": "Charts", "children": [{ "name": "Hierarchy", "children": [{ "name": "Circle Packing", "value": 185 }, { "name": "Sunburst", "value": 150 }] }] }
+          ]
+        },
+        "title": "Module Footprint"
+      }
+    },
+    {
       "id": "gauge",
       "tag": "mc-gauge-chart",
       "subpath": "modern-charts/gauge",

@@ -35,6 +35,7 @@ const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages>
   'scatter-node': 'ariaRoleScatterNode',
   'treemap-tile': 'ariaRoleTreemapTile',
   'tree-node': 'ariaRoleTreeNode',
+  'circle-packing-node': 'ariaRoleCirclePackingNode',
   'gauge-arc': 'ariaRoleGaugeArc',
   'funnel-stage': 'ariaRoleFunnelStage'
 };
@@ -133,6 +134,7 @@ export class AriaEngine {
       case 'arc':
       case 'sunburst-arc':
       case 'funnel-stage':
+      case 'circle-packing-node':
         return i18n.message(item.percentage !== undefined ? 'ariaArcPercentage' : 'ariaLabelValue', {
           ...values,
           percentage: item.percentage !== undefined ? formatItemPercentage(item.percentage, i18n) : ''
@@ -193,7 +195,7 @@ export class AriaEngine {
     ) {
       typeSpecificAccessor = chartConfig.cellAriaLabel;
     } else if (
-      (item.type === 'sankey-node' || item.type === 'tree-node') &&
+      (item.type === 'sankey-node' || item.type === 'tree-node' || item.type === 'circle-packing-node') &&
       chartConfig.nodeAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.nodeAriaLabel;
