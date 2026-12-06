@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { registerModernCharts } from '../src/index';
-import { CHART_CATALOG } from '../apps/studio/catalog';
+import { CHART_CATALOG, renderChartStatusTag } from '../apps/studio/catalog';
 import {
   disposeOverviewPage,
   renderOverviewPage
@@ -101,5 +101,10 @@ describe('Studio chart maturity status tags (Stable vs Beta)', () => {
     expect(betaTag).not.toBeNull();
     expect(betaTag!.dataset.chartStatus).toBe('beta');
     expect(betaTag!.textContent?.trim()).toBe('Beta');
+  });
+
+  it('escapes quotes in optional status tag id attributes', () => {
+    const html = renderChartStatusTag('beta', 'bad"id\'<tag>');
+    expect(html).toContain('id="bad&quot;id&#39;&lt;tag&gt;"');
   });
 });
