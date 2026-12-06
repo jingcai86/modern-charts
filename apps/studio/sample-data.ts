@@ -1,6 +1,7 @@
 import type {
   BarDatum,
   CandlestickDatum,
+  ChordData,
   FunnelDatum,
   GaugeDatum,
   HeatmapRow,
@@ -261,6 +262,17 @@ export const SAMPLE_SANKEY_DATA: SankeyData = {
   ]
 };
 
+export const SAMPLE_CHORD_DATA: ChordData = {
+  keys: ['Americas', 'EMEA', 'APAC', 'LATAM', 'MEA'],
+  matrix: [
+    [0, 142, 96, 68, 24],
+    [88, 0, 114, 32, 54],
+    [118, 76, 0, 22, 38],
+    [92, 26, 18, 0, 12],
+    [16, 62, 29, 10, 0]
+  ]
+};
+
 export const SAMPLE_SCATTER_DATA: ScatterSeries[] = [
   {
     id: 'Modern',
@@ -468,6 +480,24 @@ export function generateRandomDataForChart(
           { source: 'D3 Engine', target: 'SVG Output', value: d3ToSvg },
           { source: 'D3 Engine', target: 'FO Output', value: d3ToFo }
         ]
+      };
+    }
+
+    case 'chord': {
+      const base: ChordData =
+        currentData &&
+        Array.isArray(currentData.keys) &&
+        currentData.keys.length > 0
+          ? currentData
+          : SAMPLE_CHORD_DATA;
+      const n = base.keys.length;
+      const matrix = Array.from({ length: n }, (_, i) =>
+        Array.from({ length: n }, (_, j) => (i === j ? 0 : randInt(12, 160)))
+      );
+      return {
+        ...base,
+        keys: [...base.keys],
+        matrix
       };
     }
 

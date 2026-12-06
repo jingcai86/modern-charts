@@ -347,6 +347,7 @@ export function renderAutoSizeGuide(
           <tr><th scope="row">Tree</th><td>Nodes and parent-child links spread along the horizontal, vertical, or radial hierarchy layout with room reserved for branch and leaf labels.</td></tr>
           <tr><th scope="row">Sankey</th><td>Stages spread along the flow axis. Nodes stack across the other axis with padding, and node spans and link widths scale with flow values.</td></tr>
           <tr><th scope="row">Funnel</th><td>Ordered stages span the primary axis with configurable spacing, while segment widths scale symmetrically around the plot center by value (or swap axes in horizontal layout).</td></tr>
+          <tr><th scope="row">Chord</th><td>Category arcs form a ring centered on the plot midpoint, sized from the smaller plot dimension, with ribbons spanning between arcs inside the inner radius.</td></tr>
         </tbody>
       </table>
     </div>

@@ -14,6 +14,7 @@ const entrypoints = {
   './radar': () => import('../src/entries/radar'),
   './sunburst': () => import('../src/entries/sunburst'),
   './sankey': () => import('../src/entries/sankey'),
+  './chord': () => import('../src/entries/chord'),
   './scatter': () => import('../src/entries/scatter'),
   './treemap': () => import('../src/entries/treemap'),
   './tree': () => import('../src/entries/tree'),

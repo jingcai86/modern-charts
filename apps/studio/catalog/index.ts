@@ -13,6 +13,7 @@ import { HEATMAP_CHART_ENTRY } from './charts/heatmap';
 import { RADAR_CHART_ENTRY } from './charts/radar';
 import { SUNBURST_CHART_ENTRY } from './charts/sunburst';
 import { SANKEY_CHART_ENTRY } from './charts/sankey';
+import { CHORD_CHART_ENTRY } from './charts/chord';
 import { SCATTER_CHART_ENTRY } from './charts/scatter';
 import { TREEMAP_CHART_ENTRY } from './charts/treemap';
 import { TREE_CHART_ENTRY } from './charts/tree';
@@ -31,6 +32,7 @@ export const CHART_CATALOG: ChartCatalogEntry[] = [
   RADAR_CHART_ENTRY,
   SUNBURST_CHART_ENTRY,
   SANKEY_CHART_ENTRY,
+  CHORD_CHART_ENTRY,
   SCATTER_CHART_ENTRY,
   TREEMAP_CHART_ENTRY,
   TREE_CHART_ENTRY,

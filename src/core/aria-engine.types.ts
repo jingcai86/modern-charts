@@ -12,6 +12,8 @@ export type AriaItemType =
   | 'sunburst-arc'
   | 'sankey-node'
   | 'sankey-link'
+  | 'chord-arc'
+  | 'chord-ribbon'
   | 'scatter-node'
   | 'treemap-tile'
   | 'tree-node'

@@ -22,6 +22,7 @@ const REGISTER_FN_BY_ID: Record<string, string> = {
   radar: 'registerRadarChart',
   sunburst: 'registerSunburstChart',
   sankey: 'registerSankeyChart',
+  chord: 'registerChordChart',
   scatter: 'registerScatterChart',
   treemap: 'registerTreemapChart',
   tree: 'registerTreeChart',

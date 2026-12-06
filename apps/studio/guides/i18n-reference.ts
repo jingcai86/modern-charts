@@ -193,7 +193,7 @@ export function createMessagesReferenceCard(): HTMLElement {
       </div>
     </div>
 
-    <h3 style="margin:0 0 8px;font-size:0.95rem;">Shared Keys (All 10 Charts)</h3>
+    <h3 style="margin:0 0 8px;font-size:0.95rem;">Shared Keys (All 11 Charts)</h3>
     <div class="guide-table-wrap" style="margin-bottom:18px;">
       <table class="guide-table">
         <thead>
@@ -288,6 +288,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td><strong>Sankey</strong> (<code>&lt;mc-sankey-chart&gt;</code>)</td>
             <td translate="no"><code>flow</code>, <code>totalFlow</code>, <code>ariaSankeyNode</code>, <code>ariaSankeyLink</code>, <code>ariaRoleSankeyNode</code>, <code>ariaRoleSankeyLink</code></td>
             <td>Link tooltip <code>Flow</code>, node tooltip <code>Total Flow</code>, node/link ARIA templates (<code>{{source}}</code> / <code>{{target}}</code>), and <code>flow node</code> / <code>flow link</code> roles.</td>
+          </tr>
+          <tr>
+            <td><strong>Chord</strong> (<code>&lt;mc-chord-chart&gt;</code>)</td>
+            <td translate="no"><code>flow</code>, <code>totalFlow</code>, <code>ariaSankeyNode</code>, <code>ariaSankeyLink</code>, <code>ariaRoleChordArc</code>, <code>ariaRoleChordRibbon</code></td>
+            <td>Ribbon tooltip <code>Flow</code>, category arc tooltip <code>Total Flow</code>, category/flow ARIA templates, and <code>chord category</code> / <code>chord flow</code> roles.</td>
           </tr>
           <tr>
             <td><strong>Gauge</strong> (<code>&lt;mc-gauge-chart&gt;</code>)</td>

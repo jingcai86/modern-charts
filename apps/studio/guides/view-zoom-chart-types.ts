@@ -2,6 +2,7 @@ import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
   SAMPLE_CANDLESTICK_DATA,
+  SAMPLE_CHORD_DATA,
   SAMPLE_FUNNEL_DATA,
   SAMPLE_GAUGE_DATA,
   SAMPLE_HEATMAP_DATA,
@@ -119,6 +120,16 @@ export function appendChartTypesZoomExample(
       config: {
         title: 'Pipeline Flow',
         data: SAMPLE_SANKEY_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'chord',
+      label: 'Chord',
+      tag: 'mc-chord-chart',
+      config: {
+        title: 'Cross-Region Flows',
+        data: SAMPLE_CHORD_DATA,
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     },

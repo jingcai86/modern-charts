@@ -18,6 +18,7 @@ const LABEL_DEFINITIONS = {
   'chart:treemap': { color: '2563eb', description: '<mc-treemap-chart> component, model, and layers' },
   'chart:tree': { color: '2563eb', description: '<mc-tree-chart> component, model, and layers' },
   'chart:sankey': { color: '2563eb', description: '<mc-sankey-chart> component, model, and layers' },
+  'chart:chord': { color: '2563eb', description: '<mc-chord-chart> component, model, and layers' },
   'chart:gauge': { color: '2563eb', description: '<mc-gauge-chart> component, model, and layers' },
   'chart:funnel': { color: '2563eb', description: '<mc-funnel-chart> component, model, and layers' }
 };
@@ -34,6 +35,7 @@ const CHART_NAMES = [
   'treemap',
   'tree',
   'sankey',
+  'chord',
   'gauge',
   'funnel'
 ];

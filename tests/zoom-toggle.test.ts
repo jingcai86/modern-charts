@@ -13,6 +13,7 @@ import { registerHeatmapChart } from '../src/entries/heatmap';
 import { registerRadarChart } from '../src/entries/radar';
 import { registerSunburstChart } from '../src/entries/sunburst';
 import { registerSankeyChart } from '../src/entries/sankey';
+import { registerChordChart } from '../src/entries/chord';
 import { registerScatterChart } from '../src/entries/scatter';
 import { registerTreemapChart } from '../src/entries/treemap';
 import { registerGaugeChart } from '../src/entries/gauge';
@@ -45,6 +46,7 @@ describe('Opt-in zoom feature bootstrapping (default false across all charts)', 
       registerRadarChart,
       registerSunburstChart,
       registerSankeyChart,
+      registerChordChart,
       registerScatterChart,
       registerTreemapChart,
       registerGaugeChart,
@@ -107,7 +109,7 @@ describe('Opt-in zoom feature bootstrapping (default false across all charts)', 
 describe('Viewport zoom controls across all chart types', () => {
   it('renders only Zoom In, Zoom Out, and Reset and supports programmatic locking', async () => {
     await registerModernCharts({ features: { zoom: true } });
-    expect(CHART_CATALOG).toHaveLength(13);
+    expect(CHART_CATALOG).toHaveLength(14);
 
     for (const entry of CHART_CATALOG) {
       const chart = document.createElement(entry.tagName) as MCBaseChart<any>;

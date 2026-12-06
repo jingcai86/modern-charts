@@ -1,3 +1,4 @@
+import type { ChordRibbonColorMode, ChordSortOrder } from '../charts/mc-chord-chart.types';
 import type { FunnelLabelFormatter, FunnelValueFormatter } from '../charts/mc-funnel-chart.types';
 import type { GaugePointerType } from '../charts/mc-gauge-chart.types';
 import type { HeatmapColorRamp, HeatmapColorRampAdjust } from '../charts/mc-heatmap-chart.types';
@@ -334,4 +335,14 @@ export interface ChartConfig<
   enableAfterSeparators?: boolean;
   valueFormat?: FunnelValueFormatter;
   labelFormat?: FunnelLabelFormatter;
+  // Chord diagram options
+  innerRadiusRatio?: number;
+  innerRadiusOffset?: number;
+  ribbonOpacity?: number;
+  activeRibbonOpacity?: number;
+  inactiveRibbonOpacity?: number;
+  ribbonColorMode?: ChordRibbonColorMode;
+  directed?: boolean;
+  sortGroups?: ChordSortOrder;
+  arcBorderWidth?: number;
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "modern-charts AI Context Catalog",
-  "description": "Machine-readable catalog of all 13 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
+  "description": "Machine-readable catalog of all 14 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
   "package": "modern-charts",
   "version": "0.1.0-alpha.1",
   "runtimeDependencies": ["@chenglou/pretext", "d3"],
@@ -474,6 +474,58 @@
           ]
         },
         "title": "Acquisition Funnel"
+      }
+    },
+    {
+      "id": "chord",
+      "tag": "mc-chord-chart",
+      "subpath": "modern-charts/chord",
+      "className": "MCChordChart",
+      "itemTags": ["mc-chord-arc-item", "mc-chord-ribbon-item"],
+      "useCases": ["inter-category flows", "asymmetric transfer matrix", "migration or traffic network"],
+      "defaultLayers": ["ribbons", "arcs", "labels", "legends"],
+      "supportsMarkers": false,
+      "supportsCartesianScales": false,
+      "supportsViewZoom": true,
+      "dataType": "ChordData",
+      "dataShape": "{ keys: string[], matrix: number[][], colors?: string[] }",
+      "attributes": [
+        "pad-angle",
+        "inner-radius-ratio",
+        "inner-radius-offset",
+        "ribbon-opacity",
+        "active-ribbon-opacity",
+        "inactive-ribbon-opacity",
+        "ribbon-color-mode",
+        "directed",
+        "sort-groups",
+        "arc-border-width",
+        "enable-labels"
+      ],
+      "configOptions": {
+        "padAngle": { "type": "number", "default": 0.04 },
+        "innerRadiusRatio": { "type": "number", "default": 0.88 },
+        "innerRadiusOffset": { "type": "number", "default": 0.02 },
+        "ribbonOpacity": { "type": "number", "default": 0.55 },
+        "activeRibbonOpacity": { "type": "number", "default": 0.85 },
+        "inactiveRibbonOpacity": { "type": "number", "default": 0.12 },
+        "ribbonColorMode": { "type": "enum", "values": ["gradient", "source", "target"], "default": "gradient" },
+        "directed": { "type": "boolean", "default": false },
+        "sortGroups": { "type": "enum", "values": ["none", "asc", "desc"], "default": "none" },
+        "arcBorderWidth": { "type": "number", "default": 1 },
+        "enableLabels": { "type": "boolean", "default": true }
+      },
+      "minimalConfig": {
+        "data": {
+          "keys": ["Americas", "EMEA", "APAC", "LATAM"],
+          "matrix": [
+            [0, 140, 95, 65],
+            [85, 0, 110, 30],
+            [115, 75, 0, 20],
+            [90, 25, 18, 0]
+          ]
+        },
+        "title": "Cross-Region Traffic Flows"
       }
     },
     {
