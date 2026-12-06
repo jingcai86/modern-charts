@@ -18,6 +18,7 @@ const ALL_CHART_SUBPATHS = [
   'sankey',
   'scatter',
   'treemap',
+  'tree',
   'gauge'
 ] as const;
 
@@ -67,6 +68,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-sankey-chart',
       'mc-scatter-chart',
       'mc-treemap-chart',
+      'mc-tree-chart',
       'mc-gauge-chart',
       'mc-line-item',
       'mc-point-item',
@@ -75,7 +77,9 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-radar-item',
       'mc-sankey-node-item',
       'mc-sankey-link-item',
-      'mc-scatter-item'
+      'mc-scatter-item',
+      'mc-tree-node-item',
+      'mc-tree-link-item'
     ];
     for (const tag of unrelatedChartTags) {
       expect(customElements.get(tag)).toBeUndefined();
@@ -198,6 +202,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       sankey: 'mc-sankey-chart',
       scatter: 'mc-scatter-chart',
       treemap: 'mc-treemap-chart',
+      tree: 'mc-tree-chart',
       gauge: 'mc-gauge-chart'
     };
 

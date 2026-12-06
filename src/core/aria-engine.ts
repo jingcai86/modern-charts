@@ -31,6 +31,7 @@ const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages>
   'sankey-link': 'ariaRoleSankeyLink',
   'scatter-node': 'ariaRoleScatterNode',
   'treemap-tile': 'ariaRoleTreemapTile',
+  'tree-node': 'ariaRoleTreeNode',
   'gauge-arc': 'ariaRoleGaugeArc'
 };
 
@@ -130,6 +131,8 @@ export class AriaEngine {
         return i18n.message('ariaSankeyNode', values);
       case 'sankey-link':
         return i18n.message('ariaSankeyLink', { ...values, source: item.source, target: item.target });
+      case 'tree-node':
+        return value ? i18n.message('ariaLabelValue', values) : label;
       case 'gauge-arc':
         return i18n.message('ariaLabelValue', { ...values, label: item.label || i18n.message('gauge') });
       default:
@@ -166,7 +169,10 @@ export class AriaEngine {
       chartConfig.cellAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.cellAriaLabel;
-    } else if (item.type === 'sankey-node' && chartConfig.nodeAriaLabel) {
+    } else if (
+      (item.type === 'sankey-node' || item.type === 'tree-node') &&
+      chartConfig.nodeAriaLabel
+    ) {
       typeSpecificAccessor = chartConfig.nodeAriaLabel;
     } else if (item.type === 'sankey-link' && chartConfig.linkAriaLabel) {
       typeSpecificAccessor = chartConfig.linkAriaLabel;

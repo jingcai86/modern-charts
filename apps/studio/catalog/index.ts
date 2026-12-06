@@ -14,6 +14,7 @@ import { SUNBURST_CHART_ENTRY } from './charts/sunburst';
 import { SANKEY_CHART_ENTRY } from './charts/sankey';
 import { SCATTER_CHART_ENTRY } from './charts/scatter';
 import { TREEMAP_CHART_ENTRY } from './charts/treemap';
+import { TREE_CHART_ENTRY } from './charts/tree';
 import { GAUGE_CHART_ENTRY } from './charts/gauge';
 
 export * from './types';
@@ -29,6 +30,7 @@ export const CHART_CATALOG: ChartCatalogEntry[] = [
   SANKEY_CHART_ENTRY,
   SCATTER_CHART_ENTRY,
   TREEMAP_CHART_ENTRY,
+  TREE_CHART_ENTRY,
   GAUGE_CHART_ENTRY
 ];
 

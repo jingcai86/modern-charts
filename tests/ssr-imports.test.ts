@@ -15,6 +15,7 @@ const entrypoints = {
   './sankey': () => import('../src/entries/sankey'),
   './scatter': () => import('../src/entries/scatter'),
   './treemap': () => import('../src/entries/treemap'),
+  './tree': () => import('../src/entries/tree'),
   './gauge': () => import('../src/entries/gauge'),
   './webgl': () => import('../src/entries/webgl')
 };

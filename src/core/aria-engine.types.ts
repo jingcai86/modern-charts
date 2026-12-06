@@ -13,6 +13,7 @@ export type AriaItemType =
   | 'sankey-link'
   | 'scatter-node'
   | 'treemap-tile'
+  | 'tree-node'
   | 'gauge-arc';
 
 export interface AriaItemDescriptor {

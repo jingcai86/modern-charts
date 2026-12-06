@@ -33,10 +33,10 @@ Composable, framework-agnostic Web Component charts built with **D3** and **Pret
 
 ## Highlights
 
-- **10 Framework-Agnostic Web Components** — Standard Custom Elements (`<mc-*-chart>`) that run natively in Vanilla HTML, React, Vue, Svelte, Angular, and Solid, with tree-shakeable per-chart subpath imports (`modern-charts/bar`, etc.) and SSR-safe entry points.
+- **11 Framework-Agnostic Web Components** — Standard Custom Elements (`<mc-*-chart>`) that run natively in Vanilla HTML, React, Vue, Svelte, Angular, and Solid, with tree-shakeable per-chart subpath imports (`modern-charts/bar`, etc.) and SSR-safe entry points.
 - **D3 Math + Zero-Reflow Pretext Typography** — [`d3`](https://d3js.org/) computes scales, paths, hierarchies, Sankey flows, and zoom math while [`@chenglou/pretext`](https://www.npmjs.com/package/@chenglou/pretext) measures, wraps, and truncates text in pure JavaScript without triggering DOM reflows.
 - **Composable Layers & Built-In Layer Extensions** — Reorder, replace, or extend any built-in layer (`chart.extendLayer()`, `config.layerExtensions`), stream layers progressively (`streamLayers()`), or compose declarative `<mc-chart-layer>` elements.
-- **Keyed Data Transitions Across All 10 Charts** — Reassigning `chart.data` or `chart.config` smoothly morphs bars, lines, arcs, cells, tiles, radar polygons, scatter nodes, Sankey ribbons, and gauge pointers—automatically respecting `prefers-reduced-motion`.
+- **Keyed Data Transitions Across All 11 Charts** — Reassigning `chart.data` or `chart.config` smoothly morphs bars, lines, arcs, cells, tiles, tree nodes and links, radar polygons, scatter nodes, Sankey ribbons, and gauge pointers—automatically respecting `prefers-reduced-motion`.
 - **On-Demand Feature Bootstrapping** — Opt-in async chunks for viewport zoom (`features.zoom`), RFC 4180 CSV export (`features.csvExport`), and item selection (`features.selection`); opt-out defaults for built-in tooltips (`features.tooltip` + `slot="tooltip"`) and loading/empty overlays (`features.chartState`).
 - **Accessibility & Internationalization First** — W3C ARIA roles, `Tab` / Arrow / `Home` / `End` keyboard navigation, polite live announcements, hidden semantic `<table>` fallback, `isInteractive` static mode, plus shared `Intl` formatting (`locale`, `timeZone`, `direction: 'rtl'`, and `messages`).
 
@@ -50,7 +50,7 @@ Install from npm:
 npm install modern-charts
 ```
 
-Import a single chart entry point (or `import 'modern-charts'` for all 10 charts) and assign `chart.config` inside a sized container:
+Import a single chart entry point (or `import 'modern-charts'` for all 11 charts) and assign `chart.config` inside a sized container:
 
 ```html
 <mc-bar-chart id="spending" style="display: block; width: 100%; height: 380px;"></mc-bar-chart>
@@ -163,6 +163,7 @@ Prefer per-chart subpath imports for smaller bundles (all 10 charts share the sa
 | **Sankey Diagram** | `<mc-sankey-chart>` | `modern-charts/sankey` | [Try Sankey →](https://jingcai86.github.io/modern-charts/#/chart/sankey) |
 | **Scatter & Bubble** | `<mc-scatter-chart>` | `modern-charts/scatter` | [Try Scatter →](https://jingcai86.github.io/modern-charts/#/chart/scatter) |
 | **Treemap** | `<mc-treemap-chart>` | `modern-charts/treemap` | [Try Treemap →](https://jingcai86.github.io/modern-charts/#/chart/treemap) |
+| **Tree Hierarchy** | `<mc-tree-chart>` | `modern-charts/tree` | [Try Tree →](https://jingcai86.github.io/modern-charts/#/chart/tree) |
 | **Radial Gauge** | `<mc-gauge-chart>` | `modern-charts/gauge` | [Try Gauge →](https://jingcai86.github.io/modern-charts/#/chart/gauge) |
 
 ---
@@ -186,7 +187,7 @@ Every feature ships with live-editable examples in [Modern Charts Studio](https:
 
 Machine-readable documentation and schemas ship inside [`apps/context/`](https://github.com/jingcai86/modern-charts/tree/main/apps/context) (also exported via `modern-charts/context/*`):
 
-- [`llms.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms.txt) — Concise rules and 10-chart selection matrix for coding agents.
+- [`llms.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms.txt) — Concise rules and 11-chart selection matrix for coding agents.
 - [`llms-full.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms-full.txt) — Single-file full specification for one-shot context injection.
 - [`charts.schema.json`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts.schema.json) — Structured JSON catalog of tags, default layers, data shapes, and sample configs.
 - [`architecture.md`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/architecture.md) & [`charts/*.md`](https://github.com/jingcai86/modern-charts/tree/main/apps/context/charts) — Shared architecture and per-chart specifications.

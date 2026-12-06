@@ -1934,7 +1934,8 @@ export abstract class MCBaseChart<
           registration.id !== undefined &&
           registration.target !== 'sunburstCenter' &&
           registration.target !== 'lineSlice' &&
-          registration.target !== 'gaugeNeedle'
+          registration.target !== 'gaugeNeedle' &&
+          registration.target !== 'treeLink'
         ) {
           const id = element.getAttribute('data-aria-id') ?? registration.id;
           const existingRecord = this.#selectableRecords.get(id);

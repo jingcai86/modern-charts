@@ -160,7 +160,7 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     const messagesTables = panels[4].querySelectorAll('table.guide-table');
     expect(messagesTables).toHaveLength(2);
     expect(messagesTables[0].querySelectorAll('tbody tr')).toHaveLength(3);
-    expect(messagesTables[1].querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(messagesTables[1].querySelectorAll('tbody tr')).toHaveLength(11);
     expect(panels[4].textContent).toContain('ariaSankeyLink');
   });
 

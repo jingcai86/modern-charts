@@ -154,6 +154,7 @@
   mc-sankey-chart,
   mc-scatter-chart,
   mc-treemap-chart,
+  mc-tree-chart,
   mc-gauge-chart
 ):not(:defined) {
   visibility: hidden;

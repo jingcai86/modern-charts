@@ -343,6 +343,7 @@ export function renderAutoSizeGuide(
           <tr><th scope="row">Sunburst</th><td>The hierarchy is partitioned into angles by value and rings by depth, centered on the plot midpoint.</td></tr>
           <tr><th scope="row">Gauge</th><td>Values map to angles. Width and height constrain the dial radius. The sweep, bands, and subtitle determine the vertical fit.</td></tr>
           <tr><th scope="row">Treemap</th><td>The hierarchy is tiled into rectangles within the plot. A drill-down breadcrumb uses vertical space before tiling the remaining height.</td></tr>
+          <tr><th scope="row">Tree</th><td>Nodes and parent-child links spread along the horizontal, vertical, or radial hierarchy layout with room reserved for branch and leaf labels.</td></tr>
           <tr><th scope="row">Sankey</th><td>Stages spread along the flow axis. Nodes stack across the other axis with padding, and node spans and link widths scale with flow values.</td></tr>
         </tbody>
       </table>

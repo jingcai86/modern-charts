@@ -8,7 +8,8 @@ import {
   SAMPLE_RADAR_DATA,
   SAMPLE_SANKEY_DATA,
   SAMPLE_SCATTER_DATA,
-  SAMPLE_SUNBURST_DATA
+  SAMPLE_SUNBURST_DATA,
+  SAMPLE_TREE_DATA
 } from '../sample-data';
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import type { createFeatureGuideBootstrap } from './bootstrapping';
@@ -126,6 +127,16 @@ export function appendChartTypesZoomExample(
       config: {
         title: 'Package Footprint',
         data: SAMPLE_SUNBURST_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'tree',
+      label: 'Tree',
+      tag: 'mc-tree-chart',
+      config: {
+        title: 'Platform Tree',
+        data: SAMPLE_TREE_DATA,
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     },

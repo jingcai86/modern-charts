@@ -2,13 +2,13 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "187 kB"
+    "limit": "194 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "217 kB"
+    "limit": "225 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",
@@ -24,7 +24,7 @@
   {
     "name": "Standalone Bar chart (modern-charts/bar) [brotli]",
     "path": "dist/bar.js",
-    "limit": "141.1 kB"
+    "limit": "141.5 kB"
   },
   {
     "name": "Standalone Bar chart (modern-charts/bar) [gzip]",
@@ -112,13 +112,24 @@
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
     "path": "dist/treemap.js",
-    "limit": "138 kB"
+    "limit": "138.5 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
     "path": "dist/treemap.js",
     "gzip": true,
     "limit": "159 kB"
+  },
+  {
+    "name": "Standalone Tree chart (modern-charts/tree) [brotli]",
+    "path": "dist/tree.js",
+    "limit": "112 kB"
+  },
+  {
+    "name": "Standalone Tree chart (modern-charts/tree) [gzip]",
+    "path": "dist/tree.js",
+    "gzip": true,
+    "limit": "129 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",

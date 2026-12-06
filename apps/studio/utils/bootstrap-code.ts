@@ -23,6 +23,7 @@ const REGISTER_FN_BY_ID: Record<string, string> = {
   sankey: 'registerSankeyChart',
   scatter: 'registerScatterChart',
   treemap: 'registerTreemapChart',
+  tree: 'registerTreeChart',
   gauge: 'registerGaugeChart'
 };
 

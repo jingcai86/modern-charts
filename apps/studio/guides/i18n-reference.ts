@@ -275,6 +275,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td>Breadcrumb fallback (<code>Root</code>), tile tooltip <code>Value</code>, cell ARIA template, and <code>treemap tile</code> role.</td>
           </tr>
           <tr>
+            <td><strong>Tree</strong> (<code>&lt;mc-tree-chart&gt;</code>)</td>
+            <td translate="no"><code>root</code>, <code>value</code>, <code>ariaLabelValue</code>, <code>ariaRoleTreeNode</code></td>
+            <td>Root fallback (<code>Root</code>), node tooltip <code>Value</code>, node ARIA template, and <code>tree node</code> role.</td>
+          </tr>
+          <tr>
             <td><strong>Sankey</strong> (<code>&lt;mc-sankey-chart&gt;</code>)</td>
             <td translate="no"><code>flow</code>, <code>totalFlow</code>, <code>ariaSankeyNode</code>, <code>ariaSankeyLink</code>, <code>ariaRoleSankeyNode</code>, <code>ariaRoleSankeyLink</code></td>
             <td>Link tooltip <code>Flow</code>, node tooltip <code>Total Flow</code>, node/link ARIA templates (<code>{{source}}</code> / <code>{{target}}</code>), and <code>flow node</code> / <code>flow link</code> roles.</td>

@@ -16,6 +16,10 @@ import {
   MCSankeyNodeItem
 } from './presentation/items/sankey.item';
 import { MCScatterItem } from './presentation/items/scatter.item';
+import {
+  MCTreeLinkItem,
+  MCTreeNodeItem
+} from './presentation/items/tree.item';
 import { MCLineChart } from './charts/mc-line-chart';
 import { MCBarChart } from './charts/mc-bar-chart';
 import { MCPieChart } from './charts/mc-pie-chart';
@@ -25,6 +29,7 @@ import { MCSunburstChart } from './charts/mc-sunburst-chart';
 import { MCSankeyChart } from './charts/mc-sankey-chart';
 import { MCScatterChart } from './charts/mc-scatter-chart';
 import { MCTreemapChart } from './charts/mc-treemap-chart';
+import { MCTreeChart } from './charts/mc-tree-chart';
 import { MCGaugeChart } from './charts/mc-gauge-chart';
 
 registerCuratedChartD3();
@@ -61,6 +66,7 @@ export * from './models/sunburst.model';
 export * from './models/sankey.model';
 export * from './models/scatter.model';
 export * from './models/treemap.model';
+export * from './models/tree.model';
 export * from './models/gauge.model';
 
 // Presentation Layer — Dumb Item Components & Renderers
@@ -71,6 +77,7 @@ export * from './presentation/items/cell.item';
 export * from './presentation/items/radar.item';
 export * from './presentation/items/sankey.item';
 export * from './presentation/items/scatter.item';
+export * from './presentation/items/tree.item';
 
 // Presentation Layer — Dumb Layer Renderers
 export * from './presentation/layers/bar.layers';
@@ -82,6 +89,7 @@ export * from './presentation/layers/sunburst.layers';
 export * from './presentation/layers/sankey.layers';
 export * from './presentation/layers/scatter.layers';
 export * from './presentation/layers/treemap.layers';
+export * from './presentation/layers/tree.layers';
 export * from './presentation/layers/gauge.layers';
 
 // Capability Layer Web Components
@@ -106,6 +114,7 @@ export * from './charts/mc-sunburst-chart';
 export * from './charts/mc-sankey-chart';
 export * from './charts/mc-scatter-chart';
 export * from './charts/mc-treemap-chart';
+export * from './charts/mc-tree-chart';
 export * from './charts/mc-gauge-chart';
 
 export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
@@ -122,6 +131,8 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-sankey-node-item': MCSankeyNodeItem,
   'mc-sankey-link-item': MCSankeyLinkItem,
   'mc-scatter-item': MCScatterItem,
+  'mc-tree-node-item': MCTreeNodeItem,
+  'mc-tree-link-item': MCTreeLinkItem,
 
   // Chart Orchestrator Components
   'mc-line-chart': MCLineChart,
@@ -133,6 +144,7 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-sankey-chart': MCSankeyChart,
   'mc-scatter-chart': MCScatterChart,
   'mc-treemap-chart': MCTreemapChart,
+  'mc-tree-chart': MCTreeChart,
   'mc-gauge-chart': MCGaugeChart
 };
 

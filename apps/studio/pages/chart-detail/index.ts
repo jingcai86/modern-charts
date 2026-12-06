@@ -3,7 +3,10 @@ import type {
   CsvExportPayload,
   HeatmapRow,
   MCBaseChart,
-  SelectionChangeDetail
+  MCTreeChart,
+  SelectionChangeDetail,
+  TreeLayout,
+  TreeToggleDetail
 } from '../../../../src/index';
 import { configureChartFeatures } from '../../../../src/core/features';
 import { STUDIO_BOOTSTRAP_OPTIONS } from '../../chart-loader';
@@ -73,6 +76,7 @@ export function renderChartDetailPage(
   };
   const allAttributes = getAllAttributesForChart(entry);
   const showCurvedPieExample = entry.id === 'pie';
+  const isTree = entry.id === 'tree';
 
   const studioGrid = document.createElement('section');
   studioGrid.className = 'detail-studio-grid';
@@ -170,6 +174,20 @@ export function renderChartDetailPage(
             <button type="button" data-heatmap-dataset="large" aria-controls="detail-chart-stage">Large dataset</button>
           </div>
           <output class="heatmap-dataset-count" hidden></output>
+        </div>
+      ` : ''}
+      ${isTree ? `
+        <div class="heatmap-dataset-toolbar">
+          <div class="heatmap-dataset-switch" role="group" aria-label="Tree layout">
+            <button type="button" data-tree-layout="horizontal" aria-controls="detail-chart-stage" aria-pressed="true">Horizontal</button>
+            <button type="button" data-tree-layout="vertical" aria-controls="detail-chart-stage" aria-pressed="false">Vertical</button>
+            <button type="button" data-tree-layout="radial" aria-controls="detail-chart-stage" aria-pressed="false">Radial</button>
+          </div>
+          <div class="heatmap-dataset-switch" role="group" aria-label="Tree branches">
+            <button type="button" id="btn-tree-expand-branch" aria-controls="detail-chart-stage">Expand branch</button>
+            <button type="button" id="btn-tree-expand-all" aria-controls="detail-chart-stage">Expand all</button>
+            <button type="button" id="btn-tree-reset-depth" aria-controls="detail-chart-stage">Reset depth</button>
+          </div>
         </div>
       ` : ''}
     </div>
@@ -373,6 +391,14 @@ export function renderChartDetailPage(
         `mc-selection-change → action="${detail.action}" (mode="${detail.mode}") | selectedIds: ${JSON.stringify(detail.selectedIds)}`
       );
     });
+    if (isTree) {
+      chart.addEventListener('mc-tree-toggle', (e: Event) => {
+        const detail = (e as CustomEvent<TreeToggleDetail>).detail;
+        recordInspectorEvent(
+          `mc-tree-toggle → "${detail.name}" ${detail.collapsed ? 'collapsed' : 'expanded'} (depth=${detail.depth}, children=${detail.childCount})`
+        );
+      });
+    }
   }
   wireChartEvents(chartEl);
 
@@ -381,6 +407,7 @@ export function renderChartDetailPage(
 
   function emptyDataForChart(chartId: string): any {
     if (chartId === 'sankey') return { nodes: [], links: [] };
+    if (chartId === 'tree') return { name: '', children: [] };
     if (chartId === 'treemap' || chartId === 'sunburst') {
       return { name: 'Root', children: [] };
     }
@@ -595,6 +622,59 @@ export function renderChartDetailPage(
       applyConfigUpdate(config, 'controls');
       attrPanel.syncAllControls();
     });
+  }
+
+  if (isTree) {
+    const layoutButtons = Array.from(
+      chartCard.querySelectorAll<HTMLButtonElement>('[data-tree-layout]')
+    );
+    const syncTreeLayoutButtons = () => {
+      const activeLayout =
+        config.layout === 'vertical' || config.layout === 'radial'
+          ? config.layout
+          : 'horizontal';
+      for (const btn of layoutButtons) {
+        btn.setAttribute(
+          'aria-pressed',
+          String(btn.dataset.treeLayout === activeLayout)
+        );
+      }
+    };
+    syncTreeLayoutButtons();
+
+    for (const btn of layoutButtons) {
+      btn.addEventListener('click', () => {
+        const nextLayout = btn.dataset.treeLayout as TreeLayout;
+        config.layout = nextLayout;
+        applyConfigUpdate(config, 'controls');
+        attrPanel.syncAllControls();
+        syncTreeLayoutButtons();
+      });
+    }
+
+    chartCard
+      .querySelector('#btn-tree-expand-branch')
+      ?.addEventListener('click', () => {
+        const treeChart = chartEl as unknown as MCTreeChart;
+        const collapsed = treeChart.getCollapsedPaths();
+        if (collapsed.length > 0) {
+          treeChart.expandNode(collapsed[0]);
+        } else {
+          treeChart.resetExpansion();
+        }
+      });
+
+    chartCard
+      .querySelector('#btn-tree-expand-all')
+      ?.addEventListener('click', () => {
+        (chartEl as unknown as MCTreeChart).expandAll();
+      });
+
+    chartCard
+      .querySelector('#btn-tree-reset-depth')
+      ?.addEventListener('click', () => {
+        (chartEl as unknown as MCTreeChart).resetExpansion();
+      });
   }
 
   loadingBtn.addEventListener('click', () => {
