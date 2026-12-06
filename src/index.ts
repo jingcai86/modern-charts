@@ -21,6 +21,7 @@ import {
   MCTreeLinkItem,
   MCTreeNodeItem
 } from './presentation/items/tree.item';
+import { MCFunnelItem } from './presentation/items/funnel.item';
 import { MCLineChart } from './charts/mc-line-chart';
 import { MCBarChart } from './charts/mc-bar-chart';
 import { MCCandlestickChart } from './charts/mc-candlestick-chart';
@@ -33,6 +34,7 @@ import { MCScatterChart } from './charts/mc-scatter-chart';
 import { MCTreemapChart } from './charts/mc-treemap-chart';
 import { MCTreeChart } from './charts/mc-tree-chart';
 import { MCGaugeChart } from './charts/mc-gauge-chart';
+import { MCFunnelChart } from './charts/mc-funnel-chart';
 
 registerCuratedChartD3();
 
@@ -71,6 +73,7 @@ export * from './models/scatter.model';
 export * from './models/treemap.model';
 export * from './models/tree.model';
 export * from './models/gauge.model';
+export * from './models/funnel.model';
 
 // Presentation Layer — Dumb Item Components & Renderers
 export * from './presentation/items/bar.item';
@@ -82,6 +85,7 @@ export * from './presentation/items/radar.item';
 export * from './presentation/items/sankey.item';
 export * from './presentation/items/scatter.item';
 export * from './presentation/items/tree.item';
+export * from './presentation/items/funnel.item';
 
 // Presentation Layer — Dumb Layer Renderers
 export * from './presentation/layers/bar.layers';
@@ -96,6 +100,7 @@ export * from './presentation/layers/scatter.layers';
 export * from './presentation/layers/treemap.layers';
 export * from './presentation/layers/tree.layers';
 export * from './presentation/layers/gauge.layers';
+export * from './presentation/layers/funnel.layers';
 
 // Capability Layer Web Components
 export * from './components/mc-label';
@@ -122,6 +127,7 @@ export * from './charts/mc-scatter-chart';
 export * from './charts/mc-treemap-chart';
 export * from './charts/mc-tree-chart';
 export * from './charts/mc-gauge-chart';
+export * from './charts/mc-funnel-chart';
 
 export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   // Capability & Layer Components
@@ -140,6 +146,7 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-scatter-item': MCScatterItem,
   'mc-tree-node-item': MCTreeNodeItem,
   'mc-tree-link-item': MCTreeLinkItem,
+  'mc-funnel-item': MCFunnelItem,
 
   // Chart Orchestrator Components
   'mc-line-chart': MCLineChart,
@@ -153,7 +160,8 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-scatter-chart': MCScatterChart,
   'mc-treemap-chart': MCTreemapChart,
   'mc-tree-chart': MCTreeChart,
-  'mc-gauge-chart': MCGaugeChart
+  'mc-gauge-chart': MCGaugeChart,
+  'mc-funnel-chart': MCFunnelChart
 };
 
 /**

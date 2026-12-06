@@ -2,6 +2,7 @@ import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
   SAMPLE_CANDLESTICK_DATA,
+  SAMPLE_FUNNEL_DATA,
   SAMPLE_GAUGE_DATA,
   SAMPLE_HEATMAP_DATA,
   SAMPLE_LINE_DATA,
@@ -24,7 +25,7 @@ export function appendChartTypesZoomExample(
 ): () => void {
   const ex2 = appendChartTypeExample(container, {
     idPrefix: 'vz',
-    title: 'Example 2: Universal Zoom & Pan Across All 10 Chart Types',
+    title: 'Example 2: Universal Zoom & Pan Across All 11 Chart Types',
     description: 'Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.',
     controlsLabel: 'Chart type zoom presets',
     renderInspector(inspector) {
@@ -158,6 +159,16 @@ export function appendChartTypesZoomExample(
       config: {
         title: 'Layout Efficiency',
         data: { ...SAMPLE_GAUGE_DATA },
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'funnel',
+      label: 'Funnel',
+      tag: 'mc-funnel-chart',
+      config: {
+        title: 'Product Conversion',
+        data: SAMPLE_FUNNEL_DATA.map((stage) => ({ ...stage })),
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     }

@@ -53,6 +53,7 @@ export interface ChartMessages {
   ariaRoleTreemapTile: string;
   ariaRoleTreeNode: string;
   ariaRoleGaugeArc: string;
+  ariaRoleFunnelStage: string;
   ariaRoleItem: string;
   legend: string;
   legendItem: string;
@@ -140,6 +141,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaRoleTreemapTile: 'treemap tile',
   ariaRoleTreeNode: 'tree node',
   ariaRoleGaugeArc: 'gauge metric',
+  ariaRoleFunnelStage: 'funnel stage',
   ariaRoleItem: 'chart item',
   legend: 'Chart legend',
   legendItem: 'Legend: {{label}}',

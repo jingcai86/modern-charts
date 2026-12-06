@@ -18,6 +18,7 @@ const entrypoints = {
   './treemap': () => import('../src/entries/treemap'),
   './tree': () => import('../src/entries/tree'),
   './gauge': () => import('../src/entries/gauge'),
+  './funnel': () => import('../src/entries/funnel'),
   './webgl': () => import('../src/entries/webgl')
 };
 

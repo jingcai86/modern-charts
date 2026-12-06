@@ -294,6 +294,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td translate="no"><code>gauge</code>, <code>gaugeMetric</code>, <code>value</code>, <code>ariaRoleGaugeArc</code></td>
             <td>Fallback metric title (<code>Gauge</code> / <code>Gauge Metric</code>), tooltip <code>Value</code>, and <code>gauge metric</code> role description.</td>
           </tr>
+          <tr>
+            <td><strong>Funnel</strong> (<code>&lt;mc-funnel-chart&gt;</code>)</td>
+            <td translate="no"><code>value</code>, <code>ariaArcPercentage</code>, <code>ariaRoleFunnelStage</code></td>
+            <td>Stage tooltip <code>Value</code>, conversion ARIA percentage template, and <code>funnel stage</code> role description.</td>
+          </tr>
         </tbody>
       </table>
     </div>

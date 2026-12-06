@@ -156,7 +156,8 @@
   mc-scatter-chart,
   mc-treemap-chart,
   mc-tree-chart,
-  mc-gauge-chart
+  mc-gauge-chart,
+  mc-funnel-chart
 ):not(:defined) {
   visibility: hidden;
   opacity: 0;

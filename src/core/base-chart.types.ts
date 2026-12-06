@@ -1,3 +1,4 @@
+import type { FunnelLabelFormatter, FunnelValueFormatter } from '../charts/mc-funnel-chart.types';
 import type { GaugePointerType } from '../charts/mc-gauge-chart.types';
 import type { HeatmapColorRamp, HeatmapColorRampAdjust } from '../charts/mc-heatmap-chart.types';
 import type { LineCrosshairType, LineStrokeStyle } from '../charts/mc-line-chart.types';
@@ -324,4 +325,13 @@ export interface ChartConfig<
   wickWidth?: number;
   /** When true, rising candles render hollow (background fill with colored stroke). */
   hollowUp?: boolean;
+  shapeBlending?: number;
+  spacing?: number;
+  showConversion?: boolean;
+  zeroStageMinSize?: number;
+  currentPartSizeExtension?: number;
+  enableBeforeSeparators?: boolean;
+  enableAfterSeparators?: boolean;
+  valueFormat?: FunnelValueFormatter;
+  labelFormat?: FunnelLabelFormatter;
 }

@@ -495,7 +495,7 @@ The unified legend serves categorical charts and heatmaps. Heatmaps default to a
 
 Every chart region is interactive and emits consistent `ChartEventPayload` objects across 13 event types (`click`, `dblclick`, `contextmenu`, `focus`, `blur`, `mouseover`, `mouseout`, `mouseenter`, `mouseleave`, `mousemove`, `pointerdown`, `pointerup`, `keydown`):
 
-- **Data Items (`category: 'item'`)**: `barItem`, `linePoint`, `lineSeries`, `lineSlice`, `pieSlice`, `sunburstArc`, `sunburstCenter`, `heatmapCell`, `treemapTile`, `radarDot`, `radarPolygon`, `scatterPoint`, `sankeyNode`, `sankeyLink`, `gaugeArc`, `gaugeNeedle` — pass full datum, value, index, count, bounds, percentage/stack totals, and threshold state in `event.data`.
+- **Data Items (`category: 'item'`)**: `barItem`, `linePoint`, `lineSeries`, `lineSlice`, `pieSlice`, `sunburstArc`, `sunburstCenter`, `heatmapCell`, `treemapTile`, `radarDot`, `radarPolygon`, `scatterPoint`, `sankeyNode`, `sankeyLink`, `gaugeArc`, `gaugeNeedle`, `funnelStage` — pass full datum, value, index, count, bounds, percentage/stack totals, and threshold state in `event.data`.
 - **Axes (`target: 'axis'`, `category: 'axis'`)**: ticks, axis titles, and domain lines (`axis: 'x' | 'y' | 'radial'`, `part: 'tick' | 'title' | 'line'`, `value`, `label`, `index`, `count`).
 - **Legends (`target: 'legend'`, `category: 'legend'`)**: series & marker legend entries (`id`, `label`, `color`, `index`, `count`, `kind`, `position`, `datum`).
 - **Markers (`target: 'marker'`, `category: 'marker'`)**: outside marker annotations (`id`, `type`, `axis`, `value`/`from`/`to`, `matchedCount`, `matchedItems`).

@@ -261,7 +261,7 @@ export function renderAutoSizeGuide(
     <p class="guide-prose">
       Set <code>autoSize: true</code> in the chart config or add the HTML
       <code>auto-size</code> attribute. Give the container a width and a height
-      with CSS. All ten chart types share these rules.
+      with CSS. All eleven chart types share these rules.
     </p>
     <ul class="guide-prose auto-size-steps">
       <li>Resolve width and height independently. Use the first positive value from
@@ -346,6 +346,7 @@ export function renderAutoSizeGuide(
           <tr><th scope="row">Treemap</th><td>The hierarchy is tiled into rectangles within the plot. A drill-down breadcrumb uses vertical space before tiling the remaining height.</td></tr>
           <tr><th scope="row">Tree</th><td>Nodes and parent-child links spread along the horizontal, vertical, or radial hierarchy layout with room reserved for branch and leaf labels.</td></tr>
           <tr><th scope="row">Sankey</th><td>Stages spread along the flow axis. Nodes stack across the other axis with padding, and node spans and link widths scale with flow values.</td></tr>
+          <tr><th scope="row">Funnel</th><td>Ordered stages span the primary axis with configurable spacing, while segment widths scale symmetrically around the plot center by value (or swap axes in horizontal layout).</td></tr>
         </tbody>
       </table>
     </div>

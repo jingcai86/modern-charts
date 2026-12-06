@@ -26,7 +26,8 @@ const chartModules = new Map<string, () => Promise<unknown>>([
   ['scatter', () => Promise.all([import('../../src/entries/scatter'), import('../../src/entries/webgl')])],
   ['treemap', () => import('../../src/entries/treemap')],
   ['tree', () => import('../../src/entries/tree')],
-  ['gauge', () => import('../../src/entries/gauge')]
+  ['gauge', () => import('../../src/entries/gauge')],
+  ['funnel', () => import('../../src/entries/funnel')]
 ]);
 const loading = new Map<string, Promise<void>>();
 

@@ -9,6 +9,7 @@ import type {
   CsvExportOptions,
   CsvExportPayload,
   CsvSerializerContext,
+  FunnelDatum,
   GaugeDataInput,
   GaugeDatum,
   HeatmapRow,
@@ -284,6 +285,49 @@ export function extractChartCsvData(
       defaultColumns: hasTarget
         ? ['label', 'value', 'min', 'max', 'unit', 'target']
         : ['label', 'value', 'min', 'max', 'unit']
+    };
+  }
+
+  if (type === 'funnel') {
+    const stages = (Array.isArray(data) ? data : []).filter(
+      (s): s is FunnelDatum => Boolean(s && typeof s === 'object')
+    );
+    const sanitize = (raw: unknown): number => {
+      const n = Number(raw);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    };
+    const firstValue = stages.length > 0 ? sanitize(stages[0].value) : 0;
+    let prevValue = 0;
+    const rows = stages.map((s, idx) => {
+      const value = sanitize(s.value);
+      const conversionFromFirst =
+        firstValue > 0 ? Number(((value / firstValue) * 100).toFixed(2)) : null;
+      const conversionFromPrevious =
+        idx === 0
+          ? value > 0
+            ? 100
+            : null
+          : prevValue > 0
+          ? Number(((value / prevValue) * 100).toFixed(2))
+          : null;
+      prevValue = value;
+      return {
+        ...s,
+        label: s.label ?? s.id,
+        value,
+        conversionFromFirst,
+        conversionFromPrevious
+      };
+    });
+    return {
+      rows,
+      defaultColumns: [
+        'id',
+        'label',
+        'value',
+        'conversionFromFirst',
+        'conversionFromPrevious'
+      ]
     };
   }
 

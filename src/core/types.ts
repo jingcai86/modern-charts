@@ -37,6 +37,7 @@ export type * from './marker-engine.types';
 export type * from '../charts/hierarchy.types';
 export type * from '../charts/mc-bar-chart.types';
 export type * from '../charts/mc-candlestick-chart.types';
+export type * from '../charts/mc-funnel-chart.types';
 export type * from '../charts/mc-gauge-chart.types';
 export type * from '../charts/mc-heatmap-chart.types';
 export type * from '../charts/mc-line-chart.types';

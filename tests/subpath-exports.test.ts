@@ -20,7 +20,8 @@ const ALL_CHART_SUBPATHS = [
   'scatter',
   'treemap',
   'tree',
-  'gauge'
+  'gauge',
+  'funnel'
 ] as const;
 
 async function loadNodeHelpers(): Promise<{
@@ -72,6 +73,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-treemap-chart',
       'mc-tree-chart',
       'mc-gauge-chart',
+      'mc-funnel-chart',
       'mc-line-item',
       'mc-point-item',
       'mc-arc-item',
@@ -82,7 +84,8 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-scatter-item',
       'mc-tree-node-item',
       'mc-tree-link-item',
-      'mc-candlestick-item'
+      'mc-candlestick-item',
+      'mc-funnel-item'
     ];
     for (const tag of unrelatedChartTags) {
       expect(customElements.get(tag)).toBeUndefined();
@@ -207,7 +210,8 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       scatter: 'mc-scatter-chart',
       treemap: 'mc-treemap-chart',
       tree: 'mc-tree-chart',
-      gauge: 'mc-gauge-chart'
+      gauge: 'mc-gauge-chart',
+      funnel: 'mc-funnel-chart'
     };
 
     // Core bundle must not pull in ANY chart tag

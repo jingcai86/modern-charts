@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "modern-charts AI Context Catalog",
-  "description": "Machine-readable catalog of all 12 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
+  "description": "Machine-readable catalog of all 13 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
   "package": "modern-charts",
   "version": "0.1.0-alpha.1",
   "runtimeDependencies": ["@chenglou/pretext", "d3"],
@@ -706,6 +706,55 @@
           ]
         },
         "title": "SLO Attainment"
+      }
+    },
+    {
+      "id": "funnel",
+      "tag": "mc-funnel-chart",
+      "subpath": "modern-charts/funnel",
+      "className": "MCFunnelChart",
+      "itemTags": ["mc-funnel-item"],
+      "useCases": ["conversion funnel", "drop-off analysis", "ordered pipeline stages", "sales or onboarding conversion"],
+      "defaultLayers": ["stages", "labels", "legends"],
+      "supportsMarkers": false,
+      "supportsCartesianScales": false,
+      "supportsViewZoom": true,
+      "dataType": "FunnelDatum[]",
+      "dataShape": "Array<{ id: string, label?: string, value: number, color?: string }>",
+      "attributes": [
+        "layout",
+        "shape-blending",
+        "spacing",
+        "enable-labels",
+        "show-conversion",
+        "zero-stage-min-size",
+        "current-part-size-extension",
+        "enable-before-separators",
+        "enable-after-separators"
+      ],
+      "configOptions": {
+        "layout": { "type": "'vertical' | 'horizontal'", "default": "vertical" },
+        "shapeBlending": { "type": "number", "default": 0.66 },
+        "spacing": { "type": "number", "default": 4 },
+        "enableLabels": { "type": "boolean", "default": true },
+        "showConversion": { "type": "boolean", "default": true },
+        "zeroStageMinSize": { "type": "number", "default": 4 },
+        "currentPartSizeExtension": { "type": "number", "default": 8 },
+        "enableBeforeSeparators": { "type": "boolean", "default": false },
+        "enableAfterSeparators": { "type": "boolean", "default": false }
+      },
+      "minimalConfig": {
+        "data": [
+          { "id": "visits", "label": "Visits", "value": 10000 },
+          { "id": "signups", "label": "Sign-ups", "value": 4200 },
+          { "id": "activated", "label": "Activated", "value": 1850 },
+          { "id": "paid", "label": "Paid", "value": 640 },
+          { "id": "retained", "label": "Retained", "value": 410 }
+        ],
+        "layout": "vertical",
+        "shapeBlending": 0.66,
+        "spacing": 4,
+        "title": "Product Conversion Funnel"
       }
     }
   ]

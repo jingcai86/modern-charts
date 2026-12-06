@@ -63,6 +63,10 @@
       "types": "./dist/entries/gauge.d.ts",
       "import": "./dist/gauge.js"
     },
+    "./funnel": {
+      "types": "./dist/entries/funnel.d.ts",
+      "import": "./dist/funnel.js"
+    },
     "./webgl": {
       "types": "./dist/entries/webgl.d.ts",
       "import": "./dist/webgl.js"
@@ -90,6 +94,7 @@
     "./dist/treemap.js",
     "./dist/tree.js",
     "./dist/gauge.js",
+    "./dist/funnel.js",
     "./dist/webgl.js"
   ],
   "homepage": "https://jingcai86.github.io/modern-charts/",

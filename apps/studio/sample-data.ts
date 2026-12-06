@@ -1,6 +1,7 @@
 import type {
   BarDatum,
   CandlestickDatum,
+  FunnelDatum,
   GaugeDatum,
   HeatmapRow,
   HierarchyNode,
@@ -293,6 +294,22 @@ export const SAMPLE_GAUGE_DATA: GaugeDatum = {
   ]
 };
 
+export const SAMPLE_FUNNEL_DATA: FunnelDatum[] = [
+  { id: 'visits', label: 'Visits', value: 10000 },
+  { id: 'signups', label: 'Sign-ups', value: 4200 },
+  { id: 'activated', label: 'Activated', value: 1850 },
+  { id: 'paid', label: 'Paid', value: 640 },
+  { id: 'retained', label: 'Retained', value: 410 }
+];
+
+export const SAMPLE_FUNNEL_ZERO_STAGE_DATA: FunnelDatum[] = [
+  { id: 'visits', label: 'Visits', value: 5000 },
+  { id: 'signups', label: 'Sign-ups', value: 2400 },
+  { id: 'paused', label: 'Paused Campaign', value: 0 },
+  { id: 'paid', label: 'Paid', value: 350 },
+  { id: 'retained', label: 'Retained', value: 180 }
+];
+
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -479,6 +496,23 @@ export function generateRandomDataForChart(
         ...base,
         value: randInt(15, 100)
       };
+    }
+
+    case 'funnel': {
+      const base: FunnelDatum[] =
+        Array.isArray(currentData) && currentData.length > 0
+          ? currentData
+          : SAMPLE_FUNNEL_DATA;
+      let current = randInt(6000, 14000);
+      return base.map((stage, idx) => {
+        if (idx > 0) {
+          current = Math.max(0, Math.round(current * (randInt(30, 75) / 100)));
+        }
+        return {
+          ...stage,
+          value: current
+        };
+      });
     }
 
     default:

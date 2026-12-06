@@ -15,7 +15,8 @@ export type AriaItemType =
   | 'scatter-node'
   | 'treemap-tile'
   | 'tree-node'
-  | 'gauge-arc';
+  | 'gauge-arc'
+  | 'funnel-stage';
 
 export interface AriaItemDescriptor {
   type: AriaItemType;
