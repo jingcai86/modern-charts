@@ -34,6 +34,7 @@ import { createLargeHeatmapConfig, createLargeHeatmapData, LARGE_HEATMAP_CONFIG_
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import { createCurvedPieExample } from './curved-label-example';
+import { createFunnelConversionEditor } from './funnel-conversion-editor';
 import { createMemoryInspector } from './memory-inspector';
 import {
   renderChartActionButton,
@@ -77,6 +78,7 @@ export function renderChartDetailPage(
   const allAttributes = getAllAttributesForChart(entry);
   const showCurvedPieExample = entry.id === 'pie';
   const isTree = entry.id === 'tree';
+  const showFunnelConversionEditor = entry.id === 'funnel';
 
   const studioGrid = document.createElement('section');
   studioGrid.className = 'detail-studio-grid';
@@ -200,6 +202,21 @@ export function renderChartDetailPage(
 
   // Mount live chart element & live memory/footprint inspector
   const stage = chartCard.querySelector('#detail-chart-stage') as HTMLElement;
+  const funnelConversionEditor = showFunnelConversionEditor
+    ? createFunnelConversionEditor((mutator) => {
+        activeStream = undefined;
+        stashedData = undefined;
+        delete config.loading;
+        chartEl.removeAttribute('loading');
+        mutator(config);
+        applyConfigUpdate(config, 'controls');
+        attrPanel.syncAllControls();
+      })
+    : null;
+  if (funnelConversionEditor) {
+    stage.before(funnelConversionEditor.element);
+    funnelConversionEditor.sync(config);
+  }
   const memoryInspector = createMemoryInspector(
     entry.id,
     entry.tagName,
@@ -824,6 +841,7 @@ export function renderChartDetailPage(
     }
     syncQuickActions();
     syncDatasetToolbar();
+    funnelConversionEditor?.sync(nextCfg);
     memoryInspector.update(chartEl, features, renderMs);
   }
 

@@ -52,7 +52,8 @@ const ENTRY_FOOTPRINT_KB: Readonly<Record<string, { downloadKb: number; memoryKb
   sankey: { downloadKb: 78.3, memoryKb: 298.9 },
   treemap: { downloadKb: 77.5, memoryKb: 294.1 },
   tree: { downloadKb: 79.5, memoryKb: 302.0 },
-  sunburst: { downloadKb: 78.1, memoryKb: 295.0 }
+  sunburst: { downloadKb: 78.1, memoryKb: 295.0 },
+  funnel: { downloadKb: 78.7, memoryKb: 298.0 }
 };
 
 /** Exact measured dynamic feature chunk sizes (gzip download KB vs. raw parsed JS KB) from dist/chunks/. */
@@ -107,7 +108,7 @@ const BOOTSTRAP_FEATURES: readonly BootstrapFeatureRow[] = [
     optionKey: 'features.selection',
     defaultValue: 'false',
     description:
-      'Lazy-loads single-select and multi-select item selection across all 10 chart types (pointer, keyboard, chart.selectedItems, mc-selection-change).',
+      'Lazy-loads single-select and multi-select item selection across all 11 chart types (pointer, keyboard, chart.selectedItems, mc-selection-change).',
     guideHref: '#/guide/selection',
     guideKey: 'selection',
     guideTitle: '🎯 Interactive Item Selection'
@@ -153,11 +154,11 @@ const CHUNK_FOOTPRINT_ROWS: readonly ChunkFootprintRow[] = [
     impact: 'Base runtime + single chart class (other standalone entries range from 75.7 to 82.8 KB gzip).'
   },
   {
-    chunk: 'modern-charts (all 10 charts)',
+    chunk: 'modern-charts (all 11 charts)',
     downloadKb: 148.1,
     memoryKb: 514.8,
     defaultState: 'Entrypoint',
-    impact: 'Registers all 10 chart custom elements upfront before any optional feature chunks.'
+    impact: 'Registers all 11 chart custom elements upfront before any optional feature chunks.'
   },
   {
     chunk: 'tooltip-view (features.tooltip)',
@@ -427,7 +428,7 @@ function createLazyLoadingMetricsSection(): HTMLElement {
       <div class="bs-metric-card">
         <span class="bs-metric-label">Full Library + All Chunks</span>
         <span class="bs-metric-value">189.0 KB dl · 667.4 KB mem</span>
-        <span class="bs-metric-sub">All 10 charts + all 6 lazy feature chunks loaded</span>
+        <span class="bs-metric-sub">All 11 charts + all 6 lazy feature chunks loaded</span>
       </div>
       <div class="bs-metric-card bs-metric-card--savings">
         <span class="bs-metric-label">Standalone Savings</span>

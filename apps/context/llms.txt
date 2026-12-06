@@ -5,7 +5,7 @@
 ## Quick Rules for AI Code Generation
 
 1. **Prefer per-chart subpath imports** for tree-shaking (41–46% smaller bundle):
-   `import 'modern-charts/bar';` (or `candlestick`, `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `tree`, `gauge`, `core`).
+   `import 'modern-charts/bar';` (or `candlestick`, `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `tree`, `gauge`, `funnel`, `core`).
    Use `import 'modern-charts';` only when rendering multiple unknown chart types or needing the full `d3` namespace on `ctx.d3`.
 2. **Always give the host element an explicit height** (or `config.height`), e.g. `<mc-bar-chart style="width: 100%; height: 400px;"></mc-bar-chart>`.
 3. **Configure everything via a single `chart.config = { ... }` object** (data, theme, scales, view/zoom, animation, markers, labels, ARIA, layers). Never mutate nested properties in place without reassigning `chart.config` or calling `chart.render()`.
@@ -15,7 +15,7 @@
 7. **Internationalization**: import `configureI18n` from `modern-charts/core` for global defaults, or set `config.i18n = { locale, timeZone, direction, messages }` per chart. Defaults are en-US, runtime local timezone, ltr, and English messages. Custom layers use `ctx.i18n` formatNumber/formatDate/formatPercent/message helpers; numeric data and scales keep their original values. Use `timeZone: 'UTC'` for reproducible date labels.
 8. **Feature flags** default to `{ zoom: false, csvExport: false, selection: false, chartState: true, tooltip: true }`. Set `features.chartState: false` or `features.tooltip: false` at registration to skip the built-in state overlay or built-in `<mc-tooltip>` downloads while keeping events and custom slots (`slot="loading"`, `slot="empty"`, `slot="tooltip"`) active. [Feature Bootstrapping](./architecture.md#feature-bootstrapping)
 
-## Chart Selection Matrix (All 12 Charts)
+## Chart Selection Matrix (All 13 Charts)
 
 | User Intent / Data Shape | Tag | Subpath Import | Data Type | Spec |
 | :--- | :--- | :--- | :--- | :--- |
@@ -31,12 +31,13 @@
 | Space-filling nested hierarchy proportional by area | `<mc-treemap-chart>` | `modern-charts/treemap` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/treemap.md](./charts/treemap.md) |
 | Node-link hierarchy (org chart, file tree, dependency graph) with expand/collapse | `<mc-tree-chart>` | `modern-charts/tree` | `TreeNode` (`{ name, value?, color?, collapsed?, children? }`) | [charts/tree.md](./charts/tree.md) |
 | Single KPI progress / radial dial with target & colored bands | `<mc-gauge-chart>` | `modern-charts/gauge` | `GaugeDatum` (`{ value, min?, max?, label?, unit?, target?, bands? }`) | [charts/gauge.md](./charts/gauge.md) |
+| Ordered conversion pipeline, drop-off & step/overall conversion rates | `<mc-funnel-chart>` | `modern-charts/funnel` | `FunnelDatum[]` (`{ id, label?, value, color? }[]`) | [charts/funnel.md](./charts/funnel.md) |
 
 ## Core Documentation & Schemas
 
 - [README.md](./README.md): How AI agents and apps should consume `context/`
 - [architecture.md](./architecture.md): Universal `chart.config`, sub-components, themes, scales, markers/thresholds, `<mc-label>` Pretext engine, custom layers, ARIA, and AI streaming
-- [charts.schema.json](./charts.schema.json): Machine-readable JSON schema catalog of all 12 charts, config fields, attributes, layers, and sample payloads
+- [charts.schema.json](./charts.schema.json): Machine-readable JSON schema catalog of all 13 charts, config fields, attributes, layers, and sample payloads
 - [llms-full.txt](./llms-full.txt): Single-file complete reference for one-shot system prompt injection
 
 ## Per-Chart Specs
@@ -53,3 +54,4 @@
 - [charts/treemap.md](./charts/treemap.md): Squarified hierarchical treemaps
 - [charts/tree.md](./charts/tree.md): Collapsible horizontal, vertical & radial node-link tree charts
 - [charts/gauge.md](./charts/gauge.md): Radial KPI gauge dials with bands & needle
+- [charts/funnel.md](./charts/funnel.md): Ordered conversion funnels with vertical/horizontal layouts & zero-stage handling

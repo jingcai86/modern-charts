@@ -48,6 +48,7 @@ export type ChartEventTargetKind =
   | 'sankeyLink'
   | 'gaugeArc'
   | 'gaugeNeedle'
+  | 'funnelStage'
   | 'axis'
   | 'legend'
   | 'marker'

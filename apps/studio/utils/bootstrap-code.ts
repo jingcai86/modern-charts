@@ -25,7 +25,8 @@ const REGISTER_FN_BY_ID: Record<string, string> = {
   scatter: 'registerScatterChart',
   treemap: 'registerTreemapChart',
   tree: 'registerTreeChart',
-  gauge: 'registerGaugeChart'
+  gauge: 'registerGaugeChart',
+  funnel: 'registerFunnelChart'
 };
 
 const BOOTSTRAP_IMPORT = /^import\s*\{\s*(register\w+)\s*\}\s*from\s*(['"])(modern-charts(?:\/[a-z]+)?)\2/;

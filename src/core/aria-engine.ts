@@ -33,7 +33,8 @@ const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages>
   'scatter-node': 'ariaRoleScatterNode',
   'treemap-tile': 'ariaRoleTreemapTile',
   'tree-node': 'ariaRoleTreeNode',
-  'gauge-arc': 'ariaRoleGaugeArc'
+  'gauge-arc': 'ariaRoleGaugeArc',
+  'funnel-stage': 'ariaRoleFunnelStage'
 };
 
 function formatItemValue(value: unknown, i18n: ChartI18n): string {
@@ -129,6 +130,7 @@ export class AriaEngine {
         });
       case 'arc':
       case 'sunburst-arc':
+      case 'funnel-stage':
         return i18n.message(item.percentage !== undefined ? 'ariaArcPercentage' : 'ariaLabelValue', {
           ...values,
           percentage: item.percentage !== undefined ? formatItemPercentage(item.percentage, i18n) : ''
@@ -161,7 +163,10 @@ export class AriaEngine {
   ): string {
     // 1. Check Nivo-style type-specific shorthand callbacks in chartConfig
     let typeSpecificAccessor: AriaItemLabelAccessor | undefined;
-    if ((item.type === 'bar' || item.type === 'candlestick') && chartConfig.barAriaLabel) {
+    if (
+      (item.type === 'bar' || item.type === 'candlestick' || item.type === 'funnel-stage') &&
+      chartConfig.barAriaLabel
+    ) {
       typeSpecificAccessor = chartConfig.barAriaLabel;
     } else if (
       (item.type === 'point' ||

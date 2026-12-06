@@ -32,6 +32,7 @@ export default defineConfig({
         treemap: resolve(import.meta.dirname, 'src/entries/treemap.ts'),
         tree: resolve(import.meta.dirname, 'src/entries/tree.ts'),
         gauge: resolve(import.meta.dirname, 'src/entries/gauge.ts'),
+        funnel: resolve(import.meta.dirname, 'src/entries/funnel.ts'),
         webgl: resolve(import.meta.dirname, 'src/entries/webgl.ts')
       },
       formats: ['es']

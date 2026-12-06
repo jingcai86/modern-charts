@@ -91,6 +91,12 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     tag: 'mc-sunburst-chart',
     defaultKeys: ['arcs', 'labels', 'center', 'legends'],
     itemTypes: '<code>arcs</code> / <code>labels</code>: ComputedSunburstArcModel · <code>center</code>: SunburstCenterLayerItem'
+  },
+  {
+    chart: 'Funnel',
+    tag: 'mc-funnel-chart',
+    defaultKeys: ['stages', 'labels', 'legends'],
+    itemTypes: '<code>stages</code> / <code>labels</code>: ComputedFunnelStageModel'
   }
 ];
 
@@ -183,7 +189,7 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
     </p>
     <div tabindex="0" role="region" aria-labelledby="layers-keys-table-caption" class="guide-table-wrap layers-table-wrap">
       <table class="guide-table layers-table" style="--label-2: 'Built-in Layer Keys (Back → Front)'; --label-3: 'Primary ctx.items Types';">
-        <caption id="layers-keys-table-caption">Built-in layer keys by chart (all 10 charts)</caption>
+        <caption id="layers-keys-table-caption">Built-in layer keys by chart (all 11 charts)</caption>
         <thead>
           <tr>
             <th scope="col">Chart</th>
@@ -196,7 +202,7 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
     </div>
     <ul class="layers-note-list">
       <li><strong>Shared keys:</strong> Cartesian <code>grid</code> yields <code>CartesianGridLineItem</code>, Cartesian <code>axes</code> yields <code>CartesianAxisTickItem</code>, <code>markers</code> yields <code>ResolvedMarker</code>, and standard <code>legends</code> yields <code>LegendItem</code>.</li>
-      <li><strong>Starred keys (*):</strong> On Bar, <code>outerLabels*</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On Heatmap, <code>markers*</code> is auto-inserted when <code>config.markers</code> / <code>&lt;mc-marker&gt;</code> is configured (for column/row lines, cell pins, and cell thresholds). Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Treemap, Sunburst) do not have a <code>markers</code> layer.</li>
+      <li><strong>Starred keys (*):</strong> On Bar, <code>outerLabels*</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On Heatmap, <code>markers*</code> is auto-inserted when <code>config.markers</code> / <code>&lt;mc-marker&gt;</code> is configured (for column/row lines, cell pins, and cell thresholds). Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Treemap, Sunburst, Funnel) do not have a <code>markers</code> layer.</li>
       <li><strong>Radar polygons key:</strong> Radar’s polygon layer key is <code>layers</code> (not <code>polygons</code>), matching Nivo’s naming convention.</li>
     </ul>
   `;
