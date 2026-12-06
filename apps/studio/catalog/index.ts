@@ -7,6 +7,7 @@ import {
 } from './shared-attributes';
 import { LINE_CHART_ENTRY } from './charts/line';
 import { BAR_CHART_ENTRY } from './charts/bar';
+import { CANDLESTICK_CHART_ENTRY } from './charts/candlestick';
 import { PIE_CHART_ENTRY } from './charts/pie';
 import { HEATMAP_CHART_ENTRY } from './charts/heatmap';
 import { RADAR_CHART_ENTRY } from './charts/radar';
@@ -22,6 +23,7 @@ export * from './shared-attributes';
 
 export const CHART_CATALOG: ChartCatalogEntry[] = [
   BAR_CHART_ENTRY,
+  CANDLESTICK_CHART_ENTRY,
   LINE_CHART_ENTRY,
   PIE_CHART_ENTRY,
   HEATMAP_CHART_ENTRY,

@@ -10,6 +10,7 @@ import { SAMPLE_BAR_DATA } from '../apps/studio/sample-data';
 
 const ALL_CHART_SUBPATHS = [
   'bar',
+  'candlestick',
   'line',
   'pie',
   'heatmap',
@@ -60,6 +61,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
 
     // Unrelated chart components MUST NOT be registered
     const unrelatedChartTags = [
+      'mc-candlestick-chart',
       'mc-line-chart',
       'mc-pie-chart',
       'mc-heatmap-chart',
@@ -79,7 +81,8 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-sankey-link-item',
       'mc-scatter-item',
       'mc-tree-node-item',
-      'mc-tree-link-item'
+      'mc-tree-link-item',
+      'mc-candlestick-item'
     ];
     for (const tag of unrelatedChartTags) {
       expect(customElements.get(tag)).toBeUndefined();
@@ -194,6 +197,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
     // and never pulls in any unrelated chart custom element
     const chartTagBySubpath: Record<string, string> = {
       bar: 'mc-bar-chart',
+      candlestick: 'mc-candlestick-chart',
       line: 'mc-line-chart',
       pie: 'mc-pie-chart',
       heatmap: 'mc-heatmap-chart',

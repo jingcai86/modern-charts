@@ -100,7 +100,7 @@ describe('Opt-in item selection feature bootstrapping (default false across all 
 describe('Interactive item selection across all 10 chart types (Issue #124)', () => {
   it('supports single-select and multi-select with pointer and keyboard across all 10 chart types', async () => {
     await registerModernCharts({ features: { selection: true } });
-    expect(CHART_CATALOG).toHaveLength(11);
+    expect(CHART_CATALOG).toHaveLength(12);
 
     for (const entry of CHART_CATALOG) {
       const chart = document.createElement(entry.tagName) as MCBaseChart<any>;

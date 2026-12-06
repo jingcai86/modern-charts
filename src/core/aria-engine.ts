@@ -20,6 +20,7 @@ export function createDefaultAriaConfig(): AriaConfig {
 
 const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages> = {
   bar: 'ariaRoleBar',
+  candlestick: 'ariaRoleCandlestick',
   point: 'ariaRolePoint',
   series: 'ariaRoleSeries',
   arc: 'ariaRoleArc',
@@ -105,6 +106,18 @@ export class AriaEngine {
     const category = item.category;
     const values = { label, value, category };
     switch (item.type) {
+      case 'candlestick': {
+        const d = item.datum ?? {};
+        if (
+          typeof d.open === 'number' &&
+          typeof d.high === 'number' &&
+          typeof d.low === 'number' &&
+          typeof d.close === 'number'
+        ) {
+          return `${label}: Open ${formatItemValue(d.open, i18n)}, High ${formatItemValue(d.high, i18n)}, Low ${formatItemValue(d.low, i18n)}, Close ${formatItemValue(d.close, i18n)}`;
+        }
+        return i18n.message('ariaLabelValue', values);
+      }
       case 'bar':
         return i18n.message(category ? 'ariaBarCategory' : 'ariaLabelValue', {
           ...values, label: item.seriesId || item.id
@@ -148,7 +161,7 @@ export class AriaEngine {
   ): string {
     // 1. Check Nivo-style type-specific shorthand callbacks in chartConfig
     let typeSpecificAccessor: AriaItemLabelAccessor | undefined;
-    if (item.type === 'bar' && chartConfig.barAriaLabel) {
+    if ((item.type === 'bar' || item.type === 'candlestick') && chartConfig.barAriaLabel) {
       typeSpecificAccessor = chartConfig.barAriaLabel;
     } else if (
       (item.type === 'point' ||

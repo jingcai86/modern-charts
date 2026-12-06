@@ -7,6 +7,7 @@ const entrypoints = {
   '.': () => import('../src/index'),
   './core': () => import('../src/entries/core'),
   './bar': () => import('../src/entries/bar'),
+  './candlestick': () => import('../src/entries/candlestick'),
   './line': () => import('../src/entries/line'),
   './pie': () => import('../src/entries/pie'),
   './heatmap': () => import('../src/entries/heatmap'),

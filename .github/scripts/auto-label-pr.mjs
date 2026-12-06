@@ -8,6 +8,7 @@ const LABEL_DEFINITIONS = {
   ci: { color: '475569', description: 'GitHub Actions workflows and CI/CD automation' },
   tests: { color: '16a34a', description: 'Unit and integration test suite' },
   'chart:bar': { color: '2563eb', description: '<mc-bar-chart> component, model, and layers' },
+  'chart:candlestick': { color: '2563eb', description: '<mc-candlestick-chart> component, model, and layers' },
   'chart:line': { color: '2563eb', description: '<mc-line-chart> component, model, and layers' },
   'chart:pie': { color: '2563eb', description: '<mc-pie-chart> component, model, and layers' },
   'chart:scatter': { color: '2563eb', description: '<mc-scatter-chart> component, model, and layers' },
@@ -22,6 +23,7 @@ const LABEL_DEFINITIONS = {
 
 const CHART_NAMES = [
   'bar',
+  'candlestick',
   'line',
   'pie',
   'scatter',

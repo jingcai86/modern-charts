@@ -240,6 +240,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td>Bar screen-reader template (<code>{{label}} in {{category}}: {{value}}</code>), role description (<code>bar</code>), and threshold badges.</td>
           </tr>
           <tr>
+            <td><strong>Candlestick</strong> (<code>&lt;mc-candlestick-chart&gt;</code>)</td>
+            <td translate="no"><code>ariaRoleCandlestick</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
+            <td>OHLC candlestick screen-reader summary, <code>candlestick</code> role description, and threshold badges.</td>
+          </tr>
+          <tr>
             <td><strong>Line</strong> (<code>&lt;mc-line-chart&gt;</code>)</td>
             <td translate="no"><code>ariaPointCategory</code>, <code>ariaRolePoint</code>, <code>underThreshold</code></td>
             <td>Point screen-reader template (<code>{{label}}, {{category}}: {{value}}</code>), role description (<code>data point</code>), and threshold badge.</td>

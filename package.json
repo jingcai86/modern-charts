@@ -19,6 +19,10 @@
       "types": "./dist/entries/bar.d.ts",
       "import": "./dist/bar.js"
     },
+    "./candlestick": {
+      "types": "./dist/entries/candlestick.d.ts",
+      "import": "./dist/candlestick.js"
+    },
     "./line": {
       "types": "./dist/entries/line.d.ts",
       "import": "./dist/line.js"
@@ -75,6 +79,7 @@
     "./dist/index.js",
     "./dist/core.js",
     "./dist/bar.js",
+    "./dist/candlestick.js",
     "./dist/line.js",
     "./dist/pie.js",
     "./dist/heatmap.js",

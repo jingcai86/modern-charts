@@ -17,6 +17,7 @@ export const STUDIO_BOOTSTRAP_OPTIONS = {
 const chartModules = new Map<string, () => Promise<unknown>>([
   ['line', () => import('../../src/entries/line')],
   ['bar', () => import('../../src/entries/bar')],
+  ['candlestick', () => import('../../src/entries/candlestick')],
   ['pie', () => import('../../src/entries/pie')],
   ['heatmap', () => Promise.all([import('../../src/entries/heatmap'), import('../../src/entries/webgl')])],
   ['radar', () => import('../../src/entries/radar')],

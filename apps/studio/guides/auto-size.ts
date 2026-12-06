@@ -337,6 +337,7 @@ export function renderAutoSizeGuide(
         <tbody>
           <tr><th scope="row">Line and Scatter</th><td>X scales map across the plot width. Y scales map from the bottom to the top. Lines connect points in those coordinates.</td></tr>
           <tr><th scope="row">Bar</th><td>A band scale allocates categories. A value scale positions each bar from its baseline or stacked offset. Horizontal bars swap the category and value axes.</td></tr>
+          <tr><th scope="row">Candlestick</th><td>A band scale spaces each time period across the plot width, while a padded price scale maps high-low wicks and open-close candle bodies vertically.</td></tr>
           <tr><th scope="row">Heatmap</th><td>Column and row bands span the width and height. Cells are centered in their bands. Square cells use the smaller bandwidth for both sides.</td></tr>
           <tr><th scope="row">Pie</th><td>Slices meet at the plot midpoint. The smaller plot dimension sets the basis for the outer radius, and each value contributes to a slice's angle.</td></tr>
           <tr><th scope="row">Radar</th><td>Spokes start at the plot midpoint. Axes are evenly spaced by angle. Values map to distances along the spokes, with room for grid labels reserved from the radius.</td></tr>

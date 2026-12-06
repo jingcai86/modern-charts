@@ -42,6 +42,7 @@ interface ChunkFootprintRow {
 const ENTRY_FOOTPRINT_KB: Readonly<Record<string, { downloadKb: number; memoryKb: number }>> = {
   library: { downloadKb: 148.1, memoryKb: 514.8 },
   bar: { downloadKb: 82.6, memoryKb: 314.4 },
+  candlestick: { downloadKb: 79.2, memoryKb: 300.0 },
   line: { downloadKb: 81.4, memoryKb: 316.4 },
   pie: { downloadKb: 79.2, memoryKb: 299.7 },
   scatter: { downloadKb: 78.0, memoryKb: 296.8 },

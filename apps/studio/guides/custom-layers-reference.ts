@@ -26,6 +26,12 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     itemTypes: '<code>bars</code>: ComputedBarItemModel · <code>labels</code>: BarLabelLayerItem · <code>outerLabels</code>: ComputedBarOuterLabelModel'
   },
   {
+    chart: 'Candlestick',
+    tag: 'mc-candlestick-chart',
+    defaultKeys: ['grid', 'axes', 'candles', 'markers', 'legends'],
+    itemTypes: '<code>candles</code>: ComputedCandlestickItemModel'
+  },
+  {
     chart: 'Line',
     tag: 'mc-line-chart',
     defaultKeys: ['grid', 'markers', 'axes', 'areas', 'lines', 'points', 'pointLabels', 'slices', 'legends'],

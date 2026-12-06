@@ -1,6 +1,7 @@
 import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
+  SAMPLE_CANDLESTICK_DATA,
   SAMPLE_GAUGE_DATA,
   SAMPLE_HEATMAP_DATA,
   SAMPLE_LINE_DATA,
@@ -44,6 +45,16 @@ export function appendChartTypesZoomExample(
         indexBy: 'quarter',
         keys: ['Cloud', 'Edge'],
         data: SAMPLE_BAR_DATA.slice(0, 3),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'candlestick',
+      label: 'Candlestick',
+      tag: 'mc-candlestick-chart',
+      config: {
+        title: 'Daily Price Action',
+        data: SAMPLE_CANDLESTICK_DATA.slice(0, 10),
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     },

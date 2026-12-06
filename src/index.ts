@@ -7,6 +7,7 @@ import {
 } from './core/registry';
 import type { ChartBootstrapOptions, ChartFeaturesConfig } from './core/types';
 import { MCBarItem } from './presentation/items/bar.item';
+import { MCCandlestickItem } from './presentation/items/candlestick.item';
 import { MCLineItem, MCPointItem } from './presentation/items/line.item';
 import { MCArcItem } from './presentation/items/arc.item';
 import { MCCellItem } from './presentation/items/cell.item';
@@ -22,6 +23,7 @@ import {
 } from './presentation/items/tree.item';
 import { MCLineChart } from './charts/mc-line-chart';
 import { MCBarChart } from './charts/mc-bar-chart';
+import { MCCandlestickChart } from './charts/mc-candlestick-chart';
 import { MCPieChart } from './charts/mc-pie-chart';
 import { MCHeatmapChart } from './charts/mc-heatmap-chart';
 import { MCRadarChart } from './charts/mc-radar-chart';
@@ -58,6 +60,7 @@ export * from './core/base-chart';
 
 // Model Layer (Pure Data, Scale & Geometry Computation)
 export * from './models/bar.model';
+export * from './models/candlestick.model';
 export * from './models/line.model';
 export * from './models/pie.model';
 export * from './models/heatmap.model';
@@ -71,6 +74,7 @@ export * from './models/gauge.model';
 
 // Presentation Layer — Dumb Item Components & Renderers
 export * from './presentation/items/bar.item';
+export * from './presentation/items/candlestick.item';
 export * from './presentation/items/line.item';
 export * from './presentation/items/arc.item';
 export * from './presentation/items/cell.item';
@@ -81,6 +85,7 @@ export * from './presentation/items/tree.item';
 
 // Presentation Layer — Dumb Layer Renderers
 export * from './presentation/layers/bar.layers';
+export * from './presentation/layers/candlestick.layers';
 export * from './presentation/layers/line.layers';
 export * from './presentation/layers/pie.layers';
 export * from './presentation/layers/heatmap.layers';
@@ -107,6 +112,7 @@ export * from './components/layers/mc-layers';
 // Chart Orchestrator Web Components
 export * from './charts/mc-line-chart';
 export * from './charts/mc-bar-chart';
+export * from './charts/mc-candlestick-chart';
 export * from './charts/mc-pie-chart';
 export * from './charts/mc-heatmap-chart';
 export * from './charts/mc-radar-chart';
@@ -123,6 +129,7 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
 
   // Dumb Presentation Item Components
   'mc-bar-item': MCBarItem,
+  'mc-candlestick-item': MCCandlestickItem,
   'mc-line-item': MCLineItem,
   'mc-point-item': MCPointItem,
   'mc-arc-item': MCArcItem,
@@ -137,6 +144,7 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   // Chart Orchestrator Components
   'mc-line-chart': MCLineChart,
   'mc-bar-chart': MCBarChart,
+  'mc-candlestick-chart': MCCandlestickChart,
   'mc-pie-chart': MCPieChart,
   'mc-heatmap-chart': MCHeatmapChart,
   'mc-radar-chart': MCRadarChart,

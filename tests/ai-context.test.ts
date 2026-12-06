@@ -6,6 +6,7 @@ registerModernCharts();
 
 const ALL_CHARTS = [
   'bar',
+  'candlestick',
   'line',
   'pie',
   'heatmap',
@@ -95,7 +96,7 @@ describe('AI Context directory & LLM schema validation (Issue #17)', () => {
     );
 
     expect(Array.isArray(schema.charts)).toBe(true);
-    expect(schema.charts.length).toBe(11);
+    expect(schema.charts.length).toBe(12);
 
     const exportsMap = pkg.exports as Record<string, any>;
 
