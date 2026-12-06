@@ -63,6 +63,10 @@
       "types": "./dist/entries/tree.d.ts",
       "import": "./dist/tree.js"
     },
+    "./circle-packing": {
+      "types": "./dist/entries/circle-packing.d.ts",
+      "import": "./dist/circle-packing.js"
+    },
     "./gauge": {
       "types": "./dist/entries/gauge.d.ts",
       "import": "./dist/gauge.js"
@@ -98,6 +102,7 @@
     "./dist/scatter.js",
     "./dist/treemap.js",
     "./dist/tree.js",
+    "./dist/circle-packing.js",
     "./dist/gauge.js",
     "./dist/funnel.js",
     "./dist/webgl.js"

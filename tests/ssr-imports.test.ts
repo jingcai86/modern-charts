@@ -18,6 +18,7 @@ const entrypoints = {
   './scatter': () => import('../src/entries/scatter'),
   './treemap': () => import('../src/entries/treemap'),
   './tree': () => import('../src/entries/tree'),
+  './circle-packing': () => import('../src/entries/circle-packing'),
   './gauge': () => import('../src/entries/gauge'),
   './funnel': () => import('../src/entries/funnel'),
   './webgl': () => import('../src/entries/webgl')

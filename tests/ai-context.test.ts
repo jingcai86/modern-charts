@@ -17,6 +17,7 @@ const ALL_CHARTS = [
   'scatter',
   'treemap',
   'tree',
+  'circle-packing',
   'gauge',
   'funnel'
 ] as const;
@@ -98,7 +99,7 @@ describe('AI Context directory & LLM schema validation (Issue #17)', () => {
     );
 
     expect(Array.isArray(schema.charts)).toBe(true);
-    expect(schema.charts.length).toBe(14);
+    expect(schema.charts.length).toBe(15);
 
     const exportsMap = pkg.exports as Record<string, any>;
 

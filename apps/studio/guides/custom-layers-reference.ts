@@ -93,6 +93,12 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     itemTypes: '<code>links</code>: ComputedTreeLinkModel · <code>nodes</code> / <code>labels</code>: ComputedTreeNodeModel'
   },
   {
+    chart: 'Circle Packing',
+    tag: 'mc-circle-packing-chart',
+    defaultKeys: ['circles', 'labels', 'legends'],
+    itemTypes: '<code>circles</code> / <code>labels</code>: ComputedCirclePackingNodeModel'
+  },
+  {
     chart: 'Sunburst',
     tag: 'mc-sunburst-chart',
     defaultKeys: ['arcs', 'labels', 'center', 'legends'],
@@ -208,7 +214,7 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
     </div>
     <ul class="layers-note-list">
       <li><strong>Shared keys:</strong> Cartesian <code>grid</code> yields <code>CartesianGridLineItem</code>, Cartesian <code>axes</code> yields <code>CartesianAxisTickItem</code>, <code>markers</code> yields <code>ResolvedMarker</code>, and standard <code>legends</code> yields <code>LegendItem</code>.</li>
-      <li><strong>Starred keys (*):</strong> On Bar, <code>outerLabels*</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On Heatmap, <code>markers*</code> is auto-inserted when <code>config.markers</code> / <code>&lt;mc-marker&gt;</code> is configured (for column/row lines, cell pins, and cell thresholds). Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Chord, Treemap, Tree, Sunburst, Funnel) do not have a <code>markers</code> layer.</li>
+      <li><strong>Starred keys (*):</strong> On Bar, <code>outerLabels*</code> is an optional built-in layer—when <code>config.layers</code> is omitted, enabled outer labels render inside <code>labels</code>; when <code>config.layers</code> is set explicitly, include or omit <code>'outerLabels'</code> to show or hide them independently. On Heatmap, <code>markers*</code> is auto-inserted when <code>config.markers</code> / <code>&lt;mc-marker&gt;</code> is configured (for column/row lines, cell pins, and cell thresholds). Non-Cartesian charts (Pie, Radar, Gauge, Sankey, Chord, Treemap, Tree, Circle Packing, Sunburst, Funnel) do not have a <code>markers</code> layer.</li>
       <li><strong>Radar polygons key:</strong> Radar’s polygon layer key is <code>layers</code> (not <code>polygons</code>), matching Nivo’s naming convention.</li>
     </ul>
   `;

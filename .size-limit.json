@@ -2,13 +2,13 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "208 kB"
+    "limit": "213 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "241 kB"
+    "limit": "247 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",
@@ -112,7 +112,7 @@
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [brotli]",
     "path": "dist/scatter.js",
-    "limit": "138.5 kB"
+    "limit": "139 kB"
   },
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
@@ -143,9 +143,20 @@
     "limit": "129 kB"
   },
   {
+    "name": "Standalone Circle Packing chart (modern-charts/circle-packing) [brotli]",
+    "path": "dist/circle-packing.js",
+    "limit": "111 kB"
+  },
+  {
+    "name": "Standalone Circle Packing chart (modern-charts/circle-packing) [gzip]",
+    "path": "dist/circle-packing.js",
+    "gzip": true,
+    "limit": "127 kB"
+  },
+  {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
     "path": "dist/gauge.js",
-    "limit": "111 kB"
+    "limit": "111.5 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [gzip]",

@@ -17,6 +17,7 @@ import { CHORD_CHART_ENTRY } from './charts/chord';
 import { SCATTER_CHART_ENTRY } from './charts/scatter';
 import { TREEMAP_CHART_ENTRY } from './charts/treemap';
 import { TREE_CHART_ENTRY } from './charts/tree';
+import { CIRCLE_PACKING_CHART_ENTRY } from './charts/circle-packing';
 import { GAUGE_CHART_ENTRY } from './charts/gauge';
 import { FUNNEL_CHART_ENTRY } from './charts/funnel';
 
@@ -36,6 +37,7 @@ export const CHART_CATALOG: ChartCatalogEntry[] = [
   SCATTER_CHART_ENTRY,
   TREEMAP_CHART_ENTRY,
   TREE_CHART_ENTRY,
+  CIRCLE_PACKING_CHART_ENTRY,
   GAUGE_CHART_ENTRY,
   FUNNEL_CHART_ENTRY
 ];

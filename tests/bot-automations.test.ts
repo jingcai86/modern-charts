@@ -11,6 +11,7 @@ describe('GitHub Actions Bot Automations', () => {
     const files = [
       'src/charts/mc-bar-chart.ts',
       'src/charts/mc-heatmap-chart.ts',
+      'src/charts/mc-circle-packing-chart.ts',
       'src/components/mc-legend.ts',
       'apps/studio/main.ts',
       'apps/context/charts.schema.json',
@@ -21,6 +22,7 @@ describe('GitHub Actions Bot Automations', () => {
     expect(labels).toEqual([
       'ai-context',
       'chart:bar',
+      'chart:circle-packing',
       'chart:heatmap',
       'ci',
       'core',
@@ -31,7 +33,7 @@ describe('GitHub Actions Bot Automations', () => {
 
   it('verifies all 11 chart defaultLayers stay synchronized with apps/context/charts.schema.json', () => {
     const report = syncAiContextSchema({ writeChanges: false });
-    expect(report.totalCharts).toBe(14);
+    expect(report.totalCharts).toBe(15);
     expect(report.inSync).toBe(true);
     expect(report.updatedCharts).toBe(0);
     expect(report.updatedChartIds).toEqual([]);

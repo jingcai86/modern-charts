@@ -1,4 +1,5 @@
 import type { ChordRibbonColorMode, ChordSortOrder } from '../charts/mc-chord-chart.types';
+import type { CirclePackingColorBy } from '../charts/mc-circle-packing-chart.types';
 import type { FunnelLabelFormatter, FunnelValueFormatter } from '../charts/mc-funnel-chart.types';
 import type { GaugePointerType } from '../charts/mc-gauge-chart.types';
 import type { HeatmapColorRamp, HeatmapColorRampAdjust } from '../charts/mc-heatmap-chart.types';
@@ -298,8 +299,9 @@ export interface ChartConfig<
   leavesOnly?: boolean;
   parentLabelHeight?: number;
   orientLabel?: boolean;
-  colorBy?: TreemapColorBy;
+  colorBy?: TreemapColorBy | CirclePackingColorBy;
   nodeOpacity?: number;
+  minRadiusForLabel?: number;
   xTitle?: string;
   yTitle?: string;
   min?: number;

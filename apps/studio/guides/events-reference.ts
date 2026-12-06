@@ -95,6 +95,12 @@ const CHART_EVENT_MATRIX: readonly ChartEventSupportRow[] = [
     'All 13 standard events + focus/selection/tooltip on <code>treeNode</code> (click/Enter toggles expand/collapse); hover/click/tooltip on <code>treeLink</code>, <code>legend</code>, <code>title</code>, <code>canvas</code>'
   ],
   [
+    'Circle Packing',
+    '<code>circlePackingNode</code> (group &amp; leaf circles)',
+    SHARED_TARGETS,
+    'All 13 standard events + focus/selection/tooltip on <code>circlePackingNode</code> (clicking groups zooms in; clicking focused group or backdrop zooms out); pointer/click/hover on <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
     'Sunburst',
     '<code>sunburstArc</code> (hierarchy wedges), <code>sunburstCenter</code> (center drill-up disc)',
     SHARED_TARGETS,
@@ -113,7 +119,7 @@ type SpecialEventRow = [name: string, targets: string, payload: string];
 const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   [
     '<code>mc-tooltip-show</code> / <code>mc-tooltip-hide</code>',
-    ': data items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>chordArc</code>/<code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>sunburstArc</code>, <code>funnelStage</code>), truncated labels, and marker annotations (Bar, Candlestick, Line, Scatter, Heatmap)',
+    ': data items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>chordArc</code>/<code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>circlePackingNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>), truncated labels, and marker annotations (Bar, Candlestick, Line, Scatter, Heatmap)',
     '<code>TooltipPayload</code> (<code>chartType</code>, <code>seriesId</code>, <code>category</code>, <code>value</code>, <code>datum</code>, <code>positionMode</code>, <code>source</code>, <code>clientX</code>, <code>clientY</code>)'
   ],
   [
@@ -123,7 +129,7 @@ const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   ],
   [
     '<code>mc-aria-focus</code>',
-    ': keyboard-focused items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>chordArc</code>, <code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>)',
+    ': keyboard-focused items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>chordArc</code>, <code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>circlePackingNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>)',
     '<code>{ item, label, description, chartType }</code>'
   ],
   [
@@ -292,7 +298,7 @@ export function createTargetCategoriesCard(): HTMLElement {
   const rowsHtml = CHART_EVENT_MATRIX.map(
     ([chart, itemTargets, structuralTargets, supportedEvents]) => `
       <tr>
-        <th scope="row">${chart}<br><span translate="no" style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;mc-${chart.toLowerCase()}-chart&gt;</span></th>
+        <th scope="row">${chart}<br><span translate="no" style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;mc-${chart.toLowerCase().replace(/\s+/g, '-')}-chart&gt;</span></th>
         <td>${itemTargets}</td>
         <td>${structuralTargets}</td>
         <td>${supportedEvents}</td>

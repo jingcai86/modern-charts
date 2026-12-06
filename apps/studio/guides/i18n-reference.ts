@@ -285,6 +285,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td>Root fallback (<code>Root</code>), node tooltip <code>Value</code>, node ARIA template, and <code>tree node</code> role.</td>
           </tr>
           <tr>
+            <td><strong>Circle Packing</strong> (<code>&lt;mc-circle-packing-chart&gt;</code>)</td>
+            <td translate="no"><code>root</code>, <code>value</code>, <code>ariaArcPercentage</code>, <code>ariaRoleCirclePackingNode</code></td>
+            <td>Breadcrumb fallback (<code>Root</code>), circle tooltip <code>Value</code>, hierarchy percentage ARIA, and <code>packed circle</code> role.</td>
+          </tr>
+          <tr>
             <td><strong>Sankey</strong> (<code>&lt;mc-sankey-chart&gt;</code>)</td>
             <td translate="no"><code>flow</code>, <code>totalFlow</code>, <code>ariaSankeyNode</code>, <code>ariaSankeyLink</code>, <code>ariaRoleSankeyNode</code>, <code>ariaRoleSankeyLink</code></td>
             <td>Link tooltip <code>Flow</code>, node tooltip <code>Total Flow</code>, node/link ARIA templates (<code>{{source}}</code> / <code>{{target}}</code>), and <code>flow node</code> / <code>flow link</code> roles.</td>

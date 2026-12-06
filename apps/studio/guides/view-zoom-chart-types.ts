@@ -3,6 +3,7 @@ import {
   SAMPLE_BAR_DATA,
   SAMPLE_CANDLESTICK_DATA,
   SAMPLE_CHORD_DATA,
+  SAMPLE_CIRCLE_PACKING_DATA,
   SAMPLE_FUNNEL_DATA,
   SAMPLE_GAUGE_DATA,
   SAMPLE_HEATMAP_DATA,
@@ -160,6 +161,16 @@ export function appendChartTypesZoomExample(
       config: {
         title: 'Platform Tree',
         data: SAMPLE_TREE_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'circle-packing',
+      label: 'Circle Packing',
+      tag: 'mc-circle-packing-chart',
+      config: {
+        title: 'Package Size by Module',
+        data: SAMPLE_CIRCLE_PACKING_DATA,
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     },

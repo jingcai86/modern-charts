@@ -21,6 +21,7 @@ const ALL_CHART_SUBPATHS = [
   'scatter',
   'treemap',
   'tree',
+  'circle-packing',
   'gauge',
   'funnel'
 ] as const;
@@ -74,6 +75,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-scatter-chart',
       'mc-treemap-chart',
       'mc-tree-chart',
+      'mc-circle-packing-chart',
       'mc-gauge-chart',
       'mc-funnel-chart',
       'mc-line-item',
@@ -88,6 +90,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-scatter-item',
       'mc-tree-node-item',
       'mc-tree-link-item',
+      'mc-circle-packing-item',
       'mc-candlestick-item',
       'mc-funnel-item'
     ];
@@ -215,6 +218,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       scatter: 'mc-scatter-chart',
       treemap: 'mc-treemap-chart',
       tree: 'mc-tree-chart',
+      'circle-packing': 'mc-circle-packing-chart',
       gauge: 'mc-gauge-chart',
       funnel: 'mc-funnel-chart'
     };

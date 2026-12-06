@@ -240,6 +240,93 @@ export const SAMPLE_TREE_DATA: TreeNode = {
   ]
 };
 
+export const SAMPLE_CIRCLE_PACKING_DATA: HierarchyNode = {
+  name: 'modern-charts',
+  children: [
+    {
+      name: 'Core Engine',
+      children: [
+        {
+          name: 'Typography',
+          children: [
+            { name: 'Pretext Measure', value: 180 },
+            { name: 'Label Truncate', value: 120 },
+            { name: 'Curved Labels', value: 95 }
+          ]
+        },
+        {
+          name: 'Layout & Scales',
+          children: [
+            { name: 'Scale Manager', value: 165 },
+            { name: 'Legend Engine', value: 115 },
+            { name: 'AutoSize Layout', value: 90 }
+          ]
+        },
+        {
+          name: 'Interactivity',
+          children: [
+            { name: 'Event Engine', value: 130 },
+            { name: 'ARIA Engine', value: 140 },
+            { name: 'Selection Engine', value: 85 }
+          ]
+        }
+      ]
+    },
+    {
+      name: 'Chart Components',
+      children: [
+        {
+          name: 'Hierarchy',
+          children: [
+            { name: 'Circle Packing', value: 145 },
+            { name: 'Sunburst', value: 155 },
+            { name: 'Treemap', value: 135 }
+          ]
+        },
+        {
+          name: 'Cartesian',
+          children: [
+            { name: 'Bar & Stack', value: 210 },
+            { name: 'Line & Area', value: 225 },
+            { name: 'Scatter Bubble', value: 150 },
+            { name: 'Heatmap Matrix', value: 175 }
+          ]
+        },
+        {
+          name: 'Radial & Flow',
+          children: [
+            { name: 'Pie & Donut', value: 140 },
+            { name: 'Radar Spider', value: 125 },
+            { name: 'Sankey DAG', value: 165 },
+            { name: 'Radial Gauge', value: 130 }
+          ]
+        }
+      ]
+    },
+    {
+      name: 'Optional Chunks',
+      children: [
+        {
+          name: 'Export & View',
+          children: [
+            { name: 'Viewport Zoom', value: 105 },
+            { name: 'CSV Export', value: 88 },
+            { name: 'Image Export', value: 108 }
+          ]
+        },
+        {
+          name: 'Rendering',
+          children: [
+            { name: 'WebGL2 Engine', value: 260 },
+            { name: 'Tooltip Overlay', value: 96 },
+            { name: 'State Overlay', value: 84 }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
 export const SAMPLE_SANKEY_DATA: SankeyData = {
   nodes: [
     { id: 'AI Prompt', name: 'Prompt' },
@@ -450,6 +537,14 @@ export function generateRandomDataForChart(
         currentData && typeof currentData === 'object' && currentData.children
           ? currentData
           : SAMPLE_TREE_DATA;
+      return randomizeHierarchy(base);
+    }
+
+    case 'circle-packing': {
+      const base: HierarchyNode =
+        currentData && typeof currentData === 'object' && currentData.children
+          ? currentData
+          : SAMPLE_CIRCLE_PACKING_DATA;
       return randomizeHierarchy(base);
     }
 
