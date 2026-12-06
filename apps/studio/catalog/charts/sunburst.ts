@@ -24,6 +24,7 @@ export const SUNBURST_CHART_ENTRY: ChartCatalogEntry = {
   id: 'sunburst',
   title: 'Sunburst Hierarchy Chart',
   tagName: 'mc-sunburst-chart',
+  status: 'stable',
   summary:
     'Multi-ring hierarchical partition chart (d3-hierarchy + d3-partition) with configurable start/end angles, ancestor/descendant focus highlighting, radial/tangential labels, and interactive drilldown.',
   subComponents: [

@@ -71,6 +71,46 @@
   border: 1px solid rgba(99, 102, 241, 0.38);
 }
 
+.chart-status-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.chart-status-tag--stable {
+  background: var(--status-stable-bg);
+  color: var(--status-stable-fg);
+  border-color: var(--status-stable-border);
+}
+
+.chart-status-tag--beta {
+  background: var(--status-beta-bg);
+  color: var(--status-beta-fg);
+  border-color: var(--status-beta-border);
+}
+
+@media (forced-colors: active) {
+  .chart-status-tag {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  .chart-status-tag--beta {
+    color: Highlight;
+    border-color: Highlight;
+  }
+}
+
 .brand-subtitle {
   margin: 5px 0 0;
   font-size: 0.86rem;

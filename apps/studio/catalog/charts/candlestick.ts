@@ -5,6 +5,7 @@ export const CANDLESTICK_CHART_ENTRY: ChartCatalogEntry = {
   id: 'candlestick',
   title: 'Candlestick OHLC Chart',
   tagName: 'mc-candlestick-chart',
+  status: 'beta',
   summary:
     'Financial OHLC (open, high, low, close) candlestick chart showing period price movements with high-low wicks, open-close bodies, configurable bullish/bearish colors, hollow-up style, price markers, and all-four-value tooltips.',
   subComponents: [

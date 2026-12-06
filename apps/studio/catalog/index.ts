@@ -1,4 +1,9 @@
-import type { ChartAttributeSpec, ChartCatalogEntry } from './types';
+import type {
+  ChartAttributeSpec,
+  ChartCatalogEntry,
+  ChartMaturityStatus
+} from './types';
+import { escapeHtml } from '../utils/html';
 import {
   COMMON_ATTRIBUTES,
   LEGEND_ATTRIBUTES,
@@ -43,6 +48,15 @@ export const CHART_CATALOG: ChartCatalogEntry[] = [
   FUNNEL_CHART_ENTRY,
   BUMP_CHART_ENTRY
 ];
+
+export function renderChartStatusTag(
+  status: ChartMaturityStatus,
+  id?: string
+): string {
+  const label = status === 'beta' ? 'Beta' : 'Stable';
+  const idAttr = id ? ` id="${escapeHtml(id)}"` : '';
+  return `<span${idAttr} class="chart-status-tag chart-status-tag--${status}" data-chart-status="${status}">${label}</span>`;
+}
 
 export function getAllAttributesForChart(
   entry: ChartCatalogEntry

@@ -5,6 +5,7 @@ export const GAUGE_CHART_ENTRY: ChartCatalogEntry = {
   id: 'gauge',
   title: 'Radial Gauge Chart',
   tagName: 'mc-gauge-chart',
+  status: 'stable',
   summary:
     'ECharts-style radial gauge with configurable start/end angles, major & minor graduation ticks, needle/triangle/pin pointers, rounded or flat progress arcs, and single or multi-ring series.',
   subComponents: [

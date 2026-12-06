@@ -1,5 +1,9 @@
 import type { MCBaseChart } from '../../../src/index';
-import { CHART_CATALOG, type ChartCatalogEntry } from '../catalog';
+import {
+  CHART_CATALOG,
+  renderChartStatusTag,
+  type ChartCatalogEntry
+} from '../catalog';
 import { loadChart } from '../chart-loader';
 import {
   DEFAULT_OPEN_GUIDE_GROUP_COUNT,
@@ -336,11 +340,15 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
     const card = document.createElement('a');
     card.className = 'overview-card';
     card.href = `#/chart/${entry.id}`;
-    card.setAttribute('aria-labelledby', `preview-title-${entry.id}`);
+    card.setAttribute(
+      'aria-labelledby',
+      `preview-title-${entry.id} preview-status-${entry.id}`
+    );
 
     card.innerHTML = `
       <div class="overview-card-header">
         <h2 class="overview-card-title" id="preview-title-${entry.id}">${escapeHtml(entry.title)}</h2>
+        ${renderChartStatusTag(entry.status, `preview-status-${entry.id}`)}
       </div>
       <div class="overview-preview-stage" id="preview-stage-${entry.id}" aria-hidden="true"></div>
     `;

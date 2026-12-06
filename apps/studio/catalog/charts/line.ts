@@ -6,6 +6,7 @@ export const LINE_CHART_ENTRY: ChartCatalogEntry = {
   id: 'line',
   title: 'Line & Area Chart',
   tagName: 'mc-line-chart',
+  status: 'stable',
   summary:
     'Multi-series Cartesian line & area chart with threshold gradient splitting, crosshair slice tooltips, pan/zoom view layer, and AI progressive layer streaming.',
   subComponents: [

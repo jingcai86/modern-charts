@@ -41,10 +41,13 @@ export interface ChartAttributeSpec {
   visibleWhen?: (config: ChartConfig<any>) => boolean;
 }
 
+export type ChartMaturityStatus = 'stable' | 'beta';
+
 export interface ChartCatalogEntry {
   id: string;
   title: string;
   tagName: string;
+  status: ChartMaturityStatus;
   summary: string;
   subComponents: string[];
   defaultLayers: string[];

@@ -5,6 +5,7 @@ export const CHORD_CHART_ENTRY: ChartCatalogEntry = {
   id: 'chord',
   title: 'Chord Diagram',
   tagName: 'mc-chord-chart',
+  status: 'beta',
   summary:
     'Circular relationship and transfer flow diagram built from an N × N matrix, supporting asymmetric tapered ribbons, directional arrow mode, configurable ribbon coloring, and group hover/focus highlighting.',
   subComponents: [

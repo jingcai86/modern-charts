@@ -5,6 +5,7 @@ export const TREE_CHART_ENTRY: ChartCatalogEntry = {
   id: 'tree',
   title: 'Tree Hierarchy Chart',
   tagName: 'mc-tree-chart',
+  status: 'beta',
   summary:
     'Apache ECharts-style hierarchical node-link tree chart (d3-hierarchy + d3-tree) with horizontal, vertical, and radial layouts, curved or orthogonal edges, interactive branch expand/collapse, configurable initial depth, shared themes, tooltips, and node events.',
   subComponents: [

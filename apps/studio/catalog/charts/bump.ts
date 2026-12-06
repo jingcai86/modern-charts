@@ -5,6 +5,7 @@ export const BUMP_CHART_ENTRY: ChartCatalogEntry = {
   id: 'bump',
   title: 'Bump Chart',
   tagName: 'mc-bump-chart',
+  status: 'beta',
   summary:
     'Nivo-style rank trajectory chart with rank 1 at top, smooth S-curve or linear transitions, gap-preserving missing ranks, shared-coordinate ties, series hover/focus highlighting, and start/end labels.',
   subComponents: [

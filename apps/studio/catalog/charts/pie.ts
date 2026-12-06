@@ -18,6 +18,7 @@ export const PIE_CHART_ENTRY: ChartCatalogEntry = {
   id: 'pie',
   title: 'Pie & Donut Chart',
   tagName: 'mc-pie-chart',
+  status: 'stable',
   summary:
     'Radial pie, donut, half-donut, and Nightingale Rose chart with configurable start/end angles, slice sorting, hover pop-out offset, and customizable radial polyline link labels.',
   subComponents: [
