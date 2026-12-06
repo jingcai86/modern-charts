@@ -5,6 +5,7 @@ export const TREEMAP_CHART_ENTRY: ChartCatalogEntry = {
   id: 'treemap',
   title: 'Treemap Hierarchy Chart',
   tagName: 'mc-treemap-chart',
+  status: 'stable',
   summary:
     'Hierarchical treemap supporting 6 D3 tiling algorithms, parent group headers, automatic vertical label orientation for narrow tiles, colorBy modes, and interactive subtree drilldown.',
   subComponents: [

@@ -5,6 +5,7 @@ export const RADAR_CHART_ENTRY: ChartCatalogEntry = {
   id: 'radar',
   title: 'Radar / Spider Chart',
   tagName: 'mc-radar-chart',
+  status: 'stable',
   summary:
     'Multi-series polar radar chart with circular or linear concentric grid levels, splitArea shading, rotation startAngle, Pretext perimeter axis labels, blend modes, and customizable vertex dots.',
   subComponents: [

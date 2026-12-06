@@ -12,6 +12,7 @@ import { configureChartFeatures } from '../../../../src/core/features';
 import { STUDIO_BOOTSTRAP_OPTIONS } from '../../chart-loader';
 import {
   getAllAttributesForChart,
+  renderChartStatusTag,
   type ChartCatalogEntry
 } from '../../catalog';
 import { escapeHtml } from '../../utils/html';
@@ -91,6 +92,7 @@ export function renderChartDetailPage(
       <div class="panel-title-group">
         <h2 class="panel-title">
           <span>${escapeHtml(entry.title)}</span>
+          ${renderChartStatusTag(entry.status)}
           <span class="comp-pill">&lt;${escapeHtml(entry.tagName)}&gt;</span>
         </h2>
         ${renderSectionInfoTooltip(

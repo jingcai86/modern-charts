@@ -5,6 +5,7 @@ export const FUNNEL_CHART_ENTRY: ChartCatalogEntry = {
   id: 'funnel',
   title: 'Funnel Chart',
   tagName: 'mc-funnel-chart',
+  status: 'beta',
   summary:
     'Ordered conversion funnel supporting vertical and horizontal layouts, Nivo-style shape blending, overall & step conversion rates, and explicit zero-stage handling.',
   subComponents: [

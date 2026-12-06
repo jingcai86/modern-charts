@@ -164,6 +164,7 @@ export const HEATMAP_CHART_ENTRY: ChartCatalogEntry = {
   id: 'heatmap',
   title: 'Heatmap Matrix Chart',
   tagName: 'mc-heatmap-chart',
+  status: 'stable',
   summary:
     'Matrix heatmap with continuous gradients or discrete color ranges, customizable cell geometry, and Pretext labels.',
   subComponents: [

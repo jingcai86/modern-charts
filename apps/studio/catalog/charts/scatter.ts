@@ -5,6 +5,7 @@ export const SCATTER_CHART_ENTRY: ChartCatalogEntry = {
   id: 'scatter',
   title: 'Scatter & Bubble Chart',
   tagName: 'mc-scatter-chart',
+  status: 'stable',
   summary:
     'Continuous X/Y/Size scatter and bubble plot with 9 symbol shapes, rotation, blendMode, deterministic jitter, nearest-point mesh hover, linear regression trendline, and zoomable viewport.',
   subComponents: [

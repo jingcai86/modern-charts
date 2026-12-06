@@ -18,6 +18,12 @@
   --pill-cyan-fg: #67e8f9;
   --pill-purple-bg: rgba(99, 102, 241, 0.16);
   --pill-purple-fg: #a5b4fc;
+  --status-stable-bg: rgba(16, 185, 129, 0.16);
+  --status-stable-fg: #6ee7b7;
+  --status-stable-border: rgba(16, 185, 129, 0.42);
+  --status-beta-bg: rgba(245, 158, 11, 0.16);
+  --status-beta-fg: #fcd34d;
+  --status-beta-border: rgba(245, 158, 11, 0.45);
   --chip-bg: rgba(30, 41, 59, 0.9);
   --chip-active-bg: rgba(16, 185, 129, 0.18);
   --chip-active-fg: #6ee7b7;
@@ -57,6 +63,12 @@
   --pill-cyan-fg: #0e7490;
   --pill-purple-bg: rgba(79, 70, 229, 0.12);
   --pill-purple-fg: #4338ca;
+  --status-stable-bg: rgba(16, 185, 129, 0.14);
+  --status-stable-fg: #065f46;
+  --status-stable-border: rgba(5, 150, 105, 0.36);
+  --status-beta-bg: rgba(245, 158, 11, 0.16);
+  --status-beta-fg: #92400e;
+  --status-beta-border: rgba(217, 119, 6, 0.42);
   --chip-bg: #f1f5f9;
   --chip-active-bg: rgba(16, 185, 129, 0.16);
   --chip-active-fg: #047857;

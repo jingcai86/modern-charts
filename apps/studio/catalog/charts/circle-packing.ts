@@ -5,6 +5,7 @@ export const CIRCLE_PACKING_CHART_ENTRY: ChartCatalogEntry = {
   id: 'circle-packing',
   title: 'Circle Packing Chart',
   tagName: 'mc-circle-packing-chart',
+  status: 'beta',
   summary:
     'Nested hierarchical circle packing chart (d3-hierarchy + d3-pack) sizing leaves by value inside enclosing group circles with depth styling, radius-aware Pretext labels, and smooth click-to-zoom group focus.',
   subComponents: [

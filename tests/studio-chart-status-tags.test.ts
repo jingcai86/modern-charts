@@ -1,0 +1,105 @@
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { registerModernCharts } from '../src/index';
+import { CHART_CATALOG } from '../apps/studio/catalog';
+import {
+  disposeOverviewPage,
+  renderOverviewPage
+} from '../apps/studio/pages/overview';
+import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
+
+const EXPECTED_STABLE_IDS = [
+  'bar',
+  'line',
+  'pie',
+  'heatmap',
+  'radar',
+  'sunburst',
+  'sankey',
+  'scatter',
+  'treemap',
+  'gauge'
+] as const;
+
+const EXPECTED_BETA_IDS = [
+  'tree',
+  'candlestick',
+  'funnel',
+  'chord',
+  'circle-packing',
+  'bump'
+] as const;
+
+beforeAll(async () => {
+  await registerModernCharts();
+});
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('Studio chart maturity status tags (Stable vs Beta)', () => {
+  it('marks the 10 pre-existing charts as stable and the 6 new charts as beta in CHART_CATALOG', () => {
+    expect(CHART_CATALOG).toHaveLength(
+      EXPECTED_STABLE_IDS.length + EXPECTED_BETA_IDS.length
+    );
+
+    const stableIds = CHART_CATALOG.filter((entry) => entry.status === 'stable')
+      .map((entry) => entry.id)
+      .sort();
+    const betaIds = CHART_CATALOG.filter((entry) => entry.status === 'beta')
+      .map((entry) => entry.id)
+      .sort();
+
+    expect(stableIds).toEqual([...EXPECTED_STABLE_IDS].sort());
+    expect(betaIds).toEqual([...EXPECTED_BETA_IDS].sort());
+  });
+
+  it('renders Stable and Beta tags on every overview card and wires aria-labelledby', () => {
+    const root = document.createElement('main');
+    const tabsHost = document.createElement('div');
+    document.body.append(tabsHost, root);
+
+    renderOverviewPage(root, tabsHost);
+
+    const cards = Array.from(root.querySelectorAll<HTMLAnchorElement>('.overview-card'));
+    expect(cards).toHaveLength(CHART_CATALOG.length);
+
+    for (const entry of CHART_CATALOG) {
+      const card = root.querySelector<HTMLAnchorElement>(
+        `.overview-card[href="#/chart/${entry.id}"]`
+      );
+      expect(card).not.toBeNull();
+
+      const tag = card!.querySelector<HTMLElement>('.chart-status-tag');
+      expect(tag).not.toBeNull();
+      expect(tag!.dataset.chartStatus).toBe(entry.status);
+      expect(tag!.classList.contains(`chart-status-tag--${entry.status}`)).toBe(true);
+      expect(tag!.textContent?.trim()).toBe(entry.status === 'beta' ? 'Beta' : 'Stable');
+      expect(tag!.id).toBe(`preview-status-${entry.id}`);
+      expect(card!.getAttribute('aria-labelledby')).toBe(
+        `preview-title-${entry.id} preview-status-${entry.id}`
+      );
+    }
+
+    disposeOverviewPage(root);
+  });
+
+  it('renders the matching status tag on chart detail playground headers', () => {
+    const root = document.createElement('main');
+    document.body.appendChild(root);
+
+    const stableEntry = CHART_CATALOG.find((entry) => entry.id === 'bar')!;
+    renderChartDetailPage(root, stableEntry);
+    const stableTag = root.querySelector<HTMLElement>('.panel-title .chart-status-tag');
+    expect(stableTag).not.toBeNull();
+    expect(stableTag!.dataset.chartStatus).toBe('stable');
+    expect(stableTag!.textContent?.trim()).toBe('Stable');
+
+    const betaEntry = CHART_CATALOG.find((entry) => entry.id === 'bump')!;
+    renderChartDetailPage(root, betaEntry);
+    const betaTag = root.querySelector<HTMLElement>('.panel-title .chart-status-tag');
+    expect(betaTag).not.toBeNull();
+    expect(betaTag!.dataset.chartStatus).toBe('beta');
+    expect(betaTag!.textContent?.trim()).toBe('Beta');
+  });
+});

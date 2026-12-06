@@ -6,6 +6,7 @@ export const BAR_CHART_ENTRY: ChartCatalogEntry = {
   id: 'bar',
   title: 'Bar & Stack Chart',
   tagName: 'mc-bar-chart',
+  status: 'stable',
   summary:
     'Grouped and stacked vertical/horizontal bar chart where each bar is a dumb <mc-bar-item> presentation node with marker threshold restyling and item-level ARIA.',
   subComponents: [

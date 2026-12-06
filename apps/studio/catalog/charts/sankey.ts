@@ -5,6 +5,7 @@ export const SANKEY_CHART_ENTRY: ChartCatalogEntry = {
   id: 'sankey',
   title: 'Sankey Flow Diagram',
   tagName: 'mc-sankey-chart',
+  status: 'stable',
   summary:
     'Directed acyclic flow diagram with horizontal or vertical topological stages, configurable node alignment, variable-curveness gradient Bezier links, and adjacency/trajectory hover focus.',
   subComponents: [
