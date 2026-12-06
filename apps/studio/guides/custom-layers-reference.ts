@@ -109,6 +109,12 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     tag: 'mc-funnel-chart',
     defaultKeys: ['stages', 'labels', 'legends'],
     itemTypes: '<code>stages</code> / <code>labels</code>: ComputedFunnelStageModel'
+  },
+  {
+    chart: 'Bump',
+    tag: 'mc-bump-chart',
+    defaultKeys: ['grid', 'axes', 'lines', 'points', 'labels', 'legends'],
+    itemTypes: '<code>lines</code>: ComputedBumpSeriesModel · <code>points</code>: ComputedBumpPointModel · <code>labels</code>: BumpLabelLayerItem'
   }
 ];
 

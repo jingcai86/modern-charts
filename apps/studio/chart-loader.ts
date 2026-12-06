@@ -29,7 +29,8 @@ const chartModules = new Map<string, () => Promise<unknown>>([
   ['tree', () => import('../../src/entries/tree')],
   ['circle-packing', () => import('../../src/entries/circle-packing')],
   ['gauge', () => import('../../src/entries/gauge')],
-  ['funnel', () => import('../../src/entries/funnel')]
+  ['funnel', () => import('../../src/entries/funnel')],
+  ['bump', () => import('../../src/entries/bump')]
 ]);
 const loading = new Map<string, Promise<void>>();
 

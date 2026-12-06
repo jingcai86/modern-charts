@@ -37,7 +37,8 @@ const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages>
   'tree-node': 'ariaRoleTreeNode',
   'circle-packing-node': 'ariaRoleCirclePackingNode',
   'gauge-arc': 'ariaRoleGaugeArc',
-  'funnel-stage': 'ariaRoleFunnelStage'
+  'funnel-stage': 'ariaRoleFunnelStage',
+  'bump-point': 'ariaRoleBumpPoint'
 };
 
 function formatItemValue(value: unknown, i18n: ChartI18n): string {
@@ -156,6 +157,14 @@ export class AriaEngine {
         return value ? i18n.message('ariaLabelValue', values) : label;
       case 'gauge-arc':
         return i18n.message('ariaLabelValue', { ...values, label: item.label || i18n.message('gauge') });
+      case 'bump-point': {
+        const rankText = item.formattedValue ?? `#${formatItemValue(item.value, i18n)}`;
+        return i18n.message(category ? 'ariaPointCategory' : 'ariaLabelValue', {
+          ...values,
+          label: item.seriesId || item.id,
+          value: rankText
+        });
+      }
       default:
         return value ? i18n.message('ariaLabelValue', values) : label;
     }
@@ -177,7 +186,8 @@ export class AriaEngine {
     } else if (
       (item.type === 'point' ||
         item.type === 'scatter-node' ||
-        item.type === 'radar-point') &&
+        item.type === 'radar-point' ||
+        item.type === 'bump-point') &&
       chartConfig.pointAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.pointAriaLabel;

@@ -1,6 +1,7 @@
 import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
+  SAMPLE_BUMP_DATA,
   SAMPLE_CANDLESTICK_DATA,
   SAMPLE_CHORD_DATA,
   SAMPLE_CIRCLE_PACKING_DATA,
@@ -191,6 +192,16 @@ export function appendChartTypesZoomExample(
       config: {
         title: 'Product Conversion',
         data: SAMPLE_FUNNEL_DATA.map((stage) => ({ ...stage })),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'bump',
+      label: 'Bump',
+      tag: 'mc-bump-chart',
+      config: {
+        title: 'Language Rankings',
+        data: SAMPLE_BUMP_DATA,
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     }

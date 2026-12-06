@@ -1,3 +1,4 @@
+import type { BumpInterpolation } from '../charts/mc-bump-chart.types';
 import type { ChordRibbonColorMode, ChordSortOrder } from '../charts/mc-chord-chart.types';
 import type { CirclePackingColorBy } from '../charts/mc-circle-packing-chart.types';
 import type { FunnelLabelFormatter, FunnelValueFormatter } from '../charts/mc-funnel-chart.types';
@@ -347,4 +348,17 @@ export interface ChartConfig<
   directed?: boolean;
   sortGroups?: ChordSortOrder;
   arcBorderWidth?: number;
+  // Bump chart options
+  interpolation?: BumpInterpolation;
+  activeLineWidth?: number;
+  inactiveLineWidth?: number;
+  inactiveOpacity?: number;
+  enablePoints?: boolean;
+  activePointSize?: number;
+  inactivePointSize?: number;
+  startLabel?: boolean;
+  endLabel?: boolean;
+  xPadding?: number;
+  xOuterPadding?: number;
+  yOuterPadding?: number;
 }

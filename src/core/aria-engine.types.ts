@@ -19,7 +19,8 @@ export type AriaItemType =
   | 'tree-node'
   | 'circle-packing-node'
   | 'gauge-arc'
-  | 'funnel-stage';
+  | 'funnel-stage'
+  | 'bump-point';
 
 export interface AriaItemDescriptor {
   type: AriaItemType;

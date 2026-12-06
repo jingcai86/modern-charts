@@ -2,13 +2,13 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "213 kB"
+    "limit": "219 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "247 kB"
+    "limit": "254 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",
@@ -46,7 +46,7 @@
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
     "path": "dist/line.js",
-    "limit": "141 kB"
+    "limit": "141.5 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [gzip]",
@@ -57,7 +57,7 @@
   {
     "name": "Standalone Pie chart (modern-charts/pie) [brotli]",
     "path": "dist/pie.js",
-    "limit": "112 kB"
+    "limit": "112.5 kB"
   },
   {
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
@@ -68,13 +68,13 @@
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
     "path": "dist/heatmap.js",
-    "limit": "141.5 kB"
+    "limit": "142 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [gzip]",
     "path": "dist/heatmap.js",
     "gzip": true,
-    "limit": "163 kB"
+    "limit": "163.5 kB"
   },
   {
     "name": "Standalone Radar chart (modern-charts/radar) [brotli]",
@@ -85,7 +85,7 @@
     "name": "Standalone Radar chart (modern-charts/radar) [gzip]",
     "path": "dist/radar.js",
     "gzip": true,
-    "limit": "123 kB"
+    "limit": "123.5 kB"
   },
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [brotli]",
@@ -96,12 +96,12 @@
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [gzip]",
     "path": "dist/sunburst.js",
     "gzip": true,
-    "limit": "162 kB"
+    "limit": "162.5 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",
     "path": "dist/sankey.js",
-    "limit": "138 kB"
+    "limit": "138.5 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [gzip]",
@@ -123,7 +123,7 @@
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
     "path": "dist/treemap.js",
-    "limit": "138.5 kB"
+    "limit": "139 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
@@ -185,6 +185,17 @@
     "path": "dist/chord.js",
     "gzip": true,
     "limit": "131.5 kB"
+  },
+  {
+    "name": "Standalone Bump chart (modern-charts/bump) [brotli]",
+    "path": "dist/bump.js",
+    "limit": "113 kB"
+  },
+  {
+    "name": "Standalone Bump chart (modern-charts/bump) [gzip]",
+    "path": "dist/bump.js",
+    "gzip": true,
+    "limit": "130 kB"
   },
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [brotli]",

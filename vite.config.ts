@@ -35,6 +35,7 @@ export default defineConfig({
         'circle-packing': resolve(import.meta.dirname, 'src/entries/circle-packing.ts'),
         gauge: resolve(import.meta.dirname, 'src/entries/gauge.ts'),
         funnel: resolve(import.meta.dirname, 'src/entries/funnel.ts'),
+        bump: resolve(import.meta.dirname, 'src/entries/bump.ts'),
         webgl: resolve(import.meta.dirname, 'src/entries/webgl.ts')
       },
       formats: ['es']

@@ -309,6 +309,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td translate="no"><code>value</code>, <code>ariaArcPercentage</code>, <code>ariaRoleFunnelStage</code></td>
             <td>Stage tooltip <code>Value</code>, conversion ARIA percentage template, and <code>funnel stage</code> role description.</td>
           </tr>
+          <tr>
+            <td><strong>Bump</strong> (<code>&lt;mc-bump-chart&gt;</code>)</td>
+            <td translate="no"><code>ariaPointCategory</code>, <code>ariaRoleBumpPoint</code></td>
+            <td>Rank point ARIA template (<code>{{label}}, {{category}}: {{value}}</code>) and <code>rank point</code> role description.</td>
+          </tr>
         </tbody>
       </table>
     </div>

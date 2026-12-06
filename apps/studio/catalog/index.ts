@@ -20,6 +20,7 @@ import { TREE_CHART_ENTRY } from './charts/tree';
 import { CIRCLE_PACKING_CHART_ENTRY } from './charts/circle-packing';
 import { GAUGE_CHART_ENTRY } from './charts/gauge';
 import { FUNNEL_CHART_ENTRY } from './charts/funnel';
+import { BUMP_CHART_ENTRY } from './charts/bump';
 
 export * from './types';
 export * from './shared-attributes';
@@ -39,7 +40,8 @@ export const CHART_CATALOG: ChartCatalogEntry[] = [
   TREE_CHART_ENTRY,
   CIRCLE_PACKING_CHART_ENTRY,
   GAUGE_CHART_ENTRY,
-  FUNNEL_CHART_ENTRY
+  FUNNEL_CHART_ENTRY,
+  BUMP_CHART_ENTRY
 ];
 
 export function getAllAttributesForChart(

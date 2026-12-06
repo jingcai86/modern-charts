@@ -21,6 +21,7 @@ const entrypoints = {
   './circle-packing': () => import('../src/entries/circle-packing'),
   './gauge': () => import('../src/entries/gauge'),
   './funnel': () => import('../src/entries/funnel'),
+  './bump': () => import('../src/entries/bump'),
   './webgl': () => import('../src/entries/webgl')
 };
 

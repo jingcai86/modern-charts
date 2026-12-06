@@ -1,5 +1,6 @@
 import type {
   BarDatum,
+  BumpSeries,
   CandlestickDatum,
   ChordData,
   FunnelDatum,
@@ -409,6 +410,64 @@ export const SAMPLE_FUNNEL_ZERO_STAGE_DATA: FunnelDatum[] = [
   { id: 'retained', label: 'Retained', value: 180 }
 ];
 
+export const SAMPLE_BUMP_DATA: BumpSeries[] = [
+  {
+    id: 'TypeScript',
+    data: [
+      { x: '2020', y: 4 },
+      { x: '2021', y: 3 },
+      { x: '2022', y: 2 },
+      { x: '2023', y: 1 },
+      { x: '2024', y: 1 },
+      { x: '2025', y: 1 }
+    ]
+  },
+  {
+    id: 'Rust',
+    data: [
+      { x: '2020', y: 5 },
+      { x: '2021', y: 4 },
+      { x: '2022', y: 3 },
+      { x: '2023', y: 2 },
+      { x: '2024', y: 2 },
+      { x: '2025', y: 2 }
+    ]
+  },
+  {
+    id: 'Python',
+    data: [
+      { x: '2020', y: 1 },
+      { x: '2021', y: 1 },
+      { x: '2022', y: 1 },
+      { x: '2023', y: 4 },
+      { x: '2024', y: 3 },
+      { x: '2025', y: 3 }
+    ]
+  },
+  {
+    id: 'Go',
+    data: [
+      { x: '2020', y: 2 },
+      { x: '2021', y: 2 },
+      { x: '2022', y: 4 },
+      { x: '2023', y: 2 },
+      { x: '2024', y: 4 },
+      { x: '2025', y: 4 }
+    ]
+  },
+  {
+    id: 'Kotlin',
+    data: [
+      { x: '2020', y: 3 },
+      { x: '2021', y: 5 },
+      { x: '2022', y: null },
+      { x: '2023', y: 5 },
+      { x: '2024', y: 5 },
+      { x: '2025', y: 5 }
+    ]
+  }
+];
+
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -638,6 +697,38 @@ export function generateRandomDataForChart(
           value: current
         };
       });
+    }
+
+    case 'bump': {
+      const base: BumpSeries[] =
+        Array.isArray(currentData) && currentData.length > 0
+          ? currentData
+          : SAMPLE_BUMP_DATA;
+      const stepKeys = Array.from(
+        new Set(base.flatMap((s) => (s.data ?? []).map((pt) => pt.x)))
+      );
+      const ranksByStep = new Map<string | number, number[]>();
+      for (const step of stepKeys) {
+        const pool = base.map((_, idx) => idx + 1);
+        for (let i = pool.length - 1; i > 0; i -= 1) {
+          const j = randInt(0, i);
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        ranksByStep.set(step, pool);
+      }
+      return base.map((series, sIdx) => ({
+        ...series,
+        data: (series.data ?? []).map((pt) => {
+          if (pt.y === null || pt.y === undefined) {
+            return { ...pt, y: null };
+          }
+          const ranks = ranksByStep.get(pt.x);
+          return {
+            ...pt,
+            y: ranks ? ranks[sIdx] : randInt(1, Math.max(1, base.length))
+          };
+        })
+      }));
     }
 
     default:

@@ -1,6 +1,7 @@
 import { createChartI18n, type ChartI18n } from './i18n';
 import { registerCsvExporter } from './features';
 import type {
+  BumpSeries,
   CandlestickDatum,
   ChartConfig,
   ChordData,
@@ -151,6 +152,33 @@ export function extractChartCsvData(
       rows,
       defaultColumns: [indexBy, ...(keys.length ? keys : config?.keys ?? ['value'])]
     };
+  }
+
+  if (type === 'bump') {
+    const list = Array.isArray(data) ? (data as BumpSeries[]) : [];
+    const rows: Record<string, unknown>[] = [];
+    let hasLabel = false;
+    for (const s of list) {
+      for (const pt of s?.data ?? []) {
+        if (!pt || typeof pt !== 'object') continue;
+        if (pt.label !== undefined && pt.label !== '') hasLabel = true;
+        const rank =
+          pt.y !== null && pt.y !== undefined && Number.isFinite(Number(pt.y))
+            ? Number(pt.y)
+            : null;
+        rows.push({
+          ...pt,
+          series: s.id,
+          seriesId: s.id,
+          x: pt.x,
+          rank,
+          y: rank
+        });
+      }
+    }
+    const defaultColumns = ['series', 'x', 'rank'];
+    if (hasLabel) defaultColumns.push('label');
+    return { rows, defaultColumns };
   }
 
   if (type === 'line' || type === 'scatter') {
