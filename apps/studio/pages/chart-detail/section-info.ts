@@ -1,13 +1,9 @@
-import { escapeHtml } from '../../utils/html';
+import { escapeHtml, escapeHtmlAttribute } from '../../utils/html';
 
 let globalListenersWired = false;
 let supportsHintPopover: boolean | null = null;
 let openInfoId: string | null = null;
 let positionFrame: number | null = null;
-
-function escapeHtmlAttribute(value: string): string {
-  return escapeHtml(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
 
 function checkHintPopoverSupport(): boolean {
   if (supportsHintPopover !== null) return supportsHintPopover;

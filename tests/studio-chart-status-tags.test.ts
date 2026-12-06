@@ -1,11 +1,12 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { registerModernCharts } from '../src/index';
-import { CHART_CATALOG } from '../apps/studio/catalog';
+import { CHART_CATALOG, renderChartStatusTag } from '../apps/studio/catalog';
 import {
   disposeOverviewPage,
   renderOverviewPage
 } from '../apps/studio/pages/overview';
 import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
+import { createMemoryInspector } from '../apps/studio/pages/chart-detail/memory-inspector';
 
 const EXPECTED_STABLE_IDS = [
   'bar',
@@ -101,5 +102,22 @@ describe('Studio chart maturity status tags (Stable vs Beta)', () => {
     expect(betaTag).not.toBeNull();
     expect(betaTag!.dataset.chartStatus).toBe('beta');
     expect(betaTag!.textContent?.trim()).toBe('Beta');
+  });
+
+  it('escapes quotes in optional status tag id attributes', () => {
+    const html = renderChartStatusTag('beta', 'bad"id\'<tag>');
+    expect(html).toContain('id="bad&quot;id&#39;&lt;tag&gt;"');
+  });
+
+  it('escapes quotes in memory inspector tooltip id attributes', () => {
+    const inspector = createMemoryInspector('bad"chart\'id', 'mc-bar-chart');
+    const heapTile = inspector.element.querySelector<HTMLButtonElement>('#mem-heap-tile');
+    expect(heapTile).not.toBeNull();
+    expect(heapTile!.getAttribute('aria-describedby')).toBe('mem-tip-bad"chart\'id-heap');
+    const headerTooltip = inspector.element.querySelector('[role="tooltip"]');
+    expect(headerTooltip?.id).toBe('detail-memory-info-bad"chart\'id');
+    const heapTooltip = inspector.element.querySelector('[data-mem-tip="heap"]');
+    expect(heapTooltip?.id).toBe('mem-tip-bad"chart\'id-heap');
+    inspector.destroy();
   });
 });

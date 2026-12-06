@@ -3,7 +3,7 @@ import type {
   ChartCatalogEntry,
   ChartMaturityStatus
 } from './types';
-import { escapeHtml } from '../utils/html';
+import { escapeHtmlAttribute } from '../utils/html';
 import {
   COMMON_ATTRIBUTES,
   LEGEND_ATTRIBUTES,
@@ -54,7 +54,7 @@ export function renderChartStatusTag(
   id?: string
 ): string {
   const label = status === 'beta' ? 'Beta' : 'Stable';
-  const idAttr = id ? ` id="${escapeHtml(id)}"` : '';
+  const idAttr = id ? ` id="${escapeHtmlAttribute(id)}"` : '';
   return `<span${idAttr} class="chart-status-tag chart-status-tag--${status}" data-chart-status="${status}">${label}</span>`;
 }
 

@@ -1,6 +1,6 @@
 import type { ActiveChartRenderer, MCBaseChart } from '../../../../src/index';
 import type { BootstrapFeatures } from '../../utils/bootstrap-code';
-import { escapeHtml } from '../../utils/html';
+import { escapeHtml, escapeHtmlAttribute } from '../../utils/html';
 import { renderSectionInfoTooltip } from './section-info';
 
 const WEBGL_CAPABLE_CHARTS = new Set([
@@ -145,7 +145,7 @@ export function createMemoryInspector(
   const supportsWebGL = WEBGL_CAPABLE_CHARTS.has(chartId);
   const safeChartId = escapeHtml(chartId);
   const safeTagName = escapeHtml(tagName);
-  const tipPrefix = `mem-tip-${safeChartId}`;
+  const tipPrefix = `mem-tip-${chartId}`;
 
   const rendererControlHtml = supportsWebGL
     ? `<div class="memory-renderer-toggle" role="group" aria-label="Switch chart renderer between SVG and WebGL2">
@@ -159,13 +159,14 @@ export function createMemoryInspector(
     label: string,
     initialSub: string
   ): string => {
-    const tipId = `${tipPrefix}-${key}`;
+    const safeKeyAttr = escapeHtmlAttribute(key);
+    const tipId = escapeHtmlAttribute(`${tipPrefix}-${key}`);
     return `
       <div class="memory-metric-slot">
         <button
           type="button"
           class="memory-metric-tile"
-          id="mem-${key}-tile"
+          id="mem-${safeKeyAttr}-tile"
           interestfor="${tipId}"
           popovertarget="${tipId}"
           popovertargetaction="show"
@@ -174,11 +175,12 @@ export function createMemoryInspector(
           aria-describedby="${tipId}"
         >
           <span class="memory-metric-label">${label}</span>
-          <span class="memory-metric-value" id="mem-${key}-val">—</span>
-          <span class="memory-metric-sub" id="mem-${key}-sub">${initialSub}</span>
+          <span class="memory-metric-value" id="mem-${safeKeyAttr}-val">—</span>
+          <span class="memory-metric-sub" id="mem-${safeKeyAttr}-sub">${initialSub}</span>
         </button>
         <div
           id="${tipId}"
+          data-mem-tip="${safeKeyAttr}"
           class="section-info-popover memory-metric-tooltip"
           popover="hint"
           role="tooltip"
@@ -199,7 +201,7 @@ export function createMemoryInspector(
       <div class="memory-inspector-title-group">
         <span class="inspector-title">Live Browser Memory &amp; Footprint</span>
         ${renderSectionInfoTooltip(
-          `detail-memory-info-${safeChartId}`,
+          `detail-memory-info-${chartId}`,
           'About Live Browser Memory & Footprint',
           `Reads live <code>performance.memory</code> (JS heap on Chromium browsers), live <code>&lt;${safeTagName}&gt;</code> Shadow DOM / SVG node counts, WebGL2 framebuffer size, browser Resource Timing script bytes, and exact standalone bundle footprint for active features. Hover or focus any metric tile for its full breakdown.`
         )}
@@ -225,19 +227,19 @@ export function createMemoryInspector(
   const refreshBtn = box.querySelector('#mem-refresh-btn') as HTMLButtonElement;
   const heapVal = box.querySelector('#mem-heap-val') as HTMLElement;
   const heapSub = box.querySelector('#mem-heap-sub') as HTMLElement;
-  const heapTip = box.querySelector(`#${CSS.escape(`${tipPrefix}-heap`)}`) as HTMLElement;
+  const heapTip = box.querySelector('[data-mem-tip="heap"]') as HTMLElement;
   const domVal = box.querySelector('#mem-dom-val') as HTMLElement;
   const domSub = box.querySelector('#mem-dom-sub') as HTMLElement;
-  const domTip = box.querySelector(`#${CSS.escape(`${tipPrefix}-dom`)}`) as HTMLElement;
+  const domTip = box.querySelector('[data-mem-tip="dom"]') as HTMLElement;
   const pkgVal = box.querySelector('#mem-pkg-val') as HTMLElement;
   const pkgSub = box.querySelector('#mem-pkg-sub') as HTMLElement;
-  const pkgTip = box.querySelector(`#${CSS.escape(`${tipPrefix}-pkg`)}`) as HTMLElement;
+  const pkgTip = box.querySelector('[data-mem-tip="pkg"]') as HTMLElement;
   const bundleVal = box.querySelector('#mem-bundle-val') as HTMLElement;
   const bundleSub = box.querySelector('#mem-bundle-sub') as HTMLElement;
-  const bundleTip = box.querySelector(`#${CSS.escape(`${tipPrefix}-bundle`)}`) as HTMLElement;
+  const bundleTip = box.querySelector('[data-mem-tip="bundle"]') as HTMLElement;
   const renderVal = box.querySelector('#mem-render-val') as HTMLElement;
   const renderSub = box.querySelector('#mem-render-sub') as HTMLElement;
-  const renderTip = box.querySelector(`#${CSS.escape(`${tipPrefix}-render`)}`) as HTMLElement;
+  const renderTip = box.querySelector('[data-mem-tip="render"]') as HTMLElement;
 
   let latestChart: MCBaseChart<any> | null = null;
   let latestFeatures: BootstrapFeatures | null = null;
