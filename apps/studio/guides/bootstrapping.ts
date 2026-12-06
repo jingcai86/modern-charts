@@ -55,7 +55,8 @@ const ENTRY_FOOTPRINT_KB: Readonly<Record<string, { downloadKb: number; memoryKb
   tree: { downloadKb: 79.5, memoryKb: 302.0 },
   'circle-packing': { downloadKb: 78.4, memoryKb: 297.2 },
   sunburst: { downloadKb: 78.1, memoryKb: 295.0 },
-  funnel: { downloadKb: 78.7, memoryKb: 298.0 }
+  funnel: { downloadKb: 78.7, memoryKb: 298.0 },
+  bump: { downloadKb: 78.9, memoryKb: 310.3 }
 };
 
 /** Exact measured dynamic feature chunk sizes (gzip download KB vs. raw parsed JS KB) from dist/chunks/. */
@@ -430,7 +431,7 @@ function createLazyLoadingMetricsSection(): HTMLElement {
       <div class="bs-metric-card">
         <span class="bs-metric-label">Full Library + All Chunks</span>
         <span class="bs-metric-value">189.0 KB dl · 667.4 KB mem</span>
-        <span class="bs-metric-sub">All 15 charts + all 6 lazy feature chunks loaded</span>
+        <span class="bs-metric-sub">All 16 charts + all 6 lazy feature chunks loaded</span>
       </div>
       <div class="bs-metric-card bs-metric-card--savings">
         <span class="bs-metric-label">Standalone Savings</span>

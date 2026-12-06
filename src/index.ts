@@ -27,6 +27,10 @@ import {
 } from './presentation/items/tree.item';
 import { MCCirclePackingItem } from './presentation/items/circle-packing.item';
 import { MCFunnelItem } from './presentation/items/funnel.item';
+import {
+  MCBumpPointItem,
+  MCBumpSeriesItem
+} from './presentation/items/bump.item';
 import { MCLineChart } from './charts/mc-line-chart';
 import { MCBarChart } from './charts/mc-bar-chart';
 import { MCCandlestickChart } from './charts/mc-candlestick-chart';
@@ -42,6 +46,7 @@ import { MCTreeChart } from './charts/mc-tree-chart';
 import { MCCirclePackingChart } from './charts/mc-circle-packing-chart';
 import { MCGaugeChart } from './charts/mc-gauge-chart';
 import { MCFunnelChart } from './charts/mc-funnel-chart';
+import { MCBumpChart } from './charts/mc-bump-chart';
 
 registerCuratedChartD3();
 
@@ -83,6 +88,7 @@ export * from './models/tree.model';
 export * from './models/circle-packing.model';
 export * from './models/gauge.model';
 export * from './models/funnel.model';
+export * from './models/bump.model';
 
 // Presentation Layer — Dumb Item Components & Renderers
 export * from './presentation/items/bar.item';
@@ -97,6 +103,7 @@ export * from './presentation/items/scatter.item';
 export * from './presentation/items/tree.item';
 export * from './presentation/items/circle-packing.item';
 export * from './presentation/items/funnel.item';
+export * from './presentation/items/bump.item';
 
 // Presentation Layer — Dumb Layer Renderers
 export * from './presentation/layers/bar.layers';
@@ -114,6 +121,7 @@ export * from './presentation/layers/tree.layers';
 export * from './presentation/layers/circle-packing.layers';
 export * from './presentation/layers/gauge.layers';
 export * from './presentation/layers/funnel.layers';
+export * from './presentation/layers/bump.layers';
 
 // Capability Layer Web Components
 export * from './components/mc-label';
@@ -143,6 +151,7 @@ export * from './charts/mc-tree-chart';
 export * from './charts/mc-circle-packing-chart';
 export * from './charts/mc-gauge-chart';
 export * from './charts/mc-funnel-chart';
+export * from './charts/mc-bump-chart';
 
 export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   // Capability & Layer Components
@@ -165,6 +174,8 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-tree-link-item': MCTreeLinkItem,
   'mc-circle-packing-item': MCCirclePackingItem,
   'mc-funnel-item': MCFunnelItem,
+  'mc-bump-series-item': MCBumpSeriesItem,
+  'mc-bump-point-item': MCBumpPointItem,
 
   // Chart Orchestrator Components
   'mc-line-chart': MCLineChart,
@@ -181,7 +192,8 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-tree-chart': MCTreeChart,
   'mc-circle-packing-chart': MCCirclePackingChart,
   'mc-gauge-chart': MCGaugeChart,
-  'mc-funnel-chart': MCFunnelChart
+  'mc-funnel-chart': MCFunnelChart,
+  'mc-bump-chart': MCBumpChart
 };
 
 /**

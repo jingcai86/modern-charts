@@ -52,6 +52,8 @@ export type ChartEventTargetKind =
   | 'gaugeArc'
   | 'gaugeNeedle'
   | 'funnelStage'
+  | 'bumpSeries'
+  | 'bumpPoint'
   | 'axis'
   | 'legend'
   | 'marker'

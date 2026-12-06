@@ -75,6 +75,10 @@
       "types": "./dist/entries/funnel.d.ts",
       "import": "./dist/funnel.js"
     },
+    "./bump": {
+      "types": "./dist/entries/bump.d.ts",
+      "import": "./dist/bump.js"
+    },
     "./webgl": {
       "types": "./dist/entries/webgl.d.ts",
       "import": "./dist/webgl.js"
@@ -105,6 +109,7 @@
     "./dist/circle-packing.js",
     "./dist/gauge.js",
     "./dist/funnel.js",
+    "./dist/bump.js",
     "./dist/webgl.js"
   ],
   "homepage": "https://jingcai86.github.io/modern-charts/",

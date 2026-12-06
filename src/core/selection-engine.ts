@@ -224,7 +224,10 @@ export const selectionEngineImpl: SelectionEngineImplementation = {
 
   finalizeRender(adapter) {
     const hasPoints = Array.from(adapter.records.values()).some(
-      (r) => r.ariaItem?.type === 'point' || r.ariaItem?.type === 'radar-point'
+      (r) =>
+        r.ariaItem?.type === 'point' ||
+        r.ariaItem?.type === 'radar-point' ||
+        r.ariaItem?.type === 'bump-point'
     );
     if (hasPoints) {
       for (const [id, r] of adapter.records) {
@@ -349,7 +352,9 @@ export const selectionEngineImpl: SelectionEngineImplementation = {
             ? ev.data.index
             : undefined;
         const seriesId =
-          ev.target === 'lineSeries' || ev.target === 'radarPolygon'
+          ev.target === 'lineSeries' ||
+          ev.target === 'radarPolygon' ||
+          ev.target === 'bumpSeries'
             ? ev.targetId
             : undefined;
         let bestD = Infinity;

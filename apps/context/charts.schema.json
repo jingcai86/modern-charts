@@ -843,6 +843,93 @@
         "spacing": 4,
         "title": "Product Conversion Funnel"
       }
+    },
+    {
+      "id": "bump",
+      "tag": "mc-bump-chart",
+      "subpath": "modern-charts/bump",
+      "className": "MCBumpChart",
+      "itemTags": ["mc-bump-series-item", "mc-bump-point-item"],
+      "useCases": ["rank trajectories over time", "leaderboard reversals", "competitive rankings with ties and gaps"],
+      "defaultLayers": ["grid", "axes", "lines", "points", "labels", "legends"],
+      "supportsMarkers": false,
+      "supportsCartesianScales": true,
+      "supportsViewZoom": true,
+      "dataType": "BumpSeries[]",
+      "dataShape": "Array<{ id: string, color?: string, data: Array<{ x: string | number, y?: number | null, label?: string }> }>",
+      "attributes": [
+        "interpolation",
+        "line-width",
+        "active-line-width",
+        "inactive-line-width",
+        "inactive-opacity",
+        "enable-points",
+        "point-size",
+        "active-point-size",
+        "inactive-point-size",
+        "point-border-width",
+        "enable-labels",
+        "start-label",
+        "end-label",
+        "reverse",
+        "x-padding",
+        "x-outer-padding",
+        "y-outer-padding",
+        "x-title",
+        "y-title"
+      ],
+      "configOptions": {
+        "interpolation": { "type": "'smooth' | 'linear'", "default": "smooth" },
+        "lineWidth": { "type": "number", "default": 3 },
+        "activeLineWidth": { "type": "number", "default": 5 },
+        "inactiveLineWidth": { "type": "number", "default": 1.5 },
+        "inactiveOpacity": { "type": "number", "default": 0.2 },
+        "enablePoints": { "type": "boolean", "default": true },
+        "pointSize": { "type": "number", "default": 10 },
+        "activePointSize": { "type": "number", "default": 14 },
+        "inactivePointSize": { "type": "number", "default": 6 },
+        "pointBorderWidth": { "type": "number", "default": 2.5 },
+        "enableLabels": { "type": "boolean", "default": true },
+        "startLabel": { "type": "boolean", "default": false },
+        "endLabel": { "type": "boolean", "default": true },
+        "reverse": { "type": "boolean", "default": false },
+        "xPadding": { "type": "number", "default": 0.6 },
+        "xOuterPadding": { "type": "number", "default": 0.5 },
+        "yOuterPadding": { "type": "number", "default": 0.5 },
+        "xTitle": { "type": "string" },
+        "yTitle": { "type": "string" }
+      },
+      "minimalConfig": {
+        "data": [
+          {
+            "id": "Alpha",
+            "data": [
+              { "x": "2022", "y": 3 },
+              { "x": "2023", "y": 1 },
+              { "x": "2024", "y": 1 }
+            ]
+          },
+          {
+            "id": "Beta",
+            "data": [
+              { "x": "2022", "y": 1 },
+              { "x": "2023", "y": 2 },
+              { "x": "2024", "y": 2 }
+            ]
+          },
+          {
+            "id": "Gamma",
+            "data": [
+              { "x": "2022", "y": 2 },
+              { "x": "2023", "y": null },
+              { "x": "2024", "y": 3 }
+            ]
+          }
+        ],
+        "title": "Team Rankings",
+        "xTitle": "Year",
+        "yTitle": "Rank"
+      }
     }
   ]
 }
