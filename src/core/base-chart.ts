@@ -69,11 +69,11 @@ import {
   type ZoomViewControllerLike
 } from './features';
 import {
-  createWebGLSurface,
-  isWebGLSurfaceRegistered,
+  getWebGLSurfaceFactory,
   subscribeWebGLRenderer
 } from './webgl-registry';
 import { createChartI18n, subscribeI18n, type ChartI18n } from './i18n';
+import type { WebGLSurfaceFactory } from './webgl-renderer.types';
 import { LabelEngine } from './label-engine';
 import { normalizeOverflowStrategy } from './label-truncate';
 import { MarkerEngine } from './marker-engine';
@@ -181,6 +181,7 @@ export abstract class MCBaseChart<
   #mutationObserver: MutationObserver | null = null;
   #viewController: ZoomViewControllerLike | null = null;
   #webglSurface: WebGLChartSurface | null = null;
+  #webglSurfaceFactory?: WebGLSurfaceFactory;
   #activeRenderer: ActiveChartRenderer = 'svg';
   #isTogglingZoom = false;
   #selectableRecords = new Map<string, SelectableItemEntry>();
@@ -290,7 +291,7 @@ export abstract class MCBaseChart<
     return 0;
   }
 
-  protected loadWebGLRenderer(): Promise<void> | undefined {
+  protected loadWebGLRenderer(_full?: boolean): Promise<void> | undefined {
     return undefined;
   }
 
@@ -455,7 +456,9 @@ export abstract class MCBaseChart<
     this.#unsubscribeI18n = subscribeI18n(() => this.render());
     this.#unsubscribeFeatures?.();
     const unsubFeatures = subscribeChartFeatures(() => this.#renderIfConnected());
-    const unsubWebGL = subscribeWebGLRenderer(() => this.#renderIfConnected());
+    const unsubWebGL = subscribeWebGLRenderer(chartType => {
+      if (chartType === undefined || chartType === this.chartType) this.#renderIfConnected();
+    });
     this.#unsubscribeFeatures = () => {
       unsubFeatures();
       unsubWebGL();
@@ -496,6 +499,7 @@ export abstract class MCBaseChart<
     this.#viewController?.destroy();
     this.#webglSurface?.destroy();
     this.#webglSurface = null;
+    this.#webglSurfaceFactory = undefined;
     this.#activeRenderer = 'svg';
     if (this.#mutationObserver) {
       this.#mutationObserver.disconnect();
@@ -2127,16 +2131,29 @@ export abstract class MCBaseChart<
       containerEl &&
       (rMode === 'webgl' || (rMode === 'auto' && this.getWebGLItemCount(ctx) >= this.webglThreshold))
     ) {
-      if (!isWebGLSurfaceRegistered()) {
-        if (this.loadWebGLRenderer()) {
+      // Custom layers receive the full drawing API, including operations
+      // that are unrelated to the chart's built-in layers.
+      const needsFullRenderer =
+        this.localName !== `mc-${this.chartType}-chart` ||
+        layers.some(layer => !layer.builtIn || this.#resolveBuiltInLayerExtensions(layer).length > 0);
+      const factory = getWebGLSurfaceFactory(needsFullRenderer ? undefined : this.chartType);
+      if (!factory) {
+        if (this.loadWebGLRenderer(needsFullRenderer)) {
           ctx.state.__webglPending = true;
         }
       } else {
-        if (this.#webglSurface && !this.#webglSurface.isAvailable && !this.#webglSurface.isContextLost) {
-          this.#webglSurface.destroy();
+        const surface = this.#webglSurface;
+        if (surface && (
+          (!surface.isAvailable && !surface.isContextLost) ||
+          (needsFullRenderer && this.#webglSurfaceFactory !== factory)
+        )) {
+          surface.destroy();
           this.#webglSurface = null;
         }
-        this.#webglSurface ??= createWebGLSurface(containerEl, svg, () => this.#renderIfConnected());
+        if (!this.#webglSurface) {
+          this.#webglSurface = factory(containerEl, svg, () => this.#renderIfConnected());
+          this.#webglSurfaceFactory = factory;
+        }
         if (this.#webglSurface?.isAvailable) {
           activeRenderer = 'webgl';
           this.#webglSurface.activate(dims, theme, svg, containerEl, ctx.getViewportTransform!());

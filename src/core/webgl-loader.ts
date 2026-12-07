@@ -1,23 +1,32 @@
 import {
-  isWebGLSurfaceRegistered,
+  getWebGLSurfaceFactory,
   registerWebGLSurfaceFactory
 } from './webgl-registry';
+import type { WebGLSurfaceFactory } from './webgl-renderer.types';
 
-let pendingLoad: Promise<void> | undefined;
+const pendingLoads = new Map<string | undefined, Promise<void>>();
 
 /**
- * Lazily loads the WebGL2 renderer chunk on demand for charts that support WebGL.
- * Imported only by charts that support the WebGL backend so other
- * standalone chart bundles never pull in WebGL code.
+ * Loads the renderer for a built-in chart. Custom layers can request the
+ * full surface to use drawing methods from other chart types.
  */
-export function loadWebGLRendererChunk(): Promise<void> | undefined {
-  if (isWebGLSurfaceRegistered()) return undefined;
-  pendingLoad ??= import('./webgl-renderer')
+export function loadWebGLRendererChunk(
+  chartType: string,
+  importRenderer: () => Promise<{ createWebGL2ChartSurface: WebGLSurfaceFactory }>,
+  full = false
+): Promise<void> | undefined {
+  const scope = full ? undefined : chartType;
+  if (getWebGLSurfaceFactory(scope)) return undefined;
+  const pending = pendingLoads.get(scope);
+  if (pending) return pending;
+
+  const load = (full ? import('./webgl-renderer') : importRenderer())
     .then(({ createWebGL2ChartSurface }) => {
-      registerWebGLSurfaceFactory(createWebGL2ChartSurface);
+      registerWebGLSurfaceFactory(createWebGL2ChartSurface, scope);
     })
     .finally(() => {
-      pendingLoad = undefined;
+      pendingLoads.delete(scope);
     });
-  return pendingLoad;
+  pendingLoads.set(scope, load);
+  return load;
 }

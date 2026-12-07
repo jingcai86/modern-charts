@@ -97,8 +97,8 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
     return count;
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('line', () => import('../core/webgl-render-line'), full);
   }
 
   get curve(): string {

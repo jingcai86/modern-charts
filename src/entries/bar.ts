@@ -43,7 +43,7 @@ export function registerBarChart(
     (options as ChartBootstrapOptions | undefined)?.features?.webgl ??
     (options as ChartFeaturesConfig | undefined)?.webgl;
   if (preloadWebGL) {
-    const load = loadWebGLRendererChunk();
+    const load = loadWebGLRendererChunk('bar', () => import('../core/webgl-render-bar'));
     if (load) return Promise.all([ready, load]).then(() => undefined);
   }
   return ready;

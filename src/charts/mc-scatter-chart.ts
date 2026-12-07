@@ -77,8 +77,8 @@ export class MCScatterChart extends MCBaseChart<
     return (ctx.state.model as ScatterChartModel | undefined)?.nodes.length ?? 0;
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('scatter', () => import('../core/webgl-render-scatter'), full);
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {

@@ -48,7 +48,7 @@ export function registerSunburstChart(
     (options as ChartBootstrapOptions | undefined)?.features?.webgl ??
     (options as ChartFeaturesConfig | undefined)?.webgl;
   if (preloadWebGL) {
-    const load = loadWebGLRendererChunk();
+    const load = loadWebGLRendererChunk('sunburst', () => import('../core/webgl-render-sunburst'));
     if (load) return Promise.all([ready, load]).then(() => undefined);
   }
   return ready;

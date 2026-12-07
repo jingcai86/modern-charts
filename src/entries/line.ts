@@ -45,7 +45,7 @@ export function registerLineChart(
     (options as ChartBootstrapOptions | undefined)?.features?.webgl ??
     (options as ChartFeaturesConfig | undefined)?.webgl;
   if (preloadWebGL) {
-    const load = loadWebGLRendererChunk();
+    const load = loadWebGLRendererChunk('line', () => import('../core/webgl-render-line'));
     if (load) return Promise.all([ready, load]).then(() => undefined);
   }
   return ready;
