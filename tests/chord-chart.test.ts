@@ -350,6 +350,53 @@ describe('<mc-chord-chart> (Issue #210)', () => {
     expect(lines).toContain('Delta,Gamma,60');
   });
 
+  it('keeps paired flows independently selectable when names contain separators and the dominant direction reverses', () => {
+    const chart = mountChord({
+      selectable: true,
+      selectionMode: 'multiple',
+      data: {
+        keys: ['A-B', 'C', 'A', 'B-C'],
+        matrix: [[0, 9, 0, 0], [3, 0, 0, 0], [0, 0, 0, 8], [0, 0, 0, 0]]
+      }
+    });
+    const shadow = chart.shadowRoot!;
+    const ribbonFrom = (source: string) =>
+      shadow.querySelector<SVGPathElement>(`.mc-chord-ribbon[data-source="${source}"]`)!;
+    const first = ribbonFrom('A-B');
+    const second = ribbonFrom('A');
+    const firstId = first.getAttribute('data-ribbon-id');
+    expect(firstId).not.toBe(second.getAttribute('data-ribbon-id'));
+
+    first.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    expect(first.getAttribute('data-focus-state')).toBe('active');
+    expect(second.getAttribute('data-focus-state')).toBe('dimmed');
+    first.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(first.getAttribute('aria-selected')).toBe('true');
+    expect(second.getAttribute('aria-selected')).toBe('false');
+
+    chart.data = {
+      keys: ['A-B', 'C', 'A', 'B-C'],
+      matrix: [[0, 2, 0, 0], [3, 0, 0, 0], [0, 0, 0, 8], [0, 0, 0, 0]]
+    };
+    const reversed = ribbonFrom('C');
+    expect(reversed.getAttribute('data-ribbon-id')).toBe(firstId);
+    expect(reversed.getAttribute('aria-selected')).toBe('true');
+    expect(ribbonFrom('A').getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('reserves literal category names when distinguishing duplicate labels', () => {
+    const chart = mountChord({
+      data: {
+        keys: ['Group', 'Group', 'Group-2'],
+        matrix: [[0, 4, 1], [0, 0, 2], [1, 0, 0]]
+      }
+    });
+    const arcs = Array.from(chart.shadowRoot!.querySelectorAll('.mc-chord-arc'));
+    expect(arcs.map((arc) => arc.getAttribute('data-id'))).toEqual([
+      'Group', 'Group-3', 'Group-2'
+    ]);
+  });
+
   it('handles empty/zero matrices, self-loops, static mode, and animated keyed updates gracefully', () => {
     // Empty & all-zero matrices render empty state
     const emptyChart = mountChord({ data: { keys: [], matrix: [] } });
