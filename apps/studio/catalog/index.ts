@@ -31,6 +31,7 @@ import { RADIAL_BAR_CHART_ENTRY } from './charts/radial-bar';
 
 export * from './types';
 export * from './shared-attributes';
+export * from './attribute-dependencies';
 
 export const CHART_CATALOG: ChartCatalogEntry[] = [
   // Stable charts
