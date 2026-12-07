@@ -253,10 +253,8 @@ export function computeRadialBarChartModel(
   const cx = ctx.innerWidth / 2;
   const cy = ctx.innerHeight / 2;
   const tickPad = enableValueTicks ? 26 : 12;
-  const outerRadius = Math.max(
-    36,
-    Math.min(ctx.innerWidth, ctx.innerHeight) / 2 - tickPad
-  );
+  const plotRadius = Math.min(ctx.innerWidth, ctx.innerHeight) / 2;
+  const outerRadius = Math.min(plotRadius, Math.max(36, plotRadius - tickPad));
   const innerRadius = outerRadius * innerRadiusRatio;
 
   // Collect ordered unique series keys and totals across all rings
@@ -335,7 +333,7 @@ export function computeRadialBarChartModel(
     .range([innerRadius, outerRadius])
     .paddingInner(rawGroups.length > 1 ? padding : 0)
     .paddingOuter(0);
-  const ringThickness = Math.max(2, ringScale.bandwidth());
+  const ringThickness = ringScale.bandwidth();
 
   // Category label backward tangent from startAngle
   const backDx = -sweepDir * Math.cos(startAngleRad);
@@ -422,7 +420,7 @@ export function computeRadialBarChartModel(
         .range([r0, r1])
         .paddingInner(subDomain.length > 1 ? 0.16 : 0)
         .paddingOuter(0);
-      const subThickness = Math.max(1.5, subScale.bandwidth());
+      const subThickness = subScale.bandwidth();
       const effectiveCorner = Math.min(cornerRadius, subThickness / 2);
 
       for (const entry of activeDatums) {
@@ -430,6 +428,7 @@ export function computeRadialBarChartModel(
         const subR1 = subR0 + subThickness;
         const a0 = valueScale(0);
         const a1 = valueScale(entry.value);
+        if (a0 === a1) continue;
         const geom: RadialBarArcGeometry = {
           startAngle: a0,
           endAngle: a1,
@@ -491,11 +490,12 @@ export function computeRadialBarChartModel(
         const rawStart = valueScale(startValue);
         const rawEnd = valueScale(endValue);
         const segSpan = Math.abs(rawEnd - rawStart);
+        if (segSpan === 0) return;
         const trim = Math.min(halfPad, segSpan * 0.35);
+        const hasFollowingArc = segIdx < activeDatums.length - 1 && endValue < scaleMax;
 
         const a0 = rawStart + (segIdx > 0 ? sweepDir * trim : 0);
-        const a1 =
-          rawEnd - (segIdx < activeDatums.length - 1 ? sweepDir * trim : 0);
+        const a1 = rawEnd - (hasFollowingArc ? sweepDir * trim : 0);
 
         const geom: RadialBarArcGeometry = {
           startAngle: a0,

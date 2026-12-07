@@ -159,6 +159,44 @@ describe('<mc-radial-bar-chart> Nivo-style Radial Bar chart (Issue #209)', () =>
     expect(singleModel.maxValue).toBeGreaterThanOrEqual(95);
   });
 
+  it('keeps rings and grouped arcs inside their assigned bands in compact plots', () => {
+    const data = Array.from({ length: 12 }, (_, ring) => ({
+      id: `Ring ${ring}`,
+      data: Array.from({ length: 6 }, (_, series) => ({ x: `Series ${series}`, y: 10 }))
+    }));
+    const ctx = { ...createStubContext(data), innerWidth: 40, innerHeight: 40 };
+    const model = computeRadialBarChartModel(ctx, { groupMode: 'grouped', innerRadius: 0.6 });
+    expect(model.outerRadius).toBeLessThanOrEqual(20);
+    for (const [index, ring] of model.rings.entries()) {
+      const next = model.rings[index + 1];
+      expect(ring.outerRadius).toBeLessThanOrEqual(next?.innerRadius ?? model.outerRadius + 1e-6);
+      const arcs = model.arcs.filter((arc) => arc.ringIndex === index);
+      expect(arcs).toHaveLength(6);
+      arcs.forEach((arc, seriesIndex) => {
+        expect(arc.outerRadius).toBeLessThanOrEqual(arcs[seriesIndex + 1]?.innerRadius ?? ring.outerRadius + 1e-6);
+      });
+    }
+  });
+
+  it('does not register fully clipped stacked segments as interactive items', () => {
+    const chart = mountRadialBar({ maxValue: 120, endAngle: -270, padAngle: 5 });
+    const arcs = Array.from(chart.shadowRoot!.querySelectorAll('.mc-radial-bar-arc'));
+    expect(arcs.map((arc) => arc.getAttribute('data-id'))).toEqual([
+      'Supermarket.Vegetables', 'Supermarket.Fruits', 'Online.Vegetables'
+    ]);
+    const model = computeRadialBarChartModel(createStubContext(STACKED_DATA), {
+      maxValue: 120, endAngle: -270, padAngle: 5
+    });
+    expect(model.arcs[1].endAngle).toBeCloseTo(-1.5 * Math.PI);
+    expect(model.arcs[1].value).toBe(50);
+    expect(model.arcs[1].ringTotal).toBe(200);
+  });
+
+  it.each(['stacked', 'grouped'] as const)('omits unpaintable %s arcs when the sweep is zero', (groupMode) => {
+    const chart = mountRadialBar({ groupMode, startAngle: 90, endAngle: 90 });
+    expect(chart.shadowRoot!.querySelector('.mc-radial-bar-arc')).toBeNull();
+  });
+
   it('respects startAngle, endAngle, padAngle, and full-circle 360° sweeps', () => {
     const padded = computeRadialBarChartModel(createStubContext(STACKED_DATA), {
       startAngle: -90,
