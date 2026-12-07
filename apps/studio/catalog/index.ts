@@ -27,6 +27,7 @@ import { GAUGE_CHART_ENTRY } from './charts/gauge';
 import { FUNNEL_CHART_ENTRY } from './charts/funnel';
 import { BUMP_CHART_ENTRY } from './charts/bump';
 import { BOXPLOT_CHART_ENTRY } from './charts/boxplot';
+import { RADIAL_BAR_CHART_ENTRY } from './charts/radial-bar';
 
 export * from './types';
 export * from './shared-attributes';
@@ -50,7 +51,8 @@ export const CHART_CATALOG: ChartCatalogEntry[] = [
   CHORD_CHART_ENTRY,
   CIRCLE_PACKING_CHART_ENTRY,
   BUMP_CHART_ENTRY,
-  BOXPLOT_CHART_ENTRY
+  BOXPLOT_CHART_ENTRY,
+  RADIAL_BAR_CHART_ENTRY
 ];
 
 export function renderChartStatusTag(

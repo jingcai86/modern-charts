@@ -23,6 +23,7 @@ const entrypoints = {
   './funnel': () => import('../src/entries/funnel'),
   './bump': () => import('../src/entries/bump'),
   './boxplot': () => import('../src/entries/boxplot'),
+  './radial-bar': () => import('../src/entries/radial-bar'),
   './webgl': () => import('../src/entries/webgl')
 };
 

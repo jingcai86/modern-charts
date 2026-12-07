@@ -22,6 +22,7 @@ import { registerGaugeChart } from '../src/entries/gauge';
 import { registerFunnelChart } from '../src/entries/funnel';
 import { registerBumpChart } from '../src/entries/bump';
 import { registerBoxplotChart } from '../src/entries/boxplot';
+import { registerRadialBarChart } from '../src/entries/radial-bar';
 import { CHART_CATALOG } from '../apps/studio/catalog';
 import { SAMPLE_BAR_DATA, SAMPLE_HEATMAP_DATA } from '../apps/studio/sample-data';
 
@@ -56,7 +57,8 @@ describe('Opt-in item selection feature bootstrapping (default false across all 
       registerGaugeChart,
       registerFunnelChart,
       registerBumpChart,
-      registerBoxplotChart
+      registerBoxplotChart,
+      registerRadialBarChart
     ];
     for (const registerFn of registrars) {
       await registerFn();
@@ -110,7 +112,7 @@ describe('Opt-in item selection feature bootstrapping (default false across all 
 describe('Interactive item selection across all 10 chart types (Issue #124)', () => {
   it('supports single-select and multi-select with pointer and keyboard across all 16 chart types', async () => {
     await registerModernCharts({ features: { selection: true } });
-    expect(CHART_CATALOG).toHaveLength(17);
+    expect(CHART_CATALOG).toHaveLength(18);
 
     for (const entry of CHART_CATALOG) {
       const chart = document.createElement(entry.tagName) as MCBaseChart<any>;

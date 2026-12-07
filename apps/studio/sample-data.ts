@@ -11,6 +11,7 @@ import type {
   LineSeries,
   PieDatum,
   RadarDatum,
+  RadialBarGroup,
   SankeyData,
   ScatterSeries,
   TreeNode
@@ -517,6 +518,48 @@ export const SAMPLE_BOXPLOT_DATA: BoxplotDatum[] = [
   }
 ];
 
+export const SAMPLE_RADIAL_BAR_DATA: RadialBarGroup[] = [
+  {
+    id: 'Supermarket',
+    data: [
+      { x: 'Vegetables', y: 120 },
+      { x: 'Fruits', y: 94 },
+      { x: 'Meat', y: 68 }
+    ]
+  },
+  {
+    id: 'Combini',
+    data: [
+      { x: 'Vegetables', y: 62 },
+      { x: 'Fruits', y: 108 },
+      { x: 'Meat', y: 84 }
+    ]
+  },
+  {
+    id: 'Online',
+    data: [
+      { x: 'Vegetables', y: 146 },
+      { x: 'Fruits', y: 112 },
+      { x: 'Meat', y: 96 }
+    ]
+  },
+  {
+    id: 'Wholesale',
+    data: [
+      { x: 'Vegetables', y: 168 },
+      { x: 'Fruits', y: 132 },
+      { x: 'Meat', y: 114 }
+    ]
+  }
+];
+
+export const SAMPLE_RADIAL_BAR_SINGLE_DATA: RadialBarGroup[] = [
+  { id: 'Design', data: [{ x: 'Progress', y: 84 }] },
+  { id: 'Frontend', data: [{ x: 'Progress', y: 92 }] },
+  { id: 'Backend', data: [{ x: 'Progress', y: 76 }] },
+  { id: 'QA', data: [{ x: 'Progress', y: 68 }] },
+  { id: 'Release', data: [{ x: 'Progress', y: 95 }] }
+];
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -799,6 +842,21 @@ export function generateRandomDataForChart(
         );
         return { ...row, min, q1, median, q3, max, outliers };
       });
+    }
+
+    case 'radial-bar': {
+      const base: RadialBarGroup[] =
+        Array.isArray(currentData) && currentData.length > 0
+          ? currentData
+          : SAMPLE_RADIAL_BAR_DATA;
+      const isSingle = base.every((g) => (g.data?.length ?? 0) <= 1);
+      return base.map((group) => ({
+        ...group,
+        data: (group.data ?? []).map((datum) => ({
+          ...datum,
+          y: isSingle ? randInt(35, 98) : randInt(40, 180)
+        }))
+      }));
     }
 
     default:

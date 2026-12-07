@@ -35,6 +35,7 @@ import {
   MCBoxplotItem,
   MCBoxplotOutlierItem
 } from './presentation/items/boxplot.item';
+import { MCRadialBarItem } from './presentation/items/radial-bar.item';
 import { MCLineChart } from './charts/mc-line-chart';
 import { MCBarChart } from './charts/mc-bar-chart';
 import { MCCandlestickChart } from './charts/mc-candlestick-chart';
@@ -52,6 +53,7 @@ import { MCGaugeChart } from './charts/mc-gauge-chart';
 import { MCFunnelChart } from './charts/mc-funnel-chart';
 import { MCBumpChart } from './charts/mc-bump-chart';
 import { MCBoxplotChart } from './charts/mc-boxplot-chart';
+import { MCRadialBarChart } from './charts/mc-radial-bar-chart';
 
 registerCuratedChartD3();
 
@@ -95,6 +97,7 @@ export * from './models/gauge.model';
 export * from './models/funnel.model';
 export * from './models/bump.model';
 export * from './models/boxplot.model';
+export * from './models/radial-bar.model';
 
 // Presentation Layer — Dumb Item Components & Renderers
 export * from './presentation/items/bar.item';
@@ -111,6 +114,7 @@ export * from './presentation/items/circle-packing.item';
 export * from './presentation/items/funnel.item';
 export * from './presentation/items/bump.item';
 export * from './presentation/items/boxplot.item';
+export * from './presentation/items/radial-bar.item';
 
 // Presentation Layer — Dumb Layer Renderers
 export * from './presentation/layers/bar.layers';
@@ -130,6 +134,7 @@ export * from './presentation/layers/gauge.layers';
 export * from './presentation/layers/funnel.layers';
 export * from './presentation/layers/bump.layers';
 export * from './presentation/layers/boxplot.layers';
+export * from './presentation/layers/radial-bar.layers';
 
 // Capability Layer Web Components
 export * from './components/mc-label';
@@ -161,6 +166,7 @@ export * from './charts/mc-gauge-chart';
 export * from './charts/mc-funnel-chart';
 export * from './charts/mc-bump-chart';
 export * from './charts/mc-boxplot-chart';
+export * from './charts/mc-radial-bar-chart';
 
 export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   // Capability & Layer Components
@@ -187,6 +193,7 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-bump-point-item': MCBumpPointItem,
   'mc-boxplot-item': MCBoxplotItem,
   'mc-boxplot-outlier': MCBoxplotOutlierItem,
+  'mc-radial-bar-item': MCRadialBarItem,
 
   // Chart Orchestrator Components
   'mc-line-chart': MCLineChart,
@@ -205,7 +212,8 @@ export const COMPONENT_REGISTRY: Record<string, CustomElementConstructor> = {
   'mc-gauge-chart': MCGaugeChart,
   'mc-funnel-chart': MCFunnelChart,
   'mc-bump-chart': MCBumpChart,
-  'mc-boxplot-chart': MCBoxplotChart
+  'mc-boxplot-chart': MCBoxplotChart,
+  'mc-radial-bar-chart': MCRadialBarChart
 };
 
 /**

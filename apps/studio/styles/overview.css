@@ -168,7 +168,8 @@
   mc-gauge-chart,
   mc-funnel-chart,
   mc-bump-chart,
-  mc-boxplot-chart
+  mc-boxplot-chart,
+  mc-radial-bar-chart
 ):not(:defined) {
   visibility: hidden;
   opacity: 0;

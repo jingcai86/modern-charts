@@ -37,6 +37,7 @@ export default defineConfig({
         funnel: resolve(import.meta.dirname, 'src/entries/funnel.ts'),
         bump: resolve(import.meta.dirname, 'src/entries/bump.ts'),
         boxplot: resolve(import.meta.dirname, 'src/entries/boxplot.ts'),
+        'radial-bar': resolve(import.meta.dirname, 'src/entries/radial-bar.ts'),
         webgl: resolve(import.meta.dirname, 'src/entries/webgl.ts')
       },
       formats: ['es']

@@ -12,6 +12,7 @@ import {
   SAMPLE_LINE_DATA,
   SAMPLE_PIE_DATA,
   SAMPLE_RADAR_DATA,
+  SAMPLE_RADIAL_BAR_DATA,
   SAMPLE_SANKEY_DATA,
   SAMPLE_SCATTER_DATA,
   SAMPLE_SUNBURST_DATA,
@@ -213,6 +214,16 @@ export function appendChartTypesZoomExample(
       config: {
         title: 'API Latency Distribution',
         data: SAMPLE_BOXPLOT_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'radial-bar',
+      label: 'Radial Bar',
+      tag: 'mc-radial-bar-chart',
+      config: {
+        title: 'Channel Sales Mix',
+        data: SAMPLE_RADIAL_BAR_DATA,
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     }

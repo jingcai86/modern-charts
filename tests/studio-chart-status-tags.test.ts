@@ -28,7 +28,8 @@ const EXPECTED_BETA_IDS = [
   'chord',
   'circle-packing',
   'bump',
-  'boxplot'
+  'boxplot',
+  'radial-bar'
 ] as const;
 
 beforeAll(async () => {

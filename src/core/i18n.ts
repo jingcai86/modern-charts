@@ -60,6 +60,7 @@ export interface ChartMessages {
   ariaRoleBumpPoint: string;
   ariaRoleBoxplotBox: string;
   ariaRoleBoxplotOutlier: string;
+  ariaRoleRadialBarArc: string;
   ariaRoleItem: string;
   legend: string;
   legendItem: string;
@@ -154,6 +155,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaRoleBumpPoint: 'rank point',
   ariaRoleBoxplotBox: 'box plot',
   ariaRoleBoxplotOutlier: 'box plot outlier',
+  ariaRoleRadialBarArc: 'radial bar',
   ariaRoleItem: 'chart item',
   legend: 'Chart legend',
   legendItem: 'Legend: {{label}}',

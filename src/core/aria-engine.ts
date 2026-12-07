@@ -40,7 +40,8 @@ const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages>
   'funnel-stage': 'ariaRoleFunnelStage',
   'bump-point': 'ariaRoleBumpPoint',
   'boxplot-box': 'ariaRoleBoxplotBox',
-  'boxplot-outlier': 'ariaRoleBoxplotOutlier'
+  'boxplot-outlier': 'ariaRoleBoxplotOutlier',
+  'radial-bar-arc': 'ariaRoleRadialBarArc'
 };
 
 function formatItemValue(value: unknown, i18n: ChartI18n): string {
@@ -189,6 +190,11 @@ export class AriaEngine {
           ...values,
           label: item.label || item.seriesId || item.id
         });
+      case 'radial-bar-arc':
+        return i18n.message(category ? 'ariaBarCategory' : 'ariaLabelValue', {
+          ...values,
+          label: item.seriesId || item.id
+        });
       default:
         return value ? i18n.message('ariaLabelValue', values) : label;
     }
@@ -223,7 +229,8 @@ export class AriaEngine {
       (item.type === 'arc' ||
         item.type === 'sunburst-arc' ||
         item.type === 'gauge-arc' ||
-        item.type === 'chord-arc') &&
+        item.type === 'chord-arc' ||
+        item.type === 'radial-bar-arc') &&
       chartConfig.arcAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.arcAriaLabel;

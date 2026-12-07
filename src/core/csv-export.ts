@@ -19,6 +19,7 @@ import type {
   HierarchyNode,
   LineSeries,
   PieDatum,
+  RadialBarGroup,
   ResolvedCsvColumn,
   SankeyData,
   ScatterSeries
@@ -374,6 +375,24 @@ export function extractChartCsvData(
         ? ['label', 'value', 'min', 'max', 'unit', 'target']
         : ['label', 'value', 'min', 'max', 'unit']
     };
+  }
+
+  if (type === 'radial-bar') {
+    const groups = Array.isArray(data) ? (data as RadialBarGroup[]) : [];
+    const rows: Record<string, unknown>[] = [];
+    for (const group of groups) {
+      if (!group || typeof group !== 'object') continue;
+      for (const datum of group.data ?? []) {
+        if (!datum || typeof datum !== 'object') continue;
+        rows.push({
+          ...datum,
+          category: group.id,
+          series: datum.x,
+          value: datum.y
+        });
+      }
+    }
+    return { rows, defaultColumns: ['category', 'series', 'value'] };
   }
 
   if (type === 'funnel') {

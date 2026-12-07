@@ -31,7 +31,8 @@ const chartModules = new Map<string, () => Promise<unknown>>([
   ['gauge', () => import('../../src/entries/gauge')],
   ['funnel', () => import('../../src/entries/funnel')],
   ['bump', () => import('../../src/entries/bump')],
-  ['boxplot', () => import('../../src/entries/boxplot')]
+  ['boxplot', () => import('../../src/entries/boxplot')],
+  ['radial-bar', () => import('../../src/entries/radial-bar')]
 ]);
 const loading = new Map<string, Promise<void>>();
 

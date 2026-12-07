@@ -25,7 +25,8 @@ const ALL_CHART_SUBPATHS = [
   'gauge',
   'funnel',
   'bump',
-  'boxplot'
+  'boxplot',
+  'radial-bar'
 ] as const;
 
 async function loadNodeHelpers(): Promise<{
@@ -82,6 +83,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-funnel-chart',
       'mc-bump-chart',
       'mc-boxplot-chart',
+      'mc-radial-bar-chart',
       'mc-line-item',
       'mc-point-item',
       'mc-arc-item',
@@ -100,7 +102,8 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       'mc-bump-series-item',
       'mc-bump-point-item',
       'mc-boxplot-item',
-      'mc-boxplot-outlier'
+      'mc-boxplot-outlier',
+      'mc-radial-bar-item'
     ];
     for (const tag of unrelatedChartTags) {
       expect(customElements.get(tag)).toBeUndefined();
@@ -230,7 +233,8 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       gauge: 'mc-gauge-chart',
       funnel: 'mc-funnel-chart',
       bump: 'mc-bump-chart',
-      boxplot: 'mc-boxplot-chart'
+      boxplot: 'mc-boxplot-chart',
+      'radial-bar': 'mc-radial-bar-chart'
     };
 
     // Core bundle must not pull in ANY chart tag

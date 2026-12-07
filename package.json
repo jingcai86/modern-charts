@@ -83,6 +83,10 @@
       "types": "./dist/entries/boxplot.d.ts",
       "import": "./dist/boxplot.js"
     },
+    "./radial-bar": {
+      "types": "./dist/entries/radial-bar.d.ts",
+      "import": "./dist/radial-bar.js"
+    },
     "./webgl": {
       "types": "./dist/entries/webgl.d.ts",
       "import": "./dist/webgl.js"
@@ -115,6 +119,7 @@
     "./dist/funnel.js",
     "./dist/bump.js",
     "./dist/boxplot.js",
+    "./dist/radial-bar.js",
     "./dist/webgl.js"
   ],
   "homepage": "https://jingcai86.github.io/modern-charts/",

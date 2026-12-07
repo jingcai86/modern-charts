@@ -30,7 +30,8 @@ const REGISTER_FN_BY_ID: Record<string, string> = {
   gauge: 'registerGaugeChart',
   funnel: 'registerFunnelChart',
   bump: 'registerBumpChart',
-  boxplot: 'registerBoxplotChart'
+  boxplot: 'registerBoxplotChart',
+  'radial-bar': 'registerRadialBarChart'
 };
 
 const BOOTSTRAP_IMPORT = /^import\s*\{\s*(register\w+)\s*\}\s*from\s*(['"])(modern-charts(?:\/[a-z-]+)?)\2/;
