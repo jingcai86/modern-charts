@@ -5,7 +5,7 @@ import {
   MCBumpChart,
   type BumpSeries
 } from '../src/entries/bump';
-import { BUMP_CHART_ENTRY } from '../apps/studio/catalog/charts/bump';
+import { getTestbedChart } from '../apps/testbed/fixtures/chart-registry';
 import {
   generateRandomDataForChart,
   SAMPLE_BUMP_DATA
@@ -578,10 +578,11 @@ describe('<mc-bump-chart> — Nivo-style Bump Chart (Issue #208)', () => {
     expect(updatedLineGroup).toBe(initialLineGroup);
   });
 
-  it('ships a Studio Bump example with rank reversals, a missing-rank gap, an equal-rank tie, and full controls', async () => {
+  it('ships a Testbed Bump fixture with rank reversals, a missing-rank gap, an equal-rank tie, and full controls', async () => {
     await configureChartFeatures({ features: { selection: false } });
-    expect(BUMP_CHART_ENTRY.id).toBe('bump');
-    expect(BUMP_CHART_ENTRY.tagName).toBe('mc-bump-chart');
+    const bumpEntry = getTestbedChart('bump');
+    expect(bumpEntry.id).toBe('bump');
+    expect(bumpEntry.tagName).toBe('mc-bump-chart');
 
     // Verify SAMPLE_BUMP_DATA contains rank reversals
     const tsRanks = SAMPLE_BUMP_DATA.find((s) => s.id === 'TypeScript')!.data.map(
@@ -613,8 +614,8 @@ describe('<mc-bump-chart> — Nivo-style Bump Chart (Issue #208)', () => {
     }
     expect(hasTie).toBe(true);
 
-    // Verify required Studio controls are present
-    const attrPaths = BUMP_CHART_ENTRY.specificAttributes.map(
+    // Verify required chart attribute controls are registered
+    const attrPaths = bumpEntry.specificAttributes.map(
       (a) => a.configPath
     );
     for (const key of [

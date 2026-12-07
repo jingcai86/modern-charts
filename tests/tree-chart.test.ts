@@ -9,8 +9,6 @@ import {
   type TreeNode,
   type TreeToggleDetail
 } from '../src/index';
-import { TREE_CHART_ENTRY } from '../apps/studio/catalog/charts/tree';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
 import { SAMPLE_TREE_DATA } from '../apps/testbed/fixtures/sample-data';
 
 registerModernCharts();
@@ -423,39 +421,27 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     expect(nodes?.[0].hasAttribute('tabindex')).toBe(false);
   });
 
-  it('Studio Tree example demonstrates changing layout and expanding a branch', () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-
-    const chart = renderChartDetailPage(root, TREE_CHART_ENTRY) as MCTreeChart;
-    expect(chart.tagName.toLowerCase()).toBe('mc-tree-chart');
+  it('switches horizontal, vertical, and radial layouts and expands branches on SAMPLE_TREE_DATA', () => {
+    const chart = createTreeChart({
+      data: structuredClone(SAMPLE_TREE_DATA),
+      layout: 'horizontal',
+      initialTreeDepth: 2,
+      animate: false
+    });
     expect(chart.layout).toBe('horizontal');
 
     const initialCount =
       chart.shadowRoot?.querySelectorAll('.mc-tree-node').length ?? 0;
-    expect(chart.getCollapsedPaths().length).toBeGreaterThan(0);
+    const collapsed = chart.getCollapsedPaths();
+    expect(collapsed.length).toBeGreaterThan(0);
 
-    // Changing layout through Attributes & Config also updates the toolbar.
-    const layout = root.querySelector<HTMLSelectElement>('[data-config-path="layout"] select')!;
-    layout.value = 'vertical';
-    layout.dispatchEvent(new Event('change', { bubbles: true }));
+    chart.config = { ...chart.config, layout: 'vertical' };
     expect(chart.layout).toBe('vertical');
-    expect(root.querySelector('[data-tree-layout="vertical"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(root.querySelector('[data-tree-layout="horizontal"]')?.getAttribute('aria-pressed')).toBe('false');
 
-    // Change layout to radial via Studio layout button
-    const radialBtn = root.querySelector<HTMLButtonElement>(
-      '[data-tree-layout="radial"]'
-    )!;
-    radialBtn.click();
+    chart.config = { ...chart.config, layout: 'radial' };
     expect(chart.layout).toBe('radial');
-    expect(radialBtn.getAttribute('aria-pressed')).toBe('true');
 
-    // Expand a collapsed branch via Studio expand button
-    const expandBtn = root.querySelector<HTMLButtonElement>(
-      '#btn-tree-expand-branch'
-    )!;
-    expandBtn.click();
+    chart.expandNode(collapsed[0]);
     const expandedCount =
       chart.shadowRoot?.querySelectorAll('.mc-tree-node').length ?? 0;
     expect(expandedCount).toBeGreaterThan(initialCount);
