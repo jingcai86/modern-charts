@@ -46,6 +46,9 @@ export interface ChartMessages {
   candlestickClose?: string;
   candlestickUp?: string;
   candlestickDown?: string;
+  candlestickUpStrict?: string;
+  candlestickDownIncludingNeutral?: string;
+  candlestickNeutral?: string;
   ariaCandlestick?: string;
   ariaRolePoint: string;
   ariaRoleSeries: string;

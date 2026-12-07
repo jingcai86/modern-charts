@@ -157,12 +157,23 @@ export function renderCandlestickLegendsLayer(
   model: CandlestickChartModel,
   ctx: ChartRenderContext<CandlestickDatum[]>
 ): void {
-  renderLegendLayer(
-    ctx,
-    [
-      { id: 'up', label: ctx.i18n.message('candlestickUp'), color: model.upColor },
-      { id: 'down', label: ctx.i18n.message('candlestickDown'), color: model.downColor }
-    ],
-    'bottom'
-  );
+  const { i18n } = ctx;
+  const neutralMatchesUp = model.neutralColor === model.upColor;
+  const neutralMatchesDown = !neutralMatchesUp && model.neutralColor === model.downColor;
+  const items = [
+    {
+      id: 'up',
+      label: i18n.message(neutralMatchesUp ? 'candlestickUp' : 'candlestickUpStrict'),
+      color: model.upColor
+    },
+    {
+      id: 'down',
+      label: i18n.message(neutralMatchesDown ? 'candlestickDownIncludingNeutral' : 'candlestickDown'),
+      color: model.downColor
+    }
+  ];
+  if (!neutralMatchesUp && !neutralMatchesDown) {
+    items.push({ id: 'neutral', label: i18n.message('candlestickNeutral'), color: model.neutralColor });
+  }
+  renderLegendLayer(ctx, items, 'bottom');
 }

@@ -66,6 +66,40 @@ describe('Financial chart localization', () => {
     }
   });
 
+  it('keeps unchanged prices in the legend swatch that uses their fill color', () => {
+    const chart = createChart('candlestick', [
+      { date: 'Doji', open: 100, high: 110, low: 90, close: 100 }
+    ]);
+    const upColor = '#16a34a';
+    const downColor = '#dc2626';
+    const neutralColor = '#64748b';
+    chart.setConfig({ upColor, downColor });
+
+    const legend = () => Array.from(chart.shadowRoot!.querySelectorAll('.mc-legend-item'), (entry) => [
+      entry.textContent,
+      entry.querySelector('.mc-legend-swatch')?.getAttribute('fill')
+    ]);
+
+    expect(legend()).toEqual([
+      ['Up (Close ≥ Open)', upColor],
+      ['Down (Close < Open)', downColor]
+    ]);
+
+    chart.setConfig({ neutralColor });
+    expect(chart.shadowRoot!.querySelector('.mc-candlestick-body')?.getAttribute('fill')).toBe(neutralColor);
+    expect(legend()).toEqual([
+      ['Up (Close > Open)', upColor],
+      ['Down (Close < Open)', downColor],
+      ['Unchanged (Close = Open)', neutralColor]
+    ]);
+
+    chart.setConfig({ neutralColor: downColor });
+    expect(legend()).toEqual([
+      ['Up (Close > Open)', upColor],
+      ['Down or unchanged (Close ≤ Open)', downColor]
+    ]);
+  });
+
   it('localizes distribution and outlier tooltips and summaries independently of their data', async () => {
     await configureChartFeatures({ tooltip: true });
     const chart = createChart('boxplot', [

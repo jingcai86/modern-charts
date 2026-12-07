@@ -27,7 +27,10 @@ const defaultMessages = {
   candlestickLow: 'Low',
   candlestickClose: 'Close',
   candlestickUp: 'Up (Close ≥ Open)',
-  candlestickDown: 'Down (Close < Open)'
+  candlestickDown: 'Down (Close < Open)',
+  candlestickUpStrict: 'Up (Close > Open)',
+  candlestickDownIncludingNeutral: 'Down or unchanged (Close ≤ Open)',
+  candlestickNeutral: 'Unchanged (Close = Open)'
 } satisfies Partial<ChartMessages>;
 
 /**

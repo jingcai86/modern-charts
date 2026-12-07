@@ -241,7 +241,7 @@ export function createMessagesReferenceCard(): HTMLElement {
           </tr>
           <tr>
             <td><strong>Candlestick</strong> (<code>&lt;mc-candlestick-chart&gt;</code>)</td>
-            <td translate="no"><code>ariaCandlestick</code>, <code>candlestickOpen</code>, <code>candlestickHigh</code>, <code>candlestickLow</code>, <code>candlestickClose</code>, <code>candlestickUp</code>, <code>candlestickDown</code>, <code>ariaRoleCandlestick</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
+            <td translate="no"><code>ariaCandlestick</code>, <code>candlestickOpen</code>, <code>candlestickHigh</code>, <code>candlestickLow</code>, <code>candlestickClose</code>, <code>candlestickUp</code>, <code>candlestickDown</code>, <code>candlestickUpStrict</code>, <code>candlestickDownIncludingNeutral</code>, <code>candlestickNeutral</code>, <code>ariaRoleCandlestick</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
             <td>OHLC candlestick screen-reader summary, <code>candlestick</code> role description, and threshold badges.</td>
           </tr>
           <tr>
