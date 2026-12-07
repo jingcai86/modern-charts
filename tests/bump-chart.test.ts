@@ -302,6 +302,28 @@ describe('<mc-bump-chart> — Nivo-style Bump Chart (Issue #208)', () => {
     expect(Math.abs(labelYs[0] - labelYs[1])).toBeGreaterThan(8);
   });
 
+  it.each(['ltr', 'rtl'] as const)('keeps reversed endpoint labels outside the trajectory in %s', (direction) => {
+    const chart = createBumpChart(
+      [{ id: 'Alpha', data: [{ x: 'Q1', y: 1 }, { x: 'Q2', y: 2 }] }],
+      { xScale: { reverse: true }, startLabel: true, i18n: { direction } }
+    );
+    const root = chart.shadowRoot!;
+    const pointX = (step: string) => Number(root.querySelector(`.mc-bump-point[data-step="${step}"]`)!.getAttribute('cx'));
+    const checkLabel = (position: 'start' | 'end', side: 'left' | 'right', step: string) => {
+      const label = root.querySelector(`.mc-bump-label[data-label-position="${position}"]`)!;
+      const x = Number(/translate\(([^, )]+)/.exec(label.getAttribute('transform')!)![1]);
+      const expectedAnchor = (side === 'right') === (direction === 'ltr') ? 'start' : 'end';
+      expect(label.querySelector('text')!.getAttribute('text-anchor')).toBe(expectedAnchor);
+      if (side === 'right') expect(x).toBeGreaterThan(pointX(step));
+      else expect(x).toBeLessThan(pointX(step));
+    };
+
+    checkLabel('start', 'right', 'Q1');
+    checkLabel('end', 'left', 'Q2');
+    chart.setConfig({ ...chart.config, startLabel: false });
+    expect(chart.resolveMargin().left).toBeGreaterThan(chart.resolveMargin().right);
+  });
+
   it('configures point markers and start/end series labels', () => {
     const chart = createBumpChart(SAMPLE_BUMP_DATA, {
       pointSize: 12,

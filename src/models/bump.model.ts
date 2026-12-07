@@ -312,7 +312,8 @@ export function computeBumpChartModel(
   const interpolation: BumpInterpolation =
     input.interpolation === 'linear' ? 'linear' : 'smooth';
 
-  const xRange: [number, number] = ctx.scaleConfig?.x?.reverse
+  const reverseX = ctx.scaleConfig?.x?.reverse;
+  const xRange: [number, number] = reverseX
     ? [ctx.innerWidth, 0]
     : [0, ctx.innerWidth];
   const xScale = scalePoint<string>()
@@ -419,7 +420,7 @@ export function computeBumpChartModel(
 
   const rawStartLabels: BumpLabelLayerItem[] = [];
   const rawEndLabels: BumpLabelLayerItem[] = [];
-  const labelPadding = Math.max(10, pointSize / 2 + 8);
+  const labelOffset = Math.max(10, pointSize / 2 + 8) * (reverseX ? -1 : 1);
 
   const series: ComputedBumpSeriesModel[] = seriesList.map((s, sIdx) => {
     const color = s.color || ctx.colorScale(s.id);
@@ -487,7 +488,7 @@ export function computeBumpChartModel(
         id: `bump-start-label-${s.id}`,
         seriesId: s.id,
         position: 'start',
-        x: firstDefinedPoint.px - labelPadding,
+        x: firstDefinedPoint.px - labelOffset,
         y: firstDefinedPoint.py,
         rank: firstDefinedPoint.rank!,
         step: firstDefinedPoint.xValue,
@@ -501,7 +502,7 @@ export function computeBumpChartModel(
         id: `bump-end-label-${s.id}`,
         seriesId: s.id,
         position: 'end',
-        x: lastDefinedPoint.px + labelPadding,
+        x: lastDefinedPoint.px + labelOffset,
         y: lastDefinedPoint.py,
         rank: lastDefinedPoint.rank!,
         step: lastDefinedPoint.xValue,
