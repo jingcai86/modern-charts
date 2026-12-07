@@ -20,7 +20,9 @@ export type AriaItemType =
   | 'circle-packing-node'
   | 'gauge-arc'
   | 'funnel-stage'
-  | 'bump-point';
+  | 'bump-point'
+  | 'boxplot-box'
+  | 'boxplot-outlier';
 
 export interface AriaItemDescriptor {
   type: AriaItemType;

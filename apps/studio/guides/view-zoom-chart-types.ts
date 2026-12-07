@@ -1,6 +1,7 @@
 import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
+  SAMPLE_BOXPLOT_DATA,
   SAMPLE_BUMP_DATA,
   SAMPLE_CANDLESTICK_DATA,
   SAMPLE_CHORD_DATA,
@@ -202,6 +203,16 @@ export function appendChartTypesZoomExample(
       config: {
         title: 'Language Rankings',
         data: SAMPLE_BUMP_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'boxplot',
+      label: 'Box Plot',
+      tag: 'mc-boxplot-chart',
+      config: {
+        title: 'API Latency Distribution',
+        data: SAMPLE_BOXPLOT_DATA,
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     }

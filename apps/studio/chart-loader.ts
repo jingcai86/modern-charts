@@ -30,7 +30,8 @@ const chartModules = new Map<string, () => Promise<unknown>>([
   ['circle-packing', () => import('../../src/entries/circle-packing')],
   ['gauge', () => import('../../src/entries/gauge')],
   ['funnel', () => import('../../src/entries/funnel')],
-  ['bump', () => import('../../src/entries/bump')]
+  ['bump', () => import('../../src/entries/bump')],
+  ['boxplot', () => import('../../src/entries/boxplot')]
 ]);
 const loading = new Map<string, Promise<void>>();
 

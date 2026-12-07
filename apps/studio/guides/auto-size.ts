@@ -350,6 +350,7 @@ export function renderAutoSizeGuide(
           <tr><th scope="row">Funnel</th><td>Ordered stages span the primary axis with configurable spacing, while segment widths scale symmetrically around the plot center by value (or swap axes in horizontal layout).</td></tr>
           <tr><th scope="row">Chord</th><td>Category arcs form a ring centered on the plot midpoint, sized from the smaller plot dimension, with ribbons spanning between arcs inside the inner radius.</td></tr>
           <tr><th scope="row">Bump</th><td>Ordered steps spread across the X point scale. Ranks map top-to-bottom on the Y scale (rank 1 at top by default), reserving side margins for optional start and end series labels.</td></tr>
+          <tr><th scope="row">Box Plot</th><td>A band scale allocates categories while a padded value scale maps whisker extents, Q1–Q3 IQR boxes, medians, and outlier points. Horizontal layout swaps the category and value axes.</td></tr>
         </tbody>
       </table>
     </div>

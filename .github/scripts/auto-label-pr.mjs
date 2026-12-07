@@ -22,7 +22,8 @@ const LABEL_DEFINITIONS = {
   'chart:chord': { color: '2563eb', description: '<mc-chord-chart> component, model, and layers' },
   'chart:gauge': { color: '2563eb', description: '<mc-gauge-chart> component, model, and layers' },
   'chart:funnel': { color: '2563eb', description: '<mc-funnel-chart> component, model, and layers' },
-  'chart:bump': { color: '2563eb', description: '<mc-bump-chart> component, model, and layers' }
+  'chart:bump': { color: '2563eb', description: '<mc-bump-chart> component, model, and layers' },
+  'chart:boxplot': { color: '2563eb', description: '<mc-boxplot-chart> component, model, and layers' }
 };
 
 const CHART_NAMES = [
@@ -41,7 +42,8 @@ const CHART_NAMES = [
   'chord',
   'gauge',
   'funnel',
-  'bump'
+  'bump',
+  'boxplot'
 ];
 
 export function computeLabelsForFiles(files) {

@@ -38,7 +38,9 @@ const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages>
   'circle-packing-node': 'ariaRoleCirclePackingNode',
   'gauge-arc': 'ariaRoleGaugeArc',
   'funnel-stage': 'ariaRoleFunnelStage',
-  'bump-point': 'ariaRoleBumpPoint'
+  'bump-point': 'ariaRoleBumpPoint',
+  'boxplot-box': 'ariaRoleBoxplotBox',
+  'boxplot-outlier': 'ariaRoleBoxplotOutlier'
 };
 
 function formatItemValue(value: unknown, i18n: ChartI18n): string {
@@ -165,6 +167,28 @@ export class AriaEngine {
           value: rankText
         });
       }
+      case 'boxplot-box': {
+        const d = item.datum ?? {};
+        if (
+          typeof d.min === 'number' &&
+          typeof d.q1 === 'number' &&
+          typeof d.median === 'number' &&
+          typeof d.q3 === 'number' &&
+          typeof d.max === 'number'
+        ) {
+          const outlierSuffix =
+            typeof d.outlierCount === 'number' && d.outlierCount > 0
+              ? `, ${formatItemValue(d.outlierCount, i18n)} outliers`
+              : '';
+          return `${label}: Min ${formatItemValue(d.min, i18n)}, Q1 ${formatItemValue(d.q1, i18n)}, Median ${formatItemValue(d.median, i18n)}, Q3 ${formatItemValue(d.q3, i18n)}, Max ${formatItemValue(d.max, i18n)}${outlierSuffix}`;
+        }
+        return i18n.message('ariaLabelValue', values);
+      }
+      case 'boxplot-outlier':
+        return i18n.message(category ? 'ariaPointCategory' : 'ariaLabelValue', {
+          ...values,
+          label: item.label || item.seriesId || item.id
+        });
       default:
         return value ? i18n.message('ariaLabelValue', values) : label;
     }
@@ -179,7 +203,10 @@ export class AriaEngine {
     // 1. Check Nivo-style type-specific shorthand callbacks in chartConfig
     let typeSpecificAccessor: AriaItemLabelAccessor | undefined;
     if (
-      (item.type === 'bar' || item.type === 'candlestick' || item.type === 'funnel-stage') &&
+      (item.type === 'bar' ||
+        item.type === 'candlestick' ||
+        item.type === 'funnel-stage' ||
+        item.type === 'boxplot-box') &&
       chartConfig.barAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.barAriaLabel;
@@ -187,7 +214,8 @@ export class AriaEngine {
       (item.type === 'point' ||
         item.type === 'scatter-node' ||
         item.type === 'radar-point' ||
-        item.type === 'bump-point') &&
+        item.type === 'bump-point' ||
+        item.type === 'boxplot-outlier') &&
       chartConfig.pointAriaLabel
     ) {
       typeSpecificAccessor = chartConfig.pointAriaLabel;

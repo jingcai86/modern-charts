@@ -361,4 +361,21 @@ export interface ChartConfig<
   xPadding?: number;
   xOuterPadding?: number;
   yOuterPadding?: number;
+  // Box plot chart options
+  /** Optional explicit IQR box thickness in pixels (auto-sized from band width when omitted). */
+  boxWidth?: number;
+  /** Fill opacity of the Q1–Q3 interquartile range box (0–1). */
+  boxFillOpacity?: number;
+  /** Stroke width of the Q1–Q3 box border in pixels. */
+  boxBorderWidth?: number;
+  /** Stroke width of whisker stems and end caps in pixels. */
+  whiskerWidth?: number;
+  /** Whisker end-cap span as a fraction of the box thickness (0–1). */
+  whiskerCapRatio?: number;
+  /** Stroke width of the median indicator line inside each box in pixels. */
+  medianWidth?: number;
+  /** Whether to render individual outlier circle points from `datum.outliers`. */
+  showOutliers?: boolean;
+  /** Radius of outlier circle points in pixels. */
+  outlierRadius?: number;
 }

@@ -52,7 +52,8 @@ const STANDALONE_CHART_PKG: Readonly<Record<string, ChartPackageMetrics>> = {
   'circle-packing': { br: 65.6, gz: 78.4, raw: 297.2, chartOnlyGz: 4.5, chartOnlyRaw: 12.4 },
   sunburst: { br: 65.7, gz: 78.6, raw: 297.0, chartOnlyGz: 3.1, chartOnlyRaw: 8.0 },
   funnel: { br: 65.8, gz: 78.7, raw: 298.0, chartOnlyGz: 3.5, chartOnlyRaw: 10.2 },
-  bump: { br: 65.2, gz: 78.9, raw: 310.3, chartOnlyGz: 6.6, chartOnlyRaw: 22.6 }
+  bump: { br: 65.2, gz: 78.9, raw: 310.3, chartOnlyGz: 6.6, chartOnlyRaw: 22.6 },
+  boxplot: { br: 66.2, gz: 79.8, raw: 314.8, chartOnlyGz: 7.5, chartOnlyRaw: 27.5 }
 };
 
 /** Exact measured dynamic feature chunk sizes (gzip transfer KB / uncompressed JS KB) from dist/chunks/. */

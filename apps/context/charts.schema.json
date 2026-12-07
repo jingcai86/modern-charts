@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "modern-charts AI Context Catalog",
-  "description": "Machine-readable catalog of all 16 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
+  "description": "Machine-readable catalog of all 17 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
   "package": "modern-charts",
   "version": "0.1.0-alpha.1",
   "runtimeDependencies": ["@chenglou/pretext", "d3"],
@@ -929,6 +929,68 @@
         "title": "Team Rankings",
         "xTitle": "Year",
         "yTitle": "Rank"
+      }
+    },
+    {
+      "id": "boxplot",
+      "tag": "mc-boxplot-chart",
+      "subpath": "modern-charts/boxplot",
+      "className": "MCBoxplotChart",
+      "itemTags": ["mc-boxplot-item", "mc-boxplot-outlier"],
+      "useCases": ["statistical distributions", "quartile and IQR comparison", "latency or benchmark spread with outliers"],
+      "defaultLayers": ["grid", "axes", "boxes", "outliers", "markers", "labels", "legends"],
+      "supportsMarkers": true,
+      "supportsCartesianScales": true,
+      "supportsViewZoom": true,
+      "dataType": "BoxplotDatum[]",
+      "dataShape": "Array<{ category: string, min: number, q1: number, median: number, q3: number, max: number, outliers?: number[], color?: string, label?: string }>",
+      "attributes": [
+        "index-by",
+        "layout",
+        "padding",
+        "box-width",
+        "box-fill-opacity",
+        "box-border-width",
+        "whisker-width",
+        "whisker-cap-ratio",
+        "median-width",
+        "border-radius",
+        "show-outliers",
+        "outlier-radius",
+        "enable-labels",
+        "min",
+        "max",
+        "x-title",
+        "y-title"
+      ],
+      "configOptions": {
+        "indexBy": { "type": "string", "default": "category" },
+        "layout": { "type": "'vertical' | 'horizontal'", "default": "vertical" },
+        "padding": { "type": "number", "default": 0.36 },
+        "boxWidth": { "type": "number" },
+        "boxFillOpacity": { "type": "number", "default": 0.32 },
+        "boxBorderWidth": { "type": "number", "default": 1.75 },
+        "whiskerWidth": { "type": "number", "default": 1.75 },
+        "whiskerCapRatio": { "type": "number", "default": 0.55 },
+        "medianWidth": { "type": "number", "default": 2.5 },
+        "borderRadius": { "type": "number", "default": 3 },
+        "showOutliers": { "type": "boolean", "default": true },
+        "outlierRadius": { "type": "number", "default": 4 },
+        "enableLabels": { "type": "boolean", "default": false },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "xTitle": { "type": "string" },
+        "yTitle": { "type": "string" }
+      },
+      "minimalConfig": {
+        "data": [
+          { "category": "Gateway", "min": 18, "q1": 32, "median": 46, "q3": 64, "max": 92, "outliers": [118, 134] },
+          { "category": "Auth", "min": 12, "q1": 24, "median": 35, "q3": 51, "max": 76, "outliers": [104] },
+          { "category": "Search", "min": 28, "q1": 48, "median": 68, "q3": 94, "max": 128, "outliers": [12, 156] }
+        ],
+        "title": "API Latency Distribution (ms)",
+        "xTitle": "Service",
+        "yTitle": "Latency (ms)"
       }
     }
   ]

@@ -117,6 +117,12 @@ const CHART_EVENT_MATRIX: readonly ChartEventSupportRow[] = [
     '<code>bumpPoint</code> (rank point markers), <code>bumpSeries</code> (rank trajectory curves)',
     '<code>axis</code> (X/Y line, ticks, titles), <code>legend</code>, <code>title</code>, <code>canvas</code>',
     'All 13 standard events + focus/selection/tooltip on <code>bumpPoint</code>; pointer/click/hover/tooltip on <code>bumpSeries</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>title</code>, <code>canvas</code>'
+  ],
+  [
+    'Box Plot',
+    '<code>boxplotBox</code> (whisker, IQR box &amp; median), <code>boxplotOutlier</code> (outlier points)',
+    CARTESIAN_TARGETS,
+    'All 13 standard events + focus/selection/distribution tooltip on <code>boxplotBox</code> and <code>boxplotOutlier</code>; pointer/click/hover on <code>axis</code>, <code>legend</code>, <code>marker</code>, <code>title</code>, <code>canvas</code>'
   ]
 ];
 
@@ -125,7 +131,7 @@ type SpecialEventRow = [name: string, targets: string, payload: string];
 const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   [
     '<code>mc-tooltip-show</code> / <code>mc-tooltip-hide</code>',
-    ': data items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>chordArc</code>/<code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>circlePackingNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>, <code>bumpPoint</code>/<code>bumpSeries</code>), truncated labels, and marker annotations (Bar, Candlestick, Line, Scatter, Heatmap)',
+    ': data items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>/<code>lineSlice</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>/<code>radarPolygon</code>, <code>gaugeArc</code>/<code>gaugeNeedle</code>, <code>sankeyNode</code>/<code>sankeyLink</code>, <code>chordArc</code>/<code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>/<code>treeLink</code>, <code>circlePackingNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>, <code>bumpPoint</code>/<code>bumpSeries</code>, <code>boxplotBox</code>/<code>boxplotOutlier</code>), truncated labels, and marker annotations (Bar, Candlestick, Box Plot, Line, Scatter, Heatmap)',
     '<code>TooltipPayload</code> (<code>chartType</code>, <code>seriesId</code>, <code>category</code>, <code>value</code>, <code>datum</code>, <code>positionMode</code>, <code>source</code>, <code>clientX</code>, <code>clientY</code>)'
   ],
   [
@@ -135,7 +141,7 @@ const SPECIAL_EVENTS: readonly SpecialEventRow[] = [
   ],
   [
     '<code>mc-aria-focus</code>',
-    ': keyboard-focused items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>chordArc</code>, <code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>circlePackingNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>, <code>bumpPoint</code>)',
+    ': keyboard-focused items (<code>barItem</code>, <code>candlestickItem</code>, <code>linePoint</code>, <code>pieSlice</code>, <code>scatterPoint</code>, <code>heatmapCell</code>, <code>radarDot</code>, <code>gaugeArc</code>, <code>sankeyNode</code>, <code>sankeyLink</code>, <code>chordArc</code>, <code>chordRibbon</code>, <code>treemapTile</code>, <code>treeNode</code>, <code>circlePackingNode</code>, <code>sunburstArc</code>, <code>funnelStage</code>, <code>bumpPoint</code>, <code>boxplotBox</code>, <code>boxplotOutlier</code>)',
     '<code>{ item, label, description, chartType }</code>'
   ],
   [
@@ -302,13 +308,19 @@ export function createTargetCategoriesCard(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'panel-card guide-section';
   const rowsHtml = CHART_EVENT_MATRIX.map(
-    ([chart, itemTargets, structuralTargets, supportedEvents]) => `
+    ([chart, itemTargets, structuralTargets, supportedEvents]) => {
+      const slug =
+        chart === 'Box Plot'
+          ? 'boxplot'
+          : chart.toLowerCase().replace(/\s+/g, '-');
+      return `
       <tr>
-        <th scope="row">${chart}<br><span translate="no" style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;mc-${chart.toLowerCase().replace(/\s+/g, '-')}-chart&gt;</span></th>
+        <th scope="row">${chart}<br><span translate="no" style="font-weight:500;color:var(--text-muted);font-size:0.75rem;">&lt;mc-${slug}-chart&gt;</span></th>
         <td>${itemTargets}</td>
         <td>${structuralTargets}</td>
         <td>${supportedEvents}</td>
-      </tr>`
+      </tr>`;
+    }
   ).join('');
 
   section.innerHTML = `

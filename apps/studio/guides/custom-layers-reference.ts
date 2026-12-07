@@ -115,6 +115,12 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     tag: 'mc-bump-chart',
     defaultKeys: ['grid', 'axes', 'lines', 'points', 'labels', 'legends'],
     itemTypes: '<code>lines</code>: ComputedBumpSeriesModel · <code>points</code>: ComputedBumpPointModel · <code>labels</code>: BumpLabelLayerItem'
+  },
+  {
+    chart: 'Box Plot',
+    tag: 'mc-boxplot-chart',
+    defaultKeys: ['grid', 'axes', 'boxes', 'outliers', 'markers', 'labels', 'legends'],
+    itemTypes: '<code>boxes</code> / <code>labels</code>: ComputedBoxplotItemModel · <code>outliers</code>: ComputedBoxplotOutlierModel'
   }
 ];
 

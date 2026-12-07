@@ -63,7 +63,7 @@
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
     "path": "dist/pie.js",
     "gzip": true,
-    "limit": "129 kB"
+    "limit": "129.5 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
@@ -118,7 +118,7 @@
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "160 kB"
+    "limit": "160.5 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
@@ -162,7 +162,7 @@
     "name": "Standalone Gauge chart (modern-charts/gauge) [gzip]",
     "path": "dist/gauge.js",
     "gzip": true,
-    "limit": "128 kB"
+    "limit": "128.5 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [brotli]",
@@ -196,6 +196,17 @@
     "path": "dist/bump.js",
     "gzip": true,
     "limit": "130 kB"
+  },
+  {
+    "name": "Standalone Box Plot chart (modern-charts/boxplot) [brotli]",
+    "path": "dist/boxplot.js",
+    "limit": "112.5 kB"
+  },
+  {
+    "name": "Standalone Box Plot chart (modern-charts/boxplot) [gzip]",
+    "path": "dist/boxplot.js",
+    "gzip": true,
+    "limit": "129.5 kB"
   },
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [brotli]",

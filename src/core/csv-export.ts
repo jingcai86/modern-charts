@@ -1,6 +1,7 @@
 import { createChartI18n, type ChartI18n } from './i18n';
 import { registerCsvExporter } from './features';
 import type {
+  BoxplotDatum,
   BumpSeries,
   CandlestickDatum,
   ChartConfig,
@@ -93,6 +94,41 @@ export function extractChartCsvData(
   config?: ChartConfig<any>
 ): { rows: Record<string, unknown>[]; defaultColumns: string[] } {
   const type = (chartType || '').toLowerCase().replace(/^mc-|-chart$/g, '');
+
+  if (type === 'boxplot') {
+    const list = (Array.isArray(data) ? data : []) as BoxplotDatum[];
+    const indexBy = config?.indexBy || 'category';
+    const rows = list
+      .filter((d): d is BoxplotDatum => Boolean(d && typeof d === 'object'))
+      .map((d, idx) => {
+        const rawCategory =
+          (d as Record<string, unknown>)[indexBy] ??
+          d.category ??
+          (d as Record<string, unknown>).id ??
+          d.label ??
+          `Group ${idx + 1}`;
+        const outliers = Array.isArray(d.outliers)
+          ? d.outliers
+              .map((v) => Number(v))
+              .filter((v) => Number.isFinite(v))
+              .join('; ')
+          : '';
+        return {
+          ...d,
+          category: String(rawCategory),
+          min: d.min,
+          q1: d.q1,
+          median: d.median,
+          q3: d.q3,
+          max: d.max,
+          outliers
+        };
+      });
+    return {
+      rows,
+      defaultColumns: ['category', 'min', 'q1', 'median', 'q3', 'max', 'outliers']
+    };
+  }
 
   if (type === 'candlestick') {
     const list = (Array.isArray(data) ? data : []) as CandlestickDatum[];

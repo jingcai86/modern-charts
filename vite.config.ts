@@ -36,6 +36,7 @@ export default defineConfig({
         gauge: resolve(import.meta.dirname, 'src/entries/gauge.ts'),
         funnel: resolve(import.meta.dirname, 'src/entries/funnel.ts'),
         bump: resolve(import.meta.dirname, 'src/entries/bump.ts'),
+        boxplot: resolve(import.meta.dirname, 'src/entries/boxplot.ts'),
         webgl: resolve(import.meta.dirname, 'src/entries/webgl.ts')
       },
       formats: ['es']
