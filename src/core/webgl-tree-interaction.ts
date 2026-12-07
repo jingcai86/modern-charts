@@ -1,3 +1,4 @@
+import { ARIA_DATA_TABLE_ROW_LIMIT } from './aria-engine';
 import type { ComputedTreeNodeModel, TreeChartModel } from '../models/tree.model';
 import {
   buildTreeLinkEventRegistration,
@@ -6,7 +7,7 @@ import {
   showTreeLinkTooltip,
   showTreeNodeTooltip
 } from '../presentation/items/tree-item-details';
-import type { AriaItemDescriptor, ChartRenderContext, TreeNode } from './types';
+import type { ChartRenderContext, TreeNode } from './types';
 import type { WebGLTreeRenderOptions } from './webgl-renderer.types';
 import { resolvePlotCoords, trackWebGLHover } from './webgl-pointer';
 import {
@@ -136,13 +137,16 @@ function mountTreeKeyboardTarget(
 ): void {
   const aria = ctx.ariaConfig;
   if (!aria.enabled) return;
-  const accessibleNodes: { node: ComputedTreeNodeModel; descriptor: AriaItemDescriptor; index: number }[] = [];
-  for (const [index, node] of model.nodes.entries()) {
-    const descriptor = describeTreeNode(node, ctx);
-    if (aria.includeDataTable) ctx.registerVirtualAriaItem?.(descriptor);
-    const hidden = typeof aria.itemHidden === 'function' ? aria.itemHidden(descriptor) : aria.itemHidden;
-    if (aria.isFocusable && !hidden) accessibleNodes.push({ node, descriptor, index });
+  if (aria.includeDataTable && ctx.registerVirtualAriaItem) {
+    for (const node of model.nodes.slice(0, ARIA_DATA_TABLE_ROW_LIMIT)) {
+      ctx.registerVirtualAriaItem(describeTreeNode(node, ctx));
+    }
   }
+  if (!aria.isFocusable || aria.itemHidden === true) return;
+  const isHidden = aria.itemHidden;
+  const accessibleNodes = model.nodes
+    .map((node, index) => ({ node, index }))
+    .filter(({ node }) => typeof isHidden !== 'function' || !isHidden(describeTreeNode(node, ctx)));
   if (accessibleNodes.length === 0) return;
 
   const layerGroup = ctx.layerGroup;
@@ -151,7 +155,7 @@ function mountTreeKeyboardTarget(
   let previous: SVGCircleElement | undefined;
 
   function updateTarget(focus: boolean) {
-    const { node, descriptor, index } = accessibleNodes[position];
+    const { node, index } = accessibleNodes[position];
     const proxy = document.createElementNS(SVG_NS, 'circle');
     proxy.setAttribute('class', 'mc-tree-webgl-focus');
     proxy.setAttribute('cx', String(node.x));
@@ -159,7 +163,7 @@ function mountTreeKeyboardTarget(
     proxy.setAttribute('r', String(node.radius));
     proxy.setAttribute('fill', 'none');
     proxy.setAttribute('pointer-events', 'none');
-    ctx.decorateAriaItem(proxy, descriptor, {
+    ctx.decorateAriaItem(proxy, describeTreeNode(node, ctx), {
       virtual: true,
       navigateRelative(delta) {
         position = delta === 'first' ? 0 : delta === 'last' ? accessibleNodes.length - 1
