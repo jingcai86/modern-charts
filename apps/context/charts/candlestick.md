@@ -7,6 +7,12 @@
 - **Supports Markers/Thresholds**: Yes (`markers` / `<mc-marker>`)
 - **Supports Cartesian Scales**: Yes (`xScale` band, `yScale` linear/log)
 
+## WebGL2 Rendering
+
+Set `renderer: 'webgl'` to prefer WebGL2 or use `renderer: 'auto'` with `webglThreshold` to activate it for dense data. The chart falls back to SVG when WebGL2 is unavailable.
+
+WebGL2 draws candle bodies and wicks. Axes and legends stay in SVG, and candles retain OHLC tooltips and selection.
+
 ## Data Schema (`CandlestickDatum[]`)
 
 Array of OHLC period records. Each candle draws a body between `open` and `close` and a wick between `low` and `high`.

@@ -10,7 +10,10 @@ const WEBGL_CAPABLE_CHARTS = new Set([
   'heatmap',
   'treemap',
   'sunburst',
-  'sankey'
+  'sankey',
+  'tree',
+  'candlestick',
+  'bump'
 ]);
 
 interface ChromiumPerformanceMemory {

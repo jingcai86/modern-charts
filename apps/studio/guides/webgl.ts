@@ -17,6 +17,7 @@ import '../../../src/entries/webgl';
 import { getGlobalPalette } from '../state/theme';
 import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import { createCodeBlock } from './shared';
+import { createBetaBenchmarkChart, isBetaBenchmarkChart } from './webgl-beta-benchmark';
 
 const comparisonGif = new URL(
   './assets/webgl-benchmark-comparison.gif',
@@ -27,7 +28,7 @@ const comparisonPoster = new URL(
   import.meta.url
 ).href;
 
-const autoLazySnippet = `import 'modern-charts/scatter'; // or heatmap, treemap, sunburst, bar, line, or sankey
+const autoLazySnippet = `import 'modern-charts/scatter';
 
 const chart = document.querySelector('mc-scatter-chart');
 chart.config = {
@@ -35,6 +36,20 @@ chart.config = {
   webglThreshold: 2000,  // default: 2000
   data: largeScatterData,
   view: { enabled: true, zoomable: true, pannable: true }
+};`;
+
+const treeWebGLSnippet = `import { registerTreeChart } from 'modern-charts/tree';
+
+await registerTreeChart({ features: { selection: true, zoom: true } });
+const chart = document.querySelector('mc-tree-chart');
+chart.config = {
+  data: organizationTree,
+  renderer: 'auto',
+  webglThreshold: 2000,
+  initialTreeDepth: -1,
+  enableLabels: false,
+  view: { zoomable: true, pannable: true, showControls: true },
+  selectionMode: 'multiple'
 };`;
 
 const forceWebGLSnippet = `import 'modern-charts/heatmap';
@@ -166,12 +181,12 @@ export function renderWebGLGuide(
     <h2 class="panel-title">Hybrid Canvas WebGL2 + SVG Architecture</h2>
     <p class="guide-prose">
       When a scatter plot or heatmap grows past a few thousand marks, building and laying out tens of thousands of SVG DOM nodes becomes the main-thread bottleneck.
-      <code>modern-charts</code> solves this with an opt-in <strong>hybrid WebGL2 renderer</strong>: heavy data marks draw in a single GPU-instanced
-      <code>drawArraysInstanced</code> pass onto a <code>&lt;canvas class="mc-chart-webgl"&gt;</code> underneath a transparent <code>&lt;svg&gt;</code> overlay
+      <code>modern-charts</code> solves this with an opt-in <strong>hybrid WebGL2 renderer</strong>: heavy data marks draw in GPU-instanced
+      <code>drawArraysInstanced</code> passes onto a <code>&lt;canvas class="mc-chart-webgl"&gt;</code> underneath a transparent <code>&lt;svg&gt;</code> overlay
       that keeps axes, gridlines, Pretext labels, markers, legends, and <code>&lt;mc-tooltip&gt;</code> razor-sharp.
     </p>
     <p class="guide-prose">
-      The WebGL2 shader engine (~6.8 kB brotli / ~7.7 kB gzip, zero external dependencies) is <strong>lazy-loaded per chart on demand</strong>—pages that stay in SVG
+      The WebGL2 renderer is <strong>lazy-loaded per chart on demand</strong>—pages that stay in SVG
       never download the WebGL chunk, and environments without WebGL2 (SSR, restricted GPUs, context loss) fall back to SVG automatically.
       For PNG/SVG snapshots that composite WebGL2 marks beneath SVG chrome, see <a href="#/guide/image-export">🖼️ Chart Image Export</a>.
     </p>
@@ -396,7 +411,7 @@ export function renderWebGLGuide(
       Set <code>renderer: 'auto'</code> in <code>chart.config</code>. Charts below <code>webglThreshold</code> (default <code>2000</code>)
       stay in pure SVG; once the dataset reaches or exceeds the threshold, <code>&lt;mc-scatter-chart&gt;</code>,
       <code>&lt;mc-heatmap-chart&gt;</code>, <code>&lt;mc-treemap-chart&gt;</code>, <code>&lt;mc-sunburst-chart&gt;</code>,
-      <code>&lt;mc-bar-chart&gt;</code>, <code>&lt;mc-line-chart&gt;</code>, and <code>&lt;mc-sankey-chart&gt;</code> automatically lazy-load the WebGL2 chunk and render directly onto the GPU without building transient SVG marks.
+      <code>&lt;mc-bar-chart&gt;</code>, <code>&lt;mc-line-chart&gt;</code>, <code>&lt;mc-sankey-chart&gt;</code>, <code>&lt;mc-tree-chart&gt;</code>, <code>&lt;mc-candlestick-chart&gt;</code>, and <code>&lt;mc-bump-chart&gt;</code> load the renderer on demand.
     </p>
   `;
   activateAutoCard.append(
@@ -429,6 +444,17 @@ export function renderWebGLGuide(
   activateAttrCard.append(
     createCodeBlock(htmlAttributeSnippet, 'Declarative attributes and activeRenderer check')
   );
+
+  const treeExampleCard = document.createElement('section');
+  treeExampleCard.className = 'panel-card guide-section';
+  treeExampleCard.innerHTML = `
+    <h2 class="panel-title">WebGL2 for a Large Tree</h2>
+    <p class="guide-prose">
+      Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.
+    </p>
+    <p class="guide-prose"><a href="#/chart/tree">Tree Hierarchy Chart</a></p>
+  `;
+  treeExampleCard.appendChild(createCodeBlock(treeWebGLSnippet, 'Tree chart with automatic WebGL2'));
 
   // ── Tab 3: Supported Charts ────────────────────────────────────────────────
   const supportedCard = document.createElement('section');
@@ -485,6 +511,21 @@ export function renderWebGLGuide(
             <td>Instanced cubic-Bézier flow ribbons (<code>source → target</code> gradient &amp; solid fills, horizontal/vertical layouts, <code>curveness</code>) + instanced rounded-rect nodes, exact Bézier hit-testing &amp; live <code>adjacency</code> / <code>trajectory</code> focus dimming</td>
           </tr>
           <tr>
+            <th scope="row"><code>&lt;mc-tree-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced nodes and links with branch expansion, selection, and hover tooltips</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>&lt;mc-candlestick-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced candle bodies and wicks with full OHLC tooltips and selection</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>&lt;mc-bump-chart&gt;</code></th>
+            <td><strong>Supported</strong></td>
+            <td>Instanced rank lines and points with gaps, hover tooltips, and selection</td>
+          </tr>
+          <tr>
             <th scope="row"><code>&lt;mc-pie-chart&gt;</code>, <code>&lt;mc-radar-chart&gt;</code>, <code>&lt;mc-gauge-chart&gt;</code></th>
             <td>SVG</td>
             <td>Low-to-medium element counts where vector SVG + DOM animations remain optimal</td>
@@ -510,6 +551,9 @@ export function renderWebGLGuide(
           <option value="heatmap">Heatmap Matrix</option>
           <option value="bar">Bar Chart</option>
           <option value="line">Line / Area Chart</option>
+          <option value="tree">Tree Hierarchy Chart</option>
+          <option value="candlestick">Candlestick OHLC Chart</option>
+          <option value="bump">Bump Chart</option>
         </select>
       </label>
       <label class="guide-control">
@@ -544,10 +588,10 @@ export function renderWebGLGuide(
   const heatmapCache = new Map<number, HeatmapRow[]>();
   const barCache = new Map<number, BarDatum[]>();
   const lineCache = new Map<number, LineSeries[]>();
-  let activeChart: MCScatterChart | MCHeatmapChart | MCBarChart | MCLineChart | null = null;
+  let activeChart: MCBaseChart<any>;
 
   const renderLiveDemo = () => {
-    const kind = chartSelect.value as 'scatter' | 'heatmap' | 'bar' | 'line';
+    const kind = chartSelect.value;
     const renderer = rendererSelect.value as ChartRendererMode;
     const targetCount = Number(sizeSelect.value);
     const palette = getGlobalPalette();
@@ -626,6 +670,8 @@ export function renderWebGLGuide(
         view: { enabled: true, zoomable: true, pannable: true, showControls: true }
       };
       activeChart = el;
+    } else if (isBetaBenchmarkChart(kind)) {
+      activeChart = createBetaBenchmarkChart(kind, stage, targetCount, { themeMode, palette, renderer });
     } else {
       let data = barCache.get(targetCount);
       if (!data) {
@@ -686,7 +732,7 @@ export function renderWebGLGuide(
       id: 'activation',
       group: 'reference',
       label: 'How to Activate',
-      cards: [activateAutoCard, activateForceCard, activateAttrCard]
+      cards: [activateAutoCard, activateForceCard, activateAttrCard, treeExampleCard]
     },
     {
       id: 'supported-charts',
