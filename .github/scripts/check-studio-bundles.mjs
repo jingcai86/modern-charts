@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { delimiter, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const ROUTE_TIMEOUT_MS = 20000;
@@ -248,7 +249,7 @@ function formatTable(results, browserVersion) {
   ].join('\n');
 }
 
-const directory = resolve(process.argv[2] ?? 'dist-examples');
+const directory = fileURLToPath(new URL('../../dist-examples/', import.meta.url));
 await access(join(directory, 'index.html')).catch(() => {
   throw new Error(`Missing Studio build at ${directory}. Run npm run build:examples first.`);
 });
