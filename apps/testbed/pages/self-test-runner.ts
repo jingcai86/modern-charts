@@ -98,9 +98,8 @@ export async function runTestbedSelfTests(
       const base = createTestbedDefaultConfig(entry, state.themeMode, state.palette);
       for (const scenario of EDGE_CASE_SCENARIOS) {
         const chart = document.createElement(entry.tagName) as MCBaseChart<any>;
-        sandbox.replaceChildren(chart);
         chart.setConfig(buildEdgeCaseConfig(entry.id, scenario.id, base));
-        chart.render();
+        sandbox.replaceChildren(chart);
         if (!chart.shadowRoot?.querySelector('svg, canvas')) {
           throw new Error(`Missing render surface on scenario "${scenario.id}"`);
         }

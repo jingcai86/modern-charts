@@ -78,16 +78,24 @@ export function renderEdgeCasesPage(
         statusText = err instanceof Error ? err.message : String(err);
       }
 
-      card.innerHTML = `
-        <header class="tb-card-header">
-          <div>
-            <h3 class="tb-card-title">${scenario.label}</h3>
-            <p class="tb-card-desc">${scenario.description}</p>
-          </div>
-          <span class="tb-badge ${isErr ? 'tb-badge--fail' : 'tb-badge--stable'}">${statusText}</span>
-        </header>
-      `;
-      card.appendChild(stage);
+      const header = document.createElement('header');
+      header.className = 'tb-card-header';
+
+      const headingWrap = document.createElement('div');
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'tb-card-title';
+      titleEl.textContent = scenario.label;
+      const descEl = document.createElement('p');
+      descEl.className = 'tb-card-desc';
+      descEl.textContent = scenario.description;
+      headingWrap.append(titleEl, descEl);
+
+      const badge = document.createElement('span');
+      badge.className = `tb-badge ${isErr ? 'tb-badge--fail' : 'tb-badge--stable'}`;
+      badge.textContent = statusText;
+
+      header.append(headingWrap, badge);
+      card.append(header, stage);
       dataFrag.appendChild(card);
     }
     dataGrid.replaceChildren(dataFrag);

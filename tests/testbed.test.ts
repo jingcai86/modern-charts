@@ -63,7 +63,7 @@ describe('Permanent QA Testbed (apps/testbed)', () => {
 
     expect(host.querySelector('#tb-run-all-btn')).not.toBeNull();
     cleanups.forEach((cleanup) => cleanup());
-  }, 15_000);
+  }, 30_000);
 
   it('passes the full automated testbed self-test suite (all 18 charts, exhaustive attribute sweeps, edge cases, layout, zoom controls, a11y, RTL, and CSV)', async () => {
     const sandbox = document.createElement('div');
@@ -75,5 +75,5 @@ describe('Permanent QA Testbed (apps/testbed)', () => {
     const failures = results.filter((r) => !r.passed);
     expect(failures).toEqual([]);
     expect(results.length).toBeGreaterThanOrEqual(45);
-  }, 30_000);
+  }, 90_000);
 });

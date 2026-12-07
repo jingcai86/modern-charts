@@ -385,20 +385,32 @@ export function renderAttributeLabPage(
     sweepOut.hidden = false;
     const statusClass = report.failures.length === 0 ? 'tb-pass' : 'tb-fail';
     sweepOut.className = `tb-sweep-output ${statusClass}`;
-    sweepOut.innerHTML = `
-      <strong>${report.failures.length === 0 ? 'PASS' : 'FAIL'}</strong>:
-      Swept <strong>${report.totalChecks}</strong> value checks across
-      <strong>${report.totalAttributes}</strong> attributes on <code>&lt;${entry.tagName}&gt;</code>
-      in <strong>${report.durationMs} ms</strong>
-      (${report.passedChecks}/${report.totalChecks} passed).
-      ${
-        report.failures.length > 0
-          ? `<ul>${report.failures
-              .map((f) => `<li><code>${f.configPath}</code> = ${String(f.value)}: ${f.error}</li>`)
-              .join('')}</ul>`
-          : ''
+
+    const summary = document.createElement('div');
+    const statusStrong = document.createElement('strong');
+    statusStrong.textContent = report.failures.length === 0 ? 'PASS' : 'FAIL';
+    const tagCode = document.createElement('code');
+    tagCode.textContent = `<${entry.tagName}>`;
+    summary.append(
+      statusStrong,
+      `: Swept ${report.totalChecks} value checks across ${report.totalAttributes} attributes on `,
+      tagCode,
+      ` in ${report.durationMs} ms (${report.passedChecks}/${report.totalChecks} passed).`
+    );
+
+    const nodes: Node[] = [summary];
+    if (report.failures.length > 0) {
+      const list = document.createElement('ul');
+      for (const failure of report.failures) {
+        const li = document.createElement('li');
+        const pathCode = document.createElement('code');
+        pathCode.textContent = failure.configPath;
+        li.append(pathCode, ` = ${String(failure.value)}: ${failure.error}`);
+        list.appendChild(li);
       }
-    `;
+      nodes.push(list);
+    }
+    sweepOut.replaceChildren(...nodes);
   });
 
   applyConfig();

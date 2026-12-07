@@ -161,7 +161,7 @@ export function sweepChartAttributes(
         nextConfig.animate = false;
         setByPath(nextConfig, spec.configPath, val);
         chart.setConfig(nextConfig);
-        chart.render();
+        if (!chart.isConnected) chart.render();
 
         const shadow = chart.shadowRoot;
         const hasSurface = Boolean(shadow?.querySelector('svg, canvas'));
@@ -186,7 +186,7 @@ export function sweepChartAttributes(
 
   // Restore base config cleanly
   chart.setConfig({ ...cloneConfigValue(baseConfig), animate: false });
-  chart.render();
+  if (!chart.isConnected) chart.render();
 
   return {
     chartId: entry.id,
