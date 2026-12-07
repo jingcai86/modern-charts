@@ -261,16 +261,17 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(host.querySelector('table.guide-table')?.textContent).toContain('Without SSR (Client-Only)');
     expect(host.querySelector('table.guide-table')?.textContent).toContain('With SSR (Modern Charts)');
 
-    // Side-by-side Next.js vs Regular HTML code comparison (2 code blocks each)
-    const nextjsCol = host.querySelector<HTMLElement>('.ssr-code-compare-grid [data-ssr-variant="nextjs"]');
-    const regularCol = host.querySelector<HTMLElement>('.ssr-code-compare-grid [data-ssr-variant="regular"]');
-    expect(nextjsCol).toBeTruthy();
-    expect(regularCol).toBeTruthy();
-    expect(nextjsCol?.querySelectorAll('.guide-code-wrap')).toHaveLength(2);
-    expect(regularCol?.querySelectorAll('.guide-code-wrap')).toHaveLength(2);
-    expect(nextjsCol?.textContent).toContain("'use client'");
-    expect(nextjsCol?.textContent).toContain('app/sales/page.tsx');
-    expect(regularCol?.textContent).toContain('index.html');
-    expect(regularCol?.textContent).toContain('sales-chart.js');
+    // Side-by-side Regular HTML (left) vs Next.js (right) code comparison (2 code blocks each)
+    const columns = Array.from(
+      host.querySelectorAll<HTMLElement>('.ssr-code-compare-grid .ssr-code-column')
+    );
+    expect(columns.map((col) => col.dataset.ssrVariant)).toEqual(['regular', 'nextjs']);
+    const [regularCol, nextjsCol] = columns;
+    expect(nextjsCol.querySelectorAll('.guide-code-wrap')).toHaveLength(2);
+    expect(regularCol.querySelectorAll('.guide-code-wrap')).toHaveLength(2);
+    expect(nextjsCol.textContent).toContain("'use client'");
+    expect(nextjsCol.textContent).toContain('app/sales/page.tsx');
+    expect(regularCol.textContent).toContain('index.html');
+    expect(regularCol.textContent).toContain('sales-chart.js');
   });
 });

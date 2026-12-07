@@ -241,7 +241,7 @@ export function renderSsrGuide(
   const comparison = document.createElement('section');
   comparison.className = 'panel-card guide-section';
   comparison.innerHTML = `
-    <h2 class="panel-title">Side-by-side code: Next.js vs. Regular HTML</h2>
+    <h2 class="panel-title">Side-by-side code: Regular HTML vs. Next.js</h2>
     <p class="guide-prose">
       Both setups follow the exact same two-step pattern: install <code>modern-charts</code>
       (<code>npm install modern-charts</code>), serve the data table and reserved chart host in
@@ -292,7 +292,7 @@ export function renderSsrGuide(
     createCodeBlock(regularBrowserModule, 'sales-chart.js · Browser module')
   );
 
-  compareGrid.append(nextjsCol, regularCol);
+  compareGrid.append(regularCol, nextjsCol);
 
   const rules = document.createElement('div');
   rules.className = 'guide-pillars-grid';
