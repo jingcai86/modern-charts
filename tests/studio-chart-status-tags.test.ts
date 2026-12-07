@@ -92,7 +92,7 @@ describe('Studio chart maturity status tags (Stable vs Beta)', () => {
     disposeOverviewPage(root);
   });
 
-  it('renders the matching status tag on chart detail playground headers', () => {
+  it('renders the matching status tag on chart detail playground headers without tag-name pills', () => {
     const root = document.createElement('main');
     document.body.appendChild(root);
 
@@ -102,13 +102,21 @@ describe('Studio chart maturity status tags (Stable vs Beta)', () => {
     expect(stableTag).not.toBeNull();
     expect(stableTag!.dataset.chartStatus).toBe('stable');
     expect(stableTag!.textContent?.trim()).toBe('Stable');
+    expect(root.querySelector('.chart-display-header .comp-pill')).toBeNull();
+    expect(root.querySelector('.chart-display-header .panel-title-group')?.textContent).not.toContain(
+      `<${stableEntry.tagName}>`
+    );
 
-    const betaEntry = CHART_CATALOG.find((entry) => entry.id === 'bump')!;
+    const betaEntry = CHART_CATALOG.find((entry) => entry.id === 'candlestick')!;
     renderChartDetailPage(root, betaEntry);
     const betaTag = root.querySelector<HTMLElement>('.panel-title .chart-status-tag');
     expect(betaTag).not.toBeNull();
     expect(betaTag!.dataset.chartStatus).toBe('beta');
     expect(betaTag!.textContent?.trim()).toBe('Beta');
+    expect(root.querySelector('.chart-display-header .comp-pill')).toBeNull();
+    expect(root.querySelector('.chart-display-header .panel-title-group')?.textContent).not.toContain(
+      `<${betaEntry.tagName}>`
+    );
   });
 
   it('escapes quotes in optional status tag id attributes', () => {
