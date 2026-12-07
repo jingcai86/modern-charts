@@ -1,11 +1,11 @@
 import { createCodeBlock } from './shared';
 
-const layersPipelineGif = new URL(
-  './assets/layers-pipeline-overview.gif',
+const layersPipelineAnimation = new URL(
+  './assets/layers-pipeline-overview.webp',
   import.meta.url
 ).href;
 const layersPipelinePoster = new URL(
-  './assets/layers-pipeline-overview-poster.png',
+  './assets/layers-pipeline-overview-poster.webp',
   import.meta.url
 ).href;
 
@@ -158,11 +158,11 @@ export function createPipelineConceptCard(): HTMLElement {
         </p>
       </div>
       <figure class="auto-size-figure auto-size-card">
-        <a href="${layersPipelineGif}" target="_blank" rel="noopener">
+        <a href="${layersPipelineAnimation}" target="_blank" rel="noopener">
           <picture>
-            <source srcset="${layersPipelinePoster}" media="(prefers-reduced-motion: reduce)" />
+            <source srcset="${layersPipelinePoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
             <img
-              src="${layersPipelineGif}"
+              src="${layersPipelineAnimation}"
               width="800"
               height="445"
               loading="lazy"

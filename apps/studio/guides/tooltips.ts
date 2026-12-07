@@ -1,5 +1,5 @@
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
-import { createFeatureGuideBootstrap } from './bootstrapping';
+import { createFeatureGuideBootstrap } from './bootstrap-code';
 import { appendBuiltInTooltipExamples } from './tooltips-built-in-examples';
 import { appendCustomTooltipSlot } from './tooltips-custom-slot';
 

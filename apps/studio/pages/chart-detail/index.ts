@@ -45,6 +45,8 @@ import {
   wireSectionInfoTooltips
 } from './section-info';
 
+export { localizeFunnelConversionPercentages } from './funnel-conversion-editor';
+
 /**
  * Renders the Dedicated Chart Playground View (`#/chart/:id`), coordinating:
  * 1. Live chart stage and progressive layer streamer

@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "Lazy-Loading-Setup & Browser-Vorbehalte",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "Lazy-Loads Standalone SVG und High-DPI PNG/JPEG/WebP Export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) mit Shadow DOM Style Inlining und WebGL2 Canvas Compositing. Siehe {{0}}.",
   "Left-to-right text anchors, legends, and tooltips.": "Textanker, Legenden und Tooltips von links nach rechts.",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "Links: Basis-SVG-DOM-Renderer. Rechts: Canvas WebGL2 Instanziertes Renderer mit SVG Chrome-Overlay. Mit {{0}} wird anstelle des animierten GIF ein statischer Posterrahmen angezeigt.",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "Links: Basis-SVG-DOM-Renderer. Rechts: Canvas WebGL2 Instanziertes Renderer mit SVG Chrome-Overlay. Mit {{0}} wird anstelle der Animation ein statischer Posterrahmen angezeigt.",
   "Legends, Tooltips & Markers": "Legenden, Tooltips & Marker",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "Link Tooltip {{0}}, Knoten-Tooltip {{1}}, node/link Arie-Vorlagen ({{2}} / {{3}}) und {{4}} / {{5}} Rollen.",
   "Live": "Leben",

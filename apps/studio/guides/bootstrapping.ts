@@ -1,3 +1,4 @@
+import { loadChartById } from '../chart-loader';
 import { setStudioCopyMessage } from '../state/interface-copy';
 import { CHART_CATALOG } from '../catalog';
 import { getGlobalPalette } from '../state/theme';
@@ -11,12 +12,12 @@ import { createCodeBlock, createLiveCodeEditor } from './shared';
 
 export { createFeatureGuideBootstrap } from './bootstrap-code';
 
-const lazyLoadingGif = new URL(
-  './assets/lazy-loading-overview.gif',
+const lazyLoadingAnimation = new URL(
+  './assets/lazy-loading-overview.webp',
   import.meta.url
 ).href;
 const lazyLoadingPoster = new URL(
-  './assets/lazy-loading-overview-poster.png',
+  './assets/lazy-loading-overview-poster.webp',
   import.meta.url
 ).href;
 
@@ -378,11 +379,11 @@ function createLazyLoadingOverviewSection(): HTMLElement {
         </ol>
       </div>
       <figure class="auto-size-figure auto-size-card">
-        <a href="${lazyLoadingGif}" target="_blank" rel="noopener">
+        <a href="${lazyLoadingAnimation}" target="_blank" rel="noopener">
           <picture>
-            <source srcset="${lazyLoadingPoster}" media="(prefers-reduced-motion: reduce)" />
+            <source srcset="${lazyLoadingPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
             <img
-              src="${lazyLoadingGif}"
+              src="${lazyLoadingAnimation}"
               width="840"
               height="493"
               alt="Animated walkthrough showing modern-charts lazy loading step by step: starting at 87.9 KB gzip downloaded and 332.8 KB parsed JS in memory with standalone modern-charts/bar, then incrementally loading zoom (+3.4 KB dl / +10.2 KB mem), csvExport (+3.1 KB dl / +8.5 KB mem), selection (+2.4 KB dl / +7.0 KB mem), and auto WebGL2 (+26.7 KB dl / +108.5 KB mem) on a 2,400-bar chart."
@@ -697,11 +698,16 @@ function createBootstrapPlayground(
   const applyFeatures = async () => {
     const id = ++changeId;
     const features = selectedFeatures();
+    const entry = selectedChart();
     syncFootprintMetrics();
     syncFeatureExample();
     syncCsvPreview(false);
     status.textContent = Object.values(features).some(Boolean) ? 'Loading features…' : '';
     try {
+      if (!customElements.get(entry.tagName)) {
+        await loadChartById(entry.id);
+        if (id !== changeId || !section.isConnected) return;
+      }
       const ready = configureChartFeatures({ features });
       mountChart();
       await ready;
@@ -750,12 +756,7 @@ function createBootstrapPlayground(
     syncFootprintMetrics();
     syncSnippet();
   });
-  chartType.addEventListener('change', () => {
-    mountChart();
-    syncFootprintMetrics();
-    syncSnippet();
-    syncFeatureExample();
-  });
+  chartType.addEventListener('change', updateFeaturesFromControls);
   zoom.addEventListener('change', updateFeaturesFromControls);
   csvExport.addEventListener('change', updateFeaturesFromControls);
   selection.addEventListener('change', updateFeaturesFromControls);

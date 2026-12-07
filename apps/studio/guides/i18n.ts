@@ -1,9 +1,6 @@
 import { getGlobalPalette } from '../state/theme';
-import {
-  createChartI18n,
-  type MCBaseChart,
-  type ThemeModePreference
-} from '../../../src/index';
+import { createChartI18n } from '../../../src/core/i18n';
+import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import {
   createDirectionReferenceCard,
@@ -13,12 +10,12 @@ import {
 } from './i18n-reference';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
 
-const i18nOverviewGif = new URL(
-  './assets/i18n-overview.gif',
+const i18nOverviewAnimation = new URL(
+  './assets/i18n-overview.webp',
   import.meta.url
 ).href;
 const i18nOverviewPoster = new URL(
-  './assets/i18n-overview-poster.png',
+  './assets/i18n-overview-poster.webp',
   import.meta.url
 ).href;
 
@@ -171,11 +168,11 @@ function createOverviewCards(): HTMLElement[] {
         </p>
       </div>
       <figure class="auto-size-figure auto-size-card">
-        <a href="${i18nOverviewGif}" target="_blank" rel="noopener">
+        <a href="${i18nOverviewAnimation}" target="_blank" rel="noopener">
           <picture>
-            <source srcset="${i18nOverviewPoster}" media="(prefers-reduced-motion: reduce)" />
+            <source srcset="${i18nOverviewPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
             <img
-              src="${i18nOverviewGif}"
+              src="${i18nOverviewAnimation}"
               width="800"
               height="445"
               loading="lazy"

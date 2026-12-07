@@ -4,7 +4,7 @@ import type {
   MCBaseChart,
   ThemeModePreference
 } from '../../../src/index';
-import { createFeatureGuideBootstrap } from './bootstrapping';
+import { createFeatureGuideBootstrap } from './bootstrap-code';
 import {
   createLiveCssEditor,
   createLiveHtmlEditor
