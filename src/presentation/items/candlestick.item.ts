@@ -1,9 +1,7 @@
 import { HTMLElementBase } from '../../core/dom';
 import { formatGroupedNumber } from '../../core/format';
-import {
-  bindItemTooltip,
-  type ItemTooltipContent
-} from '../../core/item-tooltip-content';
+import type { ItemTooltipContent } from '../../core/item-tooltip-content';
+import { bindItemTooltip } from './item-tooltip-interaction';
 import {
   resolveChartPointAnchor,
   resolveElementAnchor
