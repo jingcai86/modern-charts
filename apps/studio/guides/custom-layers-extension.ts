@@ -210,7 +210,7 @@ export function createLayerExtensionApiDetailsCard(): HTMLElement {
   section.innerHTML = `
     <h2 class="panel-title">Extension APIs, Chaining &amp; Lifecycle Details</h2>
     <p class="guide-prose">
-      Built-in layer extensions work on every built-in layer key across all 10 charts (see <strong>API Reference</strong> for the complete key table). Use whichever registration style fits your app:
+      Built-in layer extensions work on every built-in layer key across all 16 charts (see <strong>API Reference</strong> for the complete key table). Use whichever registration style fits your app:
     </p>
     <ul class="layers-note-list">
       <li><strong><code>config.layerExtensions</code>:</strong> Pass a single callback or an array of callbacks per key (for example <code>bars: [extA, extB]</code>). Setting <code>chart.layerExtensions = { ... }</code> updates extensions directly and re-renders.</li>

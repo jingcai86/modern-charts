@@ -150,26 +150,26 @@ Emit a sized `<mc-bar-chart>` host (optionally with an accessible fallback table
 
 ## Chart Components
 
-Prefer per-chart subpath imports for smaller bundles (all 11 charts share the same unified config, legend, tooltip, marker, ARIA, i18n, and layer pipeline):
+Prefer per-chart subpath imports for smaller bundles (all 16 charts share the same unified config, legend, tooltip, marker, ARIA, i18n, and layer pipeline):
 
-| Chart | Custom Element | Subpath Import | Live Playground |
-| :--- | :--- | :--- | :--- |
-| **Bar Chart** | `<mc-bar-chart>` | `modern-charts/bar` | [Try Bar →](https://jingcai86.github.io/modern-charts/#/chart/bar) |
-| **Candlestick OHLC** | `<mc-candlestick-chart>` | `modern-charts/candlestick` | [Try Candlestick →](https://jingcai86.github.io/modern-charts/#/chart/candlestick) |
-| **Line & Area Chart** | `<mc-line-chart>` | `modern-charts/line` | [Try Line →](https://jingcai86.github.io/modern-charts/#/chart/line) |
-| **Pie & Donut Chart** | `<mc-pie-chart>` | `modern-charts/pie` | [Try Pie →](https://jingcai86.github.io/modern-charts/#/chart/pie) |
-| **Matrix Heatmap** | `<mc-heatmap-chart>` | `modern-charts/heatmap` | [Try Heatmap →](https://jingcai86.github.io/modern-charts/#/chart/heatmap) |
-| **Radar Chart** | `<mc-radar-chart>` | `modern-charts/radar` | [Try Radar →](https://jingcai86.github.io/modern-charts/#/chart/radar) |
-| **Sunburst Chart** | `<mc-sunburst-chart>` | `modern-charts/sunburst` | [Try Sunburst →](https://jingcai86.github.io/modern-charts/#/chart/sunburst) |
-| **Sankey Diagram** | `<mc-sankey-chart>` | `modern-charts/sankey` | [Try Sankey →](https://jingcai86.github.io/modern-charts/#/chart/sankey) |
-| **Chord Diagram** | `<mc-chord-chart>` | `modern-charts/chord` | [Try Chord →](https://jingcai86.github.io/modern-charts/#/chart/chord) |
-| **Scatter & Bubble** | `<mc-scatter-chart>` | `modern-charts/scatter` | [Try Scatter →](https://jingcai86.github.io/modern-charts/#/chart/scatter) |
-| **Treemap** | `<mc-treemap-chart>` | `modern-charts/treemap` | [Try Treemap →](https://jingcai86.github.io/modern-charts/#/chart/treemap) |
-| **Tree Hierarchy** | `<mc-tree-chart>` | `modern-charts/tree` | [Try Tree →](https://jingcai86.github.io/modern-charts/#/chart/tree) |
-| **Circle Packing** | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | [Try Circle Packing →](https://jingcai86.github.io/modern-charts/#/chart/circle-packing) |
-| **Radial Gauge** | `<mc-gauge-chart>` | `modern-charts/gauge` | [Try Gauge →](https://jingcai86.github.io/modern-charts/#/chart/gauge) |
-| **Funnel Chart** | `<mc-funnel-chart>` | `modern-charts/funnel` | [Try Funnel →](https://jingcai86.github.io/modern-charts/#/chart/funnel) |
-| **Bump Chart** | `<mc-bump-chart>` | `modern-charts/bump` | [Try Bump →](https://jingcai86.github.io/modern-charts/#/chart/bump) |
+| Chart | Custom Element | Subpath Import | Status | Live Playground |
+| :--- | :--- | :--- | :--- | :--- |
+| **Bar Chart** | `<mc-bar-chart>` | `modern-charts/bar` | Stable | [Try Bar →](https://jingcai86.github.io/modern-charts/#/chart/bar) |
+| **Line & Area Chart** | `<mc-line-chart>` | `modern-charts/line` | Stable | [Try Line →](https://jingcai86.github.io/modern-charts/#/chart/line) |
+| **Pie & Donut Chart** | `<mc-pie-chart>` | `modern-charts/pie` | Stable | [Try Pie →](https://jingcai86.github.io/modern-charts/#/chart/pie) |
+| **Matrix Heatmap** | `<mc-heatmap-chart>` | `modern-charts/heatmap` | Stable | [Try Heatmap →](https://jingcai86.github.io/modern-charts/#/chart/heatmap) |
+| **Radar Chart** | `<mc-radar-chart>` | `modern-charts/radar` | Stable | [Try Radar →](https://jingcai86.github.io/modern-charts/#/chart/radar) |
+| **Sunburst Chart** | `<mc-sunburst-chart>` | `modern-charts/sunburst` | Stable | [Try Sunburst →](https://jingcai86.github.io/modern-charts/#/chart/sunburst) |
+| **Sankey Diagram** | `<mc-sankey-chart>` | `modern-charts/sankey` | Stable | [Try Sankey →](https://jingcai86.github.io/modern-charts/#/chart/sankey) |
+| **Scatter & Bubble** | `<mc-scatter-chart>` | `modern-charts/scatter` | Stable | [Try Scatter →](https://jingcai86.github.io/modern-charts/#/chart/scatter) |
+| **Treemap** | `<mc-treemap-chart>` | `modern-charts/treemap` | Stable | [Try Treemap →](https://jingcai86.github.io/modern-charts/#/chart/treemap) |
+| **Radial Gauge** | `<mc-gauge-chart>` | `modern-charts/gauge` | Stable | [Try Gauge →](https://jingcai86.github.io/modern-charts/#/chart/gauge) |
+| **Candlestick OHLC** | `<mc-candlestick-chart>` | `modern-charts/candlestick` | Beta | [Try Candlestick →](https://jingcai86.github.io/modern-charts/#/chart/candlestick) |
+| **Tree Hierarchy** | `<mc-tree-chart>` | `modern-charts/tree` | Beta | [Try Tree →](https://jingcai86.github.io/modern-charts/#/chart/tree) |
+| **Funnel Chart** | `<mc-funnel-chart>` | `modern-charts/funnel` | Beta | [Try Funnel →](https://jingcai86.github.io/modern-charts/#/chart/funnel) |
+| **Chord Diagram** | `<mc-chord-chart>` | `modern-charts/chord` | Beta | [Try Chord →](https://jingcai86.github.io/modern-charts/#/chart/chord) |
+| **Circle Packing** | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | Beta | [Try Circle Packing →](https://jingcai86.github.io/modern-charts/#/chart/circle-packing) |
+| **Bump Chart** | `<mc-bump-chart>` | `modern-charts/bump` | Beta | [Try Bump →](https://jingcai86.github.io/modern-charts/#/chart/bump) |
 
 ---
 

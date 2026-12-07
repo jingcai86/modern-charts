@@ -28,7 +28,7 @@ export function appendChartTypesZoomExample(
 ): () => void {
   const ex2 = appendChartTypeExample(container, {
     idPrefix: 'vz',
-    title: 'Example 2: Universal Zoom & Pan Across All 11 Chart Types',
+    title: 'Example 2: Universal Zoom & Pan Across All 16 Chart Types',
     description: 'Switch chart types to try the default Zoom In, Zoom Out, and Reset controls on cartesian, radial, hierarchy, and flow charts.',
     controlsLabel: 'Chart type zoom presets',
     renderInspector(inspector) {
@@ -49,16 +49,6 @@ export function appendChartTypesZoomExample(
         indexBy: 'quarter',
         keys: ['Cloud', 'Edge'],
         data: SAMPLE_BAR_DATA.slice(0, 3),
-        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
-      }
-    },
-    {
-      id: 'candlestick',
-      label: 'Candlestick',
-      tag: 'mc-candlestick-chart',
-      config: {
-        title: 'Daily Price Action',
-        data: SAMPLE_CANDLESTICK_DATA.slice(0, 10),
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     },
@@ -126,16 +116,6 @@ export function appendChartTypesZoomExample(
       }
     },
     {
-      id: 'chord',
-      label: 'Chord',
-      tag: 'mc-chord-chart',
-      config: {
-        title: 'Cross-Region Flows',
-        data: SAMPLE_CHORD_DATA,
-        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
-      }
-    },
-    {
       id: 'scatter',
       label: 'Scatter',
       tag: 'mc-scatter-chart',
@@ -156,26 +136,6 @@ export function appendChartTypesZoomExample(
       }
     },
     {
-      id: 'tree',
-      label: 'Tree',
-      tag: 'mc-tree-chart',
-      config: {
-        title: 'Platform Tree',
-        data: SAMPLE_TREE_DATA,
-        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
-      }
-    },
-    {
-      id: 'circle-packing',
-      label: 'Circle Packing',
-      tag: 'mc-circle-packing-chart',
-      config: {
-        title: 'Package Size by Module',
-        data: SAMPLE_CIRCLE_PACKING_DATA,
-        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
-      }
-    },
-    {
       id: 'gauge',
       label: 'Gauge',
       tag: 'mc-gauge-chart',
@@ -186,12 +146,52 @@ export function appendChartTypesZoomExample(
       }
     },
     {
+      id: 'candlestick',
+      label: 'Candlestick',
+      tag: 'mc-candlestick-chart',
+      config: {
+        title: 'Daily Price Action',
+        data: SAMPLE_CANDLESTICK_DATA.slice(0, 10),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'tree',
+      label: 'Tree',
+      tag: 'mc-tree-chart',
+      config: {
+        title: 'Platform Tree',
+        data: SAMPLE_TREE_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
       id: 'funnel',
       label: 'Funnel',
       tag: 'mc-funnel-chart',
       config: {
         title: 'Product Conversion',
         data: SAMPLE_FUNNEL_DATA.map((stage) => ({ ...stage })),
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'chord',
+      label: 'Chord',
+      tag: 'mc-chord-chart',
+      config: {
+        title: 'Cross-Region Flows',
+        data: SAMPLE_CHORD_DATA,
+        view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
+      }
+    },
+    {
+      id: 'circle-packing',
+      label: 'Circle Packing',
+      tag: 'mc-circle-packing-chart',
+      config: {
+        title: 'Package Size by Module',
+        data: SAMPLE_CIRCLE_PACKING_DATA,
         view: { zoomable: true, pannable: true, showControls: true, maxZoom: 6 }
       }
     },

@@ -207,7 +207,7 @@ export function createBuiltInLayerKeysCard(): HTMLElement {
     </p>
     <div tabindex="0" role="region" aria-labelledby="layers-keys-table-caption" class="guide-table-wrap layers-table-wrap">
       <table class="guide-table layers-table" style="--label-2: 'Built-in Layer Keys (Back → Front)'; --label-3: 'Primary ctx.items Types';">
-        <caption id="layers-keys-table-caption">Built-in layer keys by chart (all 11 charts)</caption>
+        <caption id="layers-keys-table-caption">Built-in layer keys by chart (all 16 charts)</caption>
         <thead>
           <tr>
             <th scope="col">Chart</th>

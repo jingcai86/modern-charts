@@ -128,7 +128,7 @@ export function renderImageExportGuide(
   intro.innerHTML = `
     <h2 class="panel-title">Chart Image Export — SVG, PNG, JPEG &amp; WebP (SVG + WebGL2)</h2>
     <p class="guide-prose">
-      Export any of the 10 chart types to standalone <strong>SVG</strong> or high-DPI raster images
+      Export any of the 16 chart types to standalone <strong>SVG</strong> or high-DPI raster images
       (<strong>PNG</strong>, <strong>JPEG</strong>, <strong>WebP</strong>) using <code>chart.exportSvg()</code>,
       <code>chart.exportPng()</code>, <code>chart.exportImage()</code>, and synchronous <code>chart.toSvgString()</code>.
       The feature defaults to <code>false</code> and is <strong>strictly lazy-loaded</strong> (<code>~3.9 KB</code> gzip /

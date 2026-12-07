@@ -5,7 +5,7 @@
 ## Quick Rules for AI Code Generation
 
 1. **Prefer per-chart subpath imports** for tree-shaking (41–46% smaller bundle):
-   `import 'modern-charts/bar';` (or `candlestick`, `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `chord`, `scatter`, `treemap`, `tree`, `circle-packing`, `gauge`, `funnel`, `bump`, `core`).
+   `import 'modern-charts/bar';` (or `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `gauge`, plus beta charts `candlestick`, `tree`, `funnel`, `chord`, `circle-packing`, `bump`, or `core`).
    Use `import 'modern-charts';` only when rendering multiple unknown chart types or needing the full `d3` namespace on `ctx.d3`.
 2. **Always give the host element an explicit height** (or `config.height`), e.g. `<mc-bar-chart style="width: 100%; height: 400px;"></mc-bar-chart>`.
 3. **Configure everything via a single `chart.config = { ... }` object** (data, theme, scales, view/zoom, animation, markers, labels, ARIA, layers). Never mutate nested properties in place without reassigning `chart.config` or calling `chart.render()`.
@@ -20,21 +20,21 @@
 | User Intent / Data Shape | Tag | Subpath Import | Data Type | Spec |
 | :--- | :--- | :--- | :--- | :--- |
 | Categorical comparison, grouped/stacked/diverging bars | `<mc-bar-chart>` | `modern-charts/bar` | `BarDatum[]` (`{ [indexBy]: string, [key]: number }[]`) | [charts/bar.md](./charts/bar.md) |
-| Financial OHLC price movements (open, high, low, close) | `<mc-candlestick-chart>` | `modern-charts/candlestick` | `CandlestickDatum[]` (`{ date, open, high, low, close, volume? }[]`) | [charts/candlestick.md](./charts/candlestick.md) |
 | Time-series, trends, multi-series curves, stacked area | `<mc-line-chart>` | `modern-charts/line` | `LineSeries[]` (`{ id, color?, data: { x, y, label? }[] }[]`) | [charts/line.md](./charts/line.md) |
 | Part-to-whole proportions, donut KPI breakdown | `<mc-pie-chart>` | `modern-charts/pie` | `PieDatum[]` (`{ id, label?, value, color? }[]`) | [charts/pie.md](./charts/pie.md) |
 | 2D matrix intensity, correlation grid, calendar/schedule density | `<mc-heatmap-chart>` | `modern-charts/heatmap` | `HeatmapRow[]` (`{ id, data: { x, y }[] }[]`) | [charts/heatmap.md](./charts/heatmap.md) |
 | Multi-dimensional profile comparison across shared metrics | `<mc-radar-chart>` | `modern-charts/radar` | `RadarDatum[]` (`{ [indexBy]: string, [key]: number }[]`) | [charts/radar.md](./charts/radar.md) |
 | Multi-level radial hierarchy with interactive drilldown | `<mc-sunburst-chart>` | `modern-charts/sunburst` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/sunburst.md](./charts/sunburst.md) |
 | Directed flow volume between stages/nodes (DAG) | `<mc-sankey-chart>` | `modern-charts/sankey` | `SankeyData` (`{ nodes: { id, name?, color? }[], links: { source, target, value }[] }`) | [charts/sankey.md](./charts/sankey.md) |
-| Circular inter-category relationships & asymmetric transfer matrix | `<mc-chord-chart>` | `modern-charts/chord` | `ChordData` (`{ keys: string[], matrix: number[][], colors?: string[] }`) | [charts/chord.md](./charts/chord.md) |
 | Correlation, clusters, bubble plots, linear regression trendline | `<mc-scatter-chart>` | `modern-charts/scatter` | `ScatterSeries[]` (`{ id, color?, data: { x, y, size?, label? }[] }[]`) | [charts/scatter.md](./charts/scatter.md) |
 | Space-filling nested hierarchy proportional by area | `<mc-treemap-chart>` | `modern-charts/treemap` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/treemap.md](./charts/treemap.md) |
-| Node-link hierarchy (org chart, file tree, dependency graph) with expand/collapse | `<mc-tree-chart>` | `modern-charts/tree` | `TreeNode` (`{ name, value?, color?, collapsed?, children? }`) | [charts/tree.md](./charts/tree.md) |
-| Nested circle-packed hierarchy with focus zoom-in & zoom-out | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/circle-packing.md](./charts/circle-packing.md) |
 | Single KPI progress / radial dial with target & colored bands | `<mc-gauge-chart>` | `modern-charts/gauge` | `GaugeDatum` (`{ value, min?, max?, label?, unit?, target?, bands? }`) | [charts/gauge.md](./charts/gauge.md) |
-| Ordered conversion pipeline, drop-off & step/overall conversion rates | `<mc-funnel-chart>` | `modern-charts/funnel` | `FunnelDatum[]` (`{ id, label?, value, color? }[]`) | [charts/funnel.md](./charts/funnel.md) |
-| Rank trajectories over ordered steps, reversals, ties & gaps | `<mc-bump-chart>` | `modern-charts/bump` | `BumpSeries[]` (`{ id, color?, data: { x, y: number \| null }[] }[]`) | [charts/bump.md](./charts/bump.md) |
+| Financial OHLC price movements (open, high, low, close) *(Beta)* | `<mc-candlestick-chart>` | `modern-charts/candlestick` | `CandlestickDatum[]` (`{ date, open, high, low, close, volume? }[]`) | [charts/candlestick.md](./charts/candlestick.md) |
+| Node-link hierarchy (org chart, file tree, dependency graph) with expand/collapse *(Beta)* | `<mc-tree-chart>` | `modern-charts/tree` | `TreeNode` (`{ name, value?, color?, collapsed?, children? }`) | [charts/tree.md](./charts/tree.md) |
+| Ordered conversion pipeline, drop-off & step/overall conversion rates *(Beta)* | `<mc-funnel-chart>` | `modern-charts/funnel` | `FunnelDatum[]` (`{ id, label?, value, color? }[]`) | [charts/funnel.md](./charts/funnel.md) |
+| Circular inter-category relationships & asymmetric transfer matrix *(Beta)* | `<mc-chord-chart>` | `modern-charts/chord` | `ChordData` (`{ keys: string[], matrix: number[][], colors?: string[] }`) | [charts/chord.md](./charts/chord.md) |
+| Nested circle-packed hierarchy with focus zoom-in & zoom-out *(Beta)* | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/circle-packing.md](./charts/circle-packing.md) |
+| Rank trajectories over ordered steps, reversals, ties & gaps *(Beta)* | `<mc-bump-chart>` | `modern-charts/bump` | `BumpSeries[]` (`{ id, color?, data: { x, y: number \| null }[] }[]`) | [charts/bump.md](./charts/bump.md) |
 
 ## Core Documentation & Schemas
 
@@ -46,18 +46,18 @@
 ## Per-Chart Specs
 
 - [charts/bar.md](./charts/bar.md): Bar, grouped, stacked & horizontal charts
-- [charts/candlestick.md](./charts/candlestick.md): Financial OHLC candlestick charts with wicks & configurable up/down colors
 - [charts/line.md](./charts/line.md): Line, area, curved & slice-hover charts
 - [charts/pie.md](./charts/pie.md): Pie & donut charts with arc & link labels
 - [charts/heatmap.md](./charts/heatmap.md): Matrix heatmaps with continuous gradients and discrete color legends
 - [charts/radar.md](./charts/radar.md): Spider / radar multi-metric comparison charts
 - [charts/sunburst.md](./charts/sunburst.md): Radial partition hierarchy with click drilldown
 - [charts/sankey.md](./charts/sankey.md): Flow diagrams with gradient links
-- [charts/chord.md](./charts/chord.md): Circular relationship matrices with asymmetric tapered or directed arrow ribbons
 - [charts/scatter.md](./charts/scatter.md): Scatter, bubble & regression trendline charts
 - [charts/treemap.md](./charts/treemap.md): Squarified hierarchical treemaps
-- [charts/tree.md](./charts/tree.md): Collapsible horizontal, vertical & radial node-link tree charts
-- [charts/circle-packing.md](./charts/circle-packing.md): Nested circle packing hierarchy with group focus zoom
 - [charts/gauge.md](./charts/gauge.md): Radial KPI gauge dials with bands & needle
-- [charts/funnel.md](./charts/funnel.md): Ordered conversion funnels with vertical/horizontal layouts & zero-stage handling
-- [charts/bump.md](./charts/bump.md): Rank trajectory bump charts with smooth curves, ties, gaps & series highlight
+- [charts/candlestick.md](./charts/candlestick.md): Financial OHLC candlestick charts with wicks & configurable up/down colors *(Beta)*
+- [charts/tree.md](./charts/tree.md): Collapsible horizontal, vertical & radial node-link tree charts *(Beta)*
+- [charts/funnel.md](./charts/funnel.md): Ordered conversion funnels with vertical/horizontal layouts & zero-stage handling *(Beta)*
+- [charts/chord.md](./charts/chord.md): Circular relationship matrices with asymmetric tapered or directed arrow ribbons *(Beta)*
+- [charts/circle-packing.md](./charts/circle-packing.md): Nested circle packing hierarchy with group focus zoom *(Beta)*
+- [charts/bump.md](./charts/bump.md): Rank trajectory bump charts with smooth curves, ties, gaps & series highlight *(Beta)*

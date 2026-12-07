@@ -13,7 +13,7 @@ export function renderCsvExportGuide(
   const intro = document.createElement('section');
   intro.className = 'panel-card guide-section';
   intro.innerHTML = `
-    <h2 class="panel-title">Customizable CSV Data Export Across All 10 Chart Types</h2>
+    <h2 class="panel-title">Customizable CSV Data Export Across All 16 Chart Types</h2>
     <p class="guide-prose">
       Every chart component includes built-in RFC 4180 CSV serialization tailored to its data model
       (<code>chart.toCsv()</code>, <code>chart.exportCsv()</code>, and standalone <code>serializeChartCsv()</code>).

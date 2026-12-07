@@ -133,7 +133,7 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     shortLabel: 'Patterns & Gradients',
     icon: '✨',
     summary:
-      'Reusable chart-scoped SVG patterns (dots, lines, squares, crosshatch, custom) and gradients across all 10 charts with color-blind friendly presets and declarative <mc-def>.'
+      'Reusable chart-scoped SVG patterns (dots, lines, squares, crosshatch, custom) and gradients across all 16 charts with color-blind friendly presets and declarative <mc-def>.'
   },
   {
     id: 'view-zoom',
@@ -142,7 +142,7 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     shortLabel: 'Zoom Controls',
     icon: '🔍',
     summary:
-      'Viewport zoom and pan across all 10 chart types, with customizable toolbar icons, extra actions, and programmatic zoom locking.'
+      'Viewport zoom and pan across all 16 chart types, with customizable toolbar icons, extra actions, and programmatic zoom locking.'
   },
   {
     id: 'csv-export',
@@ -151,7 +151,7 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     shortLabel: 'CSV Export',
     icon: '📥',
     summary:
-      'Export chart data to RFC 4180 CSV with built-in serialization across all 10 chart types, custom columns, headers, value formatting, filenames, custom serializers, and export handlers.'
+      'Export chart data to RFC 4180 CSV with built-in serialization across all 16 chart types, custom columns, headers, value formatting, filenames, custom serializers, and export handlers.'
   },
   {
     id: 'image-export',
@@ -169,7 +169,7 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     shortLabel: 'Item Selection',
     icon: '🎯',
     summary:
-      'Opt-in single-select and multi-select item selection across all 10 chart types with pointer and keyboard support, visual highlighting, and mc-selection-change events.'
+      'Opt-in single-select and multi-select item selection across all 16 chart types with pointer and keyboard support, visual highlighting, and mc-selection-change events.'
   },
   {
     id: 'bootstrapping',

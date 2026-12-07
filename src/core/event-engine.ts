@@ -114,7 +114,7 @@ const CANVAS_REGISTRATION: ChartEventTargetRegistration<undefined> = {
 };
 
 /**
- * Unified Event Engine shared by all 10 charts in `MCBaseChart`.
+ * Unified Event Engine shared by all 16 charts in `MCBaseChart`.
  *
  * Uses a single capture-phase delegated listener set on the chart `<svg>` and
  * a `WeakMap<Element, ChartEventTargetRegistration>` so every item, axis tick/title,

@@ -41,21 +41,26 @@
 }
 
 .panel-title-group {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   position: relative;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .panel-title {
   margin: 0;
   font-size: 1.12rem;
   font-weight: 700;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
 }
 
 .section-info-btn {
@@ -136,6 +141,8 @@
   background: var(--pill-cyan-bg);
   color: var(--pill-cyan-fg);
   border: 1px solid rgba(6, 182, 212, 0.3);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 
 .detail-chart-stage {

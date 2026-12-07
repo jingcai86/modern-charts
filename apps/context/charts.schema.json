@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "modern-charts AI Context Catalog",
-  "description": "Machine-readable catalog of all 14 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
+  "description": "Machine-readable catalog of all 16 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
   "package": "modern-charts",
   "version": "0.1.0-alpha.1",
   "runtimeDependencies": ["@chenglou/pretext", "d3"],

@@ -106,7 +106,7 @@ describe('Opt-in item selection feature bootstrapping (default false across all 
 });
 
 describe('Interactive item selection across all 10 chart types (Issue #124)', () => {
-  it('supports single-select and multi-select with pointer and keyboard across all 10 chart types', async () => {
+  it('supports single-select and multi-select with pointer and keyboard across all 16 chart types', async () => {
     await registerModernCharts({ features: { selection: true } });
     expect(CHART_CATALOG).toHaveLength(16);
 

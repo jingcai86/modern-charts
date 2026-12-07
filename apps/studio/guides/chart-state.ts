@@ -59,7 +59,7 @@ export function renderChartStateGuide(
   intro.innerHTML = `
     <h2 class="panel-title">Shared Loading &amp; Empty States (<code>&lt;mc-chart-state&gt;</code>)</h2>
     <p class="guide-prose">
-      All 10 charts include a loading and empty state overlay by default. Registration loads its renderer as a separate chunk.
+      All 16 charts include a loading and empty state overlay by default. Registration loads its renderer as a separate chunk.
       With a side-effect-only import, that chunk loads when a chart first needs the overlay.
       Set <code>features.chartState</code> to <code>false</code> at registration to skip the visuals and keep chart state,
       <code>mc-state-change</code>, and <code>aria-busy</code> available.
