@@ -13,6 +13,8 @@ Set `renderer: 'webgl'` to prefer WebGL2 or use `renderer: 'auto'` with `webglTh
 
 WebGL2 draws candle bodies and wicks. Axes and legends stay in SVG, and candles retain OHLC tooltips and selection.
 
+All visible candles support pointer hit testing. Dense WebGL charts expose up to 100 candle targets for keyboard navigation.
+
 ## Data Schema (`CandlestickDatum[]`)
 
 Array of OHLC period records. Each candle draws a body between `open` and `close` and a wick between `low` and `high`.

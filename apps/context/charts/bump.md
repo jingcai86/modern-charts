@@ -13,6 +13,8 @@ Set `renderer: 'webgl'` to prefer WebGL2 or use `renderer: 'auto'` with `webglTh
 
 WebGL2 draws rank lines and points and preserves gaps for missing ranks. Axes, endpoint labels, and legends stay in SVG.
 
+All visible points support pointer hit testing. Dense WebGL charts expose up to 500 keyboard targets sampled across the series. The SVG renderer supports keyed mark transitions.
+
 ## Data Schema (`BumpSeries[]`)
 
 Array of series objects; each has `id`, optional `color`, and `data` array of `{ x, y, label? }` points representing the series' rank at each ordered step.

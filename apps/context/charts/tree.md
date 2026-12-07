@@ -13,6 +13,8 @@ Set `renderer: 'webgl'` to prefer WebGL2 or use `renderer: 'auto'` with `webglTh
 
 WebGL2 draws the visible nodes and links. The chart keeps labels and legends in SVG and supports branch expansion, tooltips, and selection. The Studio Tree playground includes a generated 2,500-node dataset.
 
+Arrow keys reach every visible node through a single keyboard focus target. Branch expansion and collapse update GPU geometry directly. SVG handles paint servers and keyed transitions.
+
 ## Data Schema (`TreeNode`)
 
 Single root node of a nested hierarchy. Values are optional (ideal for org charts, file trees, or dependency graphs). Any branch node may optionally set `collapsed: true` to start collapsed.
