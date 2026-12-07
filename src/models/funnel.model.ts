@@ -237,8 +237,9 @@ export function computeFunnelChartModel(
   const maxAllowedSpacing =
     count > 1 ? Math.max(0, (primarySpan - count * 2) / (count - 1)) : 0;
   const spacing = Math.min(requestedSpacing, maxAllowedSpacing);
+  // Dense funnels need fractional stage lengths to fit along the flow axis.
   const stepLength =
-    count > 0 ? Math.max(1, (primarySpan - spacing * Math.max(0, count - 1)) / count) : 0;
+    count > 0 ? (primarySpan - spacing * (count - 1)) / count : 0;
 
   // Compute each stage's intrinsic half-breadth from its value.
   const intrinsicHalves = values.map((v) => {
