@@ -29,7 +29,8 @@ const REGISTER_FN_BY_ID: Record<string, string> = {
   'circle-packing': 'registerCirclePackingChart',
   gauge: 'registerGaugeChart',
   funnel: 'registerFunnelChart',
-  bump: 'registerBumpChart'
+  bump: 'registerBumpChart',
+  boxplot: 'registerBoxplotChart'
 };
 
 const BOOTSTRAP_IMPORT = /^import\s*\{\s*(register\w+)\s*\}\s*from\s*(['"])(modern-charts(?:\/[a-z-]+)?)\2/;

@@ -33,10 +33,10 @@ Composable, framework-agnostic Web Component charts built with **D3** and **Pret
 
 ## Highlights
 
-- **16 Framework-Agnostic Web Components** — Standard Custom Elements (`<mc-*-chart>`) that run natively in Vanilla HTML, React, Vue, Svelte, Angular, and Solid, with tree-shakeable per-chart subpath imports (`modern-charts/bar`, etc.) and SSR-safe entry points.
+- **17 Framework-Agnostic Web Components** — Standard Custom Elements (`<mc-*-chart>`) that run natively in Vanilla HTML, React, Vue, Svelte, Angular, and Solid, with tree-shakeable per-chart subpath imports (`modern-charts/bar`, etc.) and SSR-safe entry points.
 - **D3 Math + Zero-Reflow Pretext Typography** — [`d3`](https://d3js.org/) computes scales, paths, hierarchies, Sankey flows, and zoom math while [`@chenglou/pretext`](https://www.npmjs.com/package/@chenglou/pretext) measures, wraps, and truncates text in pure JavaScript without triggering DOM reflows.
 - **Composable Layers & Built-In Layer Extensions** — Reorder, replace, or extend any built-in layer (`chart.extendLayer()`, `config.layerExtensions`), stream layers progressively (`streamLayers()`), or compose declarative `<mc-chart-layer>` elements.
-- **Keyed Data Transitions Across All 16 Charts** — Reassigning `chart.data` or `chart.config` smoothly morphs bars, candlesticks, funnel stages, lines, bump curves, arcs, cells, tiles, packed circles, tree nodes and links, radar polygons, scatter nodes, Sankey ribbons, Chord ribbons, and gauge pointers—automatically respecting `prefers-reduced-motion`.
+- **Keyed Data Transitions Across All 17 Charts** — Reassigning `chart.data` or `chart.config` smoothly morphs bars, candlesticks, box plots & outliers, funnel stages, lines, bump curves, arcs, cells, tiles, packed circles, tree nodes and links, radar polygons, scatter nodes, Sankey ribbons, Chord ribbons, and gauge pointers—automatically respecting `prefers-reduced-motion`.
 - **On-Demand Feature Bootstrapping** — Opt-in async chunks for viewport zoom (`features.zoom`), RFC 4180 CSV export (`features.csvExport`), and item selection (`features.selection`); opt-out defaults for built-in tooltips (`features.tooltip` + `slot="tooltip"`) and loading/empty overlays (`features.chartState`).
 - **Accessibility & Internationalization First** — W3C ARIA roles, `Tab` / Arrow / `Home` / `End` keyboard navigation, polite live announcements, hidden semantic `<table>` fallback, `isInteractive` static mode, plus shared `Intl` formatting (`locale`, `timeZone`, `direction: 'rtl'`, and `messages`).
 
@@ -50,7 +50,7 @@ Install from npm:
 npm install modern-charts
 ```
 
-Import a single chart entry point (or `import 'modern-charts'` for all 16 charts) and assign `chart.config` inside a sized container:
+Import a single chart entry point (or `import 'modern-charts'` for all 17 charts) and assign `chart.config` inside a sized container:
 
 ```html
 <mc-bar-chart id="spending" style="display: block; width: 100%; height: 380px;"></mc-bar-chart>
@@ -150,7 +150,7 @@ Emit a sized `<mc-bar-chart>` host (optionally with an accessible fallback table
 
 ## Chart Components
 
-Prefer per-chart subpath imports for smaller bundles (all 16 charts share the same unified config, legend, tooltip, marker, ARIA, i18n, and layer pipeline):
+Prefer per-chart subpath imports for smaller bundles (all 17 charts share the same unified config, legend, tooltip, marker, ARIA, i18n, and layer pipeline):
 
 | Chart | Custom Element | Subpath Import | Status | Live Playground |
 | :--- | :--- | :--- | :--- | :--- |
@@ -170,6 +170,7 @@ Prefer per-chart subpath imports for smaller bundles (all 16 charts share the sa
 | **Chord Diagram** | `<mc-chord-chart>` | `modern-charts/chord` | Beta | [Try Chord →](https://jingcai86.github.io/modern-charts/#/chart/chord) |
 | **Circle Packing** | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | Beta | [Try Circle Packing →](https://jingcai86.github.io/modern-charts/#/chart/circle-packing) |
 | **Bump Chart** | `<mc-bump-chart>` | `modern-charts/bump` | Beta | [Try Bump →](https://jingcai86.github.io/modern-charts/#/chart/bump) |
+| **Box Plot Chart** | `<mc-boxplot-chart>` | `modern-charts/boxplot` | Beta | [Try Box Plot →](https://jingcai86.github.io/modern-charts/#/chart/boxplot) |
 
 ---
 
@@ -192,7 +193,7 @@ Every feature ships with live-editable examples in [Modern Charts Studio](https:
 
 Machine-readable documentation and schemas ship inside [`apps/context/`](https://github.com/jingcai86/modern-charts/tree/main/apps/context) (also exported via `modern-charts/context/*`):
 
-- [`llms.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms.txt) — Concise rules and 16-chart selection matrix for coding agents.
+- [`llms.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms.txt) — Concise rules and 17-chart selection matrix for coding agents.
 - [`llms-full.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms-full.txt) — Single-file full specification for one-shot context injection.
 - [`charts.schema.json`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts.schema.json) — Structured JSON catalog of tags, default layers, data shapes, and sample configs.
 - [`architecture.md`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/architecture.md) & [`charts/*.md`](https://github.com/jingcai86/modern-charts/tree/main/apps/context/charts) — Shared architecture and per-chart specifications.

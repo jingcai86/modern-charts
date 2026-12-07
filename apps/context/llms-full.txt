@@ -5,7 +5,7 @@
 ## Quick Rules for AI Code Generation
 
 1. **Prefer per-chart subpath imports** for tree-shaking (41–46% smaller bundle):
-   `import 'modern-charts/bar';` (or `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `gauge`, plus beta charts `candlestick`, `tree`, `funnel`, `chord`, `circle-packing`, `bump`, or `core`).
+   `import 'modern-charts/bar';` (or `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `gauge`, plus beta charts `candlestick`, `tree`, `funnel`, `chord`, `circle-packing`, `bump`, `boxplot`, or `core`).
    Use `import 'modern-charts';` only when rendering multiple unknown chart types or needing the full `d3` namespace on `ctx.d3`.
 2. **Always give the host element an explicit height** (or `config.height`), e.g. `<mc-bar-chart style="width: 100%; height: 400px;"></mc-bar-chart>`.
 3. **Configure everything via a single `chart.config = { ... }` object** (data, theme, scales, view/zoom, animation, markers, labels, ARIA, layers). Never mutate nested properties in place without reassigning `chart.config` or calling `chart.render()`.
@@ -15,7 +15,7 @@
 7. **Internationalization**: import `configureI18n` from `modern-charts/core` for global defaults, or set `config.i18n = { locale, timeZone, direction, messages }` per chart. Defaults are en-US, runtime local timezone, ltr, and English messages. Custom layers use `ctx.i18n` formatNumber/formatDate/formatPercent/message helpers; numeric data and scales keep their original values. Use `timeZone: 'UTC'` for reproducible date labels.
 8. **Feature flags** default to `{ zoom: false, csvExport: false, selection: false, chartState: true, tooltip: true }`. Set `features.chartState: false` or `features.tooltip: false` at registration to skip the built-in state overlay or built-in `<mc-tooltip>` downloads while keeping events and custom slots (`slot="loading"`, `slot="empty"`, `slot="tooltip"`) active. [Feature Bootstrapping](./architecture.md#feature-bootstrapping)
 
-## Chart Selection Matrix (All 16 Charts)
+## Chart Selection Matrix (All 17 Charts)
 
 | User Intent / Data Shape | Tag | Subpath Import | Data Type | Spec |
 | :--- | :--- | :--- | :--- | :--- |
@@ -35,12 +35,13 @@
 | Circular inter-category relationships & asymmetric transfer matrix *(Beta)* | `<mc-chord-chart>` | `modern-charts/chord` | `ChordData` (`{ keys: string[], matrix: number[][], colors?: string[] }`) | [charts/chord.md](./charts/chord.md) |
 | Nested circle-packed hierarchy with focus zoom-in & zoom-out *(Beta)* | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/circle-packing.md](./charts/circle-packing.md) |
 | Rank trajectories over ordered steps, reversals, ties & gaps *(Beta)* | `<mc-bump-chart>` | `modern-charts/bump` | `BumpSeries[]` (`{ id, color?, data: { x, y: number \| null }[] }[]`) | [charts/bump.md](./charts/bump.md) |
+| Statistical distribution comparison (min, Q1, median, Q3, max & outliers) *(Beta)* | `<mc-boxplot-chart>` | `modern-charts/boxplot` | `BoxplotDatum[]` (`{ category, min, q1, median, q3, max, outliers? }[]`) | [charts/boxplot.md](./charts/boxplot.md) |
 
 ## Core Documentation & Schemas
 
 - [README.md](./README.md): How AI agents and apps should consume `context/`
 - [architecture.md](./architecture.md): Universal `chart.config`, sub-components, themes, scales, markers/thresholds, `<mc-label>` Pretext engine, custom layers, ARIA, and AI streaming
-- [charts.schema.json](./charts.schema.json): Machine-readable JSON schema catalog of all 16 charts, config fields, attributes, layers, and sample payloads
+- [charts.schema.json](./charts.schema.json): Machine-readable JSON schema catalog of all 17 charts, config fields, attributes, layers, and sample payloads
 - [llms-full.txt](./llms-full.txt): Single-file complete reference for one-shot system prompt injection
 
 ## Per-Chart Specs
@@ -61,6 +62,7 @@
 - [charts/chord.md](./charts/chord.md): Circular relationship matrices with asymmetric tapered or directed arrow ribbons *(Beta)*
 - [charts/circle-packing.md](./charts/circle-packing.md): Nested circle packing hierarchy with group focus zoom *(Beta)*
 - [charts/bump.md](./charts/bump.md): Rank trajectory bump charts with smooth curves, ties, gaps & series highlight *(Beta)*
+- [charts/boxplot.md](./charts/boxplot.md): Vertical & horizontal box-and-whisker distribution charts with IQR boxes, medians & outliers *(Beta)*
 
 ---
 
@@ -96,9 +98,10 @@ import 'modern-charts/funnel'; // Beta
 import 'modern-charts/chord'; // Beta
 import 'modern-charts/circle-packing'; // Beta
 import 'modern-charts/bump'; // Beta
+import 'modern-charts/boxplot'; // Beta
 import 'modern-charts/core'; // BaseChart, engines, and shared capability layers only
 
-// Full library import (registers all 16 charts and supplies the complete `d3` namespace on `ctx.d3`)
+// Full library import (registers all 17 charts and supplies the complete `d3` namespace on `ctx.d3`)
 import 'modern-charts';
 ```
 
@@ -122,7 +125,7 @@ With `chartState` disabled, `chart.loading`, `chart.chartState`, the `mc-state-c
 
 ---
 
-## 2. Shared `chart.config` Options (All 16 Charts)
+## 2. Shared `chart.config` Options (All 17 Charts)
 
 Every chart accepts a single Nivo-style `chart.config = { ... }` object:
 
@@ -2051,3 +2054,83 @@ interface BumpSeries {
 - `y` values are **ranks** (`1` is top by default), NOT arbitrary quantities — pass `null` (not `0`) when a series is unranked or absent at a step.
 - To show series labels on both sides, set `startLabel: true, endLabel: true` (default margins automatically expand to fit enabled side labels).
 - Focusable items are the defined rank points (`bumpPoint` / `bump-point` ARIA items); missing steps do not render focusable points.
+
+---
+
+# `<mc-boxplot-chart>` — Box Plot Chart
+
+- **Tag**: `<mc-boxplot-chart>`
+- **Subpath Import**: `import 'modern-charts/boxplot';`
+- **Class / Item Exports**: `MCBoxplotChart`, `MCBoxplotItem`, `MCBoxplotOutlierItem`, `computeBoxplotChartModel`, `registerBoxplotChart`
+- **Default Layers**: `['grid', 'axes', 'boxes', 'outliers', 'markers', 'labels', 'legends']`
+- **Supports Markers/Thresholds**: Yes (`markers` / `<mc-marker>`)
+- **Supports Cartesian Scales**: Yes (band category scale + linear/log/symlog/sqrt value scale; swaps axes in horizontal layout)
+
+## Data Schema (`BoxplotDatum[]`)
+
+Array of statistical five-number summary records with optional individual outlier values.
+
+```ts
+interface BoxplotDatum {
+  category: string;
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
+  outliers?: number[];
+  color?: string;
+  label?: string;
+}
+```
+
+## Chart-Specific Config Options & Attributes
+
+| `chart.config` Key | HTML Attribute | Type | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `layout` | `layout` | `'vertical' \| 'horizontal'` | `'vertical'` | Orientation (vertical: categories on X; horizontal: categories on Y) |
+| `indexBy` | `index-by` | `string` | `'category'` | Property key used for categorical axis labels |
+| `padding` | `padding` | `number` (`0.05`–`0.85`) | `0.36` | Band padding between adjacent categories |
+| `boxWidth` | `box-width` | `number` | Auto | Explicit IQR box thickness in pixels |
+| `boxFillOpacity` | `box-fill-opacity` | `number` (`0`–`1`) | `0.32` | Fill opacity of the Q1–Q3 interquartile range box |
+| `boxBorderWidth` | `box-border-width` | `number` | `1.75` | Border stroke width around the Q1–Q3 box |
+| `whiskerWidth` | `whisker-width` | `number` | `1.75` | Stroke width of whisker stems and end caps |
+| `whiskerCapRatio` | `whisker-cap-ratio` | `number` (`0`–`1`) | `0.55` | Whisker end-cap width relative to box thickness |
+| `medianWidth` | `median-width` | `number` | `2.5` | Stroke width of the median indicator line |
+| `borderRadius` | `border-radius` | `number` | `3` | Corner radius of each IQR box rectangle |
+| `showOutliers` | `show-outliers` | `boolean` | `true` | Render individual outlier circle points from `datum.outliers` |
+| `outlierRadius` | `outlier-radius` | `number` | `4` | Circle radius of outlier points in pixels |
+| `enableLabels` | `enable-labels` | `boolean` | `false` | Render numeric median labels beside each box |
+| `min` / `max` | `min` / `max` | `number` | Auto | Explicit lower / upper numeric domain bounds |
+| `xTitle` | `x-title` | `string` | `undefined` | Horizontal axis title |
+| `yTitle` | `y-title` | `string` | `undefined` | Vertical axis title |
+
+## Minimal Working Example
+
+```html
+<mc-boxplot-chart id="latency" style="width: 100%; height: 380px;"></mc-boxplot-chart>
+<script type="module">
+  import 'modern-charts/boxplot';
+
+  document.getElementById('latency').config = {
+    data: [
+      { category: 'Gateway', min: 18, q1: 32, median: 46, q3: 64, max: 92, outliers: [118, 134] },
+      { category: 'Auth', min: 12, q1: 24, median: 35, q3: 51, max: 76, outliers: [104] },
+      { category: 'Search', min: 28, q1: 48, median: 68, q3: 94, max: 128, outliers: [12, 156] },
+      { category: 'Checkout', min: 22, q1: 38, median: 54, q3: 75, max: 108, outliers: [142] }
+    ],
+    layout: 'vertical',
+    showOutliers: true,
+    title: 'API Latency Distribution (ms)',
+    xTitle: 'Service',
+    yTitle: 'Latency (ms)',
+    ariaLabel: 'API latency distribution box plot chart'
+  };
+</script>
+```
+
+## Common Pitfalls
+
+- Each datum must provide finite numeric `min`, `q1`, `median`, `q3`, and `max` values; `outliers` is an optional numeric array.
+- The value scale automatically fits all whiskers and visible outliers with 8% padding; set `showOutliers: false` to hide outliers and tighten the scale to whisker bounds.
+- Both boxes (`boxplotBox` / `boxplot-box`) and outliers (`boxplotOutlier` / `boxplot-outlier`) are keyboard-focusable, selectable, and emit dedicated tooltips.

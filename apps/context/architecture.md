@@ -30,9 +30,10 @@ import 'modern-charts/funnel'; // Beta
 import 'modern-charts/chord'; // Beta
 import 'modern-charts/circle-packing'; // Beta
 import 'modern-charts/bump'; // Beta
+import 'modern-charts/boxplot'; // Beta
 import 'modern-charts/core'; // BaseChart, engines, and shared capability layers only
 
-// Full library import (registers all 16 charts and supplies the complete `d3` namespace on `ctx.d3`)
+// Full library import (registers all 17 charts and supplies the complete `d3` namespace on `ctx.d3`)
 import 'modern-charts';
 ```
 
@@ -56,7 +57,7 @@ With `chartState` disabled, `chart.loading`, `chart.chartState`, the `mc-state-c
 
 ---
 
-## 2. Shared `chart.config` Options (All 16 Charts)
+## 2. Shared `chart.config` Options (All 17 Charts)
 
 Every chart accepts a single Nivo-style `chart.config = { ... }` object:
 

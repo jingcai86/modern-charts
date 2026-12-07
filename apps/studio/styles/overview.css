@@ -167,7 +167,8 @@
   mc-circle-packing-chart,
   mc-gauge-chart,
   mc-funnel-chart,
-  mc-bump-chart
+  mc-bump-chart,
+  mc-boxplot-chart
 ):not(:defined) {
   visibility: hidden;
   opacity: 0;

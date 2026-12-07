@@ -58,6 +58,8 @@ export interface ChartMessages {
   ariaRoleGaugeArc: string;
   ariaRoleFunnelStage: string;
   ariaRoleBumpPoint: string;
+  ariaRoleBoxplotBox: string;
+  ariaRoleBoxplotOutlier: string;
   ariaRoleItem: string;
   legend: string;
   legendItem: string;
@@ -150,6 +152,8 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaRoleGaugeArc: 'gauge metric',
   ariaRoleFunnelStage: 'funnel stage',
   ariaRoleBumpPoint: 'rank point',
+  ariaRoleBoxplotBox: 'box plot',
+  ariaRoleBoxplotOutlier: 'box plot outlier',
   ariaRoleItem: 'chart item',
   legend: 'Chart legend',
   legendItem: 'Legend: {{label}}',

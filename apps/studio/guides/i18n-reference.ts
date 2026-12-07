@@ -314,6 +314,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td translate="no"><code>ariaPointCategory</code>, <code>ariaRoleBumpPoint</code></td>
             <td>Rank point ARIA template (<code>{{label}}, {{category}}: {{value}}</code>) and <code>rank point</code> role description.</td>
           </tr>
+          <tr>
+            <td><strong>Box Plot</strong> (<code>&lt;mc-boxplot-chart&gt;</code>)</td>
+            <td translate="no"><code>ariaRoleBoxplotBox</code>, <code>ariaRoleBoxplotOutlier</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
+            <td>Five-number distribution summary, <code>box plot</code> and <code>box plot outlier</code> role descriptions, and threshold badges.</td>
+          </tr>
         </tbody>
       </table>
     </div>

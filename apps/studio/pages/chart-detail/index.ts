@@ -1,4 +1,5 @@
 import type {
+  BoxplotLayout,
   ChartConfig,
   CsvExportPayload,
   HeatmapRow,
@@ -15,7 +16,7 @@ import {
   renderChartStatusTag,
   type ChartCatalogEntry
 } from '../../catalog';
-import { escapeHtml } from '../../utils/html';
+import { escapeHtml, escapeHtmlAttribute } from '../../utils/html';
 import { getLabelOverrides } from '../../utils/label-config';
 import { generateRandomDataForChart } from '../../sample-data';
 import {
@@ -79,6 +80,7 @@ export function renderChartDetailPage(
   const allAttributes = getAllAttributesForChart(entry);
   const showCurvedPieExample = entry.id === 'pie';
   const isTree = entry.id === 'tree';
+  const isBoxplot = entry.id === 'boxplot';
   const showFunnelConversionEditor = entry.id === 'funnel';
 
   const studioGrid = document.createElement('section');
@@ -191,6 +193,14 @@ export function renderChartDetailPage(
             <button type="button" id="btn-tree-expand-branch" aria-controls="detail-chart-stage">Expand branch</button>
             <button type="button" id="btn-tree-expand-all" aria-controls="detail-chart-stage">Expand all</button>
             <button type="button" id="btn-tree-reset-depth" aria-controls="detail-chart-stage">Reset depth</button>
+          </div>
+        </div>
+      ` : ''}
+      ${isBoxplot ? `
+        <div class="heatmap-dataset-toolbar">
+          <div class="heatmap-dataset-switch" role="group" aria-label="${escapeHtmlAttribute('Box plot orientation')}">
+            <button type="button" data-boxplot-layout="vertical" aria-controls="detail-chart-stage" aria-pressed="true">Vertical</button>
+            <button type="button" data-boxplot-layout="horizontal" aria-controls="detail-chart-stage" aria-pressed="false">Horizontal</button>
           </div>
         </div>
       ` : ''}
@@ -701,6 +711,43 @@ export function renderChartDetailPage(
       });
   }
 
+  let syncBoxplotLayoutButtons: (() => void) | undefined;
+  if (isBoxplot) {
+    const boxplotLayoutButtons = Array.from(
+      chartCard.querySelectorAll<HTMLButtonElement>('[data-boxplot-layout]')
+    );
+    syncBoxplotLayoutButtons = () => {
+      const activeLayout: BoxplotLayout =
+        config.layout === 'horizontal' ? 'horizontal' : 'vertical';
+      for (const btn of boxplotLayoutButtons) {
+        btn.setAttribute(
+          'aria-pressed',
+          String(btn.dataset.boxplotLayout === activeLayout)
+        );
+      }
+    };
+    syncBoxplotLayoutButtons();
+
+    for (const btn of boxplotLayoutButtons) {
+      btn.addEventListener('click', () => {
+        const nextLayout: BoxplotLayout =
+          btn.dataset.boxplotLayout === 'horizontal' ? 'horizontal' : 'vertical';
+        const prevLayout: BoxplotLayout =
+          config.layout === 'horizontal' ? 'horizontal' : 'vertical';
+        if (nextLayout === prevLayout) return;
+        config.layout = nextLayout;
+        if (config.xTitle !== undefined || config.yTitle !== undefined) {
+          const prevXTitle = config.xTitle;
+          config.xTitle = config.yTitle;
+          config.yTitle = prevXTitle;
+        }
+        applyConfigUpdate(config, 'controls');
+        attrPanel.syncAllControls();
+        syncBoxplotLayoutButtons?.();
+      });
+    }
+  }
+
   loadingBtn.addEventListener('click', () => {
     if (loadingBtn.disabled || !features.chartState) return;
     const isLoading = Boolean(config.loading || chartEl.loading);
@@ -848,6 +895,7 @@ export function renderChartDetailPage(
     }
     syncQuickActions();
     syncDatasetToolbar();
+    syncBoxplotLayoutButtons?.();
     funnelConversionEditor?.sync(nextCfg);
     memoryInspector.update(chartEl, features, renderMs);
   }

@@ -54,6 +54,8 @@ export type ChartEventTargetKind =
   | 'funnelStage'
   | 'bumpSeries'
   | 'bumpPoint'
+  | 'boxplotBox'
+  | 'boxplotOutlier'
   | 'axis'
   | 'legend'
   | 'marker'

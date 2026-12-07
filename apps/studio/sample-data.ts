@@ -1,5 +1,6 @@
 import type {
   BarDatum,
+  BoxplotDatum,
   BumpSeries,
   CandlestickDatum,
   ChordData,
@@ -468,6 +469,54 @@ export const SAMPLE_BUMP_DATA: BumpSeries[] = [
   }
 ];
 
+export const SAMPLE_BOXPLOT_DATA: BoxplotDatum[] = [
+  {
+    category: 'Gateway',
+    min: 18,
+    q1: 32,
+    median: 46,
+    q3: 64,
+    max: 92,
+    outliers: [118, 134]
+  },
+  {
+    category: 'Auth',
+    min: 12,
+    q1: 24,
+    median: 35,
+    q3: 51,
+    max: 76,
+    outliers: [104]
+  },
+  {
+    category: 'Search',
+    min: 28,
+    q1: 48,
+    median: 68,
+    q3: 94,
+    max: 128,
+    outliers: [12, 156, 168]
+  },
+  {
+    category: 'Checkout',
+    min: 22,
+    q1: 38,
+    median: 54,
+    q3: 75,
+    max: 108,
+    outliers: [142]
+  },
+  {
+    category: 'Analytics',
+    min: 35,
+    q1: 58,
+    median: 82,
+    q3: 112,
+    max: 148,
+    outliers: [18, 179]
+  }
+];
+
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -729,6 +778,27 @@ export function generateRandomDataForChart(
           };
         })
       }));
+    }
+
+    case 'boxplot': {
+      const base: BoxplotDatum[] =
+        Array.isArray(currentData) && currentData.length > 0
+          ? currentData
+          : SAMPLE_BOXPLOT_DATA;
+      return base.map((row) => {
+        const min = randInt(10, 38);
+        const q1 = min + randInt(10, 26);
+        const median = q1 + randInt(10, 28);
+        const q3 = median + randInt(12, 30);
+        const max = q3 + randInt(14, 38);
+        const outlierCount = randInt(0, 2);
+        const outliers = Array.from({ length: outlierCount }, (_, idx) =>
+          idx === 0 && Math.random() < 0.35
+            ? Math.max(2, min - randInt(8, 22))
+            : max + randInt(14, 42)
+        );
+        return { ...row, min, q1, median, q3, max, outliers };
+      });
     }
 
     default:

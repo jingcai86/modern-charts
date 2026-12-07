@@ -22,6 +22,7 @@ const entrypoints = {
   './gauge': () => import('../src/entries/gauge'),
   './funnel': () => import('../src/entries/funnel'),
   './bump': () => import('../src/entries/bump'),
+  './boxplot': () => import('../src/entries/boxplot'),
   './webgl': () => import('../src/entries/webgl')
 };
 
