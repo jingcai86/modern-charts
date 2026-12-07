@@ -197,7 +197,7 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
       visited.add(filePath);
       const code = readFileSync(filePath, 'utf-8');
       let combined = code;
-      const importRegex = /from\s+["'](\.[^"']+)["']/g;
+      const importRegex = /(?:\bfrom|\bimport)\s*["'](\.[^"']+)["']/g;
       for (const match of code.matchAll(importRegex)) {
         const nextPath = resolvePath(dirname(filePath), match[1]);
         combined += '\n' + collectSource(nextPath);
@@ -242,8 +242,8 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
     const coreCode = collectSource(resolvePath(cwd, 'dist/core.js'));
     expect(coreCode).not.toContain('mc-state-overlay');
     expect(coreCode).not.toContain('mc-tooltip-surface');
-    expect(coreCode).toMatch(/import\(["'][^"']*chart-state-view-/);
-    expect(coreCode).toMatch(/import\(["'][^"']*tooltip-view-/);
+    expect(coreCode).toMatch(/import\(\s*["'`][^"'`]*chart-state-view-/);
+    expect(coreCode).toMatch(/import\(\s*["'`][^"'`]*tooltip-view-/);
     for (const tag of Object.values(chartTagBySubpath)) {
       expect(coreCode).not.toContain(tag);
     }
