@@ -2869,6 +2869,20 @@ export abstract class MCBaseChart<
     ) as HTMLDivElement | null;
     if (!controlsEl) return;
 
+    controlsEl.dataset.position = viewConfig.controlsPosition ?? 'bottom-right';
+    const pad =
+      typeof viewConfig.controlsPadding === 'object'
+        ? viewConfig.controlsPadding
+        : undefined;
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      const val = pad?.[side];
+      if (val !== undefined) {
+        controlsEl.style.setProperty(`--mc-vc-${side}`, `${val}px`);
+      } else {
+        controlsEl.style.removeProperty(`--mc-vc-${side}`);
+      }
+    }
+
     const zoomable = Boolean(viewConfig.zoomable);
     for (const [zoom, key] of [
       ['in', 'zoomIn'],

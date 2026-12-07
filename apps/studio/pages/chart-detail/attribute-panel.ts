@@ -225,6 +225,9 @@ export function createAttributePanel(opts: {
       }
       if (config.selectionMode !== undefined) return config.selectionMode;
     }
+    if (spec.configPath.startsWith('view.controlsPadding.') && typeof config.view?.controlsPadding === 'number') {
+      return config.view.controlsPadding;
+    }
     if (spec.configPath.startsWith('margin.')) {
       const side = spec.configPath.split('.')[1] as keyof ChartMargin;
       const resolved = getResolvedMargin?.()?.[side];
@@ -312,6 +315,12 @@ export function createAttributePanel(opts: {
       }
     } else if (spec.configPath.startsWith('legend.')) {
       setLegendValue(spec.configPath, rawVal);
+    } else if (spec.configPath.startsWith('view.controlsPadding.')) {
+      if (typeof config.view?.controlsPadding === 'number') {
+        const p = config.view.controlsPadding;
+        config.view = { ...config.view, controlsPadding: { top: p, right: p, bottom: p, left: p } };
+      }
+      setByPath(config, spec.configPath, rawVal);
     } else if (spec.configPath.startsWith('selection.')) {
       if (typeof config.selection === 'boolean') {
         config.selection = { enabled: config.selection };

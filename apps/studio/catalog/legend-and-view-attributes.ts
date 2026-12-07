@@ -35,6 +35,25 @@ export const VIEW_ZOOM_ATTRIBUTES: ChartAttributeSpec[] = [
     'Enables click-and-drag panning across the chart viewport.'),
   view.toggle('view.showControls', 'mc-view-layer[show-controls]', true,
     'Shows Zoom In, Zoom Out, Reset, and any buttons added through the zoom-controls-extra slot.'),
+  view.select('view.controlsPosition', 'mc-view-layer[controls-position]', 'bottom-right',
+    'Places the floating zoom controls toolbar at any of 8 perimeter positions.', [
+      'bottom-right',
+      'bottom-center',
+      'bottom-left',
+      'top-right',
+      'top-center',
+      'top-left',
+      'right-center',
+      'left-center'
+    ]),
+  view.range('view.controlsPadding.top', 'mc-view-layer[controls-padding-top]', 10,
+    'Top edge padding / inset for the zoom controls toolbar in pixels.', { min: 0, max: 64, step: 2 }),
+  view.range('view.controlsPadding.right', 'mc-view-layer[controls-padding-right]', 12,
+    'Right edge padding / inset for the zoom controls toolbar in pixels.', { min: 0, max: 64, step: 2 }),
+  view.range('view.controlsPadding.bottom', 'mc-view-layer[controls-padding-bottom]', 10,
+    'Bottom edge padding / inset for the zoom controls toolbar in pixels.', { min: 0, max: 64, step: 2 }),
+  view.range('view.controlsPadding.left', 'mc-view-layer[controls-padding-left]', 12,
+    'Left edge padding / inset for the zoom controls toolbar in pixels.', { min: 0, max: 64, step: 2 }),
   view.range('view.maxZoom', 'mc-view-layer[max-zoom]', 6,
     'Maximum zoom scale factor.', { min: 2, max: 16, step: 1 })
 ];
