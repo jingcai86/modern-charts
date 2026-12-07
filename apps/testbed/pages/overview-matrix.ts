@@ -9,7 +9,7 @@ import type { TestbedGlobalState, TestbedPageCleanup } from '../types';
 
 /**
  * Page 1 (#/): Renders all 18 chart types simultaneously in a configurable QA grid.
- * Lets testers sweep autoSize, legend side, status filter, card width, and renderer across every chart at once.
+ * Lets testers sweep autoSize, legend position, status filter, card width, and renderer across every chart at once.
  */
 export function renderOverviewMatrixPage(
   root: HTMLElement,

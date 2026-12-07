@@ -1,9 +1,9 @@
 import { HTMLElementBase } from '../core/dom';
+import { isLegendPosition } from '../core/legend-layout';
 import type {
   LegendConfig,
   LegendItem,
   LegendPadding,
-  LegendPosition,
   LegendType,
   TooltipConfig
 } from '../core/types';
@@ -30,8 +30,9 @@ function parseTickFormat(raw: string | null): Intl.NumberFormatOptions | undefin
 /**
  * `<mc-legend>` Declarative Legend Configuration Web Component.
  *
- * Place inside any `<mc-*-chart>` to declaratively configure legend placement
- * (`top`, `bottom`, `left`, `right`), mode (`categorical`, `continuous`, `piecewise`, `discrete`),
+ * Place inside any `<mc-*-chart>` to configure legend placement (eight named
+ * perimeter positions or the four side names), mode
+ * (`categorical`, `continuous`, `piecewise`, `discrete`),
  * visualMap domain/calculable handles, 4-side padding, wrapping, and dedicated
  * legend tooltips (via `enable-tooltip` or a nested `<mc-tooltip>` child).
  */
@@ -135,7 +136,7 @@ export class MCLegendElement extends HTMLElementBase {
   public toLegendConfig(): LegendConfig {
     const enabledAttr = this.getAttribute('enabled');
     const typeAttr = this.getAttribute('type') as LegendType | null;
-    const posAttr = this.getAttribute('position') as LegendPosition | null;
+    const posAttr = this.getAttribute('position');
     const align = this.getAttribute('align');
     const min = parseOptionalFiniteNumber(this.getAttribute('min'));
     const max = parseOptionalFiniteNumber(this.getAttribute('max'));
@@ -181,12 +182,7 @@ export class MCLegendElement extends HTMLElementBase {
       typeAttr === 'discrete'
         ? { type: typeAttr }
         : {}),
-      ...(posAttr === 'top' ||
-      posAttr === 'bottom' ||
-      posAttr === 'left' ||
-      posAttr === 'right'
-        ? { position: posAttr }
-        : {}),
+      ...(isLegendPosition(posAttr) ? { position: posAttr } : {}),
       ...(align === 'start' || align === 'middle' || align === 'end' ? { align } : {}),
       ...(min !== undefined ? { min } : {}),
       ...(max !== undefined ? { max } : {}),

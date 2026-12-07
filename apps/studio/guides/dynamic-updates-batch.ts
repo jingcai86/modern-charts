@@ -1,4 +1,5 @@
 import type { LegendPosition, MCBaseChart, ThemeModePreference, TooltipPositionMode } from '../../../src/index';
+import { getLegendPositionOption, LEGEND_POSITION_OPTIONS } from '../catalog/legend-position-options';
 import { createLiveConfigEditor } from './shared';
 
 export function appendBatchedConfigExample(
@@ -44,10 +45,9 @@ export function appendBatchedConfigExample(
       <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">
         Legend:
         <select id="dyn-legend-pos">
-          <option value="bottom">bottom</option>
-          <option value="top">top</option>
-          <option value="left">left</option>
-          <option value="right">right</option>
+          ${LEGEND_POSITION_OPTIONS.map(({ value, label }) =>
+            `<option value="${value}" ${value === 'bottom-center' ? 'selected' : ''}>${label}</option>`
+          ).join('')}
         </select>
       </label>
       <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">
@@ -129,8 +129,8 @@ export function appendBatchedConfigExample(
       if (nextCfg.layout === 'vertical' || nextCfg.layout === 'horizontal') {
         selLayout.value = nextCfg.layout;
       }
-      if (['top', 'bottom', 'left', 'right'].includes(nextCfg.legend?.position)) {
-        selLegend.value = nextCfg.legend.position;
+      if (nextCfg.legend?.position !== undefined) {
+        selLegend.value = getLegendPositionOption(nextCfg.legend.position);
       }
       if (nextCfg.tooltip?.position === 'item' || nextCfg.tooltip?.position === 'follow') {
         selTip.value = nextCfg.tooltip.position;
@@ -141,7 +141,7 @@ export function appendBatchedConfigExample(
       selPalette.value = 'shadcn';
       selGroup.value = 'grouped';
       selLayout.value = 'vertical';
-      selLegend.value = 'bottom';
+      selLegend.value = 'bottom-center';
       selTip.value = 'item';
       const resetCfg = buildCfgBarConfig();
       applyCfgBar(resetCfg);

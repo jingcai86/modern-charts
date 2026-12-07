@@ -2,7 +2,7 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "248.4 kB"
+    "limit": "248.5 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
@@ -35,13 +35,13 @@
   {
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [brotli]",
     "path": "dist/candlestick.js",
-    "limit": "146 kB"
+    "limit": "146.2 kB"
   },
   {
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [gzip]",
     "path": "dist/candlestick.js",
     "gzip": true,
-    "limit": "167.6 kB"
+    "limit": "167.7 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
@@ -52,7 +52,7 @@
     "name": "Standalone Line chart (modern-charts/line) [gzip]",
     "path": "dist/line.js",
     "gzip": true,
-    "limit": "168.5 kB"
+    "limit": "168.6 kB"
   },
   {
     "name": "Standalone Pie chart (modern-charts/pie) [brotli]",
@@ -63,7 +63,7 @@
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
     "path": "dist/pie.js",
     "gzip": true,
-    "limit": "132 kB"
+    "limit": "132.1 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
@@ -74,7 +74,7 @@
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [gzip]",
     "path": "dist/heatmap.js",
     "gzip": true,
-    "limit": "169.3 kB"
+    "limit": "169.5 kB"
   },
   {
     "name": "Standalone Radar chart (modern-charts/radar) [brotli]",
@@ -101,13 +101,13 @@
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",
     "path": "dist/sankey.js",
-    "limit": "144 kB"
+    "limit": "144.2 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [gzip]",
     "path": "dist/sankey.js",
     "gzip": true,
-    "limit": "165 kB"
+    "limit": "165.2 kB"
   },
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [brotli]",
@@ -129,7 +129,7 @@
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
     "path": "dist/treemap.js",
     "gzip": true,
-    "limit": "165.8 kB"
+    "limit": "166 kB"
   },
   {
     "name": "Standalone Tree chart (modern-charts/tree) [brotli]",
@@ -206,7 +206,7 @@
     "name": "Standalone Box Plot chart (modern-charts/boxplot) [gzip]",
     "path": "dist/boxplot.js",
     "gzip": true,
-    "limit": "131.5 kB"
+    "limit": "131.7 kB"
   },
   {
     "name": "Standalone Radial Bar chart (modern-charts/radial-bar) [brotli]",

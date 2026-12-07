@@ -1,7 +1,7 @@
 import { recordLayerItem } from './chart-layers';
 import { getChartTitleBand, getLegendSideWidthBudget } from './chart-layout';
 import { createChartI18n } from './i18n';
-import { computeLegendLayout } from './legend-layout';
+import { computeLegendLayout, getLegendMarginSide } from './legend-layout';
 import type {
   ChartMargin,
   ChartRenderContext,
@@ -19,7 +19,8 @@ export function renderLegendItems(
   effectiveType: LegendType
 ): void {
   const i18n = ctx.i18n ?? createChartI18n();
-  const isVertical = cfg.position === 'left' || cfg.position === 'right';
+  const side = getLegendMarginSide(cfg.position);
+  const isVertical = side === 'left' || side === 'right';
   const direction = i18n.direction;
   const innerClearance: ChartMargin =
     (ctx.state?.__legendInnerClearance as ChartMargin | undefined) ?? {
@@ -36,7 +37,7 @@ export function renderLegendItems(
 
   if (isVertical) {
     const defaultColBudget = getLegendSideWidthBudget(cfg) + cfg.padding.left + cfg.padding.right;
-    const dedicatedTrackWidth = ctx.margin[cfg.position] - innerClearance[cfg.position] - 4;
+    const dedicatedTrackWidth = ctx.margin[side] - innerClearance[side] - 4;
     hasDedicatedSideTrack = dedicatedTrackWidth >= 40;
     availableWidth = hasDedicatedSideTrack
       ? dedicatedTrackWidth
@@ -78,18 +79,18 @@ export function renderLegendItems(
   // without ever moving the plot.
   let originX = 0;
   let originY = 0;
-  if (cfg.position === 'bottom') {
+  if (side === 'bottom') {
     const singleRowBoxH =
       Math.max(16, (cfg.fontSize ?? 11) + 6) + cfg.padding.top + cfg.padding.bottom;
     const maxBottomOrigin = ctx.innerHeight + ctx.margin.bottom - singleRowBoxH - 4;
     originY = Math.min(ctx.innerHeight + innerClearance.bottom, maxBottomOrigin);
-  } else if (cfg.position === 'top') {
+  } else if (side === 'top') {
     const hasTitle = Boolean(
       ctx.config.title || ctx.rootGroup?.querySelector?.('.mc-layer--title')
     );
     const slotOuterTop = hasTitle ? getChartTitleBand(ctx.theme).height : 4;
     originY = -ctx.margin.top + slotOuterTop;
-  } else if (cfg.position === 'right') {
+  } else if (side === 'right') {
     originX = hasDedicatedSideTrack
       ? ctx.innerWidth + innerClearance.right
       : ctx.innerWidth + ctx.margin.right - sideColBudget - 4;

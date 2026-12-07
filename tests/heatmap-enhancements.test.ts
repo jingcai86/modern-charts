@@ -13,6 +13,7 @@ import {
   readRenderedHeatmapCells,
   type RendererTestHarness
 } from './helpers/renderer-harness';
+import { LEGEND_SLOTS } from './helpers/legend-slots';
 
 const HEATMAP_DATA: HeatmapRow[] = [
   {
@@ -271,6 +272,55 @@ describe.each(RENDERER_MODES)(
         expect(origin[1 - along]).toBeCloseTo(defaultOrigin[1 - along]);
       }
     });
+
+    it.each(['continuous', 'discrete'] as const)(
+      'positions the %s color bar in all eight slots and reserves the matching margin',
+      (type) => {
+        const heatmap = mountHeatmap({ autoSize: true, legend: false });
+        const base = heatmap.config;
+        const noLegend = heatmap.resolveDimensions().margin;
+        const padding = { top: 10, right: 22, bottom: 18, left: 14 };
+        const length = 120;
+
+        for (const [position, side, alignment] of LEGEND_SLOTS) {
+          const vertical = side === 'left' || side === 'right';
+          heatmap.setConfig({
+            ...base,
+            legend: {
+              type,
+              position,
+              // An explicit slot takes precedence over the legacy alignment option.
+              align: alignment === 'end' ? 'start' : 'end',
+              padding,
+              labelPlacement: 'none',
+              width: vertical ? 16 : length,
+              height: vertical ? length : 16
+            }
+          });
+          const { innerWidth, innerHeight, margin } = heatmap.resolveDimensions();
+          const legend = heatmap.shadowRoot!.querySelector('.mc-heatmap-color-legend')!;
+          expect(legend.getAttribute('data-legend-position')).toBe(position);
+          expect(legend.getAttribute('data-legend-type')).toBe(type);
+          expect(margin[side]).toBeGreaterThan(noLegend[side]);
+
+          const unrelatedMargins = { ...margin, [side]: noLegend[side] };
+          expect(unrelatedMargins).toEqual(noLegend);
+
+          const [x, y] = legendOrigin(heatmap);
+          const start = vertical ? padding.top : padding.left;
+          const end = vertical
+            ? innerHeight - padding.bottom - length
+            : innerWidth - padding.right - length;
+          const expected = alignment === 'start' ? start : alignment === 'end' ? end : (start + end) / 2;
+          expect(vertical ? y : x).toBeCloseTo(expected);
+
+          if (side === 'left') expect(x + 16).toBeLessThanOrEqual(0);
+          if (side === 'right') expect(x).toBeGreaterThanOrEqual(innerWidth);
+          if (side === 'top') expect(y + 16).toBeLessThanOrEqual(0);
+          if (side === 'bottom') expect(y).toBeGreaterThanOrEqual(innerHeight);
+        }
+      }
+    );
 
     it('renders formatted boundary ticks and exposes discrete ranges to the dedicated legend tooltip', () => {
       const legendItems: LegendItem[] = [];

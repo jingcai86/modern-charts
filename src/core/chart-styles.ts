@@ -265,7 +265,7 @@ export const baseChartStyles = `
     position: absolute;
     inset: -6px -10px;
   }
-  .mc-chart-container:has(.mc-heatmap-color-legend[data-legend-position="bottom"]):has(> .mc-view-controls[data-position^="bottom"]:not([hidden]), > .mc-view-slider) {
+  .mc-chart-container:has(.mc-heatmap-color-legend[data-legend-position^="bottom"]):has(> .mc-view-controls[data-position^="bottom"]:not([hidden]), > .mc-view-slider) {
     display: grid;
     grid-template-rows: minmax(0, 1fr);
 

@@ -1,4 +1,5 @@
 import { recordLayerItem } from './chart-layers';
+import { getLegendAlignmentOffset, getLegendMarginSide, getLegendPlacementAlign } from './legend-layout';
 import { allocateUniqueSvgId } from './threshold-clip';
 import type { SequentialColorScale } from './color-schemes';
 import type { ChartRenderContext, ResolvedLegendConfig } from './types';
@@ -14,7 +15,8 @@ export function renderContinuousLegend(
 ): void {
   const defs = ctx.svg.querySelector('.mc-chart-defs');
   const gradId = allocateUniqueSvgId('mc-legend-continuous-grad');
-  const isVertical = cfg.position === 'left' || cfg.position === 'right';
+  const side = getLegendMarginSide(cfg.position);
+  const isVertical = side === 'left' || side === 'right';
   if (defs) {
     const grad = document.createElementNS(SVG_NS, 'linearGradient');
     grad.setAttribute('id', gradId);
@@ -42,15 +44,20 @@ export function renderContinuousLegend(
 
   let originX = 0;
   let originY = 0;
-  if (cfg.position === 'top') {
-    originX = ctx.innerWidth - barLen - 28;
-    originY = -22;
-  } else if (cfg.position === 'bottom') {
-    const hasBottomAxis = Boolean(ctx.xScale);
-    const hasXTitle = hasBottomAxis && Boolean(ctx.config.xTitle);
-    originX = (ctx.innerWidth - barLen) / 2;
-    originY = ctx.innerHeight + (hasBottomAxis ? (hasXTitle ? 46 : 28) : 12);
-  } else if (cfg.position === 'right') {
+  if (side === 'top' || side === 'bottom') {
+    const spareWidth = ctx.innerWidth - barLen;
+    // The bare top position historically places this legend near the right edge.
+    const align = getLegendPlacementAlign(cfg.position, cfg.position === 'top' ? 'end' : 'middle');
+    const edgeInset = cfg.position === 'top' ? 28 : Math.min(28, Math.max(0, spareWidth / 4));
+    originX = edgeInset + getLegendAlignmentOffset(spareWidth - 2 * edgeInset, align);
+    if (side === 'top') {
+      originY = -22;
+    } else {
+      const hasBottomAxis = Boolean(ctx.xScale);
+      const hasXTitle = hasBottomAxis && Boolean(ctx.config.xTitle);
+      originY = ctx.innerHeight + (hasBottomAxis ? (hasXTitle ? 46 : 28) : 12);
+    }
+  } else if (side === 'right') {
     originX = ctx.innerWidth + 16;
     originY = (ctx.innerHeight - barLen) / 2;
   } else {

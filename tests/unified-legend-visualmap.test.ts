@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import '../src/index';
+import type { LegendPosition } from '../src/index';
 import type { MCGaugeChart } from '../src/charts/mc-gauge-chart';
 import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
@@ -51,6 +52,40 @@ describe('Unified <mc-legend> & VisualMap Across All Charts (Issue #73)', () => 
     ).toBe(4);
 
     heatmap.remove();
+  });
+
+  it('places generic continuous legends in named slots and keeps the legacy top alignment', () => {
+    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+    const config: MCScatterChart['config'] = {
+      width: 600,
+      height: 320,
+      autoSize: true,
+      animate: false,
+      data: [{ id: 'Nodes', data: [{ x: 10, y: 120 }, { x: 40, y: 420 }] }]
+    };
+    document.body.append(scatter);
+
+    function getGeometry(position: LegendPosition) {
+      scatter.setConfig({ ...config, legend: { type: 'continuous', position } });
+      const legend = scatter.shadowRoot!.querySelector('.mc-legend--continuous')!;
+      const [x, y] = legend.getAttribute('transform')!.slice('translate('.length, -1).split(',').map(Number);
+      const width = Number(legend.querySelector('.mc-legend-gradient-bar')!.getAttribute('width'));
+      expect(legend.getAttribute('data-legend-position')).toBe(position);
+      return { x, y, width };
+    }
+
+    const left = getGeometry('top-left');
+    const middle = getGeometry('top-center');
+    const right = getGeometry('top-right');
+    const legacy = getGeometry('top');
+    expect(left.x).toBeLessThan(middle.x);
+    expect(right.x).toBeGreaterThan(middle.x);
+    expect(Math.abs(middle.x + middle.width / 2 - scatter.resolveDimensions().innerWidth / 2)).toBeLessThanOrEqual(1);
+    expect(left.y).toBe(middle.y);
+    expect(right.y).toBe(middle.y);
+    expect(legacy).toEqual(right);
+
+    scatter.remove();
   });
 
   it('supports <mc-legend> on <mc-gauge-chart> and continuous/piecewise visualMap legends on <mc-scatter-chart>', () => {
