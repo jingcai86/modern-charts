@@ -56,6 +56,7 @@ export type ChartEventTargetKind =
   | 'bumpPoint'
   | 'boxplotBox'
   | 'boxplotOutlier'
+  | 'radialBarArc'
   | 'axis'
   | 'legend'
   | 'marker'

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "modern-charts AI Context Catalog",
-  "description": "Machine-readable catalog of all 17 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
+  "description": "Machine-readable catalog of all 18 modern-charts Web Components, subpath imports, data schemas, valid layer names, attributes, and minimal working config examples.",
   "package": "modern-charts",
   "version": "0.1.0-alpha.1",
   "runtimeDependencies": ["@chenglou/pretext", "d3"],
@@ -991,6 +991,78 @@
         "title": "API Latency Distribution (ms)",
         "xTitle": "Service",
         "yTitle": "Latency (ms)"
+      }
+    },
+    {
+      "id": "radial-bar",
+      "tag": "mc-radial-bar-chart",
+      "subpath": "modern-charts/radial-bar",
+      "className": "MCRadialBarChart",
+      "itemTags": ["mc-radial-bar-item"],
+      "useCases": ["concentric categorical comparisons", "stacked or grouped radial bars on a shared value scale", "compact polar KPI rings"],
+      "defaultLayers": ["grid", "tracks", "bars", "labels", "legends"],
+      "supportsMarkers": false,
+      "supportsCartesianScales": false,
+      "supportsViewZoom": true,
+      "dataType": "RadialBarGroup[]",
+      "dataShape": "Array<{ id: string, color?: string, data: Array<{ x: string, y: number, color?: string }> }>",
+      "attributes": [
+        "start-angle",
+        "end-angle",
+        "inner-radius",
+        "padding",
+        "pad-angle",
+        "corner-radius",
+        "group-mode",
+        "max-value",
+        "enable-tracks",
+        "track-color",
+        "track-opacity",
+        "enable-radial-grid",
+        "enable-circular-grid",
+        "enable-labels",
+        "enable-value-ticks"
+      ],
+      "configOptions": {
+        "startAngle": { "type": "number", "default": 0 },
+        "endAngle": { "type": "number", "default": 270 },
+        "innerRadius": { "type": "number", "default": 0.3 },
+        "padding": { "type": "number", "default": 0.28 },
+        "padAngle": { "type": "number", "default": 1 },
+        "cornerRadius": { "type": "number", "default": 3 },
+        "groupMode": { "type": "'stacked' | 'grouped'", "default": "stacked" },
+        "maxValue": { "type": "number | 'auto'", "default": "auto" },
+        "enableTracks": { "type": "boolean", "default": true },
+        "trackColor": { "type": "string" },
+        "trackOpacity": { "type": "number", "default": 0.45 },
+        "enableRadialGrid": { "type": "boolean", "default": true },
+        "enableCircularGrid": { "type": "boolean", "default": true },
+        "enableLabels": { "type": "boolean", "default": true },
+        "enableValueTicks": { "type": "boolean", "default": true }
+      },
+      "minimalConfig": {
+        "data": [
+          {
+            "id": "Supermarket",
+            "data": [
+              { "x": "Vegetables", "y": 120 },
+              { "x": "Fruits", "y": 94 },
+              { "x": "Meat", "y": 68 }
+            ]
+          },
+          {
+            "id": "Online",
+            "data": [
+              { "x": "Vegetables", "y": 146 },
+              { "x": "Fruits", "y": 112 },
+              { "x": "Meat", "y": 96 }
+            ]
+          }
+        ],
+        "groupMode": "stacked",
+        "startAngle": 0,
+        "endAngle": 270,
+        "title": "Channel Sales Mix"
       }
     }
   ]

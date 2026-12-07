@@ -57,7 +57,8 @@ const ENTRY_FOOTPRINT_KB: Readonly<Record<string, { downloadKb: number; memoryKb
   sunburst: { downloadKb: 78.1, memoryKb: 295.0 },
   funnel: { downloadKb: 78.7, memoryKb: 298.0 },
   bump: { downloadKb: 78.9, memoryKb: 310.3 },
-  boxplot: { downloadKb: 79.8, memoryKb: 314.8 }
+  boxplot: { downloadKb: 79.8, memoryKb: 314.8 },
+  'radial-bar': { downloadKb: 79.4, memoryKb: 306.0 }
 };
 
 /** Exact measured dynamic feature chunk sizes (gzip download KB vs. raw parsed JS KB) from dist/chunks/. */

@@ -53,7 +53,7 @@ export interface RadarChartModel {
 export interface RadarModelInput {
   indexBy: string;
   keys: string[];
-  maxValue?: number;
+  maxValue?: number | 'auto';
   gridLevels: number;
   gridShape: 'circular' | 'linear';
   startAngle?: number;

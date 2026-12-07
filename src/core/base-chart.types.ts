@@ -249,7 +249,7 @@ export interface ChartConfig<
   borderRadius?: number;
   gridShape?: 'circular' | 'linear';
   gridLevels?: number;
-  maxValue?: number;
+  maxValue?: number | 'auto';
   startAngle?: number;
   endAngle?: number;
   roseType?: PieRoseType;
@@ -378,4 +378,11 @@ export interface ChartConfig<
   showOutliers?: boolean;
   /** Radius of outlier circle points in pixels. */
   outlierRadius?: number;
+  // Radial Bar chart options
+  enableTracks?: boolean;
+  trackColor?: string;
+  trackOpacity?: number;
+  enableRadialGrid?: boolean;
+  enableCircularGrid?: boolean;
+  enableValueTicks?: boolean;
 }

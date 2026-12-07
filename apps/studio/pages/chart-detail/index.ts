@@ -18,7 +18,11 @@ import {
 } from '../../catalog';
 import { escapeHtml, escapeHtmlAttribute } from '../../utils/html';
 import { getLabelOverrides } from '../../utils/label-config';
-import { generateRandomDataForChart } from '../../sample-data';
+import {
+  generateRandomDataForChart,
+  SAMPLE_RADIAL_BAR_DATA,
+  SAMPLE_RADIAL_BAR_SINGLE_DATA
+} from '../../sample-data';
 import {
   getChartVirtualState,
   getOrInitChartConfig,
@@ -81,6 +85,7 @@ export function renderChartDetailPage(
   const showCurvedPieExample = entry.id === 'pie';
   const isTree = entry.id === 'tree';
   const isBoxplot = entry.id === 'boxplot';
+  const isRadialBar = entry.id === 'radial-bar';
   const showFunnelConversionEditor = entry.id === 'funnel';
 
   const studioGrid = document.createElement('section');
@@ -201,6 +206,15 @@ export function renderChartDetailPage(
           <div class="heatmap-dataset-switch" role="group" aria-label="${escapeHtmlAttribute('Box plot orientation')}">
             <button type="button" data-boxplot-layout="vertical" aria-controls="detail-chart-stage" aria-pressed="true">Vertical</button>
             <button type="button" data-boxplot-layout="horizontal" aria-controls="detail-chart-stage" aria-pressed="false">Horizontal</button>
+          </div>
+        </div>
+      ` : ''}
+      ${isRadialBar ? `
+        <div class="heatmap-dataset-toolbar">
+          <div class="heatmap-dataset-switch" role="group" aria-label="${escapeHtmlAttribute('Radial Bar layout')}">
+            <button type="button" data-radial-bar-preset="${escapeHtmlAttribute('single')}" aria-controls="detail-chart-stage" aria-pressed="false">Single-Series</button>
+            <button type="button" data-radial-bar-preset="${escapeHtmlAttribute('stacked')}" aria-controls="detail-chart-stage" aria-pressed="true">Stacked</button>
+            <button type="button" data-radial-bar-preset="${escapeHtmlAttribute('grouped')}" aria-controls="detail-chart-stage" aria-pressed="false">Grouped</button>
           </div>
         </div>
       ` : ''}
@@ -748,6 +762,62 @@ export function renderChartDetailPage(
     }
   }
 
+  const radialBarPresetButtons = isRadialBar
+    ? Array.from(
+        chartCard.querySelectorAll<HTMLButtonElement>('[data-radial-bar-preset]')
+      )
+    : [];
+
+  function syncRadialBarPresetButtons(): void {
+    if (!isRadialBar || radialBarPresetButtons.length === 0) return;
+    const groups = Array.isArray(config.data) ? config.data : [];
+    const isSingleSeries =
+      groups.length > 0 &&
+      groups.every((g: { data?: unknown[] }) => (g?.data?.length ?? 0) <= 1);
+    const activePreset = isSingleSeries
+      ? 'single'
+      : config.groupMode === 'grouped'
+      ? 'grouped'
+      : 'stacked';
+    for (const btn of radialBarPresetButtons) {
+      btn.setAttribute(
+        'aria-pressed',
+        String(btn.dataset.radialBarPreset === activePreset)
+      );
+    }
+  }
+
+  if (isRadialBar) {
+    syncRadialBarPresetButtons();
+    for (const btn of radialBarPresetButtons) {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.radialBarPreset;
+        activeStream = undefined;
+        stashedData = undefined;
+        delete config.loading;
+        chartEl.removeAttribute('loading');
+        if (preset === 'single') {
+          config.data = structuredClone(SAMPLE_RADIAL_BAR_SINGLE_DATA);
+          config.groupMode = 'stacked';
+          config.maxValue = 100;
+          config.title = 'Release Readiness by Discipline (%)';
+        } else if (preset === 'grouped') {
+          config.data = structuredClone(SAMPLE_RADIAL_BAR_DATA);
+          config.groupMode = 'grouped';
+          delete config.maxValue;
+          config.title = 'Channel Sales by Product Mix (Grouped)';
+        } else {
+          config.data = structuredClone(SAMPLE_RADIAL_BAR_DATA);
+          config.groupMode = 'stacked';
+          delete config.maxValue;
+          config.title = 'Channel Sales by Product Mix';
+        }
+        applyConfigUpdate(config, 'controls');
+        attrPanel.syncAllControls();
+      });
+    }
+  }
+
   loadingBtn.addEventListener('click', () => {
     if (loadingBtn.disabled || !features.chartState) return;
     const isLoading = Boolean(config.loading || chartEl.loading);
@@ -896,6 +966,7 @@ export function renderChartDetailPage(
     syncQuickActions();
     syncDatasetToolbar();
     syncBoxplotLayoutButtons?.();
+    syncRadialBarPresetButtons();
     funnelConversionEditor?.sync(nextCfg);
     memoryInspector.update(chartEl, features, renderMs);
   }

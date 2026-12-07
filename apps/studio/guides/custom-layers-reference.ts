@@ -121,6 +121,12 @@ const BUILT_IN_LAYER_KEYS: readonly ChartLayerKeyRow[] = [
     tag: 'mc-boxplot-chart',
     defaultKeys: ['grid', 'axes', 'boxes', 'outliers', 'markers', 'labels', 'legends'],
     itemTypes: '<code>boxes</code> / <code>labels</code>: ComputedBoxplotItemModel · <code>outliers</code>: ComputedBoxplotOutlierModel'
+  },
+  {
+    chart: 'Radial Bar',
+    tag: 'mc-radial-bar-chart',
+    defaultKeys: ['grid', 'tracks', 'bars', 'labels', 'legends'],
+    itemTypes: '<code>grid</code>: RadialBarGridModel · <code>tracks</code>: ComputedRadialBarTrackModel · <code>bars</code>: ComputedRadialBarArcModel · <code>labels</code>: ComputedRadialBarLabelModel'
   }
 ];
 

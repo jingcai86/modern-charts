@@ -47,6 +47,7 @@ export type * from '../charts/mc-heatmap-chart.types';
 export type * from '../charts/mc-line-chart.types';
 export type * from '../charts/mc-pie-chart.types';
 export type * from '../charts/mc-radar-chart.types';
+export type * from '../charts/mc-radial-bar-chart.types';
 export type * from '../charts/mc-sankey-chart.types';
 export type * from '../charts/mc-scatter-chart.types';
 export type * from '../charts/mc-sunburst-chart.types';

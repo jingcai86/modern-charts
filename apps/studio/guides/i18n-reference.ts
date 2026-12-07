@@ -319,6 +319,11 @@ export function createMessagesReferenceCard(): HTMLElement {
             <td translate="no"><code>ariaRoleBoxplotBox</code>, <code>ariaRoleBoxplotOutlier</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
             <td>Five-number distribution summary, <code>box plot</code> and <code>box plot outlier</code> role descriptions, and threshold badges.</td>
           </tr>
+          <tr>
+            <td><strong>Radial Bar</strong> (<code>&lt;mc-radial-bar-chart&gt;</code>)</td>
+            <td translate="no"><code>ariaBarCategory</code>, <code>ariaRoleRadialBarArc</code></td>
+            <td>Radial bar ARIA template (<code>{{label}} in {{category}}: {{value}}</code>) and <code>radial bar</code> role description.</td>
+          </tr>
         </tbody>
       </table>
     </div>

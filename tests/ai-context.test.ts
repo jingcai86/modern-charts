@@ -21,7 +21,8 @@ const ALL_CHARTS = [
   'gauge',
   'funnel',
   'bump',
-  'boxplot'
+  'boxplot',
+  'radial-bar'
 ] as const;
 
 async function loadNodeHelpers(): Promise<{
@@ -101,7 +102,7 @@ describe('AI Context directory & LLM schema validation (Issue #17)', () => {
     );
 
     expect(Array.isArray(schema.charts)).toBe(true);
-    expect(schema.charts.length).toBe(17);
+    expect(schema.charts.length).toBe(18);
 
     const exportsMap = pkg.exports as Record<string, any>;
 

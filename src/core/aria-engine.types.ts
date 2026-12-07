@@ -22,7 +22,8 @@ export type AriaItemType =
   | 'funnel-stage'
   | 'bump-point'
   | 'boxplot-box'
-  | 'boxplot-outlier';
+  | 'boxplot-outlier'
+  | 'radial-bar-arc';
 
 export interface AriaItemDescriptor {
   type: AriaItemType;
