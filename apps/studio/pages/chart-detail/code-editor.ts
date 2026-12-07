@@ -1,4 +1,4 @@
-import type { ChartConfig, LayerInput } from '../../../../src/index';
+import type { ChartConfig, ChartMargin, LayerInput } from '../../../../src/index';
 import { parseColorToRgb } from '../../../../src/core/theme-palette';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../../catalog';
 import type { GuideCallbackCompiler } from '../../guides/callback-config';
@@ -25,7 +25,12 @@ import {
 
 export interface CodeEditorPanelHandle {
   element: HTMLElement;
-  syncFromConfig: (config: ChartConfig<any>, features?: BootstrapFeatures) => void;
+  syncFromConfig: (
+    config: ChartConfig<any>,
+    features?: BootstrapFeatures,
+    resolvedMargin?: ChartMargin
+  ) => void;
+  isEditorFocused: () => boolean;
 }
 
 const FEATURE_CHOICES = [
@@ -93,6 +98,7 @@ export function createCodeEditorPanel(opts: {
   features: BootstrapFeatures;
   allAttributes: ChartAttributeSpec[];
   defaultLayers: readonly string[];
+  resolvedMargin?: ChartMargin;
   onMarkupEdited: (nextConfig: ChartConfig<any>, features?: BootstrapFeatures) => void;
   onLayersChanged: (layers: LayerInput<any>[]) => void;
   onFeaturesChanged: (features: BootstrapFeatures) => void;
@@ -102,6 +108,7 @@ export function createCodeEditorPanel(opts: {
     config,
     allAttributes,
     defaultLayers,
+    resolvedMargin: initialResolvedMargin,
     onMarkupEdited,
     onLayersChanged,
     onFeaturesChanged
@@ -167,8 +174,10 @@ export function createCodeEditorPanel(opts: {
   if (supportsCallbackEditing) editorHelperDesc.before(runButton);
 
   let lastSyncedTagAttrs: Map<string, string>;
+  let lastInheritedMargin: Partial<ChartMargin> | null = null;
   let editVersion = 0;
   let callbackParser: typeof import('../../guides/callback-config') | undefined;
+  const MARGIN_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
   function clearConfigError(): void {
     editorHelperDesc.textContent = '';
@@ -187,14 +196,41 @@ export function createCodeEditorPanel(opts: {
     featurePicker.setDisabled(true);
   }
 
-  const syncFromConfig = (nextCfg: ChartConfig<any>, nextFeatures = features): void => {
+  const syncFromConfig = (
+    nextCfg: ChartConfig<any>,
+    nextFeatures = features,
+    resolvedMargin?: ChartMargin
+  ): void => {
     editVersion++;
     runButton.hidden = true;
     features = nextFeatures;
-    // Include Studio's generated colors so the snippet works as a standalone example.
-    const snippetConfig = nextCfg.palette === 'neutral' && !nextCfg.colors?.length
-      ? { ...nextCfg, colors: STUDIO_PALETTES.neutral }
-      : nextCfg;
+    // Include Studio's generated colors and live resolved margins so the snippet
+    // always reflects the chart's actual layout while keeping inherited sides clean.
+    const inheritedMargin: Partial<ChartMargin> = {};
+    let displayMargin: ChartMargin | undefined;
+    if (resolvedMargin) {
+      displayMargin = {
+        top: resolvedMargin.top,
+        right: resolvedMargin.right,
+        bottom: resolvedMargin.bottom,
+        left: resolvedMargin.left
+      };
+      for (const side of MARGIN_SIDES) {
+        if (nextCfg.margin?.[side] === undefined) {
+          inheritedMargin[side] = resolvedMargin[side];
+        }
+      }
+      lastInheritedMargin = Object.keys(inheritedMargin).length > 0 ? inheritedMargin : null;
+    } else {
+      lastInheritedMargin = null;
+    }
+    const snippetConfig: ChartConfig<any> = {
+      ...nextCfg,
+      ...(nextCfg.palette === 'neutral' && !nextCfg.colors?.length
+        ? { colors: STUDIO_PALETTES.neutral }
+        : {}),
+      ...(displayMargin ? { margin: displayMargin } : {})
+    };
     const generatedData = isHeatmap ? describeLargeHeatmapData(snippetConfig.data) : undefined;
     const nextSnippet = generateWebComponentHtmlSnippet(
       entry,
@@ -218,7 +254,7 @@ export function createCodeEditorPanel(opts: {
     clearConfigError();
   };
 
-  syncFromConfig(config);
+  syncFromConfig(config, features, initialResolvedMargin);
 
   function applyMarkup(compileCallback?: GuideCallbackCompiler): void {
     const version = ++editVersion;
@@ -257,6 +293,27 @@ export function createCodeEditorPanel(opts: {
         if (isHeatmap) {
           const data = readLargeHeatmapData(rawMarkup.slice(configBlock.end), config.data);
           if (data !== undefined || nextCfg.data === undefined) nextCfg.data = data ?? config.data;
+        }
+        // Treat previewed auto-resolved margin sides as inherited unless the user edited them.
+        if (
+          lastInheritedMargin &&
+          nextCfg.margin &&
+          typeof nextCfg.margin === 'object'
+        ) {
+          const explicitMargin: Partial<ChartMargin> = { ...nextCfg.margin };
+          for (const side of MARGIN_SIDES) {
+            if (
+              lastInheritedMargin[side] !== undefined &&
+              explicitMargin[side] === lastInheritedMargin[side]
+            ) {
+              delete explicitMargin[side];
+            }
+          }
+          if (Object.keys(explicitMargin).length === 0) {
+            delete nextCfg.margin;
+          } else {
+            nextCfg.margin = explicitMargin;
+          }
         }
         // Treat the generated array as inherited unless the user edits its colors.
         if (
@@ -345,6 +402,7 @@ export function createCodeEditorPanel(opts: {
 
   return {
     element: editorCard,
-    syncFromConfig
+    syncFromConfig,
+    isEditorFocused: () => document.activeElement === htmlPreviewBox
   };
 }

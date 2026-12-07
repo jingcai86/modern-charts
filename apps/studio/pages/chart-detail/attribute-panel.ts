@@ -1,4 +1,4 @@
-import type { ChartConfig } from '../../../../src/index';
+import type { ChartConfig, ChartMargin } from '../../../../src/index';
 import {
   SVG_ICON_PRESETS,
   type ChartAttributeSpec,
@@ -24,6 +24,7 @@ import {
 export interface AttributePanelHandle {
   element: HTMLElement;
   syncAllControls: () => void;
+  syncMarginControls: () => void;
 }
 
 const heatmapExampleColors = ['#312e81', '#2563eb', '#06b6d4', '#14b8a6', '#facc15'];
@@ -60,6 +61,7 @@ export function createAttributePanel(opts: {
   config: ChartConfig<any>;
   vState: ChartVirtualState;
   allAttributes: ChartAttributeSpec[];
+  getResolvedMargin?: () => ChartMargin | undefined;
   onConfigChanged: () => void;
   onResetDefault: () => void;
   onRandomize?: () => void;
@@ -70,6 +72,7 @@ export function createAttributePanel(opts: {
     config,
     vState,
     allAttributes,
+    getResolvedMargin,
     onConfigChanged,
     onResetDefault,
     onRandomize,
@@ -224,6 +227,11 @@ export function createAttributePanel(opts: {
       }
       if (config.selectionMode !== undefined) return config.selectionMode;
     }
+    if (spec.configPath.startsWith('margin.')) {
+      const side = spec.configPath.split('.')[1] as keyof ChartMargin;
+      const resolved = getResolvedMargin?.()?.[side];
+      if (resolved !== undefined) return resolved;
+    }
     const val = getByPath(config, spec.configPath);
     return val !== undefined ? val : spec.defaultValue;
   }
@@ -324,6 +332,13 @@ export function createAttributePanel(opts: {
         config.selection = { enabled: config.selection };
       }
       setByPath(config, spec.configPath, rawVal);
+    } else if (spec.configPath === 'autoSize') {
+      const wasOff = config.autoSize === false;
+      setByPath(config, 'autoSize', rawVal);
+      // Re-enabling autoSize releases stale manual margins so auto-layout recalculates all 4 sides.
+      if (rawVal === true && wasOff && config.margin) {
+        delete config.margin;
+      }
     } else {
       setByPath(config, spec.configPath, rawVal);
     }
@@ -495,11 +510,18 @@ export function createAttributePanel(opts: {
   wireSectionInfoTooltips(attributesSection);
   if (conditionalRows.size) filterAttributes();
 
+  const syncMarginControls = () => {
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      controlSyncCallbacks.get(`margin.${side}`)?.();
+    }
+  };
+
   return {
     element: attributesSection,
     syncAllControls: () => {
       controlSyncCallbacks.forEach((syncFn) => syncFn());
       if (conditionalRows.size) filterAttributes();
-    }
+    },
+    syncMarginControls
   };
 }

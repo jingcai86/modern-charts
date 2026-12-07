@@ -419,7 +419,7 @@ export function renderChartDetailPage(
       };
       storeConfig(config);
       attrPanel.syncAllControls();
-      editorPanel.syncFromConfig(config);
+      editorPanel.syncFromConfig(config, features, getResolvedMargin());
     });
     chart.addEventListener('mc-export', (e: Event) => {
       const detail = (e as CustomEvent<CsvExportPayload>).detail;
@@ -618,12 +618,15 @@ export function renderChartDetailPage(
     applyConfigUpdate(config, 'reset');
   }
 
+  const getResolvedMargin = () => chartEl.resolveDimensions().margin;
+
   // Right Card: Attribute Controls
   const attrPanel = createAttributePanel({
     entry,
     config,
     vState,
     allAttributes,
+    getResolvedMargin,
     onConfigChanged: () => {
       if (Array.isArray(config.layers) && defaultLayers.includes('legends')) {
         const legendDisabled =
@@ -899,9 +902,13 @@ export function renderChartDetailPage(
     features,
     allAttributes,
     defaultLayers,
+    resolvedMargin: getResolvedMargin(),
     onMarkupEdited: (nextCfg, nextFeatures) => {
       activeStream = undefined;
       if (nextFeatures) updateFeatures(nextFeatures);
+      if (nextCfg.autoSize === true && config.autoSize === false && nextCfg.margin) {
+        delete nextCfg.margin;
+      }
       replaceConfig(nextCfg);
       applyConfigUpdate(config, 'html-editor');
       if (chartEl.chartState !== 'empty') {
@@ -933,7 +940,7 @@ export function renderChartDetailPage(
     },
     onFeaturesChanged: (nextFeatures) => {
       updateFeatures(nextFeatures);
-      editorPanel.syncFromConfig(config, features);
+      editorPanel.syncFromConfig(config, features, getResolvedMargin());
     }
   });
 
@@ -955,12 +962,15 @@ export function renderChartDetailPage(
       renderMs = performance.now() - t0;
     }
 
+    const resolvedMargin = getResolvedMargin();
     if (source !== 'html-editor') {
-      editorPanel.syncFromConfig(nextCfg, features);
+      editorPanel.syncFromConfig(nextCfg, features, resolvedMargin);
     }
 
     if (source !== 'controls') {
       attrPanel.syncAllControls();
+    } else {
+      attrPanel.syncMarginControls();
     }
     syncQuickActions();
     syncDatasetToolbar();
@@ -1046,7 +1056,8 @@ export function renderChartDetailPage(
         const t0 = performance.now();
         chartEl.setConfig(config);
         memoryInspector.update(chartEl, features, performance.now() - t0);
-        editorPanel.syncFromConfig(config);
+        editorPanel.syncFromConfig(config, features, getResolvedMargin());
+        attrPanel.syncMarginControls();
         await new Promise((r) => setTimeout(r, 240));
       }
       if (activeStream === stream) activeStream = undefined;
@@ -1060,6 +1071,34 @@ export function renderChartDetailPage(
   studioGrid.appendChild(chartCard);
   studioGrid.appendChild(attrPanel.element);
   root.appendChild(studioGrid);
+
+  // Chart connects and performs its initial render (including wrapped-legend
+  // measurement) once studioGrid enters the DOM; sync resolved margins now.
+  const mountedMargin = getResolvedMargin();
+  attrPanel.syncMarginControls();
+  editorPanel.syncFromConfig(config, features, mountedMargin);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    let lastObservedMarginKey = JSON.stringify(mountedMargin);
+    const stageObserver = new ResizeObserver(() => {
+      if (!stage.isConnected) {
+        stageObserver.disconnect();
+        return;
+      }
+      queueMicrotask(() => {
+        if (!stage.isConnected) return;
+        const nextMargin = getResolvedMargin();
+        const nextKey = JSON.stringify(nextMargin);
+        if (nextKey === lastObservedMarginKey) return;
+        lastObservedMarginKey = nextKey;
+        attrPanel.syncMarginControls();
+        if (!editorPanel.isEditorFocused()) {
+          editorPanel.syncFromConfig(config, features, nextMargin);
+        }
+      });
+    });
+    stageObserver.observe(stage);
+  }
   root.appendChild(bottomGrid);
 
   wireSectionInfoTooltips(root);

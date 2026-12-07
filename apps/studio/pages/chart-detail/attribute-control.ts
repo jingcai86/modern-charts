@@ -49,8 +49,13 @@ export function createAttributeControl(
     wrap.className = 'attr-range-wrap';
     const range = document.createElement('input');
     range.type = 'range';
-    range.min = String(spec.min ?? 0);
-    range.max = String(spec.max ?? 100);
+    const initNum = Number(currentVal ?? spec.defaultValue);
+    range.min = String(
+      Number.isFinite(initNum) ? Math.min(spec.min ?? 0, initNum) : (spec.min ?? 0)
+    );
+    range.max = String(
+      Number.isFinite(initNum) ? Math.max(spec.max ?? 100, initNum) : (spec.max ?? 100)
+    );
     range.step = String(spec.step ?? 1);
     range.value = String(currentVal ?? spec.defaultValue);
 
@@ -66,6 +71,11 @@ export function createAttributeControl(
 
     controlSyncCallbacks.set(spec.configPath, () => {
       const v = getAttributeValue(spec);
+      const nextNum = Number(v ?? spec.defaultValue);
+      if (Number.isFinite(nextNum)) {
+        if (nextNum > Number(range.max)) range.max = String(nextNum);
+        if (nextNum < Number(range.min)) range.min = String(nextNum);
+      }
       range.value = String(v ?? spec.defaultValue);
       valBadge.textContent = String(range.value);
     });
