@@ -76,10 +76,14 @@ export class MCBoxplotChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
+    const hasXTitle = Boolean(
+      this.getOption('xTitle', 'x-title', undefined) ||
+        this.resolveScaleConfig().x?.title
+    );
     return {
       top: 44,
       right: 28,
-      bottom: 72,
+      bottom: hasXTitle ? 50 : 34,
       left: this.layout === 'horizontal' ? 104 : 64
     };
   }

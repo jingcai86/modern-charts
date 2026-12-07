@@ -504,6 +504,13 @@ export abstract class MCBaseChart<
     } else if (name === 'data') {
       this.#parseDataAttribute(newVal);
     } else if (name === 'auto-size') {
+      if (!this.#suppressAttributeRender) {
+        if (newVal === null) {
+          delete this._config.autoSize;
+        } else {
+          this._config.autoSize = newVal !== 'false';
+        }
+      }
       this.#syncAutoSizeObserver();
     } else if (name === 'loading') {
       this._config.loading = newVal !== null && newVal !== 'false';

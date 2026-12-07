@@ -71,7 +71,11 @@ export class MCCandlestickChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 44, right: 28, bottom: 72, left: 64 };
+    const hasXTitle = Boolean(
+      this.getOption('xTitle', 'x-title', undefined) ||
+        this.resolveScaleConfig().x?.title
+    );
+    return { top: 44, right: 28, bottom: hasXTitle ? 50 : 34, left: 64 };
   }
 
   get upColor(): string | undefined {

@@ -51,7 +51,7 @@ export class MCChordChart extends MCBaseChart<ChordData, ChordChartLayerItems> {
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 80, bottom: 58, left: 80 };
+    return { top: 36, right: 76, bottom: 20, left: 76 };
   }
 
   get directed(): boolean {

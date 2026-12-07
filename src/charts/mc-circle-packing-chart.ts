@@ -51,7 +51,7 @@ export class MCCirclePackingChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 24, bottom: 58, left: 24 };
+    return { top: 36, right: 24, bottom: 18, left: 24 };
   }
 
   public get focusPath(): string[] {

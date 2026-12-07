@@ -194,10 +194,14 @@ export function createAttributePanel(opts: {
     if (spec.configPath.startsWith('__')) {
       return (vState as any)[spec.configPath] ?? spec.defaultValue;
     }
-    if (isHeatmapLegendControl(spec)) {
+    if (spec.configPath.startsWith('legend.')) {
       const legend = config.legend;
       if (spec.configPath === 'legend.enabled' && typeof legend === 'boolean') return legend;
-      if (spec.configPath.startsWith('legend.padding.') && typeof legend === 'object' && typeof legend?.padding === 'number') {
+      if (
+        spec.configPath.startsWith('legend.padding.') &&
+        typeof legend === 'object' &&
+        typeof legend?.padding === 'number'
+      ) {
         return legend.padding;
       }
     }
@@ -301,6 +305,20 @@ export function createAttributePanel(opts: {
       }
     } else if (isHeatmapLegendControl(spec)) {
       setHeatmapLegendValue(spec.configPath, rawVal);
+    } else if (spec.configPath.startsWith('legend.')) {
+      if (typeof config.legend === 'boolean') {
+        config.legend = { enabled: config.legend };
+      } else if (
+        typeof config.legend?.padding === 'number' &&
+        spec.configPath.startsWith('legend.padding.')
+      ) {
+        const padding = config.legend.padding;
+        config.legend = {
+          ...config.legend,
+          padding: { top: padding, right: padding, bottom: padding, left: padding }
+        };
+      }
+      setByPath(config, spec.configPath, rawVal);
     } else if (spec.configPath.startsWith('selection.')) {
       if (typeof config.selection === 'boolean') {
         config.selection = { enabled: config.selection };

@@ -461,6 +461,20 @@ export function computeTreeChartModel(
 
   const cx = ctx.innerWidth / 2;
   const cy = ctx.innerHeight / 2;
+  const labelGap = nodeRadius + 7;
+  const labelFontSize = Math.max(10, ctx.theme.fontSize - 1);
+  const measureNodeLabelWidth = (info: AnnotatedTreeNode): number => {
+    const text =
+      info.hasChildren && info.collapsed
+        ? `${info.name} (+${info.childCount})`
+        : info.name;
+    return ctx.measureText(text, {
+      type: 'node',
+      fontSize: labelFontSize,
+      fontWeight: info.depth === 0 || info.collapsed ? 600 : 500,
+      background: 'transparent'
+    }).boxWidth;
+  };
   let radialRadius = 0;
 
   // Compute node positions for the active layout
@@ -500,10 +514,10 @@ export function computeTreeChartModel(
     }
   } else if (layout === 'vertical') {
     const topPad = enableLabels
-      ? clamp(ctx.innerHeight * 0.1, 22, 40)
+      ? Math.max(22, nodeRadius + labelFontSize + 8)
       : Math.max(12, nodeRadius + 6);
     const bottomPad = enableLabels
-      ? clamp(ctx.innerHeight * 0.14, 28, 56)
+      ? Math.max(24, nodeRadius + labelFontSize + 10)
       : Math.max(12, nodeRadius + 6);
     const hPad = enableLabels
       ? clamp(ctx.innerWidth * 0.08, 24, 54)
@@ -514,9 +528,19 @@ export function computeTreeChartModel(
 
     const treeLayout = d3Tree<AnnotatedTreeNode>().size([usableW, usableH]);
     const laidOut = treeLayout(rootHierarchy);
-    for (const d of laidOut.descendants()) {
+    const laidOutNodes = laidOut.descendants();
+    let minX = Infinity;
+    let maxX = -Infinity;
+    for (const d of laidOutNodes) {
+      if (d.x < minX) minX = d.x;
+      if (d.x > maxX) maxX = d.x;
+    }
+    const spanX = maxX - minX;
+    for (const d of laidOutNodes) {
+      const normalizedX =
+        spanX > 0.001 ? hPad + ((d.x - minX) / spanX) * usableW : cx;
       rawPositions.set(d.data.pathKey, {
-        x: hPad + d.x,
+        x: normalizedX,
         y: isBT ? topPad + usableH - d.y : topPad + d.y,
         angle: isBT ? -Math.PI / 2 : Math.PI / 2,
         radialRadius: 0
@@ -524,15 +548,33 @@ export function computeTreeChartModel(
     }
   } else {
     // Horizontal layout (LR or RL)
+    const rootLabelW = enableLabels ? measureNodeLabelWidth(annotatedRoot) : 0;
+    const visibleLeaves = visibleDescendants.filter(
+      (d) => !d.children || d.children.length === 0
+    );
+    const maxLeafLabelW = enableLabels
+      ? visibleLeaves.reduce(
+          (maxW, d) => Math.max(maxW, measureNodeLabelWidth(d.data)),
+          0
+        )
+      : 0;
     const startPad = enableLabels
-      ? clamp(ctx.innerWidth * 0.14, 30, 88)
+      ? clamp(
+          Math.ceil(rootLabelW) + labelGap + 4,
+          30,
+          Math.max(48, ctx.innerWidth * 0.24)
+        )
       : Math.max(12, nodeRadius + 6);
     const endPad = enableLabels
-      ? clamp(ctx.innerWidth * 0.22, 42, 118)
+      ? clamp(
+          Math.ceil(maxLeafLabelW) + labelGap + 4,
+          44,
+          Math.max(64, ctx.innerWidth * 0.34)
+        )
       : Math.max(12, nodeRadius + 6);
     const vPad = enableLabels
-      ? clamp(ctx.innerHeight * 0.06, 12, 24)
-      : Math.max(12, nodeRadius + 6);
+      ? Math.max(14, nodeRadius + 8)
+      : Math.max(10, nodeRadius + 6);
     const isRL = orient === 'RL';
     const leftPad = isRL ? endPad : startPad;
     const rightPad = isRL ? startPad : endPad;
@@ -541,17 +583,26 @@ export function computeTreeChartModel(
 
     const treeLayout = d3Tree<AnnotatedTreeNode>().size([usableH, usableW]);
     const laidOut = treeLayout(rootHierarchy);
-    for (const d of laidOut.descendants()) {
+    const laidOutNodes = laidOut.descendants();
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const d of laidOutNodes) {
+      if (d.x < minY) minY = d.x;
+      if (d.x > maxY) maxY = d.x;
+    }
+    const spanY = maxY - minY;
+    for (const d of laidOutNodes) {
+      const normalizedY =
+        spanY > 0.001 ? vPad + ((d.x - minY) / spanY) * usableH : cy;
       rawPositions.set(d.data.pathKey, {
         x: isRL ? leftPad + usableW - d.y : leftPad + d.y,
-        y: vPad + d.x,
+        y: normalizedY,
         angle: isRL ? Math.PI : 0,
         radialRadius: 0
       });
     }
   }
 
-  const labelGap = nodeRadius + 7;
   const levelStepHorizontal =
     maxDepth > 0 ? Math.max(60, (ctx.innerWidth * 0.7) / maxDepth) : 140;
   const nodeById = new Map<string, ComputedTreeNodeModel>();
@@ -634,11 +685,11 @@ export function computeTreeChartModel(
       labelMaxWidth = clamp(
         isExpandedInternal
           ? d.depth === 0
-            ? Math.max(56, pos.x - 10)
+            ? Math.max(56, (isRL ? ctx.innerWidth - pos.x : pos.x) - labelGap)
             : levelStepHorizontal * 0.72
-          : Math.max(64, (isRL ? pos.x : ctx.innerWidth - pos.x) - 10),
+          : Math.max(56, (isRL ? pos.x : ctx.innerWidth - pos.x) - labelGap),
         48,
-        150
+        220
       );
     }
 

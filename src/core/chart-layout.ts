@@ -232,27 +232,34 @@ function expandMarginForLegend(
   width: number,
   height: number
 ): void {
-  if (chart.chartType === 'heatmap') {
-    const legend = chart.resolveLegendConfig();
-    if (!legend.enabled) return;
-    const layers = chart.getActiveLayers();
-    if (!layers.includes('legends')) return;
-    if (isHeatmapColorLegend(legend)) {
-      expandMarginForHeatmapColorLegend(chart, config, margin, legend, layers, width, height);
-      return;
-    }
+  const legend = chart.resolveLegendConfig();
+  if (!legend.enabled) return;
+
+  const layers = chart.getActiveLayers();
+  if (!layers.includes('legends')) return;
+
+  if (chart.chartType === 'heatmap' && isHeatmapColorLegend(legend)) {
+    expandMarginForHeatmapColorLegend(chart, config, margin, legend, layers, width, height);
+    return;
   }
+
   const hasCustomLegend =
     config.legend !== undefined ||
     chart.querySelector(':scope > mc-legend') !== null;
-  const hasXTitle = Boolean(config.xTitle);
+  const hasExplicitMargin =
+    config.margin !== undefined || chart.getAttribute('margin') !== null;
+  const hasAxes = chart.defaultLayers.includes('axes') && layers.includes('axes');
+  const hasXTitle =
+    hasAxes && Boolean(config.xTitle || chart.getAttribute('x-title'));
   const usesCategoricalLegend =
-    chart.defaultLayers.includes('legends') && chart.chartType !== 'heatmap';
+    chart.defaultLayers.includes('legends') &&
+    chart.chartType !== 'heatmap' &&
+    chart.chartType !== 'gauge';
 
-  if (!hasCustomLegend && !(hasXTitle && usesCategoricalLegend)) return;
-
-  const legend = chart.resolveLegendConfig();
-  if (!legend.enabled) return;
+  if (!hasCustomLegend && !usesCategoricalLegend) return;
+  if (!hasCustomLegend && hasExplicitMargin && !(hasXTitle && usesCategoricalLegend)) {
+    return;
+  }
 
   const pad = legend.padding;
   const hasTitle = Boolean(chart.chartTitle);
@@ -262,7 +269,7 @@ function expandMarginForLegend(
     const needed = (hasTitle ? 34 : 8) + baseRowH + pad.top + pad.bottom;
     margin.top = Math.max(margin.top, Math.ceil(needed));
   } else if (legend.position === 'bottom') {
-    const topClearance = hasXTitle ? 42 : 34;
+    const topClearance = hasAxes ? (hasXTitle ? 42 : 24) : 6;
     const needed = topClearance + baseRowH + pad.top + pad.bottom + 8;
     margin.bottom = Math.max(margin.bottom, Math.ceil(needed));
   } else if (legend.position === 'left') {

@@ -68,7 +68,11 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 28, bottom: 56, left: 28 };
+    const view = this.resolveViewConfig();
+    const hasBottomControls = Boolean(
+      view.showControls && (view.zoomable || view.pannable)
+    );
+    return { top: 36, right: 24, bottom: hasBottomControls ? 38 : 16, left: 24 };
   }
 
   get layout(): TreeLayout {

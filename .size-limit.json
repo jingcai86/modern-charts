@@ -123,7 +123,7 @@
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
     "path": "dist/treemap.js",
-    "limit": "139 kB"
+    "limit": "139.5 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
@@ -134,13 +134,13 @@
   {
     "name": "Standalone Tree chart (modern-charts/tree) [brotli]",
     "path": "dist/tree.js",
-    "limit": "112 kB"
+    "limit": "112.5 kB"
   },
   {
     "name": "Standalone Tree chart (modern-charts/tree) [gzip]",
     "path": "dist/tree.js",
     "gzip": true,
-    "limit": "129 kB"
+    "limit": "129.5 kB"
   },
   {
     "name": "Standalone Circle Packing chart (modern-charts/circle-packing) [brotli]",
@@ -156,7 +156,7 @@
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
     "path": "dist/gauge.js",
-    "limit": "111.5 kB"
+    "limit": "112 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [gzip]",
