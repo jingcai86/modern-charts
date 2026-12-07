@@ -102,7 +102,7 @@ export interface ChartI18n {
   message(key: keyof ChartMessages, values?: Record<string, unknown>): string;
 }
 
-export const DEFAULT_CHART_MESSAGES: Readonly<Required<ChartMessages>> = Object.freeze({
+export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   chartTitle: 'Modern Charts {{chartType}} visualization',
   chartDescription: 'Interactive {{chartType}} chart with accessible focusable items',
   chartDescriptionStatic: 'Static {{chartType}} chart visualization',
@@ -236,7 +236,7 @@ function resolveChartI18n(config: ChartI18nConfig, global: ChartI18nConfig): Cha
       }
     }
   }
-  const messages = Object.freeze(mergedMessages);
+  const messages: Readonly<ChartMessages> = Object.freeze(mergedMessages);
   const dateFormatters = new Map<string, Intl.DateTimeFormat>();
   // Validate explicit overrides immediately and resolve the runtime zone only when a date needs it.
   if (timeZone !== undefined) {
@@ -270,7 +270,7 @@ function resolveChartI18n(config: ChartI18nConfig, global: ChartI18nConfig): Cha
       return formatNumber(value, { style: 'percent', ...options });
     },
     message(key, values = {}) {
-      return replaceTemplatePlaceholders(messages[key], (name) => String(values[name] ?? ''));
+      return replaceTemplatePlaceholders(messages[key] ?? '', (name) => String(values[name] ?? ''));
     }
   };
 }
