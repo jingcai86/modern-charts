@@ -35,18 +35,22 @@ const input = JSON.parse(readFileSync(0, 'utf8'));
 const base = indexResults(input.base, 'base');
 const current = indexResults(input.current, 'current');
 const entries = new Set(
-  [...current.keys(), ...base.keys()].map(name => name.replace(/ \[(brotli|gzip)\]$/, ''))
+  [...current.keys(), ...base.keys()].map(name => name.replace(/ \[(raw|brotli|gzip)\]$/, ''))
 );
 const rows = [...entries].map(entry => {
-  const brotli = `${entry} [brotli]`;
-  const gzip = `${entry} [gzip]`;
-  return `| ${entry.replaceAll('|', '\\|')} | ${formatCell(current.get(brotli), base.get(brotli))} | ${formatCell(current.get(gzip), base.get(gzip))} |`;
+  const cells = ['raw', 'brotli', 'gzip'].map(compression => {
+    const name = `${entry} [${compression}]`;
+    return formatCell(current.get(name), base.get(name));
+  });
+  return `| ${entry.replaceAll('|', '\\|')} | ${cells.join(' | ')} |`;
 });
 
 console.log([
   '## size-limit report 📦',
   '',
-  '| Package entry | Brotli | gzip |',
-  '| :--- | ---: | ---: |',
+  'Each row measures a minified JavaScript bundle with its dependencies. The npm tarball includes additional files and is measured separately.',
+  '',
+  '| Package entry | Uncompressed | Brotli | gzip |',
+  '| :--- | ---: | ---: | ---: |',
   ...rows
 ].join('\n'));
