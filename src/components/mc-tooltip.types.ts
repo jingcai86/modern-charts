@@ -90,11 +90,11 @@ export interface TooltipConfig<TDatum = any> {
    * Defaults to a per-chart sensible mode (`'item'` for bar/scatter/radar/gauge; `'follow'` for line/pie/sunburst/heatmap/treemap/sankey).
    */
   position?: TooltipPositionMode;
-  /** Gap in pixels between the anchored item and the tooltip in `'item'` mode. Default `10`. */
+  /** Gap in pixels between the anchored item and the tooltip in `'item'` mode. Overridden by `offsetY` when `offsetY` is set. Default `10`. */
   anchorGap?: number;
-  /** Horizontal pixel offset from pointer in `'follow'` mode. Default `14`. */
+  /** Horizontal pixel offset from the item center in `'item'` mode (default `0`; positive shifts right, negative shifts left) or from the pointer in `'follow'` mode (default `14`). */
   offsetX?: number;
-  /** Vertical pixel offset from pointer in `'follow'` mode. Default `14`. */
+  /** Vertical pixel offset from the item edge in `'item'` mode (overrides `anchorGap` when set) or from the pointer in `'follow'` mode (default `14`). */
   offsetY?: number;
   /** Optional custom CSS class added to `<mc-tooltip>`. */
   className?: string;
