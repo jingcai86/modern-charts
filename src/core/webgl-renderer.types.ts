@@ -2,6 +2,7 @@ import type { ChartDimensions } from './chart-layout.types';
 import type { ChartRenderContext } from './chart-layers.types';
 import type { ChartTheme } from './theme.types';
 import type { BarChartModel } from '../models/bar.model';
+import type { LineWebGLGeometry, ResolveRgbaFn } from './webgl-line';
 import type { HeatmapChartModel } from '../models/heatmap.model';
 import type { LineChartModel } from '../models/line.model';
 import type { SankeyChartModel } from '../models/sankey.model';
@@ -120,6 +121,9 @@ export interface WebGLChartSurface {
   ): boolean;
   /** Draws an instanced rectangle batch with chart-local coordinates. */
   renderRects?(build: (resolveColor: (color: string) => readonly [number, number, number, number]) => WebGLRectBatch): boolean;
+  renderGroupedLineBuffers?(
+    build: (resolveColor: ResolveRgbaFn) => LineWebGLGeometry
+  ): boolean;
   renderLineLayer(
     model: LineChartModel,
     ctx: ChartRenderContext<any>,

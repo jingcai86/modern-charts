@@ -1,3 +1,4 @@
+import type { LineWebGLGeometry, ResolveRgbaFn } from './webgl-line';
 import {
   showBarTooltip,
   showHeatmapCellTooltip,
@@ -1754,14 +1755,18 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     return true;
   }
 
+  renderGroupedLineBuffers(
+    build: (resolveColor: ResolveRgbaFn) => LineWebGLGeometry
+  ): boolean {
+    return this.isAvailable && this.#renderLineGeometry(build(resolveNormalizedRgba));
+  }
+
   renderLineLayer(
     model: LineChartModel,
     ctx: ChartRenderContext<LineSeries[]>,
     options: WebGLLineRenderOptions = {}
   ): boolean {
     if (!this.isAvailable) return false;
-    const gl = this.#gl!;
-
     const geom = buildLineWebGLGeometry(
       model,
       ctx,
@@ -1769,7 +1774,22 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       resolveNormalizedRgba,
       SCATTER_SYMBOL_CODES
     );
+    if (!this.#renderLineGeometry(geom)) return false;
 
+    ctx.layerGroup.replaceChildren();
+    if (this.#lastCount > 0) registerLineWebGLSelection(model, ctx, options);
+    mountLineWebGLInteraction(
+      model,
+      ctx,
+      options,
+      resolvePlotCoords,
+      (index) => this.#setMarkHover(index, -1)
+    );
+    return true;
+  }
+
+  #renderLineGeometry(geom: LineWebGLGeometry): boolean {
+    const gl = this.#gl!;
     const areaHandles =
       geom.areaCount > 0 ? this.#ensureLineAreaProgram(gl) : null;
     if (geom.areaCount > 0 && !areaHandles) return false;
@@ -1781,8 +1801,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     const pointHandles =
       geom.pointCount > 0 ? this.#ensureScatterProgram(gl) : null;
     if (geom.pointCount > 0 && !pointHandles) return false;
-
-    ctx.layerGroup.replaceChildren();
 
     this.#lastMode = 'line';
     this.#markHover[0] = -1;
@@ -1796,13 +1814,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
 
     if (this.#lastCount === 0) {
       this.#clear();
-      mountLineWebGLInteraction(
-        model,
-        ctx,
-        options,
-        resolvePlotCoords,
-        (index) => this.#setMarkHover(index, -1)
-      );
       return true;
     }
 
@@ -1860,14 +1871,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
 
     this.#drawLineActive();
-    registerLineWebGLSelection(model, ctx, options);
-    mountLineWebGLInteraction(
-      model,
-      ctx,
-      options,
-      resolvePlotCoords,
-      (index) => this.#setMarkHover(index, -1)
-    );
     return true;
   }
 
