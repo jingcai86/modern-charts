@@ -213,6 +213,7 @@ export function computeBoxplotChartModel(
 
   const rawList = Array.isArray(ctx.data) ? ctx.data : [];
   const idCounts = new Map<string, number>();
+  const usedIds = new Set<string>();
 
   const normalized: Array<{
     id: string;
@@ -248,9 +249,11 @@ export function computeBoxplotChartModel(
     }
 
     const { category, label } = resolveCategoryLabel(row, indexBy, i);
-    const seen = (idCounts.get(category) ?? 0) + 1;
-    idCounts.set(category, seen);
-    const id = seen === 1 ? category : `${category}#${seen}`;
+    let occurrence = (idCounts.get(category) ?? 0) + 1;
+    let id = occurrence === 1 ? category : `${category}#${occurrence}`;
+    while (usedIds.has(id)) id = `${category}#${++occurrence}`;
+    idCounts.set(category, occurrence);
+    usedIds.add(id);
 
     const outliers = Array.isArray(row.outliers)
       ? row.outliers
@@ -323,7 +326,7 @@ export function computeBoxplotChartModel(
       : typeof valueScaleCfg.min === 'number' && Number.isFinite(valueScaleCfg.min)
         ? valueScaleCfg.min
         : valueScaleType === 'log'
-          ? Math.max(0.0001, minVal)
+          ? (minVal > 0 ? minVal : 0.0001)
           : computedMin;
   const explicitMax =
     input.max !== undefined && Number.isFinite(input.max)
@@ -617,8 +620,11 @@ export function computeBoxplotChartModel(
       item.outliers.forEach((outlierVal, outlierIndex) => {
         const valPos = Number(valueScale(outlierVal));
         if (!Number.isFinite(valPos)) return;
+        let id = `${item.id}::outlier-${outlierIndex}`;
+        while (usedIds.has(id)) id += '#';
+        usedIds.add(id);
         rawOutliers.push({
-          id: `${item.id}::outlier-${outlierIndex}`,
+          id,
           boxId: item.id,
           category: item.category,
           label: item.label,
