@@ -27,6 +27,7 @@ export interface CartesianAxisOptions {
   xPosition?: AxisPosition;
   yPosition?: AxisPosition;
   xTickCount?: number;
+  xTickValues?: readonly unknown[];
   yTickCount?: number;
   xFormat?: (v: any) => string;
   yFormat?: (v: any) => string;
@@ -139,7 +140,7 @@ export function renderCartesianAxes(
         ? ['top']
         : ['bottom'];
 
-    const xTicks = getScaleTicks(ctx.xScale, xTickCount);
+    const xTicks = options.xTickValues ?? getScaleTicks(ctx.xScale, xTickCount);
     const minTickFloor = ctx.innerWidth < 360 ? 28 : 40;
     const maxTickWidth =
       xTicks.length > 1

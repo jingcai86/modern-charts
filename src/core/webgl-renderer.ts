@@ -32,6 +32,7 @@ import type {
   ComputedHeatmapCellModel,
   HeatmapChartModel
 } from '../models/heatmap.model';
+import { resolvePlotCoords, trackWebGLHover } from './webgl-pointer';
 import type { LineChartModel } from '../models/line.model';
 import {
   buildWebGLRectOutline,
@@ -76,6 +77,7 @@ import type {
   WebGLChartSurface,
   WebGLHighlightState,
   WebGLLineRenderOptions,
+  WebGLRectBatch,
   WebGLSankeyRenderOptions,
   WebGLViewportTransform
 } from './webgl-renderer.types';
@@ -322,7 +324,8 @@ out vec4 vFill;
 out vec2 vCornerShape;
 
 void main() {
-  vec2 size = max(aRect.zw, vec2(0.5));
+  // Candlestick geometry follows the actual band width at subpixel density.
+  vec2 size = max(aRect.zw, vec2(aCornerShape.y < 0.0 ? 0.0 : 0.5));
   vec2 localPos = aQuadPos * size;
   vec2 plotPos = aRect.xy + localPos;
   vec2 screenPos = (plotPos + uMargin) * uZoom.z + uZoom.xy;
@@ -369,7 +372,7 @@ out vec4 outColor;
 
 void main() {
   float minHalf = min(vHalfSize.x, vHalfSize.y);
-  if (minHalf < 3.0 && vCornerShape.y < 0.5) {
+  if (minHalf < 3.0 && vCornerShape.y == 0.0) {
     if (vFill.a <= 0.002) discard;
     outColor = vFill;
     return;
@@ -500,28 +503,6 @@ function resolveNormalizedRgba(
   ];
   cache.set(key, scaled);
   return scaled;
-}
-
-function resolvePlotCoords(
-  e: MouseEvent,
-  ctx: ChartRenderContext<any>
-): { x: number; y: number } {
-  const svgRect = ctx.svg.getBoundingClientRect?.();
-  let svgX = e.clientX;
-  let svgY = e.clientY;
-  if (svgRect && svgRect.width > 0 && svgRect.height > 0 && ctx.width > 0 && ctx.height > 0) {
-    const scale = Math.min(svgRect.width / ctx.width, svgRect.height / ctx.height);
-    const ox = svgRect.left + (svgRect.width - ctx.width * scale) / 2;
-    const oy = svgRect.top + (svgRect.height - ctx.height * scale) / 2;
-    svgX = (e.clientX - ox) / scale;
-    svgY = (e.clientY - oy) / scale;
-  }
-  const t = ctx.getViewportTransform?.();
-  const k = t && Number.isFinite(t.k) && t.k !== 0 ? t.k : 1;
-  return {
-    x: (svgX - (t?.x ?? 0)) / k - ctx.margin.left,
-    y: (svgY - (t?.y ?? 0)) / k - ctx.margin.top
-  };
 }
 
 function buildHeatmapCellEventReg(
@@ -986,33 +967,6 @@ function findTreemapParentAt(
     }
   }
   return null;
-}
-
-/** Run enter and leave effects only when the picked mark changes. */
-function trackWebGLHover<T>(
-  hitRect: SVGRectElement,
-  pick: (event: MouseEvent) => T | null,
-  hideTooltip: () => void,
-  update: (mark: T | null, event: MouseEvent) => void,
-  cursor?: (mark: T | null, event: MouseEvent) => string
-): void {
-  let hovered: T | null = null;
-  hitRect.addEventListener('mousemove', event => {
-    const mark = pick(event);
-    if (cursor) hitRect.style.cursor = cursor(mark, event);
-    if (mark === hovered) return;
-    if (!cursor) hitRect.style.cursor = mark === null ? 'default' : 'pointer';
-    if (hovered !== null) hideTooltip();
-    hovered = mark;
-    update(mark, event);
-  });
-  hitRect.addEventListener('mouseleave', event => {
-    hitRect.style.cursor = '';
-    if (hovered === null) return;
-    hovered = null;
-    hideTooltip();
-    update(null, event);
-  });
 }
 
 interface ScatterProgramHandles {
@@ -1680,6 +1634,27 @@ class WebGL2ChartSurface implements WebGLChartSurface {
     }
     this.#drawHeatmapActive();
     this.#mountBarInteraction(model, ctx, metaByIndex, hoverPaintByIndex);
+    return true;
+  }
+
+  renderRects(build: (resolveColor: (color: string) => NormalizedRgba) => WebGLRectBatch): boolean {
+    if (!this.isAvailable) return false;
+    const gl = this.#gl!;
+    const handles = this.#ensureHeatmapProgram(gl);
+    if (!handles) return false;
+
+    const colors = new Map<string, NormalizedRgba>();
+    const buffers = build((color) => resolveNormalizedRgba(color, colors));
+    this.#lastMode = 'heatmap';
+    this.#lastCount = buffers.groups.length;
+    this.#markHover[0] = -1;
+    this.#groupNameToIndex = buffers.groupMap;
+    if (buffers.groups.length > 0) {
+      this.#uploadQuadBuffers(gl, handles, buffers.rects, buffers.fills, buffers.corners, buffers.groups);
+      this.#drawHeatmapActive();
+    } else {
+      this.#clear();
+    }
     return true;
   }
 

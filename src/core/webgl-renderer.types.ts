@@ -54,6 +54,14 @@ export interface WebGLSankeyRenderOptions {
   linksOnTop?: boolean;
 }
 
+export interface WebGLRectBatch {
+  rects: Float32Array;
+  fills: Float32Array;
+  corners: Float32Array;
+  groups: Float32Array;
+  groupMap: Map<string, number>;
+}
+
 export interface WebGLChartSurface {
   readonly isAvailable: boolean;
   readonly isContextLost: boolean;
@@ -96,6 +104,8 @@ export interface WebGLChartSurface {
     model: BarChartModel,
     ctx: ChartRenderContext<any>
   ): boolean;
+  /** Draws an instanced rectangle batch with chart-local coordinates. */
+  renderRects?(build: (resolveColor: (color: string) => readonly [number, number, number, number]) => WebGLRectBatch): boolean;
   renderLineLayer(
     model: LineChartModel,
     ctx: ChartRenderContext<any>,
