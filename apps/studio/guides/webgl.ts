@@ -1,3 +1,4 @@
+import { createGuideChartLoader } from './guide-chart-loader';
 import { setStudioCopyMessage } from '../state/interface-copy';
 import { generateHeatmapDataset } from '../heatmap-dataset';
 import type {
@@ -19,12 +20,12 @@ import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import { createCodeBlock } from './shared';
 import { createBetaBenchmarkChart, isBetaBenchmarkChart } from './webgl-beta-benchmark';
 
-const comparisonGif = new URL(
-  './assets/webgl-benchmark-comparison.gif',
+const comparisonAnimation = new URL(
+  './assets/webgl-benchmark-comparison.webp',
   import.meta.url
 ).href;
 const comparisonPoster = new URL(
-  './assets/webgl-benchmark-comparison-poster.png',
+  './assets/webgl-benchmark-comparison-poster.webp',
   import.meta.url
 ).href;
 
@@ -192,20 +193,20 @@ export function renderWebGLGuide(
     </p>
   `;
 
-  const gifCard = document.createElement('section');
-  gifCard.className = 'panel-card guide-section';
-  gifCard.innerHTML = `
+  const animationCard = document.createElement('section');
+  animationCard.className = 'panel-card guide-section';
+  animationCard.innerHTML = `
     <h2 class="panel-title">Side-by-Side Walkthrough: Same 10,000-Mark Dataset</h2>
     <p class="guide-prose">
       Captured in Chrome (ANGLE Metal · Apple M2 Max) rendering the exact same <strong>10,000-point scatter plot</strong> and
       <strong>100 × 100 (10,000-cell) heatmap</strong> with identical axes, legends, interactive hover tooltips, and zoom controls.
     </p>
     <figure class="guide-figure">
-      <a href="${comparisonGif}" target="_blank" rel="noopener">
+      <a href="${comparisonAnimation}" target="_blank" rel="noopener">
         <picture>
-          <source srcset="${comparisonPoster}" media="(prefers-reduced-motion: reduce)" />
+          <source srcset="${comparisonPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
           <img
-            src="${comparisonGif}"
+            src="${comparisonAnimation}"
             width="960"
             height="533"
             style="width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border-subtle, #334155);"
@@ -215,7 +216,7 @@ export function renderWebGLGuide(
       </a>
       <figcaption class="guide-prose">
         Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay.
-        With <code>prefers-reduced-motion: reduce</code>, a static poster frame is shown instead of the animated GIF.
+        With <code>prefers-reduced-motion: reduce</code>, a static poster frame is shown instead of the animation.
       </figcaption>
     </figure>
   `;
@@ -716,9 +717,13 @@ export function renderWebGLGuide(
     charts.push(activeChart);
   };
 
-  chartSelect.addEventListener('change', renderLiveDemo);
-  rendererSelect.addEventListener('change', renderLiveDemo);
-  sizeSelect.addEventListener('change', renderLiveDemo);
+  const loadChart = createGuideChartLoader(stage);
+  const updateLiveDemo = () => {
+    void loadChart(chartSelect.value, renderLiveDemo);
+  };
+  chartSelect.addEventListener('change', updateLiveDemo);
+  rendererSelect.addEventListener('change', updateLiveDemo);
+  sizeSelect.addEventListener('change', updateLiveDemo);
   renderLiveDemo();
 
   const tabs: GuideTabSpec[] = [
@@ -726,7 +731,7 @@ export function renderWebGLGuide(
       id: 'overview',
       group: 'reference',
       label: 'Overview & Benchmarks',
-      cards: [overviewCard, gifCard, benchTablesCard, comparisonCard]
+      cards: [overviewCard, animationCard, benchTablesCard, comparisonCard]
     },
     {
       id: 'activation',

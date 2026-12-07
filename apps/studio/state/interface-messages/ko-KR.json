@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "지연 로드 설정 및 브라우저 주의 사항",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "독립형 SVG와 고해상도 PNG/JPEG/WebP 내보내기(chart.exportSvg(), chart.exportPng(), chart.exportImage())를 필요할 때 로드합니다. Shadow DOM 스타일 인라인 처리와 WebGL2 캔버스 합성을 지원합니다. {{0}}를 참조하세요.",
   "Left-to-right text anchors, legends, and tooltips.": "왼쪽에서 오른쪽으로 텍스트 앵커, 범례 및 도구 설명.",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "왼쪽: 기준선 SVG DOM 렌더러. 오른쪽: SVG Chrome 오버레이가 있는 캔버스 WebGL2 인스턴스 렌더러. {{0}}를 사용하면 애니메이션 GIF 대신 정적 포스터 프레임이 표시됩니다.",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "왼쪽: 기준선 SVG DOM 렌더러. 오른쪽: SVG Chrome 오버레이가 있는 캔버스 WebGL2 인스턴스 렌더러. {{0}}를 사용하면 애니메이션 대신 정적 포스터 프레임이 표시됩니다.",
   "Legends, Tooltips & Markers": "범례, 툴팁 및 마커",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "링크 툴팁 {{0}}, 노드 툴팁 {{1}}, node/link 아리아 템플릿({{2}} / {{3}}), {{4}} / {{5}} 역할.",
   "Live": "살고있다",

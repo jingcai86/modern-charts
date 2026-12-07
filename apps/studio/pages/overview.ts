@@ -4,7 +4,7 @@ import {
   renderChartStatusTag,
   type ChartCatalogEntry
 } from '../catalog';
-import { loadChart } from '../chart-loader';
+import { loadChartById } from '../chart-loader';
 import {
   DEFAULT_OPEN_GUIDE_GROUP_COUNT,
   GUIDE_GROUPS,
@@ -209,6 +209,7 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
     chart.setConfig({
       ...cfg,
       themeMode: getGlobalThemeMode(),
+      renderer: 'svg',
       isInteractive: false,
       isFocusable: false,
       animate: false,
@@ -279,7 +280,7 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
     }
 
     loadingCards.add(card);
-    void loadChart(preview.entry).then(
+    void loadChartById(preview.entry.id).then(
       () => {
         loadingCards.delete(card);
         queuePreview(card);

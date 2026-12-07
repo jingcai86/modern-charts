@@ -2,7 +2,7 @@ import { getGlobalPalette } from '../state/theme';
 import { SAMPLE_RADAR_DATA } from '../sample-data';
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { parseConfigObjectLiteral } from '../utils/code-sync';
-import { createFeatureGuideBootstrap } from './bootstrapping';
+import { createFeatureGuideBootstrap } from './bootstrap-code';
 import { sanitizeChartChildren } from './shared';
 import { appendChartTypesZoomExample } from './view-zoom-chart-types';
 

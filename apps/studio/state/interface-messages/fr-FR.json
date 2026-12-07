@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "Configuration de la paresseuse et des mises en garde sur les navigateurs",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "Charge à la demande l’exportation en SVG autonome ou en PNG/JPEG/WebP haute résolution (chart.exportSvg(), chart.exportPng(), chart.exportImage()). Intègre les styles du Shadow DOM et compose le rendu du canvas WebGL2. Voir {{0}}.",
   "Left-to-right text anchors, legends, and tooltips.": "Ancres, légendes et info-bulles de gauche à droite.",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "Gauche : rendu de référence SVG DOM. À droite : Canvas WebGL2 Rendu avec instance avec superposition de chrome SVG. Avec {{0}}, un cadre d'affiche statique est affiché à la place du GIF animé.",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "Gauche : rendu de référence SVG DOM. À droite : Canvas WebGL2 Rendu avec instance avec superposition de chrome SVG. Avec {{0}}, un cadre d'affiche statique est affiché à la place de l’animation.",
   "Legends, Tooltips & Markers": "Légendes, infobulles et marqueurs",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "Info-bulle de lien {{0}}, info-bulle de nœud {{1}}, modèles ARIA de nœud et de lien ({{2}} / {{3}}) et rôles {{4}} et {{5}}.",
   "Live": "Vivre",

@@ -5,7 +5,7 @@ import {
 import type { MCBaseChart } from '../../src/core/base-chart';
 import { configureChartFeatures } from '../../src/core/features';
 import { CHART_CATALOG, type ChartCatalogEntry } from './catalog';
-import { loadChart, STUDIO_BOOTSTRAP_OPTIONS } from './chart-loader';
+import { loadChartById, loadStudioD3, STUDIO_PREVIEW_OPTIONS } from './chart-loader';
 import { createGuideNavigationGroups } from './guides/navigation';
 import {
   GUIDES_CATALOG,
@@ -14,9 +14,11 @@ import {
   type GuideId
 } from './guides/types';
 import { disposeOverviewPage, renderOverviewPage, writeStoredHomeTab } from './pages/overview';
-import { renderChartDetailPage } from './pages/chart-detail';
-import { localizeFunnelConversionPercentages } from './pages/chart-detail/funnel-conversion-editor';
-import { syncAllStoredConfigsPalette, syncAllStoredConfigsTheme } from './state/config-store';
+import {
+  getStoredChartFeatures,
+  syncAllStoredConfigsPalette,
+  syncAllStoredConfigsTheme
+} from './state/config-store';
 import { createStudioInterfaceLocalizer } from './state/interface-language';
 import {
   initializeStudioLanguage,
@@ -42,9 +44,11 @@ document.title = `modern-charts v${VERSION} — Composable Web Component Charts`
 
 let activeOverviewCharts: MCBaseChart<any>[] = [];
 let activeDetailEntry: ChartCatalogEntry | null = null;
-let activeGuide: { id: GuideId } | null = null;
-let renderGuidePage: typeof import('./guides/index').renderGuidePage | undefined;
-let chartD3Ready = false;
+interface ActiveGuide {
+  mount?: (themeMode: ThemeModePreference, initialTab?: string) => void;
+}
+let activeGuide: ActiveGuide | null = null;
+let chartDetailPage: typeof import('./pages/chart-detail') | undefined;
 let destinationFade: Animation | undefined;
 
 // Primary Navigation Popover Dropdown
@@ -183,40 +187,42 @@ async function loadGuidePage(
   fromOverview: boolean,
   initialTab?: string
 ): Promise<void> {
-  const guide = { id };
+  const guide: ActiveGuide = {};
   activeGuide = guide;
-  if (!renderGuidePage) {
-    const status = document.createElement('p');
-    status.setAttribute('role', 'status');
-    status.textContent = 'Loading guide…';
-    root.replaceChildren(status);
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  status.textContent = 'Loading guide…';
+  root.replaceChildren(status);
+  const isCurrent = () => activeGuide === guide && window.location.hash === hash;
 
-    const isCurrentGuide = () => activeGuide === guide && window.location.hash === hash;
-    try {
-      ({ renderGuidePage } = await import('./guides/index'));
-    } catch {
-      if (isCurrentGuide()) {
-        status.textContent = 'Could not load this guide. Reload the page to try again.';
-      }
-      return;
+  try {
+    const { loadGuide, renderGuideHeader } = await import('./guides/index');
+    const page = await loadGuide(id);
+    if (!isCurrent()) return;
+    await configureChartFeatures(page.bootstrap);
+    if (!isCurrent()) return;
+    guide.mount = (themeMode, tab) => {
+      const body = document.createElement('div');
+      body.className = 'guide-body-stack';
+      root.replaceChildren(renderGuideHeader(id), body);
+      page.render(body, themeMode, tab);
+    };
+    guide.mount(getGlobalThemeMode(), initialTab);
+    if (fromOverview) fadeInDestination(root);
+  } catch {
+    if (isCurrent()) {
+      status.textContent = 'Could not load this guide. Reload the page to try again.';
+      root.replaceChildren(status);
     }
-    if (!isCurrentGuide()) return;
   }
-  renderGuidePage(root, id, getGlobalThemeMode(), initialTab);
-  if (fromOverview) fadeInDestination(root);
 }
 
-function showChartDetailPage(root: HTMLElement, entry: ChartCatalogEntry, hash: string, fromOverview: boolean): void {
-  const showDetail = () => {
-    renderChartDetailPage(root, entry);
-    activeDetailEntry = entry;
-    if (fromOverview) fadeInDestination(root);
-  };
-  if (chartD3Ready && customElements.get(entry.tagName)) {
-    showDetail();
-    return;
-  }
-
+async function showChartDetailPage(
+  root: HTMLElement,
+  entry: ChartCatalogEntry,
+  hash: string,
+  fromOverview: boolean
+): Promise<void> {
   activeDetailEntry = null;
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -225,21 +231,22 @@ function showChartDetailPage(root: HTMLElement, entry: ChartCatalogEntry, hash: 
 
   // The same chart may be opened again before an earlier request finishes.
   const isCurrent = () => status.parentElement === root && window.location.hash === hash;
-  const loadD3 = chartD3Ready
-    ? undefined
-    : import('../../src/core/d3-curated').then(({ registerCuratedChartD3 }) => {
-        if (chartD3Ready) return;
-        registerCuratedChartD3();
-        chartD3Ready = true;
-      });
-  void Promise.all([loadChart(entry), loadD3]).then(
-    () => {
-      if (isCurrent()) showDetail();
-    },
-    () => {
-      if (isCurrent()) status.textContent = 'Could not load this chart. Reload the page to try again.';
-    }
-  );
+  try {
+    const [page] = await Promise.all([
+      chartDetailPage ?? import('./pages/chart-detail'),
+      loadChartById(entry.id),
+      loadStudioD3(),
+      configureChartFeatures({ features: getStoredChartFeatures(entry.id) })
+    ]);
+    chartDetailPage = page;
+  } catch {
+    if (isCurrent()) status.textContent = 'Could not load this chart. Reload the page to try again.';
+    return;
+  }
+  if (!isCurrent()) return;
+  chartDetailPage.renderChartDetailPage(root, entry);
+  activeDetailEntry = entry;
+  if (fromOverview) fadeInDestination(root);
 }
 
 function handleRoute(event?: HashChangeEvent): void {
@@ -281,20 +288,17 @@ function handleRoute(event?: HashChangeEvent): void {
       disposeOverviewPage(root);
       activeGuide = null;
       activeOverviewCharts = [];
-      showChartDetailPage(root, entry, hash, fromOverview);
+      void showChartDetailPage(root, entry, hash, fromOverview);
       syncTopNavActiveState('overview', true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
   }
 
-  if (activeGuide || activeDetailEntry) {
-    root.replaceChildren();
-    void configureChartFeatures(STUDIO_BOOTSTRAP_OPTIONS);
-  }
   activeDetailEntry = null;
   activeGuide = null;
   activeOverviewCharts = renderOverviewPage(root, homeTabs);
+  void configureChartFeatures(STUDIO_PREVIEW_OPTIONS);
   syncTopNavActiveState('overview', false);
   if (event && !fromOverview) fadeInDestination(root);
 }
@@ -319,9 +323,9 @@ function syncActiveViewTheme(pref: ThemeModePreference): void {
 
   const root = document.getElementById('app-root')!;
   if (activeGuide) {
-    renderGuidePage?.(root, activeGuide.id, pref);
+    activeGuide.mount?.(pref);
   } else if (activeDetailEntry) {
-    renderChartDetailPage(root, activeDetailEntry);
+    chartDetailPage?.renderChartDetailPage(root, activeDetailEntry);
   } else {
     activeOverviewCharts.forEach((chart) => {
       chart.setConfig({
@@ -358,9 +362,9 @@ function syncActiveViewPalette(palette: StudioPaletteName): void {
   const root = document.getElementById('app-root');
   if (!root) return;
   if (activeGuide) {
-    renderGuidePage?.(root, activeGuide.id, getGlobalThemeMode());
+    activeGuide.mount?.(getGlobalThemeMode());
   } else if (activeDetailEntry) {
-    renderChartDetailPage(root, activeDetailEntry);
+    chartDetailPage?.renderChartDetailPage(root, activeDetailEntry);
   } else {
     activeOverviewCharts.forEach((chart) => chart.setConfig({ ...chart.config, palette }));
   }
@@ -375,7 +379,9 @@ const globalLanguageSelect = document.querySelector<HTMLSelectElement>('#global-
 const localizeStudioInterface = createStudioInterfaceLocalizer(document, VERSION);
 const syncStudioLanguage = (language: ReturnType<typeof initializeStudioLanguage>) => {
   if (globalLanguageSelect) globalLanguageSelect.value = language;
-  if (activeDetailEntry?.id === 'funnel') localizeFunnelConversionPercentages(document, language);
+  if (activeDetailEntry?.id === 'funnel') {
+    chartDetailPage?.localizeFunnelConversionPercentages(document, language);
+  }
   void localizeStudioInterface(language);
 };
 syncStudioLanguage(initializeStudioLanguage());

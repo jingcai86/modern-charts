@@ -1,12 +1,5 @@
-import {
-  linearGradientDef,
-  patternCrosshatch,
-  patternDots,
-  patternLines,
-  patternSquares,
-  type MCBaseChart,
-  type ThemeModePreference
-} from '../../../src/index';
+import { linearGradientDef, patternCrosshatch, patternDots, patternLines, patternSquares } from '../../../src/core/pattern-engine';
+import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { appendPatternGallery } from './patterns-gallery';
 import { createLiveConfigEditor } from './shared';
 

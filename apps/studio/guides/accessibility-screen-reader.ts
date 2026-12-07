@@ -1,8 +1,8 @@
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { createLiveConfigEditor } from './shared';
 
-const screenReaderGif = new URL('./assets/accessibility-screen-reader.gif', import.meta.url).href;
-const screenReaderPoster = new URL('./assets/accessibility-screen-reader-poster.png', import.meta.url).href;
+const screenReaderAnimation = new URL('./assets/accessibility-screen-reader.webp', import.meta.url).href;
+const screenReaderPoster = new URL('./assets/accessibility-screen-reader-poster.webp', import.meta.url).href;
 
 const SAMPLE_REVENUE_DATA = [
   { quarter: 'Q1', Cloud: 142, Edge: 88 },
@@ -43,11 +43,11 @@ function createWalkthroughCard(): HTMLElement {
         </p>
       </div>
       <figure class="auto-size-figure auto-size-card">
-        <a href="${screenReaderGif}" target="_blank" rel="noopener">
+        <a href="${screenReaderAnimation}" target="_blank" rel="noopener">
           <picture>
-            <source srcset="${screenReaderPoster}" media="(prefers-reduced-motion: reduce)" />
+            <source srcset="${screenReaderPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
             <img
-              src="${screenReaderGif}"
+              src="${screenReaderAnimation}"
               width="720"
               height="460"
               loading="lazy"

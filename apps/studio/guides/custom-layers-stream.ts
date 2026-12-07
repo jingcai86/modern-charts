@@ -51,7 +51,7 @@ const exampleCode = `${chartMarkup}
   const button = document.getElementById('stream-html-layers');
   const grid = chart.firstElementChild;
 
-  chart.append(fragments.content.cloneNode(true));
+  chart.append(document.importNode(fragments.content, true));
 
   button.addEventListener('click', async () => {
     button.disabled = true;
@@ -60,7 +60,7 @@ const exampleCode = `${chartMarkup}
       for (const layer of fragments.content.children) {
         await new Promise(resolve => setTimeout(resolve, ${streamDelay}));
         if (!chart.isConnected) return;
-        chart.append(layer.cloneNode(true));
+        chart.append(document.importNode(layer, true));
       }
     } finally {
       button.disabled = false;
@@ -104,7 +104,7 @@ export function appendHtmlLayerExample(
   const fragments = section.querySelector('template')!;
   const button = section.querySelector<HTMLButtonElement>('#stream-html-layers')!;
   const grid = chart.firstElementChild!;
-  chart.append(fragments.content.cloneNode(true));
+  chart.append(document.importNode(fragments.content, true));
 
   button.addEventListener('click', async () => {
     button.disabled = true;
@@ -113,7 +113,7 @@ export function appendHtmlLayerExample(
       for (const layer of fragments.content.children) {
         await new Promise(resolve => setTimeout(resolve, streamDelay));
         if (!chart.isConnected) return;
-        chart.append(layer.cloneNode(true));
+        chart.append(document.importNode(layer, true));
       }
     } finally {
       button.disabled = false;

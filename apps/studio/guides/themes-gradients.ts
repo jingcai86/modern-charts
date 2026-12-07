@@ -1,14 +1,7 @@
 import { getGlobalPalette, STUDIO_PALETTES, type StudioPaletteName } from '../state/theme';
-import {
-  generateColorPalette,
-  generateGradientPalette,
-  resolveGradientAngles,
-  type GradientDirection,
-  type GradientStop,
-  type LinearGradientDef,
-  type MCBaseChart,
-  type ThemeModePreference
-} from '../../../src/index';
+import { generateColorPalette } from '../../../src/core/theme-palette';
+import { generateGradientPalette, resolveGradientAngles } from '../../../src/core/theme-gradients';
+import type { GradientDirection, GradientStop, LinearGradientDef, MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
 
 export function appendGradientGenerator(

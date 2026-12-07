@@ -1,84 +1,136 @@
-import {
-  registerModernCharts,
-  type MCBaseChart,
-  type ThemeModePreference
-} from '../../../src/index';
-import { STUDIO_BOOTSTRAP_OPTIONS } from '../chart-loader';
-import { renderGuideHeader } from './shared';
-import { renderCustomLayersGuide } from './custom-layers';
-import { renderThemesGuide } from './themes';
-import { renderD3Guide } from './d3';
-import { renderLabelsGuide } from './labels';
-import { renderTooltipsGuide } from './tooltips';
-import { renderEventsGuide } from './events';
-import { renderAccessibilityGuide } from './accessibility';
-import { renderAutoSizeGuide } from './auto-size';
-import { renderSsrGuide } from './ssr';
-import { renderI18nGuide } from './i18n';
-import { renderDynamicUpdatesGuide } from './dynamic-updates';
-import { renderChartStateGuide } from './chart-state';
-import { renderPatternsGuide } from './patterns';
-import { renderViewZoomGuide } from './view-zoom';
-import { renderCsvExportGuide } from './csv-export';
-import { renderImageExportGuide } from './image-export';
-import { renderSelectionGuide } from './selection';
-import { renderBootstrappingGuide } from './bootstrapping';
-import { renderWebGLGuide } from './webgl';
+import type { MCBaseChart } from '../../../src/core/base-chart';
+import type { ChartBootstrapOptions, ChartFeaturesConfig, ThemeModePreference } from '../../../src/core/types';
+import { loadChartById, loadStudioD3 } from '../chart-loader';
 import type { GuideId } from './types';
 
+export { renderGuideHeader } from './shared';
 export { GUIDES_CATALOG, type GuideId, type GuideMeta } from './types';
 
-export function renderGuidePage(
-  root: HTMLElement,
-  guideId: GuideId,
+type GuideRenderer = (
+  body: HTMLElement,
   themeMode: ThemeModePreference,
   initialTab?: string
-): MCBaseChart<any>[] {
-  const body = document.createElement('div');
-  body.className = 'guide-body-stack';
-  root.replaceChildren(renderGuideHeader(guideId), body);
-  if (guideId !== 'bootstrapping') {
-    void registerModernCharts(STUDIO_BOOTSTRAP_OPTIONS);
-  }
+) => MCBaseChart<any>[];
 
-  switch (guideId) {
-    case 'layers':
-      return renderCustomLayersGuide(body, themeMode);
-    case 'themes':
-      return renderThemesGuide(body, themeMode);
-    case 'd3':
-      return renderD3Guide(body, themeMode);
-    case 'labels':
-      return renderLabelsGuide(body, themeMode, initialTab);
-    case 'tooltips':
-      return renderTooltipsGuide(body, themeMode);
-    case 'events':
-      return renderEventsGuide(body, themeMode);
-    case 'accessibility':
-      return renderAccessibilityGuide(body, themeMode);
-    case 'auto-size':
-      return renderAutoSizeGuide(body, themeMode);
-    case 'ssr':
-      return renderSsrGuide(body, themeMode);
-    case 'i18n':
-      return renderI18nGuide(body, themeMode);
-    case 'dynamic-updates':
-      return renderDynamicUpdatesGuide(body, themeMode);
-    case 'chart-state':
-      return renderChartStateGuide(body, themeMode);
-    case 'patterns':
-      return renderPatternsGuide(body, themeMode);
-    case 'view-zoom':
-      return renderViewZoomGuide(body, themeMode);
-    case 'csv-export':
-      return renderCsvExportGuide(body, themeMode);
-    case 'image-export':
-      return renderImageExportGuide(body, themeMode);
-    case 'selection':
-      return renderSelectionGuide(body, themeMode);
-    case 'bootstrapping':
-      return renderBootstrappingGuide(body, themeMode);
-    case 'webgl':
-      return renderWebGLGuide(body, themeMode);
+export interface LoadedGuide {
+  render: GuideRenderer;
+  bootstrap: ChartBootstrapOptions;
+}
+
+interface GuideDefinition {
+  load: () => Promise<GuideRenderer>;
+  charts: readonly string[];
+  features?: ChartFeaturesConfig;
+  usesD3?: boolean;
+}
+
+const defaultFeatures = {
+  zoom: false,
+  csvExport: false,
+  imageExport: false,
+  selection: false,
+  chartState: true,
+  tooltip: true,
+  webgl: false
+} satisfies Required<ChartFeaturesConfig>;
+
+const guides: Record<GuideId, GuideDefinition> = {
+  layers: {
+    load: () => import('./custom-layers').then(module => module.renderCustomLayersGuide),
+    charts: ['bar', 'line'],
+    usesD3: true
+  },
+  themes: {
+    load: () => import('./themes').then(module => module.renderThemesGuide),
+    charts: ['bar', 'pie', 'line', 'heatmap']
+  },
+  d3: {
+    load: () => import('./d3').then(module => module.renderD3Guide),
+    charts: ['line', 'scatter'],
+    usesD3: true
+  },
+  labels: {
+    load: () => import('./labels').then(module => module.renderLabelsGuide),
+    charts: ['bar', 'pie']
+  },
+  tooltips: {
+    load: () => import('./tooltips').then(module => module.renderTooltipsGuide),
+    charts: ['bar', 'line', 'pie']
+  },
+  events: {
+    load: () => import('./events').then(module => module.renderEventsGuide),
+    charts: ['bar', 'pie'],
+    features: { zoom: true, selection: true, csvExport: true }
+  },
+  accessibility: {
+    load: () => import('./accessibility').then(module => module.renderAccessibilityGuide),
+    charts: ['bar']
+  },
+  'auto-size': {
+    load: () => import('./auto-size').then(module => module.renderAutoSizeGuide),
+    charts: ['bar', 'pie']
+  },
+  ssr: {
+    load: () => import('./ssr').then(module => module.renderSsrGuide),
+    charts: ['bar']
+  },
+  i18n: {
+    load: () => import('./i18n').then(module => module.renderI18nGuide),
+    charts: ['bar', 'pie', 'line']
+  },
+  'dynamic-updates': {
+    load: () => import('./dynamic-updates').then(module => module.renderDynamicUpdatesGuide),
+    charts: ['bar', 'line', 'pie', 'heatmap', 'radar', 'sunburst', 'sankey', 'scatter', 'treemap', 'gauge']
+  },
+  'chart-state': {
+    load: () => import('./chart-state').then(module => module.renderChartStateGuide),
+    charts: ['bar', 'line', 'pie']
+  },
+  patterns: {
+    load: () => import('./patterns').then(module => module.renderPatternsGuide),
+    charts: ['bar', 'pie', 'line', 'gauge']
+  },
+  'view-zoom': {
+    load: () => import('./view-zoom').then(module => module.renderViewZoomGuide),
+    charts: ['radar', 'pie'],
+    features: { zoom: true }
+  },
+  'csv-export': {
+    load: () => import('./csv-export').then(module => module.renderCsvExportGuide),
+    charts: ['bar', 'pie'],
+    features: { csvExport: true }
+  },
+  'image-export': {
+    load: () => import('./image-export').then(module => module.renderImageExportGuide),
+    charts: ['bar', 'line', 'pie', 'scatter'],
+    features: { imageExport: true, webgl: true }
+  },
+  selection: {
+    load: () => import('./selection').then(module => module.renderSelectionGuide),
+    charts: ['bar', 'heatmap'],
+    features: { selection: true }
+  },
+  bootstrapping: {
+    load: () => import('./bootstrapping').then(module => module.renderBootstrappingGuide),
+    charts: ['bar'],
+    features: { chartState: false, tooltip: false }
+  },
+  webgl: {
+    load: () => import('./webgl').then(module => module.renderWebGLGuide),
+    charts: ['scatter'],
+    features: { webgl: true, zoom: true }
   }
+};
+
+export async function loadGuide(id: GuideId): Promise<LoadedGuide> {
+  const guide = guides[id];
+  const [render] = await Promise.all([
+    guide.load(),
+    Promise.all(guide.charts.map(chartId => loadChartById(chartId))),
+    guide.usesD3 ? loadStudioD3() : undefined
+  ]);
+  return {
+    render,
+    bootstrap: { features: { ...defaultFeatures, ...guide.features } }
+  };
 }

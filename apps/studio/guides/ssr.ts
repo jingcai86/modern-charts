@@ -2,12 +2,12 @@ import type { BarDatum, ChartConfig, MCBarChart, ThemeModePreference } from '../
 import { getGlobalPalette } from '../state/theme';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
 
-const ssrHydrationGif = new URL(
-  './assets/ssr-hydration-flow.gif',
+const ssrHydrationAnimation = new URL(
+  './assets/ssr-hydration-flow.webp',
   import.meta.url
 ).href;
 const ssrHydrationPoster = new URL(
-  './assets/ssr-hydration-flow-poster.png',
+  './assets/ssr-hydration-flow-poster.webp',
   import.meta.url
 ).href;
 
@@ -139,11 +139,11 @@ export function renderSsrGuide(
         </p>
       </div>
       <figure class="auto-size-figure auto-size-card">
-        <a href="${ssrHydrationGif}" target="_blank" rel="noopener">
+        <a href="${ssrHydrationAnimation}" target="_blank" rel="noopener">
           <picture>
-            <source srcset="${ssrHydrationPoster}" media="(prefers-reduced-motion: reduce)" />
+            <source srcset="${ssrHydrationPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
             <img
-              src="${ssrHydrationGif}"
+              src="${ssrHydrationAnimation}"
               width="800"
               height="445"
               loading="lazy"

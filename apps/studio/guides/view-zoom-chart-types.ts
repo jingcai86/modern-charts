@@ -1,3 +1,4 @@
+import { createGuideChartLoader } from './guide-chart-loader';
 import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
@@ -19,7 +20,7 @@ import {
   SAMPLE_TREE_DATA
 } from '../sample-data';
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
-import type { createFeatureGuideBootstrap } from './bootstrapping';
+import type { createFeatureGuideBootstrap } from './bootstrap-code';
 import { appendChartTypeExample, type ChartDemoSpec } from './chart-type-example';
 
 export function appendChartTypesZoomExample(
@@ -305,6 +306,7 @@ export function appendChartTypesZoomExample(
 
   wireEx2ChartListeners(activeChart2);
 
+  const loadChart = createGuideChartLoader(stage2);
   chartSpecs.forEach((spec) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -314,17 +316,19 @@ export function appendChartTypesZoomExample(
     btn.setAttribute('aria-pressed', String(isSelected));
     btn.classList.toggle('btn-primary', isSelected);
     btn.addEventListener('click', () => {
-      activeSpec2 = spec;
-      typeBtnsWrap
-        .querySelectorAll<HTMLButtonElement>('button[data-vz-chart-type]')
-        .forEach((b) => {
-          const active = b.dataset.vzChartType === spec.id;
-          b.setAttribute('aria-pressed', String(active));
-          b.classList.toggle('btn-primary', active);
-        });
-      const fresh = structuredClone(spec.config);
-      updateEx2Chart(spec, fresh);
-      editor2.syncConfig(fresh);
+      void loadChart(spec.id, () => {
+        activeSpec2 = spec;
+        typeBtnsWrap
+          .querySelectorAll<HTMLButtonElement>('button[data-vz-chart-type]')
+          .forEach((b) => {
+            const active = b.dataset.vzChartType === spec.id;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('btn-primary', active);
+          });
+        const fresh = structuredClone(spec.config);
+        updateEx2Chart(spec, fresh);
+        editor2.syncConfig(fresh);
+      });
     });
     typeBtnsWrap.appendChild(btn);
   });

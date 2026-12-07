@@ -1,3 +1,4 @@
+import { createGuideChartLoader } from './guide-chart-loader';
 import { getGlobalPalette } from '../state/theme';
 import {
   SAMPLE_BAR_DATA,
@@ -10,14 +11,9 @@ import {
   SAMPLE_SCATTER_DATA,
   SAMPLE_SUNBURST_DATA
 } from '../sample-data';
-import {
-  serializeChartCsv,
-  type CsvExportOptions,
-  type CsvExportPayload,
-  type MCBaseChart,
-  type ThemeModePreference
-} from '../../../src/index';
-import type { createFeatureGuideBootstrap } from './bootstrapping';
+import { serializeChartCsv } from '../../../src/core/csv-export';
+import type { CsvExportOptions, CsvExportPayload, MCBaseChart, ThemeModePreference } from '../../../src/index';
+import type { createFeatureGuideBootstrap } from './bootstrap-code';
 import { guideCallback } from './callback-source';
 import { appendChartTypeExample, type ChartDemoSpec } from './chart-type-example';
 
@@ -422,6 +418,7 @@ function appendChartTypesCsvExample(
   });
   ex2.querySelector('#ce-editor-2')!.appendChild(editor2.element);
 
+  const loadChart = createGuideChartLoader(stage2);
   chartSpecs.forEach((spec) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -431,17 +428,19 @@ function appendChartTypesCsvExample(
     btn.setAttribute('aria-pressed', String(isSelected));
     btn.classList.toggle('btn-primary', isSelected);
     btn.addEventListener('click', () => {
-      activeSpec2 = spec;
-      typeBtnsWrap
-        .querySelectorAll<HTMLButtonElement>('button[data-ce-chart-type]')
-        .forEach((b) => {
-          const active = b.dataset.ceChartType === spec.id;
-          b.setAttribute('aria-pressed', String(active));
-          b.classList.toggle('btn-primary', active);
-        });
-      const fresh = structuredClone(spec.config);
-      updateEx2Chart(spec, fresh);
-      editor2.syncConfig(fresh);
+      void loadChart(spec.id, () => {
+        activeSpec2 = spec;
+        typeBtnsWrap
+          .querySelectorAll<HTMLButtonElement>('button[data-ce-chart-type]')
+          .forEach((b) => {
+            const active = b.dataset.ceChartType === spec.id;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('btn-primary', active);
+          });
+        const fresh = structuredClone(spec.config);
+        updateEx2Chart(spec, fresh);
+        editor2.syncConfig(fresh);
+      });
     });
     typeBtnsWrap.appendChild(btn);
   });

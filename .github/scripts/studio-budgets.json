@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Home · desktop",
+    "route": "/",
+    "viewport": { "width": 1360, "height": 900, "mobile": false },
+    "gzipBudgetBytes": 255000
+  },
+  {
+    "name": "Home · mobile",
+    "route": "/",
+    "viewport": { "width": 390, "height": 844, "mobile": true },
+    "gzipBudgetBytes": 205000
+  },
+  {
+    "name": "SSR guide · desktop",
+    "route": "/guide/ssr",
+    "viewport": { "width": 1360, "height": 900, "mobile": false },
+    "gzipBudgetBytes": 250000
+  }
+]
