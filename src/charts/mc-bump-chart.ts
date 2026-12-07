@@ -77,11 +77,12 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
     const endLabel =
       enableLabels && this.getOption('endLabel', 'end-label', true) !== false;
 
+    const reverseX = this.resolveScaleConfig().x?.reverse;
     return {
       top: 20,
-      right: endLabel ? 104 : 24,
+      right: (reverseX ? startLabel : endLabel) ? 104 : 24,
       bottom: 20,
-      left: startLabel ? 104 : 24
+      left: (reverseX ? endLabel : startLabel) ? 104 : 24
     };
   }
 
