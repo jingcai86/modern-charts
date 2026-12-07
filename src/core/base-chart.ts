@@ -2506,11 +2506,10 @@ export abstract class MCBaseChart<
     }
 
     const payload = this.#createTooltipPayload('legend', content, clientX, clientY);
-    const config: TooltipConfig<LegendItem> = {
-      offsetX: 10,
-      offsetY: -36,
-      ...legendConfig.tooltip
-    };
+    const config: TooltipConfig<LegendItem> =
+      payload.source === 'keyboard' || (legendConfig.tooltip.position ?? payload.positionMode) === 'item'
+        ? { ...legendConfig.tooltip }
+        : { offsetX: 10, offsetY: -36, ...legendConfig.tooltip };
     this.#showTooltipForTarget('legend', payload, config, container, theme);
   }
 

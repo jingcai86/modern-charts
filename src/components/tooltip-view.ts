@@ -189,9 +189,12 @@ function positionTooltip(
       : anchor.top - containerRect.top;
     const aw = Math.max(0, anchor.width);
     const ah = Math.max(0, anchor.height);
-    const gap = config.anchorGap ?? 10;
+    const offsetX = Number.isFinite(config.offsetX) ? config.offsetX! : 0;
+    const gap = Number.isFinite(config.offsetY)
+      ? config.offsetY!
+      : (config.anchorGap ?? 10);
 
-    const centeredX = ax + aw / 2 - tipWidth / 2;
+    const centeredX = ax + aw / 2 - tipWidth / 2 + offsetX;
     const x = Math.max(minX, Math.min(centeredX, maxX));
 
     const aboveY = ay - tipHeight - gap;
@@ -222,17 +225,17 @@ function positionTooltip(
     return;
   }
 
-  const offsetX = config.offsetX ?? 14;
-  const offsetY = config.offsetY ?? 14;
+  const offsetX = Number.isFinite(config.offsetX) ? config.offsetX! : 14;
+  const offsetY = Number.isFinite(config.offsetY) ? config.offsetY! : 14;
   const localX = payload.clientX - containerRect.left;
   const localY = payload.clientY - containerRect.top;
 
   let rawX = localX + offsetX;
-  if (rawX > maxX && localX - tipWidth - offsetX >= minX) {
+  if (rawX > maxX && offsetX >= 0 && localX - tipWidth - offsetX >= minX) {
     rawX = localX - tipWidth - offsetX;
   }
   let rawY = localY + offsetY;
-  if (rawY > maxY && localY - tipHeight - offsetY >= minY) {
+  if (rawY > maxY && offsetY >= 0 && localY - tipHeight - offsetY >= minY) {
     rawY = localY - tipHeight - offsetY;
   }
 
