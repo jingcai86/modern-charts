@@ -467,4 +467,128 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
     expect(labelTexts).toContain('Core Runtime (+3)');
     expect(labelTexts).toContain('Platform');
   });
+
+  it('reflows pie radius and plot dimensions across all 4 sides when legend.wrap or container width changes legend rows/columns', () => {
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+
+    const pieEntry = CHART_CATALOG.find((item) => item.id === 'pie')!;
+    const container = document.createElement('div');
+    setBoxSize(container, 620, 420);
+    document.body.appendChild(container);
+
+    const pie = document.createElement('mc-pie-chart') as MCPieChart;
+    setBoxSize(pie, 620, 420);
+    container.appendChild(pie);
+
+    const getPieOuterRadius = (): number => {
+      const model = (pie as unknown as { _chartState?: { model?: { outerRadius?: number } } })
+        ._chartState?.model;
+      return model?.outerRadius ?? 0;
+    };
+
+    const baseCfg = {
+      ...pieEntry.createDefaultConfig('light'),
+      autoSize: true,
+      animate: false
+    };
+
+    // 1. Bottom legend: wrap: true wraps SAMPLE_PIE_DATA onto 2+ rows -> toggling wrap: false reclaims height and grows pie radius
+    pie.setConfig({ ...baseCfg, legend: { enabled: true, position: 'bottom', wrap: true } });
+    const bottomWrappedRows = Number(
+      pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('data-legend-rows')
+    );
+    const bottomWrappedDims = pie.resolveDimensions();
+    const bottomWrappedRadius = getPieOuterRadius();
+    expect(bottomWrappedRows).toBeGreaterThan(1);
+
+    pie.setConfig({ ...baseCfg, legend: { enabled: true, position: 'bottom', wrap: false } });
+    const bottomSingleRows = Number(
+      pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('data-legend-rows')
+    );
+    const bottomSingleDims = pie.resolveDimensions();
+    const bottomSingleRadius = getPieOuterRadius();
+    expect(bottomSingleRows).toBe(1);
+    expect(bottomSingleDims.margin.bottom).toBeLessThan(bottomWrappedDims.margin.bottom);
+    expect(bottomSingleDims.innerHeight).toBeGreaterThan(bottomWrappedDims.innerHeight);
+    expect(bottomSingleRadius).toBeGreaterThan(bottomWrappedRadius);
+
+    // 2. Top legend with title: wrap: true expands margin.top below title -> wrap: false shrinks margin.top and grows pie radius
+    pie.setConfig({ ...baseCfg, legend: { enabled: true, position: 'top', wrap: true } });
+    const topWrappedRows = Number(
+      pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('data-legend-rows')
+    );
+    const topWrappedDims = pie.resolveDimensions();
+    const topWrappedRadius = getPieOuterRadius();
+    const topTitleY = parseTranslate(
+      pie.shadowRoot
+        ?.querySelector('.mc-layer--title [data-label-id="chart-title"]')
+        ?.getAttribute('transform') ?? null
+    ).y;
+    const topLegendY = parseTranslate(
+      pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('transform') ?? null
+    ).y;
+    expect(topWrappedRows).toBeGreaterThan(1);
+    expect(topTitleY).toBeLessThan(topLegendY);
+    expect(topLegendY).toBeLessThan(0);
+
+    pie.setConfig({ ...baseCfg, legend: { enabled: true, position: 'top', wrap: false } });
+    const topSingleDims = pie.resolveDimensions();
+    const topSingleRadius = getPieOuterRadius();
+    expect(topSingleDims.margin.top).toBeLessThan(topWrappedDims.margin.top);
+    expect(topSingleDims.innerHeight).toBeGreaterThan(topWrappedDims.innerHeight);
+    expect(topSingleRadius).toBeGreaterThan(topWrappedRadius);
+
+    // 3. AutoSize width increase unwraps legend from 2+ rows -> 1 row and grows pie radius automatically
+    pie.setConfig({ ...baseCfg, legend: { enabled: true, position: 'bottom', wrap: true } });
+    const narrowBottomMargin = pie.resolveDimensions().margin.bottom;
+    const narrowRadius = getPieOuterRadius();
+
+    setBoxSize(container, 1100, 420);
+    setBoxSize(pie, 1100, 420);
+    FakeResizeObserver.instances[FakeResizeObserver.instances.length - 1].trigger();
+    const wideRows = Number(
+      pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('data-legend-rows')
+    );
+    const wideDims = pie.resolveDimensions();
+    const wideRadius = getPieOuterRadius();
+    expect(wideRows).toBe(1);
+    expect(wideDims.margin.bottom).toBeLessThan(narrowBottomMargin);
+    expect(wideRadius).toBeGreaterThan(narrowRadius);
+
+    // 4. Left & right vertical legends: wrapping into 2+ columns on short height expands side margin; wrap: false reclaims width
+    const manySlices = Array.from({ length: 10 }, (_, i) => ({
+      id: `Segment ${i + 1}`,
+      value: 20 + i * 5
+    }));
+    setBoxSize(container, 760, 220);
+    setBoxSize(pie, 760, 220);
+
+    for (const side of ['left', 'right'] as const) {
+      pie.setConfig({
+        ...baseCfg,
+        data: manySlices,
+        title: undefined,
+        legend: { enabled: true, position: side, wrap: true }
+      });
+      const wrappedCols = Number(
+        pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('data-legend-columns')
+      );
+      const wrappedDims = pie.resolveDimensions();
+      expect(wrappedCols).toBeGreaterThan(1);
+
+      pie.setConfig({
+        ...baseCfg,
+        data: manySlices,
+        title: undefined,
+        legend: { enabled: true, position: side, wrap: false }
+      });
+      const singleCols = Number(
+        pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('data-legend-columns')
+      );
+      const singleDims = pie.resolveDimensions();
+      expect(singleCols).toBe(1);
+      expect(singleDims.margin[side]).toBeLessThan(wrappedDims.margin[side]);
+      expect(singleDims.innerWidth).toBeGreaterThan(wrappedDims.innerWidth);
+    }
+  });
 });

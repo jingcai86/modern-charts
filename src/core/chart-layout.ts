@@ -46,6 +46,16 @@ type LayoutConfig = Pick<
   'width' | 'height' | 'margin' | 'xTitle' | 'yTitle' | 'legend'
 >;
 
+export interface MeasuredLegendBox {
+  position: LegendPosition;
+  wrap: boolean;
+  width: number;
+  height: number;
+  boxWidth: number;
+  boxHeight: number;
+  itemCount: number;
+}
+
 export interface ResolvedChartLayout {
   dimensions: ChartDimensions;
   /**
@@ -55,6 +65,12 @@ export interface ResolvedChartLayout {
    * `renderLegendItems` so all 4 legend positions align identically.
    */
   legendInnerClearance: ChartMargin;
+}
+
+export function getLegendSideWidthBudget(
+  legend: Pick<ResolvedLegendConfig, 'maxItemWidth'>
+): number {
+  return Math.min(180, Math.max(72, legend.maxItemWidth ?? 104));
 }
 
 /**
@@ -196,7 +212,8 @@ export function getCartesianAxisClearance(
 export function resolveChartLayout(
   chart: LayoutChart,
   config: LayoutConfig,
-  labelEngine: Pick<LabelEngine, 'measure'>
+  labelEngine: Pick<LabelEngine, 'measure'>,
+  measuredLegend?: MeasuredLegendBox | null
 ): ResolvedChartLayout {
   const cfgW = config.width;
   const cfgH = config.height;
@@ -291,7 +308,8 @@ export function resolveChartLayout(
     layers,
     width,
     height,
-    explicitSides
+    explicitSides,
+    measuredLegend
   );
   expandMarginForViewControls(chart, margin, explicitSides);
   compactMarginsForNarrowContainer(margin, legendInnerClearance, width, explicitSides);
@@ -308,9 +326,10 @@ export function resolveChartLayout(
 export function resolveChartDimensions(
   chart: LayoutChart,
   config: LayoutConfig,
-  labelEngine: Pick<LabelEngine, 'measure'>
+  labelEngine: Pick<LabelEngine, 'measure'>,
+  measuredLegend?: MeasuredLegendBox | null
 ): ChartDimensions {
-  return resolveChartLayout(chart, config, labelEngine).dimensions;
+  return resolveChartLayout(chart, config, labelEngine, measuredLegend).dimensions;
 }
 
 /**
@@ -473,7 +492,8 @@ function expandMarginForLegend(
   layers: string[],
   width: number,
   height: number,
-  explicitSides: ReadonlySet<MarginSide>
+  explicitSides: ReadonlySet<MarginSide>,
+  measuredLegend?: MeasuredLegendBox | null
 ): void {
   const legend = chart.resolveLegendConfig();
   if (!legend.enabled) return;
@@ -519,18 +539,40 @@ function expandMarginForLegend(
     : height - margin.top - margin.bottom;
   const maxMargin = Math.max(margin[position], margin[position] + space - 40);
 
+  const matchedMeasured =
+    measuredLegend &&
+    measuredLegend.itemCount > 0 &&
+    measuredLegend.width === width &&
+    measuredLegend.height === height &&
+    measuredLegend.position === position &&
+    measuredLegend.wrap === legend.wrap
+      ? measuredLegend
+      : null;
+
   let needed = 0;
   if (position === 'top') {
     const outerTitle = chart.chartTitle
       ? getChartTitleBand(chart.resolveTheme()).height
       : 4;
-    needed = innerClearance.top + baseRowH + pad.top + pad.bottom + outerTitle;
+    const rowBoxH = Math.max(
+      baseRowH + pad.top + pad.bottom,
+      matchedMeasured?.boxHeight ?? 0
+    );
+    needed = innerClearance.top + rowBoxH + outerTitle;
   } else if (position === 'bottom') {
-    needed = innerClearance.bottom + baseRowH + pad.top + pad.bottom + 8;
+    const rowBoxH = Math.max(
+      baseRowH + pad.top + pad.bottom,
+      matchedMeasured?.boxHeight ?? 0
+    );
+    needed = innerClearance.bottom + rowBoxH + 8;
   } else {
     // 'left' or 'right': stack outside any axis or outer labels on that side
-    const sideLegendWidth = Math.min(180, Math.max(72, legend.maxItemWidth ?? 104));
-    needed = innerClearance[position] + sideLegendWidth + pad.left + pad.right + 4;
+    const sideLegendWidth = getLegendSideWidthBudget(legend);
+    const sideBoxW = Math.max(
+      sideLegendWidth + pad.left + pad.right,
+      matchedMeasured?.boxWidth ?? 0
+    );
+    needed = innerClearance[position] + sideBoxW + 4;
   }
 
   margin[position] = Math.max(

@@ -32,8 +32,11 @@ import {
   getChartTitleY,
   resolveChartDimensions,
   resolveChartLayout,
-  resolveChartMargin
+  resolveChartMargin,
+  type MeasuredLegendBox
 } from './chart-layout';
+import { isHeatmapColorLegend } from './heatmap-legend-layout';
+import type { ComputedLegendLayout } from './legend-layout';
 import { attachChartShadow } from './chart-shadow';
 import {
   getChartSubComponents,
@@ -229,6 +232,7 @@ export abstract class MCBaseChart<
   protected _isConnected = false;
   protected eventEngine = new EventEngine();
   protected _lastMargin: ChartMargin = { top: 0, right: 0, bottom: 0, left: 0 };
+  #measuredLegendSize: MeasuredLegendBox | null = null;
 
   constructor() {
     super();
@@ -1500,7 +1504,12 @@ export abstract class MCBaseChart<
   }
 
   public resolveDimensions(): ChartDimensions {
-    return resolveChartDimensions(this, this._config, this.labelEngine);
+    return resolveChartDimensions(
+      this,
+      this._config,
+      this.labelEngine,
+      this.#measuredLegendSize
+    );
   }
 
   public resolveMargin(): ChartMargin {
@@ -1689,8 +1698,8 @@ export abstract class MCBaseChart<
 
     if (!svg || !rootGroup || !viewportGroup) return;
 
-    const layout = resolveChartLayout(this, this._config, this.labelEngine);
-    const dims = layout.dimensions;
+    let layout = resolveChartLayout(this, this._config, this.labelEngine);
+    let dims = layout.dimensions;
     this._chartState.__legendInnerClearance = layout.legendInnerClearance;
     this.#lastRenderedWidth = dims.width;
     this.#lastRenderedHeight = dims.height;
@@ -1798,6 +1807,7 @@ export abstract class MCBaseChart<
     const hasData = this.hasPlottableData(this._data);
 
     if (isLoading || this._data === null || !hasData) {
+      this.#measuredLegendSize = null;
       this.cancelTransitions(this._data === null || !hasData);
       this.hideTooltip();
       this.hideLegendTooltip();
@@ -1999,7 +2009,91 @@ export abstract class MCBaseChart<
       state: this._chartState
     };
 
-    this.prepareContext(ctx);
+    const prepareModelAndMarkers = () => {
+      this.prepareContext(ctx);
+      if (
+        this.supportsMarkers &&
+        ctx.markers.length === 0 &&
+        this.resolveMarkersConfig().length > 0
+      ) {
+        this.setupMarkersAndThresholds(ctx);
+      }
+    };
+
+    prepareModelAndMarkers();
+
+    const layers = this.getResolvedLayerSequence();
+    const builtInLegendsLayer = layers.find(
+      (layerDef) => layerDef.builtIn && layerDef.name === 'legends'
+    );
+    if (
+      legendConfig.enabled &&
+      builtInLegendsLayer &&
+      !(this.chartType === 'heatmap' && isHeatmapColorLegend(legendConfig))
+    ) {
+      const prevLayerGroup = ctx.layerGroup;
+      ctx.state.__measureLegendOnly = true;
+      ctx.state.__measuredLegendLayout = null;
+      ctx.layerGroup = document.createElementNS(SVG_NS, 'g');
+      try {
+        builtInLegendsLayer.render(ctx);
+      } finally {
+        ctx.state.__measureLegendOnly = false;
+        ctx.layerGroup = prevLayerGroup;
+      }
+      const measured = ctx.state.__measuredLegendLayout as
+        | ComputedLegendLayout
+        | null;
+      if (measured && measured.items.length > 0) {
+        this.#measuredLegendSize = {
+          position: legendConfig.position,
+          wrap: legendConfig.wrap,
+          width: dims.width,
+          height: dims.height,
+          boxWidth: measured.boxWidth,
+          boxHeight: measured.boxHeight,
+          itemCount: measured.items.length
+        };
+        const refined = resolveChartLayout(
+          this,
+          this._config,
+          this.labelEngine,
+          this.#measuredLegendSize
+        );
+        const rm = refined.dimensions.margin;
+        if (
+          rm.top !== dims.margin.top ||
+          rm.right !== dims.margin.right ||
+          rm.bottom !== dims.margin.bottom ||
+          rm.left !== dims.margin.left
+        ) {
+          layout = refined;
+          dims = refined.dimensions;
+          this._lastMargin = dims.margin;
+          this._chartState.__legendInnerClearance = refined.legendInnerClearance;
+          rootGroup.setAttribute(
+            'transform',
+            `translate(${dims.margin.left}, ${dims.margin.top})`
+          );
+          ctx.margin = dims.margin;
+          ctx.innerWidth = dims.innerWidth;
+          ctx.innerHeight = dims.innerHeight;
+          const resetThresholdCtrl = this.markerEngine.createThresholdContext([]);
+          ctx.markers = [];
+          ctx.thresholds = resetThresholdCtrl;
+          ctx.evaluateThresholds = resetThresholdCtrl.evaluate;
+          ctx.xScale = undefined;
+          ctx.yScale = undefined;
+          ctx.colorScale = createOrdinalColorScale(theme);
+          prepareModelAndMarkers();
+        }
+      } else {
+        this.#measuredLegendSize = null;
+      }
+    } else {
+      this.#measuredLegendSize = null;
+    }
+
     let activeRenderer: ActiveChartRenderer = 'svg';
     ctx.state.__webglPending = false;
     const rMode = this.renderer;
@@ -2031,14 +2125,6 @@ export abstract class MCBaseChart<
     ctx.renderer = this.#activeRenderer = activeRenderer;
     svg.setAttribute('data-renderer', activeRenderer);
     containerEl?.setAttribute('data-renderer', activeRenderer);
-
-    if (
-      this.supportsMarkers &&
-      ctx.markers.length === 0 &&
-      this.resolveMarkersConfig().length > 0
-    ) {
-      this.setupMarkersAndThresholds(ctx);
-    }
 
     if (this.chartTitle) {
       const titleG = document.createElementNS(SVG_NS, 'g');
@@ -2074,7 +2160,6 @@ export abstract class MCBaseChart<
       rootGroup.appendChild(titleG);
     }
 
-    const layers = this.getResolvedLayerSequence();
     layers.forEach((layerDef, index) => {
       const isNewLayer = !this._renderedLayerSet.has(layerDef.name);
       const retain = layerDef.builtIn && retainedLayers.includes(layerDef.name)

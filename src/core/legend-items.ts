@@ -1,5 +1,5 @@
 import { recordLayerItem } from './chart-layers';
-import { getChartTitleBand } from './chart-layout';
+import { getChartTitleBand, getLegendSideWidthBudget } from './chart-layout';
 import { createChartI18n } from './i18n';
 import { computeLegendLayout } from './legend-layout';
 import type {
@@ -36,9 +36,13 @@ export function renderLegendItems(
     cfg.swatchSize,
     combinedItems.some((item) => item.swatch === 'line') ? 16 : cfg.swatchSize
   );
+  const sideColBudget = Math.min(
+    sideSlotWidth,
+    getLegendSideWidthBudget(cfg) + cfg.padding.left + cfg.padding.right
+  );
   const maxVerticalTextWidth = Math.max(
     24,
-    sideSlotWidth - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
+    sideColBudget - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
   );
   const effectiveMaxItemWidth = isVertical
     ? cfg.maxItemWidth !== undefined
@@ -61,6 +65,11 @@ export function renderLegendItems(
     ctx.theme,
     direction
   );
+
+  if (ctx.state?.__measureLegendOnly) {
+    ctx.state.__measuredLegendLayout = layout;
+    return;
+  }
 
   // Position the legend group symmetrically inside its reserved margin track
   // relative to rootGroup (which is translated by margin.left, margin.top).
