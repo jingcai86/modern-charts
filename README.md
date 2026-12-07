@@ -50,7 +50,7 @@ Install from npm:
 npm install modern-charts
 ```
 
-Import a single chart entry point (or `import 'modern-charts'` for all 18 charts) and assign `chart.config` inside a sized container:
+Import a chart entry point and assign `chart.config` inside a sized container. The root import (`import 'modern-charts'`) registers every chart in the installed package.
 
 ```html
 <mc-bar-chart id="spending" style="display: block; width: 100%; height: 380px;"></mc-bar-chart>
@@ -150,9 +150,9 @@ Emit a sized `<mc-bar-chart>` host (optionally with an accessible fallback table
 
 ## Chart Components
 
-Prefer per-chart subpath imports for smaller bundles (all 18 charts share the same unified config, legend, tooltip, marker, ARIA, i18n, and layer pipeline):
+Prefer per-chart subpath imports for smaller bundles. The table covers the charts on `main`. Open a Beta chart reference for its example and [build from source](#build--develop-locally) to try it before its npm release.
 
-| Chart | Custom Element | Subpath Import | Status | Live Playground |
+| Chart | Custom Element | Subpath Import | Status | Playground or reference |
 | :--- | :--- | :--- | :--- | :--- |
 | **Bar Chart** | `<mc-bar-chart>` | `modern-charts/bar` | Stable | [Try Bar →](https://jingcai86.github.io/modern-charts/#/chart/bar) |
 | **Line & Area Chart** | `<mc-line-chart>` | `modern-charts/line` | Stable | [Try Line →](https://jingcai86.github.io/modern-charts/#/chart/line) |
@@ -164,14 +164,14 @@ Prefer per-chart subpath imports for smaller bundles (all 18 charts share the sa
 | **Scatter & Bubble** | `<mc-scatter-chart>` | `modern-charts/scatter` | Stable | [Try Scatter →](https://jingcai86.github.io/modern-charts/#/chart/scatter) |
 | **Treemap** | `<mc-treemap-chart>` | `modern-charts/treemap` | Stable | [Try Treemap →](https://jingcai86.github.io/modern-charts/#/chart/treemap) |
 | **Radial Gauge** | `<mc-gauge-chart>` | `modern-charts/gauge` | Stable | [Try Gauge →](https://jingcai86.github.io/modern-charts/#/chart/gauge) |
-| **Candlestick OHLC** | `<mc-candlestick-chart>` | `modern-charts/candlestick` | Beta | [Try Candlestick →](https://jingcai86.github.io/modern-charts/#/chart/candlestick) |
-| **Tree Hierarchy** | `<mc-tree-chart>` | `modern-charts/tree` | Beta | [Try Tree →](https://jingcai86.github.io/modern-charts/#/chart/tree) |
-| **Funnel Chart** | `<mc-funnel-chart>` | `modern-charts/funnel` | Beta | [Try Funnel →](https://jingcai86.github.io/modern-charts/#/chart/funnel) |
-| **Chord Diagram** | `<mc-chord-chart>` | `modern-charts/chord` | Beta | [Try Chord →](https://jingcai86.github.io/modern-charts/#/chart/chord) |
-| **Circle Packing** | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | Beta | [Try Circle Packing →](https://jingcai86.github.io/modern-charts/#/chart/circle-packing) |
-| **Bump Chart** | `<mc-bump-chart>` | `modern-charts/bump` | Beta | [Try Bump →](https://jingcai86.github.io/modern-charts/#/chart/bump) |
-| **Box Plot Chart** | `<mc-boxplot-chart>` | `modern-charts/boxplot` | Beta | [Try Box Plot →](https://jingcai86.github.io/modern-charts/#/chart/boxplot) |
-| **Radial Bar Chart** | `<mc-radial-bar-chart>` | `modern-charts/radial-bar` | Beta | [Try Radial Bar →](https://jingcai86.github.io/modern-charts/#/chart/radial-bar) |
+| **Candlestick OHLC** | `<mc-candlestick-chart>` | `modern-charts/candlestick` | Beta | [Candlestick reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/candlestick.md) |
+| **Tree Hierarchy** | `<mc-tree-chart>` | `modern-charts/tree` | Beta | [Tree reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/tree.md) |
+| **Funnel Chart** | `<mc-funnel-chart>` | `modern-charts/funnel` | Beta | [Funnel reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/funnel.md) |
+| **Chord Diagram** | `<mc-chord-chart>` | `modern-charts/chord` | Beta | [Chord reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/chord.md) |
+| **Circle Packing** | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | Beta | [Circle Packing reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/circle-packing.md) |
+| **Bump Chart** | `<mc-bump-chart>` | `modern-charts/bump` | Beta | [Bump reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/bump.md) |
+| **Box Plot Chart** | `<mc-boxplot-chart>` | `modern-charts/boxplot` | Beta | [Box Plot reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/boxplot.md) |
+| **Radial Bar Chart** | `<mc-radial-bar-chart>` | `modern-charts/radial-bar` | Beta | [Radial Bar reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/radial-bar.md) |
 
 ---
 
