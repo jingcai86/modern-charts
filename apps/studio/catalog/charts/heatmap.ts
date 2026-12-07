@@ -2,11 +2,6 @@ import { SAMPLE_HEATMAP_DATA } from '../../sample-data';
 import { LEGEND_ATTRIBUTES } from '../shared-attributes';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../types';
 
-const discreteLegend: NonNullable<ChartAttributeSpec['visibleWhen']> = ({ legend }) =>
-  typeof legend === 'object' && legend?.type === 'discrete';
-const customColorRamp: NonNullable<ChartAttributeSpec['visibleWhen']> = ({ colorScheme }) =>
-  typeof colorScheme === 'function';
-
 function colorLegendSelect(
   key: string,
   attribute: string,
@@ -72,8 +67,7 @@ const colorLegendAttributes = ([
     min: 1,
     max: 100,
     description: 'Sets the number of discrete blocks or the number of colors requested from a custom callback.',
-    defaultValue: 10,
-    visibleWhen: (config) => discreteLegend(config) || customColorRamp(config)
+    defaultValue: 10
   },
   {
     configPath: 'legend.width',
@@ -107,8 +101,7 @@ const colorLegendAttributes = ([
     min: 0,
     max: 16,
     description: 'Gap in pixels between adjacent discrete color blocks.',
-    defaultValue: 2,
-    visibleWhen: discreteLegend
+    defaultValue: 2
   },
   colorLegendSelect(
     'labelPlacement', 'label-placement',
@@ -228,8 +221,7 @@ export const HEATMAP_CHART_ENTRY: ChartCatalogEntry = {
         { label: 'Both', value: 'both' }
       ],
       description: 'Choose where colors are trimmed or repeated when the callback returns a different number of colors.',
-      defaultValue: 'both',
-      visibleWhen: customColorRamp
+      defaultValue: 'both'
     },
     {
       configPath: 'cellShape',

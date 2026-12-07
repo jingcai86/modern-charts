@@ -629,6 +629,7 @@ export function renderChartDetailPage(
     vState,
     allAttributes,
     getFeatures: () => features,
+    getActiveLayers: () => chartEl.getActiveLayers(),
     getResolvedMargin,
     onConfigChanged: () => {
       if (Array.isArray(config.layers) && defaultLayers.includes('legends')) {
@@ -956,6 +957,7 @@ export function renderChartDetailPage(
       attrPanel.syncAllControls();
     } else {
       attrPanel.syncMarginControls();
+      attrPanel.syncDependentStates();
     }
     syncQuickActions();
     syncDatasetToolbar();

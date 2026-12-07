@@ -14,6 +14,7 @@ import {
 import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { rememberGuideCallbackSource } from '../../guides/callback-source-registry';
 import { formatConfigAsJsObject } from '../../utils/code-sync';
+import { setStudioCopyMessage } from '../../state/interface-copy';
 import { escapeHtml } from '../../utils/html';
 import { getByPath, setByPath } from '../../utils/object-path';
 import { getLabelOverrides } from '../../utils/label-config';
@@ -67,6 +68,7 @@ export function createAttributePanel(opts: {
   vState: ChartVirtualState;
   allAttributes: ChartAttributeSpec[];
   getFeatures?: () => Partial<BootstrapFeatures>;
+  getActiveLayers?: () => readonly string[];
   getResolvedMargin?: () => ChartMargin | undefined;
   onConfigChanged: () => void;
   onResetDefault: () => void;
@@ -79,6 +81,7 @@ export function createAttributePanel(opts: {
     vState,
     allAttributes,
     getFeatures,
+    getActiveLayers,
     getResolvedMargin,
     onConfigChanged,
     onResetDefault,
@@ -191,7 +194,6 @@ export function createAttributePanel(opts: {
   categoriesGrid.appendChild(emptyState);
 
   const controlSyncCallbacks = new Map<string, () => void>();
-  const conditionalRows = new Map<HTMLElement, NonNullable<ChartAttributeSpec['visibleWhen']>>();
   const dependencyRows: Array<{
     row: HTMLElement;
     spec: ChartAttributeSpec;
@@ -207,18 +209,25 @@ export function createAttributePanel(opts: {
       chartId: entry.id,
       config,
       vState,
-      features: getFeatures?.()
+      features: getFeatures?.(),
+      activeLayers: getActiveLayers?.()
     };
     for (const item of dependencyRows) {
       const reason = getAttributeDisabledReason(item.spec, ctx);
+      const reasonKey = reason?.values
+        ? [reason.message, ...reason.values].join(' ')
+        : reason?.message;
+      if (item.row.dataset.disabledReason === reasonKey) continue;
+
       const disabled = Boolean(reason);
       item.row.classList.toggle('is-disabled', disabled);
-      if (reason) {
-        item.row.dataset.disabledReason = reason;
+      if (reasonKey) item.row.dataset.disabledReason = reasonKey;
+      else delete item.row.dataset.disabledReason;
+      if (reason?.values) {
+        setStudioCopyMessage(item.reasonEl, reason.message, reason.values);
       } else {
-        delete item.row.dataset.disabledReason;
+        item.reasonEl.textContent = reason?.message ?? '';
       }
-      item.reasonEl.textContent = reason ?? '';
       item.reasonEl.hidden = !disabled;
       item.controlCell
         .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(
@@ -227,9 +236,9 @@ export function createAttributePanel(opts: {
         .forEach((control) => {
           control.disabled = disabled;
           if (reason) {
-            control.title = reason;
-          } else if (control.title) {
-            control.removeAttribute('title');
+            control.setAttribute('aria-describedby', item.reasonEl.id);
+          } else {
+            control.removeAttribute('aria-describedby');
           }
         });
     }
@@ -244,6 +253,15 @@ export function createAttributePanel(opts: {
     }
     if (spec.configPath.startsWith('__')) {
       return (vState as any)[spec.configPath] ?? spec.defaultValue;
+    }
+    if (spec.configPath === 'tooltip.enabled' && typeof config.tooltip === 'boolean') {
+      return config.tooltip;
+    }
+    if (spec.configPath === 'outerLabels.enabled' && typeof config.outerLabels === 'boolean') {
+      return config.outerLabels;
+    }
+    if (spec.configPath === 'view.showControls') {
+      return config.view?.showControls ?? (config.view !== undefined && config.view.enabled !== false);
     }
     if (spec.configPath.startsWith('legend.')) {
       const legend = config.legend;
@@ -396,8 +414,6 @@ export function createAttributePanel(opts: {
     for (const syncedPath of syncedPaths) {
       controlSyncCallbacks.get(syncedPath)?.();
     }
-    syncDependentStates();
-    if (conditionalRows.size) filterAttributes();
     onConfigChanged();
   }
 
@@ -442,7 +458,6 @@ export function createAttributePanel(opts: {
       row.dataset.scope = scope.id;
       row.dataset.configPath = spec.configPath;
       const hasCenterLabelBadge = entry.id === 'pie' && spec.configPath === 'centerLabel';
-      if (spec.visibleWhen) conditionalRows.set(row, spec.visibleWhen);
       row.dataset.searchText =
         `${spec.configPath} ${spec.attrName} ${spec.description} ${spec.category}`.toLowerCase() +
         (hasCenterLabelBadge ? ' <mc-label>' : '');
@@ -464,6 +479,7 @@ export function createAttributePanel(opts: {
         </div>
       `;
       const name = metaDiv.querySelector<HTMLElement>('.attr-config-path')!;
+      name.id = `detail-attr-name-${entry.id}-${dependencyRows.length}`;
       name.title = spec.description;
       if (!spec.label) name.dataset.studioLiteral = '';
       if (cleanAttrBadge !== 'config only') {
@@ -472,6 +488,7 @@ export function createAttributePanel(opts: {
 
       const reasonEl = document.createElement('span');
       reasonEl.className = 'attr-disabled-reason';
+      reasonEl.id = `detail-attr-reason-${entry.id}-${dependencyRows.length}`;
       reasonEl.hidden = true;
       metaDiv.appendChild(reasonEl);
 
@@ -482,6 +499,11 @@ export function createAttributePanel(opts: {
         setAttributeValue,
         controlSyncCallbacks
       });
+
+      const field = controlCell.querySelector('input, select');
+      if (field && !field.hasAttribute('aria-label')) {
+        field.setAttribute('aria-labelledby', name.id);
+      }
 
       dependencyRows.push({ row, spec, controlCell, reasonEl });
       row.appendChild(metaDiv);
@@ -527,9 +549,8 @@ export function createAttributePanel(opts: {
       const rows = Array.from(card.querySelectorAll<HTMLElement>('.attr-row'));
       let cardHasMatches = false;
       rows.forEach((row) => {
-        const visible = conditionalRows.get(row)?.(config) ?? true;
-        let matches = visible;
-        if (matches && query) {
+        let matches = true;
+        if (query) {
           const name = row.querySelector<HTMLElement>('.attr-config-path');
           const searchText = `${row.dataset.searchText} ${name?.textContent ?? ''} ${name?.title ?? ''}`.toLowerCase();
           matches = searchText.includes(query);
@@ -567,7 +588,6 @@ export function createAttributePanel(opts: {
 
   wireSectionInfoTooltips(attributesSection);
   syncDependentStates();
-  if (conditionalRows.size) filterAttributes();
 
   const syncMarginControls = () => {
     for (const side of ['top', 'right', 'bottom', 'left'] as const) {
@@ -580,7 +600,6 @@ export function createAttributePanel(opts: {
     syncAllControls: () => {
       controlSyncCallbacks.forEach((syncFn) => syncFn());
       syncDependentStates();
-      if (conditionalRows.size) filterAttributes();
     },
     syncDependentStates,
     syncMarginControls
