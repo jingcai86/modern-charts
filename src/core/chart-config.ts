@@ -23,8 +23,48 @@ import type {
   ScaleConfig,
   TooltipConfig,
   TooltipPositionMode,
-  ViewConfig
+  ViewConfig,
+  ViewControlsPadding,
+  ViewControlsPosition
 } from './types';
+
+const VIEW_CONTROLS_POSITIONS = new Set<ViewControlsPosition>([
+  'top-left',
+  'top-center',
+  'top-right',
+  'right-center',
+  'bottom-right',
+  'bottom-center',
+  'bottom-left',
+  'left-center'
+]);
+
+export function normalizeViewControlsPosition(
+  raw?: string | null
+): ViewControlsPosition {
+  return raw && VIEW_CONTROLS_POSITIONS.has(raw as ViewControlsPosition)
+    ? (raw as ViewControlsPosition)
+    : 'bottom-right';
+}
+
+export function resolveViewControlsPadding(
+  input?: number | Partial<ViewControlsPadding>
+): Partial<ViewControlsPadding> | undefined {
+  if (typeof input === 'number') {
+    if (!Number.isFinite(input)) return undefined;
+    const p = Math.max(0, input);
+    return { top: p, right: p, bottom: p, left: p };
+  }
+  if (!input || typeof input !== 'object') return undefined;
+  const out: Partial<ViewControlsPadding> = {};
+  for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+    const val = input[side];
+    if (val !== undefined && Number.isFinite(val)) {
+      out[side] = Math.max(0, val);
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
 
 type ConfigHost = Pick<HTMLElement, 'getAttribute' | 'hasAttribute' | 'querySelector' | 'querySelectorAll'>;
 type InteractiveConfigHost = ConfigHost & Pick<MCBaseChart, 'resolveIsInteractive'>;
@@ -95,6 +135,7 @@ chart: InteractiveConfigHost,
     maxZoom: 8,
     direction: 'xy',
     showControls: false,
+    controlsPosition: 'bottom-right',
     initialZoom: 1,
     initialPanX: 0,
     initialPanY: 0
@@ -132,6 +173,8 @@ chart: InteractiveConfigHost,
   if (customViewConfig) {
     config = { ...config, ...customViewConfig };
   }
+  config.controlsPosition = normalizeViewControlsPosition(config.controlsPosition);
+  config.controlsPadding = resolveViewControlsPadding(config.controlsPadding);
   return config;
 }
 

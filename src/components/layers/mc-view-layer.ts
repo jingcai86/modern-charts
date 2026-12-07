@@ -1,5 +1,8 @@
-import type { ViewConfig } from '../../core/types';
+import { normalizeViewControlsPosition } from '../../core/chart-config';
+import type { ViewConfig, ViewControlsPadding } from '../../core/types';
 import { MCConfigBaseElement } from './mc-config-base';
+
+const PADDING_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
 /**
  * `<mc-view-layer>`
@@ -18,6 +21,12 @@ export class MCViewLayer extends MCConfigBaseElement {
     'max-zoom',
     'direction',
     'show-controls',
+    'controls-position',
+    'controls-padding',
+    'controls-padding-top',
+    'controls-padding-right',
+    'controls-padding-bottom',
+    'controls-padding-left',
     'initial-zoom',
     'initial-pan-x',
     'initial-pan-y'
@@ -43,12 +52,52 @@ export class MCViewLayer extends MCConfigBaseElement {
     if (viewCfg.direction) this.setAttribute('direction', viewCfg.direction);
     if (viewCfg.showControls !== undefined)
       this.setAttribute('show-controls', String(viewCfg.showControls));
+    if (viewCfg.controlsPosition) {
+      this.setAttribute('controls-position', viewCfg.controlsPosition);
+    }
+    if (typeof viewCfg.controlsPadding === 'number') {
+      this.setAttribute('controls-padding', String(viewCfg.controlsPadding));
+      for (const side of PADDING_SIDES) this.removeAttribute(`controls-padding-${side}`);
+    } else if (viewCfg.controlsPadding && typeof viewCfg.controlsPadding === 'object') {
+      this.removeAttribute('controls-padding');
+      for (const side of PADDING_SIDES) {
+        const val = viewCfg.controlsPadding[side];
+        if (val !== undefined) this.setAttribute(`controls-padding-${side}`, String(val));
+        else this.removeAttribute(`controls-padding-${side}`);
+      }
+    }
     if (viewCfg.initialZoom !== undefined)
       this.setAttribute('initial-zoom', String(viewCfg.initialZoom));
     if (viewCfg.initialPanX !== undefined)
       this.setAttribute('initial-pan-x', String(viewCfg.initialPanX));
     if (viewCfg.initialPanY !== undefined)
       this.setAttribute('initial-pan-y', String(viewCfg.initialPanY));
+  }
+
+  #parseControlsPaddingAttr(): Partial<ViewControlsPadding> | undefined {
+    const raw = this.getAttribute('controls-padding');
+    let pad: Partial<ViewControlsPadding> = {};
+    if (raw) {
+      const parts = raw
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number)
+        .filter((n) => Number.isFinite(n));
+      if (parts.length === 1) {
+        pad = { top: parts[0], right: parts[0], bottom: parts[0], left: parts[0] };
+      } else if (parts.length === 2) {
+        pad = { top: parts[0], right: parts[1], bottom: parts[0], left: parts[1] };
+      } else if (parts.length === 4) {
+        pad = { top: parts[0], right: parts[1], bottom: parts[2], left: parts[3] };
+      }
+    }
+    for (const side of PADDING_SIDES) {
+      const attr = this.getAttribute(`controls-padding-${side}`);
+      if (attr !== null && Number.isFinite(Number(attr))) {
+        pad[side] = Number(attr);
+      }
+    }
+    return Object.keys(pad).length > 0 ? pad : undefined;
   }
 
   public getViewConfig(): ViewConfig {
@@ -68,6 +117,7 @@ export class MCViewLayer extends MCConfigBaseElement {
     const pannable =
       !this.hasAttribute('pannable') ||
       this.getAttribute('pannable') !== 'false';
+    const controlsPadding = this.#parseControlsPaddingAttr();
     return {
       enabled: zoomable || pannable || brush || slider || start > 0 || end < 100,
       zoomable,
@@ -87,6 +137,10 @@ export class MCViewLayer extends MCConfigBaseElement {
       showControls:
         !this.hasAttribute('show-controls') ||
         this.getAttribute('show-controls') !== 'false',
+      ...(this.hasAttribute('controls-position')
+        ? { controlsPosition: normalizeViewControlsPosition(this.getAttribute('controls-position')) }
+        : {}),
+      ...(controlsPadding ? { controlsPadding } : {}),
       initialZoom: this.hasAttribute('initial-zoom')
         ? Number(this.getAttribute('initial-zoom'))
         : 1,

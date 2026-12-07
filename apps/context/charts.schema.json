@@ -79,7 +79,9 @@
     "view": {
       "zoomable": "boolean. Enables wheel, pinch, and button zoom. Change it programmatically with chart.toggleZoom().",
       "pannable": "boolean. Enables click-and-drag panning across the chart viewport.",
-      "showControls": "boolean. Shows Zoom In, Zoom Out, Reset, and any controls added through the zoom-controls-extra slot."
+      "showControls": "boolean. Shows Zoom In, Zoom Out, Reset, and any controls added through the zoom-controls-extra slot.",
+      "controlsPosition": "enum ['top-left', 'top-center', 'top-right', 'right-center', 'bottom-right', 'bottom-center', 'bottom-left', 'left-center']; places the zoom controls toolbar around the chart perimeter (default 'bottom-right').",
+      "controlsPadding": "number | { top?, right?, bottom?, left? }; edge padding / inset in pixels for the zoom controls toolbar (default { top: 10, right: 12, bottom: 10, left: 12 })."
     },
     "selection": {
       "enabled": "boolean; enables interactive item selection via pointer or keyboard (default false)",

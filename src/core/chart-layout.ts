@@ -295,16 +295,19 @@ export function resolveChartLayout(
     measuredLegend
   );
 
-  // 4. Floating bottom view controls on edge-filling charts
+  // 4. Floating view controls on edge-filling charts
   if (
-    !explicitSides.has('bottom') &&
     EDGE_FILLING_VIEW_CONTROL_CHARTS.has(chart.chartType) &&
     isChartFeatureEnabled('zoom') &&
     chart.resolveIsInteractive()
   ) {
     const view = chart.resolveViewConfig();
-    if (view.slider || view.showControls) {
+    const pos = view.controlsPosition ?? 'bottom-right';
+    if (!explicitSides.has('bottom') && (view.slider || (view.showControls && pos.startsWith('bottom')))) {
       margin.bottom = Math.max(margin.bottom, VIEW_CONTROLS_BOTTOM_CLEARANCE);
+    }
+    if (!explicitSides.has('top') && view.showControls && pos.startsWith('top')) {
+      margin.top = Math.max(margin.top, VIEW_CONTROLS_BOTTOM_CLEARANCE);
     }
   }
 

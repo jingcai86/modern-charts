@@ -203,6 +203,12 @@ interface SharedChartConfig<TData> {
     maxZoom?: number;
     direction?: 'xy' | 'x' | 'y';
     showControls?: boolean; // Zoom In, Zoom Out, Reset, and any slotted extra controls
+    controlsPosition?:
+      | 'top-left' | 'top-center' | 'top-right'
+      | 'right-center'
+      | 'bottom-right' | 'bottom-center' | 'bottom-left'
+      | 'left-center'; // default 'bottom-right'
+    controlsPadding?: number | Partial<{ top: number; right: number; bottom: number; left: number }>;
     initialZoom?: number;
     initialPanX?: number;
     initialPanY?: number;

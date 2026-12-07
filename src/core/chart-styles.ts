@@ -198,9 +198,14 @@ export const baseChartStyles = `
         }
 
         .mc-view-controls {
+          --_y: 10px;
+          --_x: 12px;
+          --_t: var(--mc-vc-top, var(--_y));
+          --_r: var(--mc-vc-right, var(--_x));
+          --_b: var(--mc-vc-bottom, var(--_y));
+          --_l: var(--mc-vc-left, var(--_x));
           position: absolute;
-          bottom: 10px;
-          right: 12px;
+          inset: auto var(--_r) var(--_b) auto;
           display: inline-flex;
           align-items: center;
           gap: 4px;
@@ -211,6 +216,15 @@ export const baseChartStyles = `
           border: 1px solid rgba(148, 163, 184, 0.25);
           z-index: 5;
         }
+        .mc-view-controls[data-position="bottom-left"] { inset: auto auto var(--_b) var(--_l); }
+        .mc-view-controls[data-position="bottom-center"] { inset: auto var(--_r) var(--_b) var(--_l); }
+        .mc-view-controls[data-position="top-left"] { inset: var(--_t) auto auto var(--_l); }
+        .mc-view-controls[data-position="top-center"] { inset: var(--_t) var(--_r) auto var(--_l); }
+        .mc-view-controls[data-position="top-right"] { inset: var(--_t) var(--_r) auto auto; }
+        .mc-view-controls[data-position="left-center"] { inset: var(--_t) auto var(--_b) var(--_l); }
+        .mc-view-controls[data-position="right-center"] { inset: var(--_t) var(--_r) var(--_b) auto; }
+        .mc-view-controls:is([data-position="top-center"], [data-position="bottom-center"]) { margin-inline: auto; inline-size: max-content; }
+        .mc-view-controls:is([data-position="left-center"], [data-position="right-center"]) { margin-block: auto; block-size: max-content; flex-direction: column; }
 
         .mc-view-controls[hidden] {
           display: none;
@@ -256,15 +270,24 @@ export const baseChartStyles = `
           inset: -6px -10px;
         }
 
-        /* Keep zoom controls clear of the heatmap color legend, even on narrow charts. */
-        .mc-chart-container:has(.mc-heatmap-color-legend[data-legend-position="bottom"]):has(> .mc-view-controls:not([hidden]), > .mc-view-slider) {
+        /* Keep bottom zoom controls clear of the heatmap color legend, even on narrow charts. */
+        .mc-chart-container:has(.mc-heatmap-color-legend[data-legend-position="bottom"]):has(> .mc-view-controls[data-position^="bottom"]:not([hidden]), > .mc-view-slider) {
           display: grid;
           grid-template-rows: minmax(0, 1fr);
 
-          > .mc-view-controls {
+          > .mc-view-controls[data-position^="bottom"] {
             position: static;
+            inset: auto;
             justify-self: end;
-            margin: 0 12px 10px;
+            margin: 0 var(--_r) var(--_b) var(--_l);
+          }
+
+          > .mc-view-controls[data-position="bottom-left"] {
+            justify-self: start;
+          }
+
+          > .mc-view-controls[data-position="bottom-center"] {
+            justify-self: center;
           }
 
           > .mc-view-slider {
@@ -337,8 +360,8 @@ export const baseChartStyles = `
         /* Compact controls inside narrow containers (e.g. mobile cards <= 420px) */
         @container (max-width: 420px) {
           .mc-view-controls {
-            bottom: 6px;
-            right: 6px;
+            --_y: 6px;
+            --_x: 6px;
             max-inline-size: calc(100% - 12px);
             flex-wrap: wrap;
           }
