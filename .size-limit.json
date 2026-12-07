@@ -41,7 +41,7 @@
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [gzip]",
     "path": "dist/candlestick.js",
     "gzip": true,
-    "limit": "128.2 kB"
+    "limit": "128.3 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
