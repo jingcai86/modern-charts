@@ -80,7 +80,7 @@ export class MCHeatmapChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 32, bottom: 52, left: 76 };
+    return { top: 20, right: 24, bottom: 20, left: 76 };
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {

@@ -135,9 +135,9 @@ describe('chart host lifecycle and declarative configuration', () => {
   it.each([
     ['18', { top: 18, right: 18, bottom: 18, left: 18 }],
     ['12, 16 20, 24', { top: 12, right: 16, bottom: 20, left: 24 }],
-    ['{"left":24}', { top: 32, right: 28, bottom: 76, left: 24 }],
-    ['{"left":', { top: 32, right: 28, bottom: 76, left: 56 }],
-    ['12 16', { top: 32, right: 28, bottom: 76, left: 56 }]
+    ['{"left":24}', { top: 20, right: 24, bottom: 71, left: 24 }],
+    ['{"left":', { top: 20, right: 24, bottom: 71, left: 52 }],
+    ['12 16', { top: 20, right: 24, bottom: 71, left: 52 }]
   ])('positions the plot for margin="%s"', (attribute, expected) => {
     const chart = mountChart();
     chart.setAttribute('margin', attribute);

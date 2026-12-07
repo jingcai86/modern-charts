@@ -1,4 +1,5 @@
 import { recordLayerItem } from '../../core/chart-layers';
+import { getChartTitleBand } from '../../core/chart-layout';
 import {
   COLOR_LEGEND_LABEL_GAP,
   COLOR_LEGEND_TICK_LENGTH,
@@ -57,7 +58,7 @@ function getHorizontalGeometry(
   const { padding } = cfg;
   const top = cfg.position === 'top';
   const titleClearance = top && ctx.rootGroup.querySelector('.mc-layer--title')
-    ? ctx.margin.top / 2 + (ctx.theme.fontSize + 3) * 0.65
+    ? getChartTitleBand(ctx.theme).height
     : 0;
   const depth = Math.max(1, ctx.margin[cfg.position] - padding.top - padding.bottom - clearance - titleClearance);
   const tickDepth = metrics.labelPlacement === 'ticks'

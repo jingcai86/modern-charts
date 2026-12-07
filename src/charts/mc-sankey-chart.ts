@@ -72,11 +72,7 @@ export class MCSankeyChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    const view = this.resolveViewConfig();
-    const hasBottomControls = Boolean(
-      view.showControls && (view.zoomable || view.pannable)
-    );
-    return { top: 36, right: 36, bottom: hasBottomControls ? 38 : 18, left: 36 };
+    return { top: 20, right: 32, bottom: 20, left: 32 };
   }
 
   get layout(): 'horizontal' | 'vertical' {

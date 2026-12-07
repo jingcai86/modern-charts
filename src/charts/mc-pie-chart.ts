@@ -54,7 +54,7 @@ export class MCPieChart extends MCBaseChart<PieDatum[], PieChartLayerItems> {
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 80, bottom: 18, left: 80 };
+    return { top: 20, right: 80, bottom: 20, left: 80 };
   }
 
   get innerRadiusRatio(): number {

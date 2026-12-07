@@ -1,4 +1,5 @@
 import type { MCBaseChart } from './base-chart';
+import { isChartFeatureEnabled } from './features';
 import {
   getHeatmapLegendAxisClearance,
   getHeatmapLegendMetrics,
@@ -6,34 +7,197 @@ import {
 } from './heatmap-legend-layout';
 import type { LabelEngine } from './label-engine';
 import { resolveMarkerAnnotation } from './marker-engine';
-import type { ChartConfig, ChartDimensions, ChartMargin, ChartTheme, ResolvedLegendConfig } from './types';
+import type {
+  ChartConfig,
+  ChartDimensions,
+  ChartMargin,
+  ChartTheme,
+  LegendPosition,
+  ResolvedLegendConfig
+} from './types';
 
-type LayoutChart = Pick<MCBaseChart,
+type MarginSide = keyof ChartMargin;
+
+type LayoutChart = Pick<
+  MCBaseChart,
   | 'autoSize'
   | 'chartTitle'
   | 'chartType'
   | 'clientHeight'
   | 'clientWidth'
+  | 'data'
   | 'defaultLayers'
   | 'getAttribute'
   | 'getActiveLayers'
   | 'getBoundingClientRect'
   | 'parentElement'
   | 'querySelector'
+  | 'resolveIsInteractive'
   | 'resolveLegendConfig'
   | 'resolveMargin'
   | 'resolveMarkersConfig'
   | 'resolveScaleConfig'
   | 'resolveTheme'
+  | 'resolveViewConfig'
 >;
 
-type LayoutConfig = Pick<ChartConfig, 'width' | 'height' | 'margin' | 'xTitle' | 'yTitle' | 'legend'>;
+type LayoutConfig = Pick<
+  ChartConfig,
+  'width' | 'height' | 'margin' | 'xTitle' | 'yTitle' | 'legend'
+>;
 
-export function resolveChartDimensions(
+export interface ResolvedChartLayout {
+  dimensions: ChartDimensions;
+  /**
+   * Space already occupied inside each margin side (between the plot edge and
+   * any categorical legend): active axes, outside marker annotations, or
+   * chart-specific outer labels. Shared by `expandMarginForLegend` and
+   * `renderLegendItems` so all 4 legend positions align identically.
+   */
+  legendInnerClearance: ChartMargin;
+}
+
+/**
+ * Charts whose plot marks or labels reach the bottom-right corner and need
+ * bottom clearance above floating `.mc-view-controls` when no bottom axis or
+ * bottom legend already provides it.
+ */
+const EDGE_FILLING_VIEW_CONTROL_CHARTS = new Set([
+  'tree',
+  'treemap',
+  'sankey',
+  'funnel'
+]);
+
+const BASE_DEFAULT_TOP_BOTTOM_PAD = 24;
+const BASE_DEFAULT_SIDE_PAD = 36;
+const VIEW_CONTROLS_BOTTOM_CLEARANCE = 38;
+
+/**
+ * Single source of truth for chart title vertical metrics, shared by
+ * `expandMarginForTitle`, `expandMarginForLegend`, `base-chart.ts`,
+ * `legend-items.ts`, and `heatmap-color-legend.ts`.
+ */
+export function getChartTitleBand(
+  theme: Pick<ChartTheme, 'fontSize'>
+): { height: number; centerFromTop: number } {
+  const titleFontSize = theme.fontSize + 3;
+  const titleHalfHeight = Math.ceil(titleFontSize * 0.65);
+  const topPad = 8;
+  const bottomGap = 8;
+  return {
+    height: topPad + titleHalfHeight * 2 + bottomGap,
+    centerFromTop: topPad + titleHalfHeight
+  };
+}
+
+/**
+ * Resolves the exact y-coordinate (in rootGroup plot coordinates) for the chart
+ * title so it stays anchored at the top outer edge of the SVG even when top
+ * legends or top axes expand `margin.top`.
+ */
+export function getChartTitleY(
+  marginTop: number,
+  theme: Pick<ChartTheme, 'fontSize'>
+): number {
+  const band = getChartTitleBand(theme);
+  if (marginTop >= band.height) {
+    return -(marginTop - band.centerFromTop);
+  }
+  return -Math.max(10, marginTop * 0.5);
+}
+
+const MARGIN_SIDES: readonly MarginSide[] = ['top', 'right', 'bottom', 'left'];
+
+function parseMarginAttribute(attr: string | null): Partial<ChartMargin> | null {
+  if (!attr) return null;
+  try {
+    if (attr.trim().startsWith('{')) {
+      const parsed = JSON.parse(attr) as Partial<ChartMargin>;
+      const out: Partial<ChartMargin> = {};
+      for (const side of MARGIN_SIDES) {
+        if (parsed[side] !== undefined && Number.isFinite(Number(parsed[side]))) {
+          out[side] = Number(parsed[side]);
+        }
+      }
+      return out;
+    }
+    const parts = attr.split(/[\s,]+/).map(Number);
+    if (parts.length === 1 && !Number.isNaN(parts[0])) {
+      return { top: parts[0], right: parts[0], bottom: parts[0], left: parts[0] };
+    }
+    if (parts.length === 4 && parts.every((n) => !Number.isNaN(n))) {
+      return { top: parts[0], right: parts[1], bottom: parts[2], left: parts[3] };
+    }
+  } catch {
+    // Ignore malformed attribute
+  }
+  return null;
+}
+
+/**
+ * Identifies which margin sides were explicitly supplied by the caller via
+ * `config.margin` or a valid `margin` HTML attribute.
+ */
+function getExplicitMarginSides(
+  margin: Partial<ChartMargin> | undefined,
+  attr: string | null
+): Set<MarginSide> {
+  const sides = new Set<MarginSide>();
+  const parsedAttr = parseMarginAttribute(attr);
+  for (const side of MARGIN_SIDES) {
+    if (
+      (margin?.[side] !== undefined && Number.isFinite(margin[side])) ||
+      parsedAttr?.[side] !== undefined
+    ) {
+      sides.add(side);
+    }
+  }
+  return sides;
+}
+
+/**
+ * Symmetric 4-side clearance required by active Cartesian X/Y axes.
+ */
+export function getCartesianAxisClearance(
+  chart: Pick<LayoutChart, 'chartType' | 'defaultLayers' | 'getAttribute' | 'resolveScaleConfig'>,
+  config: Pick<LayoutConfig, 'xTitle' | 'yTitle'>,
+  layers: readonly string[]
+): ChartMargin {
+  if (
+    !chart.defaultLayers.includes('axes') ||
+    !layers.includes('axes') ||
+    chart.chartType === 'radar'
+  ) {
+    return { top: 0, right: 0, bottom: 0, left: 0 };
+  }
+  const scaleCfg = chart.resolveScaleConfig();
+  const xPos = scaleCfg.x?.position ?? 'bottom';
+  const yPos = scaleCfg.y?.position ?? 'left';
+  const hasXTitle = Boolean(
+    scaleCfg.x?.title || config.xTitle || chart.getAttribute('x-title')
+  );
+  const hasYTitle = Boolean(
+    scaleCfg.y?.title || config.yTitle || chart.getAttribute('y-title')
+  );
+
+  return {
+    top: xPos === 'top' || xPos === 'both' ? (hasXTitle ? 44 : 26) : 0,
+    bottom: xPos === 'bottom' || xPos === 'both' ? (hasXTitle ? 44 : 26) : 0,
+    left: yPos === 'left' || yPos === 'both' ? (hasYTitle ? 64 : 52) : 0,
+    right: yPos === 'right' || yPos === 'both' ? (hasYTitle ? 68 : 52) : 0
+  };
+}
+
+/**
+ * Resolves full chart dimensions AND per-side legend slot inner clearances in
+ * one symmetric 4-side pass.
+ */
+export function resolveChartLayout(
   chart: LayoutChart,
   config: LayoutConfig,
   labelEngine: Pick<LabelEngine, 'measure'>
-): ChartDimensions {
+): ResolvedChartLayout {
   const cfgW = config.width;
   const cfgH = config.height;
   const attrW = chart.getAttribute('width');
@@ -80,76 +244,153 @@ export function resolveChartDimensions(
   width = Math.max(160, Math.round(width));
   height = Math.max(140, Math.round(height));
 
-  const margin = { ...chart.resolveMargin() };
-  expandMarginForAxes(chart, config, margin);
-  expandMarginForMarkerAnnotations(chart, labelEngine, margin);
-  expandMarginForLegend(chart, config, margin, width, height);
-  compactMarginsForNarrowContainer(config, margin, width);
+  const baseMargin = { ...chart.resolveMargin() };
+  const margin = { ...baseMargin };
+  const explicitSides = getExplicitMarginSides(
+    config.margin,
+    chart.getAttribute('margin')
+  );
+  const layers = chart.getActiveLayers();
+
+  const axisClearance = getCartesianAxisClearance(chart, config, layers);
+  const markerClearance = computeMarkerAnnotationClearance(chart, labelEngine);
+
+  // Inner space occupied closest to the plot edge on each of the 4 sides
+  // (chart-specific outer labels, active axes, and outside marker annotations).
+  const legendInnerClearance: ChartMargin = {
+    top: Math.max(
+      baseMargin.top > BASE_DEFAULT_TOP_BOTTOM_PAD ? baseMargin.top : 4,
+      axisClearance.top,
+      markerClearance.top
+    ),
+    bottom: Math.max(
+      baseMargin.bottom > BASE_DEFAULT_TOP_BOTTOM_PAD ? baseMargin.bottom : 6,
+      axisClearance.bottom,
+      markerClearance.bottom
+    ),
+    left: Math.max(
+      baseMargin.left > BASE_DEFAULT_SIDE_PAD ? baseMargin.left : 8,
+      axisClearance.left,
+      markerClearance.left
+    ),
+    right: Math.max(
+      baseMargin.right > BASE_DEFAULT_SIDE_PAD ? baseMargin.right : 8,
+      axisClearance.right,
+      markerClearance.right
+    )
+  };
+
+  applyAxisMargins(margin, axisClearance, explicitSides);
+  applyMarkerAnnotationMargins(margin, markerClearance);
+  expandMarginForTitle(chart, margin, baseMargin, axisClearance, markerClearance, explicitSides);
+  expandMarginForLegend(
+    chart,
+    config,
+    margin,
+    legendInnerClearance,
+    layers,
+    width,
+    height,
+    explicitSides
+  );
+  expandMarginForViewControls(chart, margin, explicitSides);
+  compactMarginsForNarrowContainer(margin, legendInnerClearance, width, explicitSides);
+
   const innerWidth = Math.max(40, width - margin.left - margin.right);
   const innerHeight = Math.max(40, height - margin.top - margin.bottom);
 
-  return { width, height, innerWidth, innerHeight, margin };
+  return {
+    dimensions: { width, height, innerWidth, innerHeight, margin },
+    legendInnerClearance
+  };
+}
+
+export function resolveChartDimensions(
+  chart: LayoutChart,
+  config: LayoutConfig,
+  labelEngine: Pick<LabelEngine, 'measure'>
+): ChartDimensions {
+  return resolveChartLayout(chart, config, labelEngine).dimensions;
 }
 
 /**
  * Prevents default desktop margins from starving the plot area inside narrow
- * mobile containers (< 420 px) unless the caller supplied explicit `config.margin`.
+ * mobile containers (< 420 px) unless the caller supplied explicit margins.
  */
 function compactMarginsForNarrowContainer(
-  config: LayoutConfig,
   margin: ChartMargin,
-  width: number
+  legendInnerClearance: ChartMargin,
+  width: number,
+  explicitSides: ReadonlySet<MarginSide>
 ): void {
-  if (width >= 420 || config.margin) return;
+  if (width >= 420 || explicitSides.size > 0) return;
   const maxHorizontal = Math.max(44, Math.floor(width * 0.44));
   const totalHorizontal = margin.left + margin.right;
   if (totalHorizontal > maxHorizontal && totalHorizontal > 0) {
     const ratio = maxHorizontal / totalHorizontal;
     margin.left = Math.max(24, Math.floor(margin.left * ratio));
     margin.right = Math.max(12, Math.floor(margin.right * ratio));
+    legendInnerClearance.left = Math.min(
+      Math.floor(legendInnerClearance.left * ratio),
+      Math.max(4, margin.left - 44)
+    );
+    legendInnerClearance.right = Math.min(
+      Math.floor(legendInnerClearance.right * ratio),
+      Math.max(4, margin.right - 44)
+    );
   }
 }
 
-function expandMarginForAxes(chart: LayoutChart, config: LayoutConfig, margin: ChartMargin): void {
-  if (!chart.defaultLayers.includes('axes')) return;
-  const scaleCfg = chart.resolveScaleConfig();
-  const xPos = scaleCfg.x?.position ?? 'bottom';
-  const yPos = scaleCfg.y?.position ?? 'left';
-  const hasXTitle = Boolean(
-    scaleCfg.x?.title ||
-      config.xTitle ||
-      chart.getAttribute('x-title')
-  );
-  const hasYTitle = Boolean(
-    scaleCfg.y?.title ||
-      config.yTitle ||
-      chart.getAttribute('y-title')
-  );
-  const hasChartTitle = Boolean(chart.chartTitle);
+function applyAxisMargins(
+  margin: ChartMargin,
+  axisClearance: ChartMargin,
+  explicitSides: ReadonlySet<MarginSide>
+): void {
+  // Always ensure non-default top/right axes have room; for default bottom/left
+  // axes respect explicit caller-pinned sides.
+  if (axisClearance.top > 0) {
+    margin.top = Math.max(margin.top, axisClearance.top);
+  }
+  if (axisClearance.right > 0) {
+    margin.right = Math.max(margin.right, axisClearance.right);
+  }
+  if (axisClearance.bottom > 0 && !explicitSides.has('bottom')) {
+    margin.bottom = Math.max(margin.bottom, axisClearance.bottom + 8);
+  }
+  if (axisClearance.left > 0 && !explicitSides.has('left')) {
+    margin.left = Math.max(margin.left, axisClearance.left);
+  }
+}
 
-  if (xPos === 'top' || xPos === 'both') {
-    const topNeeded =
-      (hasChartTitle ? 28 : 8) + (hasXTitle ? 44 : 28);
-    margin.top = Math.max(margin.top, topNeeded);
-  }
-  if (yPos === 'right' || yPos === 'both') {
-    const rightNeeded = hasYTitle ? 68 : 52;
-    margin.right = Math.max(margin.right, rightNeeded);
-  }
+function expandMarginForTitle(
+  chart: LayoutChart,
+  margin: ChartMargin,
+  baseMargin: ChartMargin,
+  axisClearance: ChartMargin,
+  markerClearance: ChartMargin,
+  explicitSides: ReadonlySet<MarginSide>
+): void {
+  if (!chart.chartTitle || explicitSides.has('top')) return;
+  const titleBand = getChartTitleBand(chart.resolveTheme());
+  const innerTop = Math.max(
+    baseMargin.top > BASE_DEFAULT_TOP_BOTTOM_PAD ? baseMargin.top : 0,
+    axisClearance.top,
+    markerClearance.top
+  );
+  margin.top = Math.max(margin.top, innerTop + titleBand.height);
 }
 
 /**
- * Automatically reserves enough margin space when any active marker defines
- * an outside `annotation` (`left`, `right`, `top`, or `bottom`) so outside
- * annotation icons/text never clip against the SVG viewport.
+ * Computes space needed on each of the 4 sides when any active marker defines
+ * an outside `annotation` (`left`, `right`, `top`, or `bottom`).
  */
-function expandMarginForMarkerAnnotations(
+function computeMarkerAnnotationClearance(
   chart: LayoutChart,
-  labelEngine: Pick<LabelEngine, 'measure'>,
-  margin: ChartMargin
-): void {
+  labelEngine: Pick<LabelEngine, 'measure'>
+): ChartMargin {
+  const clearance: ChartMargin = { top: 0, right: 0, bottom: 0, left: 0 };
   const markers = chart.resolveMarkersConfig();
-  if (markers.length === 0) return;
+  if (markers.length === 0) return clearance;
 
   let theme: ChartTheme | null = null;
   for (const m of markers) {
@@ -170,27 +411,21 @@ function expandMarginForMarkerAnnotations(
       theme
     );
 
-    if (ann.position === 'left') {
-      margin.left = Math.max(
-        margin.left,
-        Math.ceil(measured.boxWidth + ann.padding + 14)
-      );
-    } else if (ann.position === 'right') {
-      margin.right = Math.max(
-        margin.right,
-        Math.ceil(measured.boxWidth + ann.padding + 14)
-      );
-    } else if (ann.position === 'top') {
-      margin.top = Math.max(
-        margin.top,
-        Math.ceil(measured.boxHeight + ann.padding + 14)
-      );
-    } else if (ann.position === 'bottom') {
-      margin.bottom = Math.max(
-        margin.bottom,
-        Math.ceil(measured.boxHeight + ann.padding + 14)
-      );
+    const side = ann.position as MarginSide;
+    if (side === 'left' || side === 'right' || side === 'top' || side === 'bottom') {
+      const extent = side === 'left' || side === 'right' ? measured.boxWidth : measured.boxHeight;
+      clearance[side] = Math.max(clearance[side], Math.ceil(extent + ann.padding + 14));
     }
+  }
+  return clearance;
+}
+
+function applyMarkerAnnotationMargins(
+  margin: ChartMargin,
+  markerClearance: ChartMargin
+): void {
+  for (const side of MARGIN_SIDES) {
+    margin[side] = Math.max(margin[side], markerClearance[side]);
   }
 }
 
@@ -213,75 +448,114 @@ function expandMarginForHeatmapColorLegend(
         Boolean(config.yTitle || chart.getAttribute('y-title'))
       )
     : 0;
-  const space = vertical ? width - margin.left - margin.right : height - margin.top - margin.bottom;
+  const space = vertical
+    ? width - margin.left - margin.right
+    : height - margin.top - margin.bottom;
   const maxMargin = margin[position] + space - 40;
-  const crossPadding = vertical ? padding.left + padding.right : padding.top + padding.bottom;
+  const crossPadding = vertical
+    ? padding.left + padding.right
+    : padding.top + padding.bottom;
   let needed = axisClearance + depth + crossPadding;
   if (position === 'top' && chart.chartTitle) {
-    // The title is centered in the top margin, with the legend below it.
-    const titleHalfHeight = Math.ceil((chart.resolveTheme().fontSize + 3) * 0.65);
-    needed = Math.max(needed, 2 * (axisClearance + depth + padding.bottom + titleHalfHeight + 4));
+    needed += getChartTitleBand(chart.resolveTheme()).height;
   }
-  margin[position] = Math.max(margin[position], Math.min(Math.ceil(needed), maxMargin));
+  margin[position] = Math.max(
+    margin[position],
+    Math.min(Math.ceil(needed), maxMargin)
+  );
 }
 
 function expandMarginForLegend(
   chart: LayoutChart,
   config: LayoutConfig,
   margin: ChartMargin,
+  innerClearance: ChartMargin,
+  layers: string[],
   width: number,
-  height: number
+  height: number,
+  explicitSides: ReadonlySet<MarginSide>
 ): void {
   const legend = chart.resolveLegendConfig();
   if (!legend.enabled) return;
-
-  const layers = chart.getActiveLayers();
   if (!layers.includes('legends')) return;
 
   if (chart.chartType === 'heatmap' && isHeatmapColorLegend(legend)) {
-    expandMarginForHeatmapColorLegend(chart, config, margin, legend, layers, width, height);
+    expandMarginForHeatmapColorLegend(
+      chart,
+      config,
+      margin,
+      legend,
+      layers,
+      width,
+      height
+    );
     return;
   }
 
   const hasCustomLegend =
     config.legend !== undefined ||
     chart.querySelector(':scope > mc-legend') !== null;
-  const hasExplicitMargin =
-    config.margin !== undefined || chart.getAttribute('margin') !== null;
-  const hasAxes =
-    chart.defaultLayers.includes('axes') &&
-    layers.includes('axes') &&
-    chart.chartType !== 'radar';
-  const hasXTitle =
-    hasAxes && Boolean(config.xTitle || chart.getAttribute('x-title'));
+  const isMultiSeriesGauge =
+    chart.chartType === 'gauge' &&
+    Array.isArray(chart.data) &&
+    chart.data.length > 1;
   const usesCategoricalLegend =
     chart.defaultLayers.includes('legends') &&
     chart.chartType !== 'heatmap' &&
-    chart.chartType !== 'gauge';
+    (chart.chartType !== 'gauge' || isMultiSeriesGauge);
 
   if (!hasCustomLegend && !usesCategoricalLegend) return;
-  if (!hasCustomLegend && hasExplicitMargin && !(hasXTitle && usesCategoricalLegend)) {
+
+  const position: LegendPosition = legend.position;
+  if (!hasCustomLegend && explicitSides.has(position)) {
     return;
   }
 
   const pad = legend.padding;
-  const hasTitle = Boolean(chart.chartTitle);
   const baseRowH = Math.max(16, (legend.fontSize ?? 11) + 6);
+  const vertical = position === 'left' || position === 'right';
+  const space = vertical
+    ? width - margin.left - margin.right
+    : height - margin.top - margin.bottom;
+  const maxMargin = Math.max(margin[position], margin[position] + space - 40);
 
-  if (legend.position === 'top') {
-    const needed = (hasTitle ? 34 : 8) + baseRowH + pad.top + pad.bottom;
-    margin.top = Math.max(margin.top, Math.ceil(needed));
-  } else if (legend.position === 'bottom') {
-    const topClearance = hasAxes ? (hasXTitle ? 42 : 24) : 6;
-    const needed = topClearance + baseRowH + pad.top + pad.bottom + 8;
-    margin.bottom = Math.max(margin.bottom, Math.ceil(needed));
-  } else if (legend.position === 'left') {
-    const needed = 104 + pad.left + pad.right;
-    margin.left = Math.max(margin.left, Math.ceil(needed));
-  } else if (legend.position === 'right') {
-    const needed = 104 + pad.left + pad.right;
-    margin.right = Math.max(margin.right, Math.ceil(needed));
+  let needed = 0;
+  if (position === 'top') {
+    const outerTitle = chart.chartTitle
+      ? getChartTitleBand(chart.resolveTheme()).height
+      : 4;
+    needed = innerClearance.top + baseRowH + pad.top + pad.bottom + outerTitle;
+  } else if (position === 'bottom') {
+    needed = innerClearance.bottom + baseRowH + pad.top + pad.bottom + 8;
+  } else {
+    // 'left' or 'right': stack outside any axis or outer labels on that side
+    const sideLegendWidth = Math.min(180, Math.max(72, legend.maxItemWidth ?? 104));
+    needed = innerClearance[position] + sideLegendWidth + pad.left + pad.right + 4;
   }
+
+  margin[position] = Math.max(
+    margin[position],
+    Math.min(Math.ceil(needed), maxMargin)
+  );
+}
+
+/**
+ * Reserves bottom clearance above floating `.mc-view-controls` / `.mc-view-slider`
+ * for edge-filling rectangular plots when interactive zoom controls are active
+ * and no bottom axis or bottom legend already reserves enough room.
+ */
+function expandMarginForViewControls(
+  chart: LayoutChart,
+  margin: ChartMargin,
+  explicitSides: ReadonlySet<MarginSide>
+): void {
+  if (explicitSides.has('bottom')) return;
+  if (!EDGE_FILLING_VIEW_CONTROL_CHARTS.has(chart.chartType)) return;
+  if (!isChartFeatureEnabled('zoom') || !chart.resolveIsInteractive()) return;
+  const view = chart.resolveViewConfig();
+  const hasBottomControls = Boolean(view.slider || view.showControls);
+  if (!hasBottomControls) return;
+  margin.bottom = Math.max(margin.bottom, VIEW_CONTROLS_BOTTOM_CLEARANCE);
 }
 
 export function resolveChartMargin(
@@ -290,30 +564,6 @@ export function resolveChartMargin(
   attr: string | null
 ): ChartMargin {
   const base = { ...defaults, ...margin };
-  if (!attr) return base;
-  try {
-    if (attr.trim().startsWith('{')) {
-      return { ...base, ...JSON.parse(attr) };
-    }
-    const parts = attr.split(/[\s,]+/).map(Number);
-    if (parts.length === 1 && !Number.isNaN(parts[0])) {
-      return {
-        top: parts[0],
-        right: parts[0],
-        bottom: parts[0],
-        left: parts[0]
-      };
-    }
-    if (parts.length === 4 && parts.every((n) => !Number.isNaN(n))) {
-      return {
-        top: parts[0],
-        right: parts[1],
-        bottom: parts[2],
-        left: parts[3]
-      };
-    }
-  } catch {
-    // use base
-  }
-  return base;
+  const parsed = parseMarginAttribute(attr);
+  return parsed ? { ...base, ...parsed } : base;
 }

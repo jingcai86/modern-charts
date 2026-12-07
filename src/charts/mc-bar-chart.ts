@@ -236,9 +236,7 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
     if (this.layout === 'horizontal') {
       margin.right = Math.max(margin.right, horizHeadroom);
     } else {
-      const hasTitle = Boolean(this._config.title || this.getAttribute('chart-title'));
-      const minTop = (hasTitle ? 32 : 12) + vertHeadroom;
-      margin.top = Math.max(margin.top, minTop);
+      margin.top = Math.max(margin.top, vertHeadroom + 8);
     }
 
     return margin;

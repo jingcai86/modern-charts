@@ -76,16 +76,12 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
       Boolean(this.getOption('startLabel', 'start-label', false));
     const endLabel =
       enableLabels && this.getOption('endLabel', 'end-label', true) !== false;
-    const hasXTitle = Boolean(
-      this.getOption('xTitle', 'x-title', undefined) ||
-        this.resolveScaleConfig().x?.title
-    );
 
     return {
-      top: 38,
-      right: endLabel ? 104 : 36,
-      bottom: hasXTitle ? 50 : 34,
-      left: startLabel ? 104 : 58
+      top: 20,
+      right: endLabel ? 104 : 24,
+      bottom: 20,
+      left: startLabel ? 104 : 24
     };
   }
 

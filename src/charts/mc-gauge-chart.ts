@@ -59,7 +59,7 @@ export class MCGaugeChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 32, right: 32, bottom: 32, left: 32 };
+    return { top: 24, right: 24, bottom: 24, left: 24 };
   }
 
   protected getDefaultTooltipPosition(): 'item' {

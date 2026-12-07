@@ -28,7 +28,12 @@ import {
   resolveChartLayers,
   type ResolvedChartLayer
 } from './chart-layers';
-import { resolveChartDimensions, resolveChartMargin } from './chart-layout';
+import {
+  getChartTitleY,
+  resolveChartDimensions,
+  resolveChartLayout,
+  resolveChartMargin
+} from './chart-layout';
 import { attachChartShadow } from './chart-shadow';
 import {
   getChartSubComponents,
@@ -303,7 +308,7 @@ export abstract class MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 32, right: 28, bottom: 76, left: 56 };
+    return { top: 20, right: 24, bottom: 20, left: 24 };
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {
@@ -1684,7 +1689,9 @@ export abstract class MCBaseChart<
 
     if (!svg || !rootGroup || !viewportGroup) return;
 
-    const dims = this.resolveDimensions();
+    const layout = resolveChartLayout(this, this._config, this.labelEngine);
+    const dims = layout.dimensions;
+    this._chartState.__legendInnerClearance = layout.legendInnerClearance;
     this.#lastRenderedWidth = dims.width;
     this.#lastRenderedHeight = dims.height;
     const isInteractive = this.resolveIsInteractive();
@@ -2042,7 +2049,7 @@ export abstract class MCBaseChart<
           id: 'chart-title',
           text: this.chartTitle,
           x: i18n.direction === 'rtl' ? dims.innerWidth : 0,
-          y: -Math.max(12, dims.margin.top * 0.5),
+          y: getChartTitleY(dims.margin.top, theme),
           type: 'title',
           anchor: 'start',
           baseline: 'middle',

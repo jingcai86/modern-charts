@@ -1,7 +1,14 @@
 import { recordLayerItem } from './chart-layers';
+import { getChartTitleBand } from './chart-layout';
 import { createChartI18n } from './i18n';
 import { computeLegendLayout } from './legend-layout';
-import type { ChartRenderContext, LegendItem, LegendType, ResolvedLegendConfig } from './types';
+import type {
+  ChartMargin,
+  ChartRenderContext,
+  LegendItem,
+  LegendType,
+  ResolvedLegendConfig
+} from './types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -14,12 +21,40 @@ export function renderLegendItems(
   const i18n = ctx.i18n ?? createChartI18n();
   const isVertical = cfg.position === 'left' || cfg.position === 'right';
   const direction = i18n.direction;
-  const availableWidth = isVertical ? ctx.margin[cfg.position] : ctx.innerWidth;
+  const innerClearance: ChartMargin =
+    (ctx.state?.__legendInnerClearance as ChartMargin | undefined) ?? {
+      top: 4,
+      right: 8,
+      bottom: 6,
+      left: 8
+    };
+
+  const sideSlotWidth = isVertical
+    ? Math.max(40, ctx.margin[cfg.position] - innerClearance[cfg.position] - 4)
+    : ctx.innerWidth;
+  const maxSwatchWidth = Math.max(
+    cfg.swatchSize,
+    combinedItems.some((item) => item.swatch === 'line') ? 16 : cfg.swatchSize
+  );
+  const maxVerticalTextWidth = Math.max(
+    24,
+    sideSlotWidth - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
+  );
+  const effectiveMaxItemWidth = isVertical
+    ? cfg.maxItemWidth !== undefined
+      ? Math.min(cfg.maxItemWidth, maxVerticalTextWidth)
+      : maxVerticalTextWidth
+    : cfg.maxItemWidth;
+  const layoutCfg =
+    effectiveMaxItemWidth === cfg.maxItemWidth
+      ? cfg
+      : { ...cfg, maxItemWidth: effectiveMaxItemWidth };
+  const availableWidth = sideSlotWidth;
   const availableHeight = ctx.innerHeight;
 
   const layout = computeLegendLayout(
     combinedItems,
-    cfg,
+    layoutCfg,
     availableWidth,
     availableHeight,
     (text, opts) => ctx.measureText(text, opts),
@@ -27,14 +62,13 @@ export function renderLegendItems(
     direction
   );
 
-  // Position the legend group relative to rootGroup (which is translated by margin.left, margin.top)
+  // Position the legend group symmetrically inside its reserved margin track
+  // relative to rootGroup (which is translated by margin.left, margin.top).
   let originX = 0;
   let originY = 0;
   if (cfg.position === 'bottom') {
     originX = 0;
-    const hasBottomAxis = Boolean(ctx.xScale);
-    const hasXTitle = hasBottomAxis && Boolean(ctx.config.xTitle);
-    const slotTop = hasBottomAxis ? (hasXTitle ? 42 : 24) : 6;
+    const slotTop = innerClearance.bottom;
     const bottomOuterGap = 8;
     const slotBottom = ctx.margin.bottom - bottomOuterGap;
     const slotHeight = Math.max(0, slotBottom - slotTop);
@@ -42,14 +76,24 @@ export function renderLegendItems(
     originY = ctx.innerHeight + slotTop + offsetInSlot;
   } else if (cfg.position === 'top') {
     originX = 0;
-    const hasTitle = Boolean(ctx.config.title);
-    originY = -Math.max(layout.boxHeight + 4, ctx.margin.top - (hasTitle ? 28 : 4));
+    const hasTitle = Boolean(ctx.config.title || ctx.rootGroup?.querySelector?.('.mc-layer--title'));
+    const slotOuterTop = hasTitle ? getChartTitleBand(ctx.theme).height : 4;
+    const slotInnerBottom = innerClearance.top;
+    const slotHeight = Math.max(0, ctx.margin.top - slotOuterTop - slotInnerBottom);
+    const offsetInSlot = Math.max(0, (slotHeight - layout.boxHeight) / 2);
+    originY = -ctx.margin.top + slotOuterTop + offsetInSlot;
   } else if (cfg.position === 'right') {
-    originX = ctx.innerWidth + 8;
+    const slotInnerLeft = innerClearance.right;
+    const slotWidth = Math.max(0, ctx.margin.right - slotInnerLeft - 4);
+    const offsetInSlot = Math.max(0, (slotWidth - layout.boxWidth) / 2);
+    originX = ctx.innerWidth + slotInnerLeft + offsetInSlot;
     originY = 0;
   } else {
     // 'left'
-    originX = -Math.max(layout.boxWidth + 8, ctx.margin.left - 4);
+    const slotInnerRight = innerClearance.left;
+    const slotWidth = Math.max(0, ctx.margin.left - slotInnerRight - 4);
+    const offsetInSlot = Math.max(0, (slotWidth - layout.boxWidth) / 2);
+    originX = -ctx.margin.left + 4 + offsetInSlot;
     originY = 0;
   }
 
@@ -203,7 +247,7 @@ export function renderLegendItems(
       type: 'legend',
       anchor: 'start',
       baseline: 'middle',
-      maxWidth: cfg.maxItemWidth,
+      maxWidth: effectiveMaxItemWidth,
       enableTooltip: cfg.enableTooltip ? false : undefined,
       fontSize: layout.fontSize,
       color: ctx.theme.textColor,
