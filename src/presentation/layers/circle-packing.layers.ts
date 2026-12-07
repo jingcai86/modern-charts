@@ -152,7 +152,7 @@ function renderCirclePackingBackdrop(
 export function renderCirclePackingCirclesLayer(
   model: CirclePackingChartModel,
   ctx: ChartRenderContext<HierarchyNode>,
-  onFocusGroup?: (pathNames: string[]) => void,
+  onFocusGroup?: (pathNames: string[], pathKey: string) => void,
   onZoomOut?: () => void
 ): void {
   let nodesGroup = nodeContainers.get(ctx.layerGroup);

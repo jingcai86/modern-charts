@@ -1,7 +1,8 @@
 import {
   hierarchy as d3Hierarchy,
   pack as d3Pack,
-  type HierarchyCircularNode
+  type HierarchyCircularNode,
+  type HierarchyNode as D3HierarchyNode
 } from 'd3';
 import { createOrdinalColorScale } from '../core/theme';
 import type {
@@ -53,6 +54,7 @@ export interface CirclePackingChartModel {
   enableLabels: boolean;
   interactiveDrilldown: boolean;
   focusPath: string[];
+  focusPathKey?: string;
   isDrilledDown: boolean;
   activeRootName: string;
   breadcrumbText: string;
@@ -65,6 +67,7 @@ export interface CirclePackingChartModel {
 
 export interface CirclePackingModelInput {
   focusPath?: string[];
+  focusPathKey?: string;
   padding?: number;
   leavesOnly?: boolean;
   colorBy?: CirclePackingColorBy | 'parent' | 'name';
@@ -85,17 +88,44 @@ function normalizeColorBy(
   return inheritColorFromParent ? 'branch' : 'node';
 }
 
+function encodePackingName(name: string): string {
+  return String(name ?? '').replaceAll('~', '~0').replaceAll('/', '~1').replaceAll('#', '~2') || '~3';
+}
+
+function collectPathKeys(root: D3HierarchyNode<HierarchyNode>) {
+  const keys = new Map<D3HierarchyNode<HierarchyNode>, string>([[root, '']]);
+  // Count duplicate names in source order before sorting the tree by value.
+  root.eachBefore((node) => {
+    const parentKey = keys.get(node)!;
+    const counts = new Map<string, number>();
+    for (const child of node.children ?? []) {
+      const name = encodePackingName(child.data.name);
+      const count = (counts.get(name) ?? 0) + 1;
+      counts.set(name, count);
+      const segment = count === 1 ? name : name + '#' + count;
+      keys.set(child, parentKey ? parentKey + '/' + segment : segment);
+    }
+  });
+  return keys;
+}
+
 function resolveFocusNode(
   packedRoot: HierarchyCircularNode<HierarchyNode>,
-  path: string[]
+  path: string[],
+  pathKeys: ReadonlyMap<D3HierarchyNode<HierarchyNode>, string>,
+  focusPathKey?: string
 ): { focusNode: HierarchyCircularNode<HierarchyNode>; focusPath: string[] } {
   let curr = packedRoot;
   const resolvedPath: string[] = [];
-  for (const seg of path) {
-    const child = curr.children?.find((c) => c.data.name === seg);
+  const segments = focusPathKey?.split('/') ?? [];
+  for (const [index, name] of path.entries()) {
+    const targetKey = segments.slice(0, index + 1).join('/');
+    const child = curr.children?.find((c) =>
+      targetKey ? pathKeys.get(c) === targetKey : c.data.name === name
+    );
     if (!child || !child.children || child.children.length === 0) break;
     curr = child;
-    resolvedPath.push(seg);
+    resolvedPath.push(child.data.name);
   }
   return { focusNode: curr, focusPath: resolvedPath };
 }
@@ -133,7 +163,9 @@ export function computeCirclePackingChartModel(
     ? Math.max(0, Number(input.minRadiusForLabel))
     : 20;
 
-  const hierarchy = d3Hierarchy<HierarchyNode>(rawRoot)
+  const hierarchy = d3Hierarchy<HierarchyNode>(rawRoot);
+  const pathKeys = collectPathKeys(hierarchy);
+  hierarchy
     .sum((d) =>
       d.children && d.children.length > 0
         ? 0
@@ -154,7 +186,9 @@ export function computeCirclePackingChartModel(
   const packedRoot = packLayout(hierarchy);
   const { focusNode, focusPath } = resolveFocusNode(
     packedRoot,
-    input.focusPath ?? []
+    input.focusPath ?? [],
+    pathKeys,
+    input.focusPathKey
   );
   const isDrilledDown = focusPath.length > 0;
   const rootLabel = rawRoot.name || ctx.i18n.messages.root;
@@ -246,7 +280,7 @@ export function computeCirclePackingChartModel(
     const hasChildren = Boolean(d.children && d.children.length > 0);
     const isFocused = isDrilledDown && d === focusNode;
     const pathNames = buildPathNames(d);
-    const pathKey = pathNames.join('/') || d.data.name;
+    const pathKey = pathKeys.get(d) || encodePackingName(d.data.name);
     const breadcrumb =
       pathNames.length > 0
         ? [rootLabel, ...pathNames].join(' › ')
@@ -361,6 +395,7 @@ export function computeCirclePackingChartModel(
     enableLabels: input.enableLabels,
     interactiveDrilldown: input.interactiveDrilldown,
     focusPath,
+    focusPathKey: pathKeys.get(focusNode) || undefined,
     isDrilledDown,
     activeRootName: focusNode.data.name || rootLabel,
     breadcrumbText,
