@@ -21,6 +21,11 @@ export interface ChartMessages {
   value: string;
   flow: string;
   totalFlow: string;
+  chordOutgoing?: string;
+  chordIncoming?: string;
+  funnelFromFirst?: string;
+  funnelFromPrevious?: string;
+  bumpTiedWith?: string;
   gaugeMetric: string;
   x: string;
   y: string;
@@ -100,6 +105,7 @@ export interface ChartMessages {
   markerAnnotation: string;
   underThreshold: string;
   crossesThreshold: string;
+  circlePackingDepth?: string;
   root: string;
 }
 
@@ -145,6 +151,11 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   value: 'Value',
   flow: 'Flow',
   totalFlow: 'Total Flow',
+  chordOutgoing: 'Outgoing',
+  chordIncoming: 'Incoming',
+  funnelFromFirst: 'From first',
+  funnelFromPrevious: 'From previous',
+  bumpTiedWith: 'Tied with {{series}}',
   gaugeMetric: 'Gauge Metric',
   x: 'X',
   y: 'Y',
@@ -198,6 +209,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   markerAnnotation: 'Marker annotation: {{label}}',
   underThreshold: 'Under Threshold',
   crossesThreshold: 'Crosses Threshold',
+  circlePackingDepth: 'Depth {{depth}}',
   root: 'Root'
 });
 

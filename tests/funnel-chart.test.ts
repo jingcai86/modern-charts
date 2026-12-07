@@ -185,6 +185,39 @@ describe('<mc-funnel-chart> (Issue #207)', () => {
     );
   });
 
+  it.each(['vertical', 'horizontal'] as const)('fits a dense %s funnel in its plot area', (layout) => {
+    const data = Array.from({ length: 160 }, (_, index) => ({
+      id: `stage-${index}`,
+      value: 160 - index
+    }));
+    let stages: FunnelChartModel['stages'] = [];
+    let primarySpan = 0;
+    const chart = createFunnel({
+      width: 180,
+      height: 140,
+      layout,
+      data,
+      enableLabels: false,
+      layers: [
+        'stages',
+        {
+          name: 'inspect',
+          render: (ctx) => {
+            stages = (ctx.state.model as FunnelChartModel).stages;
+            primarySpan = layout === 'horizontal' ? ctx.innerWidth : ctx.innerHeight;
+          }
+        }
+      ]
+    });
+
+    expect(primarySpan).toBeLessThan(data.length);
+    expect(stages).toHaveLength(data.length);
+    expect(stages[0].geometry.start).toBe(0);
+    expect(stages.at(-1)?.geometry.end).toBeCloseTo(primarySpan);
+    expect(stages.every(({ geometry }) => geometry.start < geometry.end)).toBe(true);
+    expect(chart.shadowRoot!.querySelectorAll('.mc-funnel-stage')).toHaveLength(data.length);
+  });
+
   it('handles explicit zero-stage behavior cleanly: zero in middle, zero at first stage, and all zeros', () => {
     // 1. Zero stage in middle: 5000 -> 2400 -> 0 -> 350 -> 180
     let midModel: FunnelChartModel | null = null;
@@ -386,6 +419,24 @@ describe('<mc-funnel-chart> (Issue #207)', () => {
     const ariaTable = chart.shadowRoot!.querySelector('table.mc-aria-table');
     expect(ariaTable?.textContent).toContain('Visits');
     expect(ariaTable?.textContent).toContain('Retained');
+  });
+
+  it('uses chart message overrides for both funnel conversion tooltip rows', () => {
+    const chart = createFunnel({
+      i18n: {
+        messages: {
+          funnelFromFirst: 'Depuis la première étape',
+          funnelFromPrevious: 'Depuis l’étape précédente'
+        }
+      }
+    });
+    chart.shadowRoot!.querySelectorAll('.mc-funnel-stage')[1]
+      .dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+
+    const tooltip = chart.shadowRoot!.querySelector('mc-tooltip') as any;
+    expect(tooltip.lastPayload.items.map(({ label }: { label: string }) => label)).toEqual([
+      'Value', 'Depuis la première étape', 'Depuis l’étape précédente'
+    ]);
   });
 
   it('exports funnel stages and conversion rates to CSV without NaN/Infinity', () => {

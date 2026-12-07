@@ -75,18 +75,45 @@ function renderCirclePackingBreadcrumb(
   );
   bcRect.setAttribute('stroke', ctx.theme.axisColor);
   bcRect.setAttribute('stroke-width', '1');
-  if (ctx.isInteractive !== false && onZoomOut) {
+  const interactive = ctx.isInteractive !== false && model.interactiveDrilldown;
+  if (interactive && onZoomOut) {
     bcG.style.cursor = 'pointer';
-    bcG.addEventListener('click', () => {
+    bcG.setAttribute('role', 'button');
+    bcG.setAttribute('aria-label', `${ctx.i18n.message('zoomOut')}: ${model.breadcrumbText}`);
+    const activate = () => {
+      const root = bcG.getRootNode() as Document | ShadowRoot;
+      const hadFocus = root.activeElement === bcG;
       ctx.hideTooltip();
       onZoomOut();
-    });
+      if (!hadFocus) return;
+      const next = root.querySelector<SVGGElement>('.mc-circle-packing-breadcrumb[tabindex="0"]') ??
+        root.querySelector<SVGCircleElement>('.mc-circle-packing-node[tabindex="0"]');
+      next?.focus();
+    };
+    bcG.addEventListener('click', activate);
+    if (ctx.ariaConfig.enabled && ctx.ariaConfig.isFocusable) {
+      bcG.setAttribute('tabindex', '0');
+      bcG.addEventListener('keydown', (event) => {
+        if (event.isComposing) return;
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          activate();
+        } else if (event.key === ' ') {
+          event.preventDefault();
+        }
+      });
+      bcG.addEventListener('keyup', (event) => {
+        if (event.key !== ' ' || event.isComposing) return;
+        event.preventDefault();
+        activate();
+      });
+    }
   }
   bcG.appendChild(bcRect);
 
   ctx.renderLabel(bcG, {
     id: 'circle-packing-breadcrumb-label',
-    text: `↩ ${model.breadcrumbText}`,
+    text: interactive && onZoomOut ? `↩ ${model.breadcrumbText}` : model.breadcrumbText,
     x: 12,
     y: (model.breadcrumbHeight - 4) / 2,
     type: 'title',
@@ -152,7 +179,7 @@ function renderCirclePackingBackdrop(
 export function renderCirclePackingCirclesLayer(
   model: CirclePackingChartModel,
   ctx: ChartRenderContext<HierarchyNode>,
-  onFocusGroup?: (pathNames: string[]) => void,
+  onFocusGroup?: (pathNames: string[], pathKey: string) => void,
   onZoomOut?: () => void
 ): void {
   let nodesGroup = nodeContainers.get(ctx.layerGroup);

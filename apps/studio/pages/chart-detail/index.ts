@@ -652,11 +652,12 @@ export function renderChartDetailPage(
     }
   });
 
+  let syncTreeLayoutButtons: (() => void) | undefined;
   if (isTree) {
     const layoutButtons = Array.from(
       chartCard.querySelectorAll<HTMLButtonElement>('[data-tree-layout]')
     );
-    const syncTreeLayoutButtons = () => {
+    syncTreeLayoutButtons = () => {
       const activeLayout =
         config.layout === 'vertical' || config.layout === 'radial'
           ? config.layout
@@ -676,7 +677,6 @@ export function renderChartDetailPage(
         config.layout = nextLayout;
         applyConfigUpdate(config, 'controls');
         attrPanel.syncAllControls();
-        syncTreeLayoutButtons();
       });
     }
 
@@ -730,14 +730,7 @@ export function renderChartDetailPage(
           config.layout === 'horizontal' ? 'horizontal' : 'vertical';
         if (nextLayout === prevLayout) return;
         config.layout = nextLayout;
-        if (config.xTitle !== undefined || config.yTitle !== undefined) {
-          const prevXTitle = config.xTitle;
-          config.xTitle = config.yTitle;
-          config.yTitle = prevXTitle;
-        }
         applyConfigUpdate(config, 'controls');
-        attrPanel.syncAllControls();
-        syncBoxplotLayoutButtons?.();
       });
     }
   }
@@ -926,6 +919,11 @@ export function renderChartDetailPage(
     nextCfg: ChartConfig<any>,
     source: 'controls' | 'html-editor' | 'randomize' | 'reset'
   ): void {
+    const boxplotLayoutChanged = isBoxplot && source === 'controls' &&
+      (chartEl.config.layout === 'horizontal') !== (nextCfg.layout === 'horizontal');
+    if (boxplotLayoutChanged) {
+      [nextCfg.xTitle, nextCfg.yTitle] = [nextCfg.yTitle, nextCfg.xTitle];
+    }
     storeConfig(nextCfg);
     let renderMs = 0;
     if (source === 'reset') {
@@ -945,13 +943,14 @@ export function renderChartDetailPage(
       editorPanel.syncFromConfig(nextCfg, features, resolvedMargin);
     }
 
-    if (source !== 'controls') {
+    if (source !== 'controls' || boxplotLayoutChanged) {
       attrPanel.syncAllControls();
     } else {
       attrPanel.syncMarginControls();
     }
     syncQuickActions();
     syncDatasetToolbar();
+    syncTreeLayoutButtons?.();
     syncBoxplotLayoutButtons?.();
     syncRadialBarPresetButtons();
     funnelConversionEditor?.sync(nextCfg);

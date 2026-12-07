@@ -145,13 +145,13 @@
   {
     "name": "Standalone Circle Packing chart (modern-charts/circle-packing) [brotli]",
     "path": "dist/circle-packing.js",
-    "limit": "112 kB"
+    "limit": "112.1 kB"
   },
   {
     "name": "Standalone Circle Packing chart (modern-charts/circle-packing) [gzip]",
     "path": "dist/circle-packing.js",
     "gzip": true,
-    "limit": "129 kB"
+    "limit": "129.2 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",

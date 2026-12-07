@@ -219,6 +219,19 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     expect(coreDepthFill).toBe(chartsDepthFill);
     expect(engineDepthFill).not.toBe(coreDepthFill);
 
+    const depthLegend = () => chart.shadowRoot!.querySelector('[data-legend-id="Depth 1"]');
+    expect(depthLegend()?.textContent).toContain('Depth 1');
+    chart.config = {
+      ...chart.config,
+      i18n: {
+        locale: 'ar-EG',
+        direction: 'rtl',
+        messages: { circlePackingDepth: 'العمق {{depth}}' }
+      }
+    };
+    expect(depthLegend()?.textContent).toContain('العمق ١');
+    expect(chart.shadowRoot!.querySelector('[data-path="Core"]')!.getAttribute('fill')).toBe(coreDepthFill);
+
     // colorBy: 'node' assigns distinct colors per node
     chart.config = { ...chart.config, colorBy: 'node' };
     const engineNodeFill = chart.shadowRoot!.querySelector(
@@ -280,6 +293,49 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
       chart.shadowRoot!.querySelectorAll('g[data-layer-name="labels"] .mc-label')
         .length
     ).toBe(0);
+  });
+
+  it('exposes the breadcrumb as a keyboard zoom-out control only while drilldown is interactive', () => {
+    const chart = document.createElement('mc-circle-packing-chart') as MCCirclePackingChart;
+    chart.config = {
+      data: PACK_DATA,
+      width: 640,
+      height: 480,
+      animate: false,
+      i18n: { messages: { zoomOut: 'Zoom arrière' } }
+    };
+    document.body.appendChild(chart);
+    chart.focusGroup(['Charts', 'Hierarchy']);
+
+    const getBreadcrumb = () => chart.shadowRoot!.querySelector<SVGGElement>(
+      '.mc-circle-packing-breadcrumb'
+    )!;
+    const breadcrumb = getBreadcrumb();
+    expect(breadcrumb.getAttribute('role')).toBe('button');
+    expect(breadcrumb.getAttribute('tabindex')).toBe('0');
+    expect(breadcrumb.getAttribute('aria-label')).toBe('Zoom arrière: Workspace › Charts › Hierarchy');
+
+    breadcrumb.focus();
+    expect(chart.shadowRoot!.activeElement).toBe(breadcrumb);
+    breadcrumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(chart.focusPath).toEqual(['Charts']);
+    expect(chart.shadowRoot!.activeElement).toBe(getBreadcrumb());
+
+    const spaceDown = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    getBreadcrumb().dispatchEvent(spaceDown);
+    expect(spaceDown.defaultPrevented).toBe(true);
+    expect(chart.focusPath).toEqual(['Charts']);
+    getBreadcrumb().dispatchEvent(new KeyboardEvent('keyup', { key: ' ' }));
+    expect(chart.focusPath).toEqual([]);
+    expect(chart.shadowRoot!.activeElement?.classList.contains('mc-circle-packing-node')).toBe(true);
+
+    chart.config = { ...chart.config, interactiveDrilldown: false };
+    chart.focusGroup(['Charts']);
+    const staticBreadcrumb = getBreadcrumb();
+    expect(staticBreadcrumb.hasAttribute('role')).toBe(false);
+    expect(staticBreadcrumb.hasAttribute('tabindex')).toBe(false);
+    staticBreadcrumb.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.focusPath).toEqual(['Charts']);
   });
 
   it('focuses a group on click (zooming in) and zooms back out via focused circle, breadcrumb, backdrop, and public API', () => {
@@ -376,6 +432,56 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
       '[data-path="Charts"]'
     )!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(chart.focusPath).toEqual([]);
+  });
+
+  it('drills into the exact same-named group and keeps its identity after reordering by value', () => {
+    const chart = document.createElement('mc-circle-packing-chart') as MCCirclePackingChart;
+    const data: HierarchyNode = {
+      name: 'Root',
+      children: [
+        { name: 'Team', children: [{ name: 'Design', value: 60 }] },
+        {
+          name: 'Team',
+          children: [{ name: 'Platform', children: [{ name: 'Runtime', value: 40 }] }]
+        },
+        { name: 'Team#2', children: [{ name: 'Named suffix', value: 20 }] },
+        { name: 'Team/Platform', children: [{ name: 'Named slash', value: 15 }] }
+      ]
+    };
+    chart.config = { data, width: 640, height: 480, animate: false };
+    document.body.appendChild(chart);
+
+    const root = chart.shadowRoot!;
+    const marks = root.querySelectorAll('.mc-circle-packing-node');
+    expect(new Set([...marks].map(mark => mark.getAttribute('data-aria-id'))).size).toBe(marks.length);
+
+    const teams = root.querySelectorAll('.mc-circle-packing-group[data-name="Team"]');
+    const selectedKey = teams[1].getAttribute('data-path');
+    teams[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.focusPath).toEqual(['Team']);
+    expect(root.querySelector('[data-focused="true"]')?.getAttribute('data-path')).toBe(selectedKey);
+    expect(root.querySelector('.mc-circle-packing-node[data-name="Runtime"]')).not.toBeNull();
+    expect(root.querySelector('.mc-circle-packing-node[data-name="Design"]')).toBeNull();
+
+    root.querySelector('.mc-circle-packing-group[data-name="Platform"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.focusPath).toEqual(['Team', 'Platform']);
+    chart.zoomOut();
+    expect(root.querySelector('[data-focused="true"]')?.getAttribute('data-path')).toBe(selectedKey);
+
+    const [design, platform, ...otherTeams] = data.children!;
+    chart.config = {
+      ...chart.config,
+      data: {
+        ...data,
+        children: [{ ...design, children: [{ name: 'Design', value: 5 }] }, platform, ...otherTeams]
+      }
+    };
+    expect(root.querySelector('[data-focused="true"]')?.getAttribute('data-path')).toBe(selectedKey);
+    expect(root.querySelector('.mc-circle-packing-node[data-name="Runtime"]')).not.toBeNull();
+    chart.resetDrilldown();
+    expect(chart.focusPath).toEqual([]);
+    expect(root.querySelector('[data-focused="true"]')).toBeNull();
   });
 
   it('shows node path, depth, value, and percentage in tooltips and emits unified circlePackingNode events', () => {
@@ -502,6 +608,31 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     const leavesCsv = chart.toCsv();
     expect(leavesCsv).not.toContain('Workspace,,0');
     expect(leavesCsv).toContain('CirclePack,Hierarchy,3,260');
+  });
+
+  it('renders valid circles when another leaf has a non-finite value', () => {
+    const chart = document.createElement('mc-circle-packing-chart') as MCCirclePackingChart;
+    chart.config = {
+      data: {
+        name: 'Root',
+        children: [
+          { name: 'Valid', value: 10 },
+          { name: 'Infinite', value: Infinity },
+          { name: 'Not a number', value: NaN },
+          { name: 'Zero', value: 0 }
+        ]
+      },
+      width: 640,
+      height: 480,
+      animate: false
+    };
+    document.body.appendChild(chart);
+
+    expect(chart.chartState).toBe('ready');
+    const marks = [...chart.shadowRoot!.querySelectorAll('.mc-circle-packing-node')];
+    expect(marks.map(mark => mark.getAttribute('data-name'))).toEqual(['Valid']);
+    const radius = Number(marks[0].getAttribute('r'));
+    expect(Number.isFinite(radius) && radius > 0).toBe(true);
   });
 
   it('animates circle transitions smoothly during focus zoom and handles empty & single-node data', () => {

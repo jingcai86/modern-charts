@@ -2356,6 +2356,8 @@
   "Zero-Stage Case": "0값 단계 사례",
   "Horizontal Layout": "가로 레이아웃",
   "Vertical Layout": "세로 레이아웃",
+  "1st: {{0}}": "첫 단계: {{0}}",
+  "Prev: {{0}}": "이전 단계: {{0}}",
   "Conversion from first stage": "첫 단계 대비 전환율",
   "Conversion from previous stage": "이전 단계 대비 전환율",
   "Fill and wick color for bullish periods where close >= open.": "종가 >= 시가인 상승(양봉) 구간의 채우기 및 심지 색상입니다.",

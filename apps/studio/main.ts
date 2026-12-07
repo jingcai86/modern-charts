@@ -15,6 +15,7 @@ import {
 } from './guides/types';
 import { disposeOverviewPage, renderOverviewPage, writeStoredHomeTab } from './pages/overview';
 import { renderChartDetailPage } from './pages/chart-detail';
+import { localizeFunnelConversionPercentages } from './pages/chart-detail/funnel-conversion-editor';
 import { syncAllStoredConfigsPalette, syncAllStoredConfigsTheme } from './state/config-store';
 import { createStudioInterfaceLocalizer } from './state/interface-language';
 import {
@@ -374,6 +375,7 @@ const globalLanguageSelect = document.querySelector<HTMLSelectElement>('#global-
 const localizeStudioInterface = createStudioInterfaceLocalizer(document, VERSION);
 const syncStudioLanguage = (language: ReturnType<typeof initializeStudioLanguage>) => {
   if (globalLanguageSelect) globalLanguageSelect.value = language;
+  if (activeDetailEntry?.id === 'funnel') localizeFunnelConversionPercentages(document, language);
   void localizeStudioInterface(language);
 };
 syncStudioLanguage(initializeStudioLanguage());

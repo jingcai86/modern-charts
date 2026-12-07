@@ -304,6 +304,21 @@ describe('<mc-chord-chart> (Issue #210)', () => {
     expect(arcTip.items![1]).toMatchObject({ label: 'Incoming', value: 40 });
   });
 
+  it('uses chart message overrides for outgoing and incoming tooltip rows', () => {
+    const chart = mountChord({
+      i18n: { messages: { chordOutgoing: 'Sortant', chordIncoming: 'Entrant' } }
+    });
+    const tooltips: TooltipPayload[] = [];
+    chart.addEventListener('mc-tooltip-show', (e) => {
+      tooltips.push((e as CustomEvent<TooltipPayload>).detail);
+    });
+
+    chart.shadowRoot!.querySelector('.mc-chord-arc[data-id="Alpha"]')!
+      .dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+
+    expect(tooltips.at(-1)?.items?.map(({ label }) => label)).toEqual(['Sortant', 'Entrant']);
+  });
+
   it('emits unified chordArc and chordRibbon events, supports ARIA labels, selection, and CSV export', () => {
     const arcEvents: ChartEventPayload[] = [];
     const ribbonEvents: ChartEventPayload[] = [];
@@ -348,6 +363,53 @@ describe('<mc-chord-chart> (Issue #210)', () => {
     expect(lines).toContain('Alpha,Beta,120');
     expect(lines).toContain('Beta,Alpha,30');
     expect(lines).toContain('Delta,Gamma,60');
+  });
+
+  it('keeps paired flows independently selectable when names contain separators and the dominant direction reverses', () => {
+    const chart = mountChord({
+      selectable: true,
+      selectionMode: 'multiple',
+      data: {
+        keys: ['A-B', 'C', 'A', 'B-C'],
+        matrix: [[0, 9, 0, 0], [3, 0, 0, 0], [0, 0, 0, 8], [0, 0, 0, 0]]
+      }
+    });
+    const shadow = chart.shadowRoot!;
+    const ribbonFrom = (source: string) =>
+      shadow.querySelector<SVGPathElement>(`.mc-chord-ribbon[data-source="${source}"]`)!;
+    const first = ribbonFrom('A-B');
+    const second = ribbonFrom('A');
+    const firstId = first.getAttribute('data-ribbon-id');
+    expect(firstId).not.toBe(second.getAttribute('data-ribbon-id'));
+
+    first.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    expect(first.getAttribute('data-focus-state')).toBe('active');
+    expect(second.getAttribute('data-focus-state')).toBe('dimmed');
+    first.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(first.getAttribute('aria-selected')).toBe('true');
+    expect(second.getAttribute('aria-selected')).toBe('false');
+
+    chart.data = {
+      keys: ['A-B', 'C', 'A', 'B-C'],
+      matrix: [[0, 2, 0, 0], [3, 0, 0, 0], [0, 0, 0, 8], [0, 0, 0, 0]]
+    };
+    const reversed = ribbonFrom('C');
+    expect(reversed.getAttribute('data-ribbon-id')).toBe(firstId);
+    expect(reversed.getAttribute('aria-selected')).toBe('true');
+    expect(ribbonFrom('A').getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('reserves literal category names when distinguishing duplicate labels', () => {
+    const chart = mountChord({
+      data: {
+        keys: ['Group', 'Group', 'Group-2'],
+        matrix: [[0, 4, 1], [0, 0, 2], [1, 0, 0]]
+      }
+    });
+    const arcs = Array.from(chart.shadowRoot!.querySelectorAll('.mc-chord-arc'));
+    expect(arcs.map((arc) => arc.getAttribute('data-id'))).toEqual([
+      'Group', 'Group-3', 'Group-2'
+    ]);
   });
 
   it('handles empty/zero matrices, self-loops, static mode, and animated keyed updates gracefully', () => {

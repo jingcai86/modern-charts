@@ -394,8 +394,11 @@ export function renderTreeNodeItem(
     if (canToggle && onToggleNode) {
       circle.addEventListener('click', () => {
         if (ctx.isSelectionEnabled) return;
+        const root = circle.getRootNode() as Document | ShadowRoot;
+        const focusedGroup = root.activeElement === circle ? circle.parentElement : null;
         ctx.hideTooltip();
         onToggleNode(node);
+        focusedGroup?.querySelector<SVGCircleElement>('.mc-tree-node[tabindex="0"]')?.focus();
       });
     }
   }

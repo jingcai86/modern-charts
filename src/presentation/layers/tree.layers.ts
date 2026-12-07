@@ -294,7 +294,7 @@ export function renderTreeLabelsLayer(
   for (const node of model.nodes) {
     const labelText =
       node.hasChildren && node.collapsed
-        ? `${node.name} (+${node.childCount})`
+        ? `${node.name} (+${ctx.i18n.formatNumber(node.childCount)})`
         : node.name;
 
     const label = ctx.renderLabel(ctx.layerGroup, {

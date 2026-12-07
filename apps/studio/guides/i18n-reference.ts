@@ -286,7 +286,7 @@ export function createMessagesReferenceCard(): HTMLElement {
           </tr>
           <tr>
             <td><strong>Circle Packing</strong> (<code>&lt;mc-circle-packing-chart&gt;</code>)</td>
-            <td translate="no"><code>root</code>, <code>value</code>, <code>ariaArcPercentage</code>, <code>ariaRoleCirclePackingNode</code></td>
+            <td translate="no"><code>root</code>, <code>value</code>, <code>circlePackingDepth</code>, <code>ariaArcPercentage</code>, <code>ariaRoleCirclePackingNode</code></td>
             <td>Breadcrumb fallback (<code>Root</code>), circle tooltip <code>Value</code>, hierarchy percentage ARIA, and <code>packed circle</code> role.</td>
           </tr>
           <tr>

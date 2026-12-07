@@ -18,6 +18,11 @@
     "value": "Wert",
     "flow": "Fluss",
     "totalFlow": "Gesamtfluss",
+    "chordOutgoing": "Ausgehend",
+    "chordIncoming": "Eingehend",
+    "funnelFromFirst": "Ab erster Stufe",
+    "funnelFromPrevious": "Ab vorheriger Stufe",
+    "bumpTiedWith": "Gleichauf mit {{series}}",
     "gaugeMetric": "Anzeigewert",
     "x": "X",
     "y": "Y",
@@ -97,6 +102,7 @@
     "markerAnnotation": "Hinweis zur Markierung: {{label}}",
     "underThreshold": "Unter dem Schwellenwert",
     "crossesThreshold": "Kreuzt den Schwellenwert",
+    "circlePackingDepth": "Tiefe {{depth}}",
     "root": "Wurzel"
   },
   "es-ES": {
@@ -118,6 +124,11 @@
     "value": "Valor",
     "flow": "Flujo",
     "totalFlow": "Flujo total",
+    "chordOutgoing": "Salida",
+    "chordIncoming": "Entrada",
+    "funnelFromFirst": "Desde la primera etapa",
+    "funnelFromPrevious": "Desde la etapa anterior",
+    "bumpTiedWith": "Empate con {{series}}",
     "gaugeMetric": "Valor del indicador",
     "x": "X",
     "y": "Y",
@@ -197,6 +208,7 @@
     "markerAnnotation": "Anotación del marcador: {{label}}",
     "underThreshold": "Por debajo del umbral",
     "crossesThreshold": "Cruza el umbral",
+    "circlePackingDepth": "Profundidad {{depth}}",
     "root": "Raíz"
   },
   "fr-FR": {
@@ -218,6 +230,11 @@
     "value": "Valeur",
     "flow": "Flux",
     "totalFlow": "Flux total",
+    "chordOutgoing": "Sortant",
+    "chordIncoming": "Entrant",
+    "funnelFromFirst": "Depuis la première étape",
+    "funnelFromPrevious": "Depuis l’étape précédente",
+    "bumpTiedWith": "À égalité avec {{series}}",
     "gaugeMetric": "Valeur de la jauge",
     "x": "X",
     "y": "Y",
@@ -297,6 +314,7 @@
     "markerAnnotation": "Annotation du repère : {{label}}",
     "underThreshold": "En dessous du seuil",
     "crossesThreshold": "Franchit le seuil",
+    "circlePackingDepth": "Profondeur {{depth}}",
     "root": "Racine"
   },
   "it-IT": {
@@ -318,6 +336,11 @@
     "value": "Valore",
     "flow": "Flusso",
     "totalFlow": "Flusso totale",
+    "chordOutgoing": "In uscita",
+    "chordIncoming": "In entrata",
+    "funnelFromFirst": "Dalla prima fase",
+    "funnelFromPrevious": "Dalla fase precedente",
+    "bumpTiedWith": "A pari merito con {{series}}",
     "gaugeMetric": "Valore dell’indicatore",
     "x": "X",
     "y": "Y",
@@ -397,6 +420,7 @@
     "markerAnnotation": "Annotazione dell’indicatore: {{label}}",
     "underThreshold": "Sotto la soglia",
     "crossesThreshold": "Attraversa la soglia",
+    "circlePackingDepth": "Profondità {{depth}}",
     "root": "Radice"
   },
   "pt-BR": {
@@ -418,6 +442,11 @@
     "value": "Valor",
     "flow": "Fluxo",
     "totalFlow": "Fluxo total",
+    "chordOutgoing": "Saída",
+    "chordIncoming": "Entrada",
+    "funnelFromFirst": "Desde a primeira etapa",
+    "funnelFromPrevious": "Desde a etapa anterior",
+    "bumpTiedWith": "Empatado com {{series}}",
     "gaugeMetric": "Valor do medidor",
     "x": "X",
     "y": "Y",
@@ -497,6 +526,7 @@
     "markerAnnotation": "Anotação do marcador: {{label}}",
     "underThreshold": "Abaixo do limite",
     "crossesThreshold": "Cruza o limite",
+    "circlePackingDepth": "Profundidade {{depth}}",
     "root": "Raiz"
   },
   "ja-JP": {
@@ -518,6 +548,11 @@
     "value": "値",
     "flow": "流量",
     "totalFlow": "合計流量",
+    "chordOutgoing": "流出",
+    "chordIncoming": "流入",
+    "funnelFromFirst": "最初の段階から",
+    "funnelFromPrevious": "前の段階から",
+    "bumpTiedWith": "{{series}}と同順位",
     "gaugeMetric": "ゲージの値",
     "x": "X",
     "y": "Y",
@@ -597,6 +632,7 @@
     "markerAnnotation": "マーカーの注釈：{{label}}",
     "underThreshold": "しきい値未満",
     "crossesThreshold": "しきい値をまたぐ",
+    "circlePackingDepth": "深さ {{depth}}",
     "root": "ルート"
   },
   "ko-KR": {
@@ -618,6 +654,11 @@
     "value": "값",
     "flow": "흐름",
     "totalFlow": "전체 흐름량",
+    "chordOutgoing": "유출",
+    "chordIncoming": "유입",
+    "funnelFromFirst": "첫 단계 대비",
+    "funnelFromPrevious": "이전 단계 대비",
+    "bumpTiedWith": "{{series}}와 공동 순위",
     "gaugeMetric": "게이지 값",
     "x": "X",
     "y": "Y",
@@ -697,6 +738,7 @@
     "markerAnnotation": "표시 주석: {{label}}",
     "underThreshold": "임계값 미만",
     "crossesThreshold": "임계값을 가로지름",
+    "circlePackingDepth": "깊이 {{depth}}",
     "root": "루트"
   },
   "zh-CN": {
@@ -718,6 +760,11 @@
     "value": "数值",
     "flow": "流量",
     "totalFlow": "总流量",
+    "chordOutgoing": "流出",
+    "chordIncoming": "流入",
+    "funnelFromFirst": "相对第一阶段",
+    "funnelFromPrevious": "相对上一阶段",
+    "bumpTiedWith": "与 {{series}} 并列",
     "gaugeMetric": "仪表盘数值",
     "x": "X",
     "y": "Y",
@@ -797,6 +844,7 @@
     "markerAnnotation": "标记注释：{{label}}",
     "underThreshold": "低于阈值",
     "crossesThreshold": "跨过阈值",
+    "circlePackingDepth": "深度 {{depth}}",
     "root": "根节点"
   },
   "ar-EG": {
@@ -818,6 +866,11 @@
     "value": "القيمة",
     "flow": "التدفق",
     "totalFlow": "إجمالي التدفق",
+    "chordOutgoing": "الصادر",
+    "chordIncoming": "الوارد",
+    "funnelFromFirst": "من المرحلة الأولى",
+    "funnelFromPrevious": "من المرحلة السابقة",
+    "bumpTiedWith": "بالتساوي مع {{series}}",
     "gaugeMetric": "قيمة المؤشر",
     "x": "X",
     "y": "Y",
@@ -897,6 +950,7 @@
     "markerAnnotation": "تعليق على العلامة: {{label}}",
     "underThreshold": "أقل من الحد",
     "crossesThreshold": "يمتد عبر الحد",
+    "circlePackingDepth": "العمق {{depth}}",
     "root": "الجذر"
   }
 }
