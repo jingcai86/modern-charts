@@ -29,17 +29,22 @@ export function renderLegendItems(
       left: 8
     };
 
+  const defaultSideColBudget =
+    getLegendSideWidthBudget(cfg) + cfg.padding.left + cfg.padding.right;
+  const dedicatedTrackWidth = isVertical
+    ? ctx.margin[cfg.position] - innerClearance[cfg.position] - 4
+    : ctx.innerWidth;
+  const hasDedicatedSideTrack = !isVertical || dedicatedTrackWidth >= 40;
   const sideSlotWidth = isVertical
-    ? Math.max(40, ctx.margin[cfg.position] - innerClearance[cfg.position] - 4)
+    ? hasDedicatedSideTrack
+      ? dedicatedTrackWidth
+      : Math.max(40, Math.min(ctx.width - 8, defaultSideColBudget))
     : ctx.innerWidth;
   const maxSwatchWidth = Math.max(
     cfg.swatchSize,
     combinedItems.some((item) => item.swatch === 'line') ? 16 : cfg.swatchSize
   );
-  const sideColBudget = Math.min(
-    sideSlotWidth,
-    getLegendSideWidthBudget(cfg) + cfg.padding.left + cfg.padding.right
-  );
+  const sideColBudget = Math.min(sideSlotWidth, defaultSideColBudget);
   const maxVerticalTextWidth = Math.max(
     24,
     sideColBudget - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
@@ -73,10 +78,15 @@ export function renderLegendItems(
 
   // Anchor the legend group to its dedicated margin track independent of its
   // own wrapped boxHeight/boxWidth; only autoSize margin reflow moves the track.
+  // When margins are frozen (autoSize: false), keep the legend inside SVG bounds
+  // without ever moving the plot.
   let originX = 0;
   let originY = 0;
   if (cfg.position === 'bottom') {
-    originY = ctx.innerHeight + innerClearance.bottom;
+    const singleRowBoxH =
+      Math.max(16, (cfg.fontSize ?? 11) + 6) + cfg.padding.top + cfg.padding.bottom;
+    const maxBottomOrigin = ctx.innerHeight + ctx.margin.bottom - singleRowBoxH - 4;
+    originY = Math.min(ctx.innerHeight + innerClearance.bottom, maxBottomOrigin);
   } else if (cfg.position === 'top') {
     const hasTitle = Boolean(
       ctx.config.title || ctx.rootGroup?.querySelector?.('.mc-layer--title')
@@ -84,7 +94,9 @@ export function renderLegendItems(
     const slotOuterTop = hasTitle ? getChartTitleBand(ctx.theme).height : 4;
     originY = -ctx.margin.top + slotOuterTop;
   } else if (cfg.position === 'right') {
-    originX = ctx.innerWidth + innerClearance.right;
+    originX = hasDedicatedSideTrack
+      ? ctx.innerWidth + innerClearance.right
+      : ctx.innerWidth + ctx.margin.right - sideColBudget - 4;
   } else {
     // 'left'
     originX = -ctx.margin.left + 4;

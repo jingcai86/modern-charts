@@ -66,6 +66,17 @@ export interface ResolvedChartLayout {
   legendInnerClearance: ChartMargin;
 }
 
+export interface FrozenChartLayout {
+  width: number;
+  height: number;
+  margin: ChartMargin;
+  /** Margin snapshot before caller-added explicit overrides on subsequent updates */
+  baselineMargin: ChartMargin;
+  baseMargin: ChartMargin;
+  legendInnerClearance: ChartMargin;
+  explicitSides: ReadonlySet<MarginSide>;
+}
+
 export function getLegendSideWidthBudget(
   legend: Pick<ResolvedLegendConfig, 'maxItemWidth'>
 ): number {
@@ -319,6 +330,105 @@ export function resolveChartLayout(
   return {
     dimensions: { width, height, innerWidth, innerHeight, margin },
     legendInnerClearance
+  };
+}
+
+/**
+ * Resolves chart layout while `autoSize` is off using the previously locked
+ * layout snapshot so legend toggles, legend position changes, wrapping, titles,
+ * view controls, or container CSS resizes never move or resize the plot.
+ * Only explicit caller `width`, `height`, `margin`, or chart-specific base
+ * margin overrides (such as bar `outerLabels.padding`) update the locked box.
+ */
+export function resolveFrozenChartLayout(
+  chart: LayoutChart,
+  config: LayoutConfig,
+  frozen: FrozenChartLayout
+): { layout: ResolvedChartLayout; updatedFrozen: FrozenChartLayout } {
+  const cfgW = config.width;
+  const cfgH = config.height;
+  const attrW = chart.getAttribute('width');
+  const attrH = chart.getAttribute('height');
+
+  let width =
+    cfgW && cfgW > 0
+      ? cfgW
+      : attrW !== null && Number(attrW) > 0
+      ? Number(attrW)
+      : frozen.width;
+
+  let height =
+    cfgH && cfgH > 0
+      ? cfgH
+      : attrH !== null && Number(attrH) > 0
+      ? Number(attrH)
+      : frozen.height;
+
+  width = Math.max(160, Math.round(width));
+  height = Math.max(140, Math.round(height));
+
+  const nextBaseMargin = { ...chart.resolveMargin() };
+  const explicitSides = getExplicitMarginSides(
+    config.margin,
+    chart.getAttribute('margin')
+  );
+  const margin: ChartMargin = { ...frozen.margin };
+  const baselineMargin: ChartMargin = { ...frozen.baselineMargin };
+
+  for (const side of MARGIN_SIDES) {
+    const isExplicit = explicitSides.has(side);
+    const wasExplicit = frozen.explicitSides.has(side);
+    if (
+      isExplicit &&
+      (!wasExplicit || nextBaseMargin[side] !== frozen.baseMargin[side])
+    ) {
+      margin[side] = nextBaseMargin[side];
+    } else if (!isExplicit && wasExplicit) {
+      margin[side] = baselineMargin[side];
+    } else if (!isExplicit && nextBaseMargin[side] !== frozen.baseMargin[side]) {
+      const delta = nextBaseMargin[side] - frozen.baseMargin[side];
+      margin[side] = Math.max(nextBaseMargin[side], frozen.margin[side] + delta);
+      baselineMargin[side] = margin[side];
+    }
+  }
+
+  const innerWidth = Math.max(40, width - margin.left - margin.right);
+  const innerHeight = Math.max(40, height - margin.top - margin.bottom);
+  const legendInnerClearance = { ...frozen.legendInnerClearance };
+
+  return {
+    layout: {
+      dimensions: { width, height, innerWidth, innerHeight, margin },
+      legendInnerClearance
+    },
+    updatedFrozen: {
+      width,
+      height,
+      margin: { ...margin },
+      baselineMargin,
+      baseMargin: nextBaseMargin,
+      legendInnerClearance,
+      explicitSides
+    }
+  };
+}
+
+export function createFrozenChartLayout(
+  chart: LayoutChart,
+  config: LayoutConfig,
+  resolved: ResolvedChartLayout
+): FrozenChartLayout {
+  return {
+    width: resolved.dimensions.width,
+    height: resolved.dimensions.height,
+    margin: { ...resolved.dimensions.margin },
+    baselineMargin: { ...resolved.dimensions.margin },
+    baseMargin: { ...chart.resolveMargin() },
+    legendInnerClearance: { ...resolved.legendInnerClearance },
+    explicitSides: getExplicitMarginSides(
+      config.margin,
+      chart.getAttribute('margin')
+    )
   };
 }
 

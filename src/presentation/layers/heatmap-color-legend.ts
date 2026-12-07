@@ -60,7 +60,8 @@ function getHorizontalGeometry(
   const titleClearance = top && ctx.rootGroup.querySelector('.mc-layer--title')
     ? getChartTitleBand(ctx.theme).height
     : 0;
-  const depth = Math.max(1, ctx.margin[cfg.position] - padding.top - padding.bottom - clearance - titleClearance);
+  const availableDepth = ctx.margin[cfg.position] - padding.top - padding.bottom - clearance - titleClearance;
+  const depth = Math.max(1, availableDepth >= metrics.thickness ? availableDepth : metrics.depth);
   const tickDepth = metrics.labelPlacement === 'ticks'
     ? Math.min(Math.max(0, depth - 1), COLOR_LEGEND_TICK_OFFSET + metrics.labelHeight)
     : 0;
@@ -90,7 +91,8 @@ function getVerticalGeometry(ctx: HeatmapContext, minText: string, maxText: stri
   const metrics = getHeatmapLegendMetrics(cfg);
   const { padding } = cfg;
   const leftSide = cfg.position === 'left';
-  const depth = Math.max(1, ctx.margin[cfg.position] - padding.left - padding.right - clearance);
+  const availableDepth = ctx.margin[cfg.position] - padding.left - padding.right - clearance;
+  const depth = Math.max(1, availableDepth >= metrics.thickness ? availableDepth : metrics.depth);
   const labelWidth = metrics.labelPlacement === 'ticks'
     ? Math.min(metrics.labelWidth, Math.max(1, depth - metrics.thickness - COLOR_LEGEND_TICK_OFFSET))
     : Math.min(metrics.labelWidth, depth);

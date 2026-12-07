@@ -19,7 +19,7 @@
     "name": "Core engine & layers (modern-charts/core) [gzip]",
     "path": "dist/core.js",
     "gzip": true,
-    "limit": "125.5 kB"
+    "limit": "126 kB"
   },
   {
     "name": "Standalone Bar chart (modern-charts/bar) [brotli]",
@@ -35,13 +35,13 @@
   {
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [brotli]",
     "path": "dist/candlestick.js",
-    "limit": "111 kB"
+    "limit": "111.5 kB"
   },
   {
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [gzip]",
     "path": "dist/candlestick.js",
     "gzip": true,
-    "limit": "128 kB"
+    "limit": "128.5 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
@@ -52,51 +52,51 @@
     "name": "Standalone Line chart (modern-charts/line) [gzip]",
     "path": "dist/line.js",
     "gzip": true,
-    "limit": "164.5 kB"
+    "limit": "165 kB"
   },
   {
     "name": "Standalone Pie chart (modern-charts/pie) [brotli]",
     "path": "dist/pie.js",
-    "limit": "114 kB"
+    "limit": "114.5 kB"
   },
   {
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
     "path": "dist/pie.js",
     "gzip": true,
-    "limit": "131 kB"
+    "limit": "131.5 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
     "path": "dist/heatmap.js",
-    "limit": "143.5 kB"
+    "limit": "144 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [gzip]",
     "path": "dist/heatmap.js",
     "gzip": true,
-    "limit": "165 kB"
+    "limit": "165.5 kB"
   },
   {
     "name": "Standalone Radar chart (modern-charts/radar) [brotli]",
     "path": "dist/radar.js",
-    "limit": "108.5 kB"
+    "limit": "109 kB"
   },
   {
     "name": "Standalone Radar chart (modern-charts/radar) [gzip]",
     "path": "dist/radar.js",
     "gzip": true,
-    "limit": "125 kB"
+    "limit": "125.5 kB"
   },
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [brotli]",
     "path": "dist/sunburst.js",
-    "limit": "142.5 kB"
+    "limit": "143 kB"
   },
   {
     "name": "Standalone Sunburst chart (modern-charts/sunburst) [gzip]",
     "path": "dist/sunburst.js",
     "gzip": true,
-    "limit": "164 kB"
+    "limit": "164.5 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",
@@ -112,29 +112,29 @@
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [brotli]",
     "path": "dist/scatter.js",
-    "limit": "140.5 kB"
+    "limit": "141 kB"
   },
   {
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "162 kB"
+    "limit": "162.5 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
     "path": "dist/treemap.js",
-    "limit": "140.5 kB"
+    "limit": "141 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
     "path": "dist/treemap.js",
     "gzip": true,
-    "limit": "161.5 kB"
+    "limit": "162 kB"
   },
   {
     "name": "Standalone Tree chart (modern-charts/tree) [brotli]",
     "path": "dist/tree.js",
-    "limit": "113.5 kB"
+    "limit": "114 kB"
   },
   {
     "name": "Standalone Tree chart (modern-charts/tree) [gzip]",
@@ -151,29 +151,29 @@
     "name": "Standalone Circle Packing chart (modern-charts/circle-packing) [gzip]",
     "path": "dist/circle-packing.js",
     "gzip": true,
-    "limit": "128.5 kB"
+    "limit": "129 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
     "path": "dist/gauge.js",
-    "limit": "113 kB"
+    "limit": "113.5 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [gzip]",
     "path": "dist/gauge.js",
     "gzip": true,
-    "limit": "130 kB"
+    "limit": "130.5 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [brotli]",
     "path": "dist/funnel.js",
-    "limit": "108.5 kB"
+    "limit": "109 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [gzip]",
     "path": "dist/funnel.js",
     "gzip": true,
-    "limit": "125 kB"
+    "limit": "125.5 kB"
   },
   {
     "name": "Standalone Chord chart (modern-charts/chord) [brotli]",
@@ -184,18 +184,18 @@
     "name": "Standalone Chord chart (modern-charts/chord) [gzip]",
     "path": "dist/chord.js",
     "gzip": true,
-    "limit": "132 kB"
+    "limit": "132.5 kB"
   },
   {
     "name": "Standalone Bump chart (modern-charts/bump) [brotli]",
     "path": "dist/bump.js",
-    "limit": "114.5 kB"
+    "limit": "115 kB"
   },
   {
     "name": "Standalone Bump chart (modern-charts/bump) [gzip]",
     "path": "dist/bump.js",
     "gzip": true,
-    "limit": "131.5 kB"
+    "limit": "132 kB"
   },
   {
     "name": "Standalone Box Plot chart (modern-charts/boxplot) [brotli]",
@@ -206,18 +206,18 @@
     "name": "Standalone Box Plot chart (modern-charts/boxplot) [gzip]",
     "path": "dist/boxplot.js",
     "gzip": true,
-    "limit": "130 kB"
+    "limit": "130.5 kB"
   },
   {
     "name": "Standalone Radial Bar chart (modern-charts/radial-bar) [brotli]",
     "path": "dist/radial-bar.js",
-    "limit": "113.5 kB"
+    "limit": "114 kB"
   },
   {
     "name": "Standalone Radial Bar chart (modern-charts/radial-bar) [gzip]",
     "path": "dist/radial-bar.js",
     "gzip": true,
-    "limit": "130.5 kB"
+    "limit": "131 kB"
   },
   {
     "name": "Optional WebGL2 renderer (modern-charts/webgl) [brotli]",

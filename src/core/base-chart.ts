@@ -29,11 +29,14 @@ import {
   type ResolvedChartLayer
 } from './chart-layers';
 import {
+  createFrozenChartLayout,
   getChartTitleY,
-  resolveChartDimensions,
   resolveChartLayout,
   resolveChartMargin,
-  type MeasuredLegendBox
+  resolveFrozenChartLayout,
+  type FrozenChartLayout,
+  type MeasuredLegendBox,
+  type ResolvedChartLayout
 } from './chart-layout';
 import { isHeatmapColorLegend } from './heatmap-legend-layout';
 import type { ComputedLegendLayout } from './legend-layout';
@@ -233,6 +236,7 @@ export abstract class MCBaseChart<
   protected eventEngine = new EventEngine();
   protected _lastMargin: ChartMargin = { top: 0, right: 0, bottom: 0, left: 0 };
   #measuredLegendSize: MeasuredLegendBox | null = null;
+  #frozenLayout: FrozenChartLayout | null = null;
 
   constructor() {
     super();
@@ -1339,6 +1343,9 @@ export abstract class MCBaseChart<
   }
 
   public resize(width?: number, height?: number): void {
+    if (width === undefined && height === undefined) {
+      this.#frozenLayout = null;
+    }
     if (width !== undefined) {
       this._config.width = width;
       this.setAttribute('width', String(width));
@@ -1503,13 +1510,30 @@ export abstract class MCBaseChart<
     return this.getResolvedLayerSequence().map((l) => l.name);
   }
 
-  public resolveDimensions(): ChartDimensions {
-    return resolveChartDimensions(
+  #resolveCurrentLayout(
+    commitFrozen: boolean
+  ): ResolvedChartLayout {
+    if (!this.autoSize && this.#frozenLayout) {
+      const { layout, updatedFrozen } = resolveFrozenChartLayout(
+        this,
+        this._config,
+        this.#frozenLayout
+      );
+      if (commitFrozen) {
+        this.#frozenLayout = updatedFrozen;
+      }
+      return layout;
+    }
+    return resolveChartLayout(
       this,
       this._config,
       this.labelEngine,
       this.#measuredLegendSize
     );
+  }
+
+  public resolveDimensions(): ChartDimensions {
+    return this.#resolveCurrentLayout(false).dimensions;
   }
 
   public resolveMargin(): ChartMargin {
@@ -1698,7 +1722,9 @@ export abstract class MCBaseChart<
 
     if (!svg || !rootGroup || !viewportGroup) return;
 
-    let layout = resolveChartLayout(this, this._config, this.labelEngine);
+    let layout = this.autoSize
+      ? resolveChartLayout(this, this._config, this.labelEngine)
+      : this.#resolveCurrentLayout(true);
     let dims = layout.dimensions;
     this._chartState.__legendInnerClearance = layout.legendInnerClearance;
     this.#lastRenderedWidth = dims.width;
@@ -2093,6 +2119,13 @@ export abstract class MCBaseChart<
       }
     } else {
       this.#measuredLegendSize = null;
+    }
+
+    // Snapshot the final plottable layout so turning autoSize off (or keeping
+    // it off after initial render) freezes outer size, margins, and plot
+    // position across subsequent legend/title/control/container changes.
+    if (this.autoSize || !this.#frozenLayout) {
+      this.#frozenLayout = createFrozenChartLayout(this, this._config, layout);
     }
 
     let activeRenderer: ActiveChartRenderer = 'svg';

@@ -702,4 +702,119 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
       ?.getAttribute('transform');
     expect(customSingleTransform).toBe(customWrappedTransform);
   });
+
+  it('freezes pie size, center, root transform, and outer dimensions across ALL legend/title/control/container mutations when autoSize is turned off', () => {
+    const pieEntry = CHART_CATALOG.find((item) => item.id === 'pie')!;
+    const container = document.createElement('div');
+    setBoxSize(container, 680, 420);
+    document.body.appendChild(container);
+
+    const pie = document.createElement('mc-pie-chart') as MCPieChart;
+    setBoxSize(pie, 680, 420);
+    container.appendChild(pie);
+
+    const getPieGeometry = () => {
+      const model = (
+        pie as unknown as {
+          _chartState?: {
+            model?: { outerRadius?: number; cx?: number; cy?: number };
+          };
+        }
+      )._chartState?.model;
+      const dims = pie.resolveDimensions();
+      const rootTransform = pie.shadowRoot
+        ?.querySelector('.mc-chart-root')
+        ?.getAttribute('transform');
+      return {
+        dims,
+        rootTransform,
+        outerRadius: model?.outerRadius ?? 0,
+        svgCenterX: dims.margin.left + (model?.cx ?? 0),
+        svgCenterY: dims.margin.top + (model?.cy ?? 0)
+      };
+    };
+
+    const baseCfg = {
+      ...pieEntry.createDefaultConfig('light'),
+      autoSize: true,
+      animate: false
+    };
+
+    // 1. Initial autoSize: true render (wrapped bottom legend)
+    pie.setConfig({ ...baseCfg });
+    const locked = getPieGeometry();
+
+    // 2. Turn autoSize OFF: pie must not jolt or change size/position at all
+    pie.setConfig({ ...baseCfg, autoSize: false });
+    expect(getPieGeometry()).toEqual(locked);
+
+    // 3. Move legend across ALL 4 sides (left, right, top, bottom) while autoSize is false:
+    //    pie stays at the EXACT same SVG center and radius, and legend remains inside SVG bounds
+    for (const pos of ['left', 'right', 'top', 'bottom'] as const) {
+      pie.setConfig({
+        ...baseCfg,
+        autoSize: false,
+        legend: { enabled: true, position: pos, wrap: true }
+      });
+      expect(getPieGeometry()).toEqual(locked);
+
+      const legendEl = pie.shadowRoot?.querySelector('.mc-legend');
+      expect(legendEl).not.toBeNull();
+      const { x: lx, y: ly } = parseTranslate(legendEl?.getAttribute('transform') ?? null);
+      const svgX = locked.dims.margin.left + lx;
+      const svgY = locked.dims.margin.top + ly;
+      expect(svgX).toBeGreaterThanOrEqual(0);
+      expect(svgX).toBeLessThan(locked.dims.width);
+      expect(svgY).toBeGreaterThanOrEqual(0);
+      expect(svgY).toBeLessThan(locked.dims.height);
+
+      // Toggling wrap on that side keeps BOTH pie AND legend anchor completely fixed
+      const wrappedTransform = legendEl?.getAttribute('transform');
+      pie.setConfig({
+        ...baseCfg,
+        autoSize: false,
+        legend: { enabled: true, position: pos, wrap: false }
+      });
+      expect(getPieGeometry()).toEqual(locked);
+      expect(pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('transform')).toBe(
+        wrappedTransform
+      );
+    }
+
+    // 4. Disable legend, change legend padding/fontSize, remove title, toggle view controls,
+    //    and resize container CSS while autoSize is false -> NOTHING moves or resizes the pie
+    setBoxSize(container, 440, 300);
+    setBoxSize(pie, 440, 300);
+
+    const staticMutations = [
+      { ...baseCfg, autoSize: false, legend: { enabled: false } },
+      { ...baseCfg, autoSize: false, legend: false },
+      {
+        ...baseCfg,
+        autoSize: false,
+        legend: { enabled: true, position: 'left' as const, padding: 24, fontSize: 14 }
+      },
+      { ...baseCfg, autoSize: false, title: undefined },
+      {
+        ...baseCfg,
+        autoSize: false,
+        view: { zoomable: true, pannable: true, showControls: false }
+      },
+      {
+        ...baseCfg,
+        autoSize: false,
+        layers: pieEntry.defaultLayers.filter((l) => l !== 'legends')
+      }
+    ];
+    for (const cfg of staticMutations) {
+      pie.setConfig(cfg);
+      expect(getPieGeometry()).toEqual(locked);
+    }
+
+    // 5. Turn autoSize back ON -> immediately adapts to the resized 440x300 container
+    pie.setConfig({ ...baseCfg, autoSize: true, legend: { enabled: false } });
+    const resumed = getPieGeometry();
+    expect(resumed.dims.width).toBe(440);
+    expect(resumed.dims.height).toBe(300);
+  });
 });
