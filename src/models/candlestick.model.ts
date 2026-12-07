@@ -268,8 +268,8 @@ export function computeCandlestickChartModel(
     input.candleWidth !== undefined &&
     Number.isFinite(input.candleWidth) &&
     Number(input.candleWidth) > 0
-      ? clamp(Number(input.candleWidth), 2, Math.max(2, bandwidth))
-      : clamp(bandwidth, 3, 36);
+      ? Math.min(bandwidth, Math.max(2, Number(input.candleWidth)))
+      : Math.min(bandwidth, 36);
 
   const candles: ComputedCandlestickItemModel[] = normalized.map((item, index) => {
     const bandX = Number(ctx.xScale(item.id) ?? 0);
@@ -365,7 +365,7 @@ export function computeCandlestickChartModel(
       bodyHeight,
       wickTopY: Math.min(wickTopY, wickBottomY),
       wickBottomY: Math.max(wickTopY, wickBottomY),
-      wickWidth,
+      wickWidth: Math.min(wickWidth, bandwidth),
       borderRadius,
       fillColor: hollow ? ctx.theme.background : effectiveColor,
       borderColor: effectiveBorder,

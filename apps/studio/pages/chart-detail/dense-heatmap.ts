@@ -2,8 +2,6 @@ import type { ChartConfig, HeatmapRow } from '../../../../src/index';
 import { generateHeatmapDataset } from '../../heatmap-dataset';
 import generatorSource from '../../heatmap-dataset.ts?raw';
 
-export const LARGE_HEATMAP_CONFIG_KEY = 'heatmap:large';
-
 const phases = new WeakMap<HeatmapRow[], number>();
 
 export function createLargeHeatmapData(phase = 0): HeatmapRow[] {

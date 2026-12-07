@@ -3,7 +3,7 @@ import {
   resolveChartPointAnchor,
   resolveElementAnchor
 } from '../../core/tooltip-anchor';
-import type { ChartI18n, ChartRenderContext } from '../../core/types';
+import type { ChartEventTargetRegistration, ChartI18n, ChartRenderContext } from '../../core/types';
 import type {
   BumpChartModel,
   ComputedBumpPointModel,
@@ -23,9 +23,9 @@ function buildTieBadge(pt: ComputedBumpPointModel, i18n: ChartI18n): string | un
   return i18n.message('bumpTiedWith', { series: peers.join(', ') });
 }
 
-function showBumpPointTooltip(
+export function showBumpPointTooltip(
   pt: ComputedBumpPointModel,
-  element: SVGElement,
+  element: SVGElement | null,
   ctx: ChartRenderContext<any>,
   clientX: number,
   clientY: number
@@ -47,7 +47,7 @@ function showBumpPointTooltip(
       color: pt.color,
       badge: buildTieBadge(pt, ctx.i18n),
       anchor:
-        resolveElementAnchor(element) ??
+        (element ? resolveElementAnchor(element) : null) ??
         resolveChartPointAnchor(
           ctx,
           pt.px,
@@ -107,6 +107,7 @@ export function applyBumpSeriesHighlight(
 ): void {
   const model = ctx.state?.model as BumpChartModel | undefined;
   if (!model) return;
+  ctx.state.bumpWebGLFocus?.(activeSeriesId);
   const root = ctx.rootGroup;
   const linesLayer = root.querySelector('.mc-layer--lines');
   const pointsLayer = root.querySelector('.mc-layer--points');
@@ -168,6 +169,7 @@ export function applyBumpSeriesHighlight(
  * Clears active series highlight across lines, points, and start/end labels.
  */
 export function clearBumpSeriesHighlight(ctx: ChartRenderContext<any>): void {
+  ctx.state.bumpWebGLFocus?.();
   const model = ctx.state?.model as BumpChartModel | undefined;
   const baseLineWidth = String(model?.lineWidth ?? 3);
   const basePointRadius = String((model?.pointSize ?? 10) / 2);
@@ -226,27 +228,7 @@ export function renderBumpSeriesItem(
     path.setAttribute('data-animated', 'false');
   }
 
-  ctx.registerEventTarget(path, {
-    target: 'bumpSeries',
-    category: 'item',
-    id: series.id,
-    data: {
-      id: series.id,
-      seriesId: series.id,
-      index: series.index,
-      count: series.definedCount,
-      gapCount: series.gapCount,
-      color: series.color,
-      points: series.points.map((p) => ({
-        x: p.xValue,
-        y: p.rank,
-        rank: p.rank,
-        defined: p.defined,
-        isTied: p.isTied,
-        tiedSeriesIds: p.tiedSeriesIds
-      }))
-    }
-  });
+  ctx.registerEventTarget(path, buildBumpSeriesEventRegistration(series));
 
   if (interactive) {
     path.addEventListener('mouseenter', (e) => {
@@ -289,7 +271,8 @@ export function renderBumpSeriesItem(
 export function renderBumpPointItem(
   pt: ComputedBumpPointModel,
   ctx: ChartRenderContext<any>,
-  initial = true
+  initial = true,
+  focusTarget = false
 ): SVGCircleElement {
   const circle = document.createElementNS(SVG_NS, 'circle');
   circle.setAttribute('class', 'mc-bump-point');
@@ -306,8 +289,11 @@ export function renderBumpPointItem(
   circle.setAttribute('cx', String(pt.px));
   circle.setAttribute('cy', String(pt.py));
   circle.setAttribute('r', String(pt.radius));
-  circle.setAttribute('fill', ctx.theme.background);
-  circle.setAttribute('stroke', pt.color);
+  const baseFill = focusTarget ? 'transparent' : ctx.theme.background;
+  const baseStroke = focusTarget ? 'transparent' : pt.color;
+  circle.setAttribute('fill', baseFill);
+  circle.setAttribute('stroke', baseStroke);
+  if (focusTarget) circle.setAttribute('pointer-events', 'none');
   circle.setAttribute('stroke-width', String(pt.borderWidth));
 
   const interactive = ctx.isInteractive !== false;
@@ -363,7 +349,72 @@ export function renderBumpPointItem(
     circle.setAttribute('data-animated', 'false');
   }
 
-  ctx.registerEventTarget(circle, {
+  ctx.registerEventTarget(circle, buildBumpPointEventRegistration(pt));
+
+  if (interactive && !focusTarget) {
+    circle.addEventListener('mouseenter', (e) => {
+      applyBumpSeriesHighlight(ctx, pt.seriesId);
+      circle.setAttribute('fill', pt.color);
+      showBumpPointTooltip(
+        pt,
+        circle,
+        ctx,
+        (e as MouseEvent).clientX,
+        (e as MouseEvent).clientY
+      );
+    });
+    circle.addEventListener('mouseleave', () => {
+      clearBumpSeriesHighlight(ctx);
+      circle.setAttribute('fill', ctx.theme.background);
+      ctx.hideTooltip();
+    });
+  }
+  if (interactive) {
+    circle.addEventListener('focus', () => {
+      applyBumpSeriesHighlight(ctx, pt.seriesId);
+      circle.setAttribute('fill', pt.color);
+      circle.setAttribute('stroke', pt.color);
+    });
+    circle.addEventListener('blur', () => {
+      clearBumpSeriesHighlight(ctx);
+      circle.setAttribute('fill', baseFill);
+      circle.setAttribute('stroke', baseStroke);
+    });
+  }
+
+  return circle;
+}
+
+export function buildBumpSeriesEventRegistration(
+  series: ComputedBumpSeriesModel
+): ChartEventTargetRegistration {
+  return {
+    target: 'bumpSeries',
+    category: 'item',
+    id: series.id,
+    data: {
+      id: series.id,
+      seriesId: series.id,
+      index: series.index,
+      count: series.definedCount,
+      gapCount: series.gapCount,
+      color: series.color,
+      points: series.points.map((p) => ({
+        x: p.xValue,
+        y: p.rank,
+        rank: p.rank,
+        defined: p.defined,
+        isTied: p.isTied,
+        tiedSeriesIds: p.tiedSeriesIds
+      }))
+    }
+  };
+}
+
+export function buildBumpPointEventRegistration(
+  pt: ComputedBumpPointModel
+): ChartEventTargetRegistration {
+  return {
     target: 'bumpPoint',
     category: 'item',
     id: pt.id,
@@ -384,36 +435,7 @@ export function renderBumpPointItem(
       position: { x: pt.px, y: pt.py },
       datum: pt.raw
     }
-  });
-
-  if (interactive) {
-    circle.addEventListener('mouseenter', (e) => {
-      applyBumpSeriesHighlight(ctx, pt.seriesId);
-      circle.setAttribute('fill', pt.color);
-      showBumpPointTooltip(
-        pt,
-        circle,
-        ctx,
-        (e as MouseEvent).clientX,
-        (e as MouseEvent).clientY
-      );
-    });
-    circle.addEventListener('mouseleave', () => {
-      clearBumpSeriesHighlight(ctx);
-      circle.setAttribute('fill', ctx.theme.background);
-      ctx.hideTooltip();
-    });
-    circle.addEventListener('focus', () => {
-      applyBumpSeriesHighlight(ctx, pt.seriesId);
-      circle.setAttribute('fill', pt.color);
-    });
-    circle.addEventListener('blur', () => {
-      clearBumpSeriesHighlight(ctx);
-      circle.setAttribute('fill', ctx.theme.background);
-    });
-  }
-
-  return circle;
+  };
 }
 
 export class MCBumpSeriesItem extends HTMLElementBase {}

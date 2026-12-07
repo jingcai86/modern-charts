@@ -361,7 +361,8 @@ export const selectionEngineImpl: SelectionEngineImplementation = {
         for (const [id, rec] of adapter.records) {
           const d = readEventRegistration(rec)?.data as Record<string, any> | undefined;
           if (sliceIdx !== undefined && d?.pointIndex !== undefined && d.pointIndex !== sliceIdx) continue;
-          if (seriesId && rec.ariaItem?.seriesId && rec.ariaItem.seriesId !== seriesId) continue;
+          const recordSeriesId = rec.ariaItem?.seriesId ?? d?.seriesId;
+          if (seriesId && recordSeriesId && recordSeriesId !== seriesId) continue;
           const a = rec.ariaItem?.anchor;
           const px = d?.position?.x ?? (a ? a.left - adapter.margin.left + a.width / 2 : Number(rec.element?.getAttribute('cx')));
           const py = d?.position?.y ?? (a ? a.top - adapter.margin.top + a.height / 2 : Number(rec.element?.getAttribute('cy')));

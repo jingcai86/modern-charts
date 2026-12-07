@@ -8,7 +8,7 @@ import { escapeHtml } from '../../utils/html';
 import { getGlobalThemeMode, STUDIO_PALETTES } from '../../state/theme';
 import { formatBootstrap, parseMarkupBootstrap, type BootstrapFeatures } from '../../utils/bootstrap-code';
 import { createCheckboxPicker } from './checkbox-picker';
-import { describeLargeHeatmapData, readLargeHeatmapData } from './dense-heatmap';
+import { getDenseDataset } from './dense-datasets';
 import { createLayerPicker } from './layer-picker';
 import {
   renderSectionInfoTooltip,
@@ -114,6 +114,7 @@ export function createCodeEditorPanel(opts: {
     onFeaturesChanged
   } = opts;
   const isHeatmap = entry.id === 'heatmap';
+  const denseDataset = getDenseDataset(entry.id);
   const supportsCallbackEditing = isHeatmap || entry.id === 'pie';
 
   const editorCard = document.createElement('section');
@@ -218,7 +219,7 @@ export function createCodeEditorPanel(opts: {
         : {}),
       ...(resolvedMargin ? { margin: { ...resolvedMargin } } : {})
     };
-    const generatedData = isHeatmap ? describeLargeHeatmapData(snippetConfig.data) : undefined;
+    const generatedData = denseDataset?.describeData(snippetConfig.data);
     const nextSnippet = generateWebComponentHtmlSnippet(
       entry,
       generatedData ? { ...snippetConfig, data: undefined } : snippetConfig,
@@ -277,8 +278,8 @@ export function createCodeEditorPanel(opts: {
         } else {
           nextCfg = restoreSerializedFunctions(parseConfigObjectLiteral(configBlock.literal), config);
         }
-        if (isHeatmap) {
-          const data = readLargeHeatmapData(rawMarkup.slice(configBlock.end), config.data);
+        if (denseDataset) {
+          const data = denseDataset.readData(rawMarkup.slice(configBlock.end), config.data);
           if (data !== undefined || nextCfg.data === undefined) nextCfg.data = data ?? config.data;
         }
         // Strip unchanged previewed auto-margins so unrelated markup edits keep auto-layout live.

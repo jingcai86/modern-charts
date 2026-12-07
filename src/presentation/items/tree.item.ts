@@ -1,9 +1,4 @@
 import { HTMLElementBase } from '../../core/dom';
-import { formatGroupedNumber } from '../../core/format';
-import {
-  resolveChartPointAnchor,
-  resolveElementAnchor
-} from '../../core/tooltip-anchor';
 import type { ChartRenderContext } from '../../core/types';
 import {
   computeTreeFocusSet,
@@ -11,6 +6,15 @@ import {
   type ComputedTreeNodeModel,
   type TreeChartModel
 } from '../../models/tree.model';
+import {
+  buildTreeLinkEventRegistration,
+  buildTreeNodeEventRegistration,
+  describeTreeNode,
+  resolveTreeLinkPaint,
+  resolveTreeNodePaint,
+  showTreeLinkTooltip,
+  showTreeNodeTooltip
+} from './tree-item-details';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -65,85 +69,6 @@ function clearTreeFocusHighlight(ctx: ChartRenderContext<any>): void {
   });
 }
 
-function showTreeNodeTooltip(
-  node: ComputedTreeNodeModel,
-  ctx: ChartRenderContext<any>,
-  event: MouseEvent,
-  element: SVGCircleElement
-): void {
-  const formattedValue =
-    node.hasValue && node.value !== undefined
-      ? formatGroupedNumber(node.value, ctx.i18n)
-      : undefined;
-
-  const badge = node.hasChildren
-    ? node.collapsed
-      ? `+${node.descendantCount}`
-      : `${node.childCount}`
-    : undefined;
-
-  const items = [
-    ...(formattedValue !== undefined
-      ? [
-          {
-            label: ctx.i18n.messages.value,
-            value: node.value!,
-            formattedValue,
-            color: node.color
-          }
-        ]
-      : []),
-    ...(node.hasChildren
-      ? [
-          {
-            label: node.collapsed ? 'Hidden nodes' : 'Direct children',
-            value: node.collapsed ? node.descendantCount : node.childCount,
-            formattedValue: ctx.i18n.formatNumber(
-              node.collapsed ? node.descendantCount : node.childCount
-            ),
-            color: node.color
-          }
-        ]
-      : [])
-  ];
-
-  const fallbackAnchor = resolveChartPointAnchor(
-    ctx,
-    node.x,
-    node.y,
-    node.radius * 2,
-    node.radius * 2
-  );
-
-  ctx.showTooltip(
-    {
-      title: node.breadcrumb,
-      label: node.name,
-      category: node.branchName,
-      color: node.color,
-      ...(node.hasValue && node.value !== undefined
-        ? { value: node.value, formattedValue }
-        : {}),
-      ...(badge ? { badge } : {}),
-      ...(items.length > 0 ? { items } : {}),
-      anchor: resolveElementAnchor(element, fallbackAnchor),
-      datum: {
-        id: node.id,
-        name: node.name,
-        breadcrumb: node.breadcrumb,
-        pathNames: node.pathNames,
-        depth: node.depth,
-        value: node.value,
-        hasChildren: node.hasChildren,
-        collapsed: node.collapsed,
-        childCount: node.childCount,
-        descendantCount: node.descendantCount
-      }
-    },
-    event.clientX,
-    event.clientY
-  );
-}
 
 /**
  * Dumb Presentation Renderer for a single Tree Link Item.
@@ -163,23 +88,7 @@ export function renderTreeLinkItem(
   path.setAttribute('d', link.pathD);
   path.setAttribute('fill', 'none');
 
-  const resolvedStroke =
-    ctx.resolveFill?.({
-      id: link.id,
-      seriesId: link.target.branchName,
-      category: link.target.name,
-      index: link.index,
-      value: link.target.value ?? 0,
-      color: link.color,
-      chartType: 'tree',
-      target: 'link',
-      datum: {
-        id: link.id,
-        source: link.source.name,
-        target: link.target.name,
-        depth: link.target.depth
-      }
-    }) ?? link.color;
+  const resolvedStroke = resolveTreeLinkPaint(link, ctx);
 
   path.setAttribute('stroke', resolvedStroke);
   path.setAttribute('stroke-width', String(link.strokeWidth));
@@ -196,32 +105,7 @@ export function renderTreeLinkItem(
         String(Math.min(1, link.opacity + 0.3))
       );
       path.setAttribute('stroke-width', String(link.strokeWidth + 0.8));
-      const midX = (link.source.x + link.target.x) / 2;
-      const midY = (link.source.y + link.target.y) / 2;
-      ctx.showTooltip(
-        {
-          title: `${link.source.name} → ${link.target.name}`,
-          label: link.target.breadcrumb,
-          color: link.color,
-          ...(link.target.hasValue && link.target.value !== undefined
-            ? {
-                value: link.target.value,
-                formattedValue: formatGroupedNumber(link.target.value, ctx.i18n)
-              }
-            : {}),
-          anchor: resolveChartPointAnchor(ctx, midX, midY, 8, 8),
-          datum: {
-            id: link.id,
-            source: link.source.id,
-            sourceName: link.source.name,
-            target: link.target.id,
-            targetName: link.target.name,
-            depth: link.target.depth
-          }
-        },
-        e.clientX,
-        e.clientY
-      );
+      showTreeLinkTooltip(link, ctx, e);
     });
     path.addEventListener('mouseleave', () => {
       path.setAttribute('stroke-opacity', String(link.opacity));
@@ -236,22 +120,7 @@ export function renderTreeLinkItem(
     path.setAttribute('data-animated', 'false');
   }
 
-  ctx.registerEventTarget(path, {
-    target: 'treeLink',
-    category: 'item',
-    id: link.id,
-    data: {
-      id: link.id,
-      source: link.source.id,
-      sourceName: link.source.name,
-      target: link.target.id,
-      targetName: link.target.name,
-      depth: link.target.depth,
-      index: link.index,
-      count: link.totalLinks,
-      color: link.color
-    }
-  });
+  ctx.registerEventTarget(path, buildTreeLinkEventRegistration(link));
 
   return path;
 }
@@ -279,27 +148,7 @@ export function renderTreeNodeItem(
   circle.setAttribute('cy', String(node.y));
   circle.setAttribute('r', String(node.radius));
 
-  const resolvedPaint =
-    ctx.resolveFill?.({
-      id: node.id,
-      seriesId: node.branchName,
-      category: node.name,
-      index: node.index,
-      value: node.value ?? 0,
-      color: node.color,
-      chartType: 'tree',
-      target: 'node',
-      datum: {
-        id: node.id,
-        name: node.name,
-        breadcrumb: node.breadcrumb,
-        pathNames: node.pathNames,
-        depth: node.depth,
-        value: node.value,
-        hasChildren: node.hasChildren,
-        collapsed: node.collapsed
-      }
-    }) ?? node.color;
+  const resolvedPaint = resolveTreeNodePaint(node, ctx);
 
   // Apache ECharts signature node visual:
   // Collapsed parent nodes are filled solid with their branch color so hidden subtrees are obvious;
@@ -316,42 +165,7 @@ export function renderTreeNodeItem(
     circle.style.transition = 'opacity 150ms ease, r 150ms ease, stroke-width 150ms ease';
   }
 
-  const fallbackAnchor = {
-    left: ctx.margin.left + node.x - node.radius,
-    top: ctx.margin.top + node.y - node.radius,
-    width: node.radius * 2,
-    height: node.radius * 2,
-    relative: true
-  };
-
-  ctx.decorateAriaItem(circle, {
-    type: 'tree-node',
-    index: node.index,
-    total: node.totalNodes,
-    id: node.id,
-    label: node.breadcrumb,
-    category: node.branchName,
-    ...(node.hasValue && node.value !== undefined
-      ? {
-          value: node.value,
-          formattedValue: ctx.i18n.formatNumber(node.value, { useGrouping: false })
-        }
-      : {}),
-    color: node.color,
-    anchor: fallbackAnchor,
-    datum: {
-      id: node.id,
-      name: node.name,
-      breadcrumb: node.breadcrumb,
-      pathNames: node.pathNames,
-      depth: node.depth,
-      value: node.value,
-      hasChildren: node.hasChildren,
-      collapsed: node.collapsed,
-      childCount: node.childCount,
-      descendantCount: node.descendantCount
-    }
-  });
+  ctx.decorateAriaItem(circle, describeTreeNode(node, ctx));
 
   if (canToggle && circle.hasAttribute('role')) {
     circle.setAttribute('aria-expanded', String(!node.collapsed));
@@ -403,27 +217,7 @@ export function renderTreeNodeItem(
     }
   }
 
-  ctx.registerEventTarget(circle, {
-    target: 'treeNode',
-    category: 'item',
-    id: node.id,
-    data: {
-      id: node.id,
-      name: node.name,
-      breadcrumb: node.breadcrumb,
-      pathNames: node.pathNames,
-      depth: node.depth,
-      value: node.value,
-      hasChildren: node.hasChildren,
-      collapsed: node.collapsed,
-      childCount: node.childCount,
-      descendantCount: node.descendantCount,
-      index: node.index,
-      count: node.totalNodes,
-      color: node.color,
-      position: { x: node.x, y: node.y }
-    }
-  });
+  ctx.registerEventTarget(circle, buildTreeNodeEventRegistration(node));
 
   return circle;
 }

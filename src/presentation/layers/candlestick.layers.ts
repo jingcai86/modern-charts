@@ -7,6 +7,7 @@ import type {
   ComputedCandlestickItemModel
 } from '../../models/candlestick.model';
 import { renderCandlestickItem } from '../items/candlestick.item';
+import { renderCandlestickWebGLLayer } from './candlestick-webgl';
 
 interface CandleFrame {
   centerX: number;
@@ -111,6 +112,15 @@ export function renderCandlestickCandlesLayer(
   model: CandlestickChartModel,
   ctx: ChartRenderContext<CandlestickDatum[]>
 ): void {
+  if (ctx.state.__webglPending) {
+    ctx.layerGroup.replaceChildren();
+    return;
+  }
+  if (ctx.renderer === 'webgl' && renderCandlestickWebGLLayer(model, ctx)) {
+    return;
+  }
+
+  ctx.layerGroup.querySelectorAll('.mc-candlestick-webgl-overlay').forEach((overlay) => overlay.remove());
   joinChartItems(
     ctx.layerGroup,
     model.candles,

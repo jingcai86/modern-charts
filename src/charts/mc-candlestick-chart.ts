@@ -5,6 +5,7 @@ import {
 } from '../core/cartesian-axes';
 import { createChartI18n, type ChartI18n, type ChartMessages } from '../core/i18n';
 import { createDefaultScaleConfig } from '../core/scale-manager';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import type {
   CandlestickChartLayerItems,
   CandlestickDatum,
@@ -76,6 +77,18 @@ export class MCCandlestickChart extends MCBaseChart<
 
   protected override get retainedItemLayer(): string {
     return 'candles';
+  }
+
+  protected override get supportsWebGL(): boolean {
+    return true;
+  }
+
+  protected override getWebGLItemCount(ctx: ChartRenderContext<CandlestickDatum[]>): number {
+    return (ctx.state.model as CandlestickChartModel).candles.length;
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
   }
 
   protected override getDefaultTooltipPosition(): TooltipPositionMode {
@@ -162,7 +175,17 @@ export class MCCandlestickChart extends MCBaseChart<
         }),
       axes: (ctx) => {
         const model = ctx.state.model as CandlestickChartModel;
+        const targetCount = Math.max(2, Math.floor(ctx.innerWidth / 52));
+        const tickCount = Math.min(model.candles.length, ctx.scaleConfig.x.tickCount ?? targetCount);
+        // The band scale returns every period. Sample its domain before creating any SVG ticks.
+        const xTickValues = model.candles.length > tickCount
+          ? Array.from({ length: tickCount }, (_, index) => {
+              const periodIndex = Math.round(index * (model.candles.length - 1) / Math.max(1, tickCount - 1));
+              return model.candles[periodIndex].id;
+            })
+          : undefined;
         renderCartesianAxes(ctx, {
+          xTickValues,
           xTitle: model.xTitle,
           yTitle: model.yTitle,
           xFormat: (v) => model.displayLabels.get(String(v)) ?? String(v)

@@ -2,7 +2,7 @@ import {
   buildWebGLSelectionOutline,
   registerWebGLSelectionItems
 } from './webgl-selection';
-import { line as d3Line } from 'd3';
+import { line as d3Line, type CurveFactory } from 'd3';
 import { getD3CurveFactory } from '../models/line-geometry';
 import { buildScatterSymbolPath } from '../presentation/items/scatter-presentation';
 import {
@@ -407,12 +407,12 @@ function expandStepVertices(
   return out;
 }
 
-function sampleD3CurveCoords(
+export function sampleD3CurveCoords(
   coords: ReadonlyArray<{ x: number; y: number }>,
-  curveName: string,
+  curve: string | CurveFactory,
   forcedSteps?: readonly number[]
 ): { pts: Array<{ x: number; y: number }>; spanSteps: number[] } {
-  const factory = getD3CurveFactory(curveName);
+  const factory = typeof curve === 'string' ? getD3CurveFactory(curve) : curve;
   const pts: Array<{ x: number; y: number }> = [];
   const spanSteps: number[] = [];
   let curX = coords[0].x;

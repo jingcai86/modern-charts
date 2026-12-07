@@ -7,6 +7,14 @@
 - **Supports Markers/Thresholds**: No
 - **Supports Cartesian Scales & View Zoom**: Yes (ordered X point scale, rank Y scale with rank `1` at the top by default)
 
+## WebGL2 Rendering
+
+Set `renderer: 'webgl'` to prefer WebGL2 or use `renderer: 'auto'` with `webglThreshold` to activate it for dense data. The chart falls back to SVG when WebGL2 is unavailable.
+
+WebGL2 draws rank lines and points and preserves gaps for missing ranks. Axes, endpoint labels, and legends stay in SVG.
+
+All visible points support pointer hit testing. Dense WebGL charts expose up to 500 keyboard targets sampled across the series. The SVG renderer supports keyed mark transitions.
+
 ## Data Schema (`BumpSeries[]`)
 
 Array of series objects; each has `id`, optional `color`, and `data` array of `{ x, y, label? }` points representing the series' rank at each ordered step.

@@ -2,7 +2,6 @@ import type {
   BoxplotLayout,
   ChartConfig,
   CsvExportPayload,
-  HeatmapRow,
   MCBaseChart,
   MCTreeChart,
   SelectionChangeDetail,
@@ -35,7 +34,7 @@ import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { setStudioCopyMessage } from '../../state/interface-copy';
 import { getStudioLanguage } from '../../state/language';
 import { getGlobalPalette, getGlobalThemeMode } from '../../state/theme';
-import { createLargeHeatmapConfig, createLargeHeatmapData, LARGE_HEATMAP_CONFIG_KEY } from './dense-heatmap';
+import { getDenseDataset } from './dense-datasets';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
 import { createFunnelConversionEditor } from './funnel-conversion-editor';
@@ -62,18 +61,19 @@ export function renderChartDetailPage(
 
   const normalConfig = getOrInitChartConfig(entry);
   const vState = getChartVirtualState(entry.id);
-  const isHeatmap = entry.id === 'heatmap';
-  const isLargeHeatmap = () => isHeatmap && vState.heatmapDatasetMode === 'large';
-  const largeHeatmapDefaults = () => createLargeHeatmapConfig({
+  const denseDataset = getDenseDataset(entry.id);
+  const largeConfigKey = `${entry.id}:large`;
+  const isLargeDataset = () => Boolean(denseDataset && vState.datasetMode === 'large');
+  const largeDatasetDefaults = () => denseDataset!.createConfig({
     ...entry.createDefaultConfig(getGlobalThemeMode()),
     palette: getGlobalPalette()
   });
-  const config = isHeatmap
-    ? { ...(isLargeHeatmap() ? getStoredChartConfig(LARGE_HEATMAP_CONFIG_KEY) ?? largeHeatmapDefaults() : normalConfig) }
+  const config = denseDataset
+    ? { ...(isLargeDataset() ? getStoredChartConfig(largeConfigKey) ?? largeDatasetDefaults() : normalConfig) }
     : normalConfig;
 
   const storeConfig = (nextCfg: ChartConfig<any>) => {
-    setStoredChartConfig(isLargeHeatmap() ? LARGE_HEATMAP_CONFIG_KEY : entry.id, isHeatmap ? { ...nextCfg } : nextCfg);
+    setStoredChartConfig(isLargeDataset() ? largeConfigKey : entry.id, denseDataset ? { ...nextCfg } : nextCfg);
   };
   const replaceConfig = (nextCfg: ChartConfig<any>) => {
     for (const key of Object.keys(config)) delete config[key as keyof ChartConfig];
@@ -174,11 +174,11 @@ export function renderChartDetailPage(
         </div>
       </div>
       <div class="chart-copy-banner" id="detail-action-status" role="status"></div>
-      ${isHeatmap ? `
+      ${denseDataset ? `
         <div class="heatmap-dataset-toolbar">
-          <div class="heatmap-dataset-switch" role="group" aria-label="Heatmap dataset">
-            <button type="button" data-heatmap-dataset="normal" aria-controls="detail-chart-stage">Normal</button>
-            <button type="button" data-heatmap-dataset="large" aria-controls="detail-chart-stage">Large dataset</button>
+          <div class="heatmap-dataset-switch" role="group" aria-label="${escapeHtmlAttribute(denseDataset.label)}">
+            <button type="button" data-chart-dataset="normal" aria-controls="detail-chart-stage">Normal</button>
+            <button type="button" data-chart-dataset="large" aria-controls="detail-chart-stage">Large dataset</button>
           </div>
           <output class="heatmap-dataset-count" hidden></output>
         </div>
@@ -608,7 +608,7 @@ export function renderChartDetailPage(
     activeStream = undefined;
     stashedData = undefined;
     updateFeatures(STUDIO_BOOTSTRAP_OPTIONS.features);
-    replaceConfig(isLargeHeatmap() ? largeHeatmapDefaults() : resetChartConfig(entry));
+    replaceConfig(isLargeDataset() ? largeDatasetDefaults() : resetChartConfig(entry));
     applyConfigUpdate(config, 'reset');
   }
 
@@ -642,8 +642,8 @@ export function renderChartDetailPage(
       stashedData = undefined;
       delete config.loading;
       chartEl.removeAttribute('loading');
-      config.data = isLargeHeatmap()
-        ? createLargeHeatmapData(Math.random() * 2 * Math.PI)
+      config.data = isLargeDataset()
+        ? denseDataset!.createData(Math.random() * 2 * Math.PI)
         : generateRandomDataForChart(entry.id, baseData);
       applyConfigUpdate(config, 'randomize');
     },
@@ -813,7 +813,7 @@ export function renderChartDetailPage(
     if (isEmpty) {
       config.data = stashedData !== undefined
         ? stashedData
-        : isLargeHeatmap() ? createLargeHeatmapData() : entry.createDefaultConfig('light').data;
+        : isLargeDataset() ? denseDataset!.createData() : entry.createDefaultConfig('light').data;
       stashedData = undefined;
       delete config.loading;
       chartEl.removeAttribute('loading');
@@ -957,38 +957,33 @@ export function renderChartDetailPage(
     memoryInspector.update(chartEl, features, renderMs);
   }
 
-  const datasetButtons = chartCard.querySelectorAll<HTMLButtonElement>('[data-heatmap-dataset]');
+  const datasetButtons = chartCard.querySelectorAll<HTMLButtonElement>('[data-chart-dataset]');
   const datasetCount = chartCard.querySelector<HTMLOutputElement>('.heatmap-dataset-count');
 
   function syncDatasetToolbar(): void {
     if (!datasetCount) return;
-    const large = isLargeHeatmap();
+    const large = isLargeDataset();
     for (const button of datasetButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.heatmapDataset === (large ? 'large' : 'normal')));
+      button.setAttribute('aria-pressed', String(button.dataset.chartDataset === (large ? 'large' : 'normal')));
     }
     datasetCount.hidden = !large;
     if (!large) return;
 
-    const rows = Array.isArray(config.data) ? config.data as HeatmapRow[] : [];
-    const columns = rows[0]?.data?.length ?? 0;
-    const cells = rows.reduce((total, row) => total + (row.data?.length ?? 0), 0);
-    const numbers = new Intl.NumberFormat(getStudioLanguage());
-    setStudioCopyMessage(datasetCount, '{{0}} rows × {{1}} columns · {{2}} cells', [
-      numbers.format(rows.length), numbers.format(columns), numbers.format(cells)
-    ]);
+    const [message, values] = denseDataset!.countMessage(config.data, new Intl.NumberFormat(getStudioLanguage()));
+    setStudioCopyMessage(datasetCount, message, values);
   }
 
   for (const button of datasetButtons) {
     button.addEventListener('click', () => {
-      const mode = button.dataset.heatmapDataset === 'large' ? 'large' : 'normal';
-      if ((mode === 'large') === isLargeHeatmap()) return;
+      const mode = button.dataset.chartDataset === 'large' ? 'large' : 'normal';
+      if ((mode === 'large') === isLargeDataset()) return;
       activeStream = undefined;
       if (stashedData !== undefined) config.data = stashedData;
       stashedData = undefined;
       storeConfig(config);
-      vState.heatmapDatasetMode = mode;
+      vState.datasetMode = mode;
       replaceConfig(mode === 'large'
-        ? getStoredChartConfig(LARGE_HEATMAP_CONFIG_KEY) ?? largeHeatmapDefaults()
+        ? getStoredChartConfig(largeConfigKey) ?? largeDatasetDefaults()
         : getOrInitChartConfig(entry));
       if (mode === 'large') config.renderer = 'webgl';
       applyConfigUpdate(config, 'reset');

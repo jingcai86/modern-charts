@@ -2471,5 +2471,13 @@
   "Sweep starting angle in degrees (0° at 12 o’clock).": "起始角度（度，12 点钟方向为 0°）。",
   "Both settings calculate on the first draw. On later CSS resizes, {{0}} uses {{1}} to check the host and its parent. A change in resolved width or height repeats the layout. Explicit redraws such as {{2}} or {{3}} updates (such as toggling {{4}} or editing {{5}}) still run the layout pipeline with either setting — turning {{6}} off only skips container-resize redraws and does not freeze or revert config changes.": "两种设置在首次绘制时都会计算布局。在随后的 CSS 尺寸变化时，{{0}} 会通过 {{1}} 监听宿主及其父容器，只要解析后的宽度或高度发生变化就会重新布局。像 {{2}} 或通过 {{3}} 更新配置（例如切换 {{4}} 或修改 {{5}}）这类显式重绘在两种设置下都会运行布局管线——关闭 {{6}} 只会跳过容器尺寸变化时的自动重绘，并不会冻结或回滚配置更改。",
   "Set {{0}} in the chart config or add the HTML {{1}} attribute. Give the container a width and a height with CSS. All 18 chart types share these rules.": "在图表配置中设置 {{0}} 或添加 HTML {{1}} 属性，并通过 CSS 为容器指定宽度和高度。全部 18 种图表类型都遵循这些规则。",
-  "Merge default margins with {{0}}, then apply the HTML {{1}} attribute. Top or right axes, outside marker annotations, and legends can reserve extra space. When width is under 420 px and no explicit {{2}} is set, left and right margins are compacted to at most 44% of the width so narrow containers keep a usable plot area. Plot width and height each have a 40-unit minimum.": "先将默认边距与 {{0}} 合并，再应用 HTML {{1}} 属性。顶部或右侧坐标轴、外部标记注释以及图例可以预留额外空间。当宽度小于 420 px 且未显式设置 {{2}} 时，左右边距会被压缩至最多占宽度的 44%，以确保窄容器仍保留可用的绘图区域。绘图区的宽度和高度各自至少为 40 个单位。"
+  "Merge default margins with {{0}}, then apply the HTML {{1}} attribute. Top or right axes, outside marker annotations, and legends can reserve extra space. When width is under 420 px and no explicit {{2}} is set, left and right margins are compacted to at most 44% of the width so narrow containers keep a usable plot area. Plot width and height each have a 40-unit minimum.": "先将默认边距与 {{0}} 合并，再应用 HTML {{1}} 属性。顶部或右侧坐标轴、外部标记注释以及图例可以预留额外空间。当宽度小于 420 px 且未显式设置 {{2}} 时，左右边距会被压缩至最多占宽度的 44%，以确保窄容器仍保留可用的绘图区域。绘图区的宽度和高度各自至少为 40 个单位。",
+  "Tree dataset": "树形图数据集",
+  "{{0}} nodes": "{{0}} 个节点",
+  "WebGL2 for a Large Tree": "大型树形图的 WebGL2 渲染",
+  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "打开树形图页面并选择“大型数据集”以绘制 2,500 个节点。放大查看分支，然后使用渲染器控件在 WebGL2 和 SVG 之间切换。",
+  "Tree chart with automatic WebGL2": "自动启用 WebGL2 的树形图",
+  "Instanced nodes and links with branch expansion, selection, and hover tooltips": "实例化绘制节点和连线，支持展开分支、选择和悬停提示",
+  "Instanced candle bodies and wicks with full OHLC tooltips and selection": "实例化绘制蜡烛图实体和影线，支持完整的 OHLC 提示和选择",
+  "Instanced rank lines and points with gaps, hover tooltips, and selection": "实例化绘制排名折线和数据点，支持数据断点、悬停提示和选择"
 }
