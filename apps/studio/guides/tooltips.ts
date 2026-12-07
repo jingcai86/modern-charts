@@ -17,7 +17,7 @@ export function renderTooltipsGuide(
   intro.innerHTML = `
     <h2 class="guide-section-title">How Unified <code>&lt;mc-tooltip&gt;</code> Works</h2>
     <p class="guide-prose">
-      Every chart in <code>modern-charts</code> (all 16 chart components) shares a unified
+      Every chart in <code>modern-charts</code> (all 18 chart components) shares a unified
       <code>&lt;mc-tooltip&gt;</code> Web Component. By default (<code>features.tooltip: true</code>),
       registration lazy-loads the built-in tooltip renderer as a separate chunk, and each interactive chart mounts
       one item <code>&lt;mc-tooltip&gt;</code> and one dedicated legend <code>&lt;mc-tooltip&gt;</code> inside its Shadow DOM —
