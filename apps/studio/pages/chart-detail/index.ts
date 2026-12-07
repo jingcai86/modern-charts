@@ -17,7 +17,6 @@ import {
   type ChartCatalogEntry
 } from '../../catalog';
 import { escapeHtml, escapeHtmlAttribute } from '../../utils/html';
-import { getLabelOverrides } from '../../utils/label-config';
 import {
   generateRandomDataForChart,
   SAMPLE_RADIAL_BAR_DATA,
@@ -39,7 +38,6 @@ import { getGlobalPalette, getGlobalThemeMode } from '../../state/theme';
 import { createLargeHeatmapConfig, createLargeHeatmapData, LARGE_HEATMAP_CONFIG_KEY } from './dense-heatmap';
 import { createAttributePanel } from './attribute-panel';
 import { createCodeEditorPanel } from './code-editor';
-import { createCurvedPieExample } from './curved-label-example';
 import { createFunnelConversionEditor } from './funnel-conversion-editor';
 import { createMemoryInspector } from './memory-inspector';
 import {
@@ -82,7 +80,6 @@ export function renderChartDetailPage(
     Object.assign(config, nextCfg);
   };
   const allAttributes = getAllAttributesForChart(entry);
-  const showCurvedPieExample = entry.id === 'pie';
   const isTree = entry.id === 'tree';
   const isBoxplot = entry.id === 'boxplot';
   const isRadialBar = entry.id === 'radial-bar';
@@ -219,9 +216,6 @@ export function renderChartDetailPage(
       ` : ''}
     </div>
 
-    ${showCurvedPieExample ? `
-      <button type="button" class="chart-example-button" id="btn-curved-label-example" aria-controls="detail-chart-stage">Load curved label example</button>
-    ` : ''}
     <div class="detail-chart-stage" id="detail-chart-stage"></div>
   `;
 
@@ -657,22 +651,6 @@ export function renderChartDetailPage(
       chartEl.clearSelection();
     }
   });
-
-  if (showCurvedPieExample) {
-    chartCard.querySelector('#btn-curved-label-example')?.addEventListener('click', () => {
-      const previousLabels = getLabelOverrides(config);
-      const centerLabel = entry.id === 'pie' ? previousLabels.find(label => label?.target === 'center') : undefined;
-      activeStream = undefined;
-      stashedData = undefined;
-      Object.assign(config, createCurvedPieExample());
-      delete config.layers;
-      delete config.loading;
-      if (centerLabel) config.labels = [centerLabel, ...(config.labels ?? [])];
-      chartEl.removeAttribute('loading');
-      applyConfigUpdate(config, 'controls');
-      attrPanel.syncAllControls();
-    });
-  }
 
   if (isTree) {
     const layoutButtons = Array.from(
