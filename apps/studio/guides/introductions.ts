@@ -16,7 +16,7 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
   'accessibility':
     'Try keyboard navigation and inspect the labels, live announcements, and data table available to assistive technology. The examples show how charts respond to reduced-motion preferences and how to configure focus and interaction independently. Use the option matrix to choose the behavior that fits your chart.',
   'auto-size':
-    'Resize the same chart with autoSize on and off. The annotated diagrams walk through the container dimensions, SVG coordinates, margins, and remaining plot area. Follow the calculation order to see where axes and bars are placed and when the legend wraps onto a second row as the container gets narrower.',
+    'Compare dynamic 4-side Pretext layout reflow (autoSize: true) against the frozen snapshot contract (autoSize: false). Follow container resizes and live legend, wrap, position, and title changes to see how margins, plots, and radial sizes adapt—or stay completely locked in place.',
   'ssr':
     'Serve a chart host and a data table as HTML so readers can see the values before chart JavaScript loads. The browser registers the chart element and draws into that host. Follow a plain HTML example and a Next.js Client Component to see where the data comes from and when the chart code is loaded.',
   'i18n':

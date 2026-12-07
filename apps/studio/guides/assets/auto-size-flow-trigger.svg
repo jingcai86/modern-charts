@@ -1,59 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="470" viewBox="0 0 640 470" role="img" aria-labelledby="title desc">
-  <title id="title">Resize decision flow for autoSize and ResizeObserver</title>
-  <desc id="desc">First render or explicit redraw runs the layout calculation immediately. On a container resize, if autoSize is on and ResizeObserver is available, the chart measures the resolved size and runs the layout calculation when width or height changes; otherwise the browser scales the previous viewBox into the new CSS box.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="500" viewBox="0 0 640 500" role="img" aria-labelledby="title desc">
+  <title id="title">AutoSize decision flow for resizes, config updates, and explicit overrides</title>
+  <desc id="desc">First render or explicit chart.resize() runs the layout pipeline and snapshots frozenLayout. When autoSize is true, ResizeObserver watches container resizes and non-explicit config changes run the full dynamic 4-side and Pretext pipeline. When autoSize is false, container resizes uniformly scale the saved viewBox, while config updates route through resolveFrozenChartLayout so margins and plot stay frozen unless explicit width, height, or margin overrides changed.</desc>
   <style>
     text { font-family: system-ui, -apple-system, sans-serif; fill: #17243b; }
-    .heading { font-size: 26px; font-weight: 750; }
-    .label { font-size: 21px; font-weight: 680; }
-    .body { font-size: 19px; }
-    .small { font-size: 17px; }
+    .heading { font-size: 24px; font-weight: 750; }
+    .label { font-size: 17px; font-weight: 700; }
+    .body { font-size: 15px; }
+    .small { font-size: 13.5px; }
     .muted { fill: #485b75; }
     .center { text-anchor: middle; }
-    .event { fill: #edf1ff; stroke: #99abd8; stroke-width: 1.8; }
-    .resize { fill: #eaf7f0; stroke: #83b9a0; stroke-width: 1.8; }
+    .event { fill: #edf1ff; stroke: #8aa2d8; stroke-width: 1.8; }
+    .resize { fill: #eaf7f0; stroke: #78b398; stroke-width: 1.8; }
     .keep { fill: #fff1e2; stroke: #d3a47b; stroke-width: 1.8; }
-    .edge { fill: none; stroke: #52688d; stroke-width: 2.5; marker-end: url(#arrow); }
-    .edge-text { fill: #354e6f; font-size: 18px; font-weight: 650; }
+    .edge { fill: none; stroke: #52688d; stroke-width: 2.2; marker-end: url(#arrow); }
+    .edge-text { fill: #354e6f; font-size: 14.5px; font-weight: 700; }
   </style>
-  <rect width="640" height="470" rx="20" fill="#f5f7ff"/>
+  <rect width="640" height="500" rx="20" fill="#f5f7ff"/>
   <defs>
     <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
       <path d="M1 1l10 5-10 5z" fill="#52688d"/>
     </marker>
   </defs>
-  <text x="28" y="42" class="heading">1. When does a layout calculation run?</text>
+  <text x="24" y="40" class="heading">1. Dynamic layout vs. frozen snapshot</text>
 
-  <rect x="24" y="66" width="276" height="72" rx="13" class="event"/>
-  <rect x="324" y="66" width="292" height="72" rx="13" class="event"/>
-  <text x="162" y="96" class="label center">First render or</text>
-  <text x="162" y="122" class="body center">explicit redraw</text>
-  <text x="470" y="109" class="label center">Container resizes</text>
+  <!-- Top row: 3 triggers -->
+  <rect x="20" y="60" width="186" height="66" rx="12" class="event"/>
+  <text x="113" y="88" class="label center">First render or</text>
+  <text x="113" y="110" class="body center">chart.resize()</text>
 
-  <path class="edge" d="M62 138v272h250"/>
-  <path class="edge" d="M470 138v30"/>
-  <rect x="324" y="172" width="292" height="78" rx="13" class="resize"/>
-  <text x="470" y="204" class="label center">autoSize on and</text>
-  <text x="470" y="231" class="body center">ResizeObserver available?</text>
+  <rect x="224" y="60" width="192" height="66" rx="12" class="event"/>
+  <text x="320" y="88" class="label center">Container CSS</text>
+  <text x="320" y="110" class="body center">resizes</text>
 
-  <path class="edge" d="M324 211H207v58"/>
-  <text x="254" y="201" class="edge-text">No</text>
-  <path class="edge" d="M470 250v34"/>
-  <text x="484" y="274" class="edge-text">Yes</text>
+  <rect x="434" y="60" width="186" height="66" rx="12" class="event"/>
+  <text x="527" y="86" class="label center">setConfig() update</text>
+  <text x="527" y="109" class="small center muted">legend, title, controls…</text>
 
-  <rect x="98" y="274" width="220" height="104" rx="13" class="keep"/>
-  <text x="208" y="308" class="body center">Browser fits the</text>
-  <text x="208" y="335" class="body center">previous viewBox</text>
-  <text x="208" y="359" class="small center muted">into the new CSS box</text>
+  <!-- Decision diamond/box -->
+  <path class="edge" d="M320 126v30"/>
+  <path class="edge" d="M527 126v16H360v14"/>
+  <rect x="210" y="160" width="220" height="56" rx="12" class="resize"/>
+  <text x="320" y="194" class="label center">Is autoSize enabled?</text>
 
-  <rect x="365" y="288" width="251" height="96" rx="13" class="resize"/>
-  <text x="490" y="318" class="body center">Measure resolved size.</text>
-  <text x="490" y="346" class="body center">Width or height</text>
-  <text x="490" y="370" class="body center">changed?</text>
-  <path class="edge" d="M365 335h-42"/>
-  <text x="344" y="325" class="edge-text center">No</text>
-  <path class="edge" d="M490 384v26"/>
-  <text x="504" y="403" class="edge-text">Yes</text>
+  <!-- Left branch: autoSize: true -->
+  <path class="edge" d="M210 188H113v56"/>
+  <text x="162" y="179" class="edge-text center">Yes (true)</text>
+  <!-- First render connects right into dynamic box -->
+  <path class="edge" d="M113 126v118"/>
 
-  <rect x="318" y="414" width="298" height="40" rx="10" class="resize"/>
-  <text x="467" y="440" class="label center">Run 8-step layout pipeline →</text>
+  <rect x="20" y="248" width="276" height="142" rx="12" class="resize"/>
+  <text x="158" y="276" class="label center">Dynamic 4-side layout</text>
+  <text x="158" y="300" class="small center">• ResizeObserver watches host/parent</text>
+  <text x="158" y="322" class="small center">• Reserves/releases all 4 margin sides</text>
+  <text x="158" y="344" class="small center">• Pretext measures wrapped legends</text>
+  <text x="158" y="366" class="small center">• Refreshes #frozenLayout snapshot</text>
+
+  <!-- Right branch: autoSize: false -->
+  <path class="edge" d="M430 188h82v56"/>
+  <text x="456" y="179" class="edge-text">No (false)</text>
+
+  <rect x="318" y="248" width="302" height="142" rx="12" class="keep"/>
+  <text x="469" y="276" class="label center">Frozen snapshot (#frozenLayout)</text>
+  <text x="469" y="300" class="small center">• CSS resize: browser scales saved viewBox</text>
+  <text x="469" y="322" class="small center">• legend.position / wrap / enabled: locked</text>
+  <text x="469" y="344" class="small center">• title / view controls / layers: locked</text>
+  <text x="469" y="366" class="small center muted">Only explicit width/height/margin update it</text>
+
+  <!-- Bottom arrows to pipeline -->
+  <path class="edge" d="M158 390v32"/>
+  <path class="edge" d="M469 390v32"/>
+
+  <rect x="20" y="426" width="276" height="54" rx="12" class="resize"/>
+  <text x="158" y="450" class="label center">Run 8-step pipeline →</text>
+  <text x="158" y="470" class="small center muted">full Pretext pre-measure + reflow</text>
+
+  <rect x="318" y="426" width="302" height="54" rx="12" class="keep"/>
+  <text x="469" y="450" class="label center">resolveFrozenChartLayout()</text>
+  <text x="469" y="470" class="small center muted">keeps plot &amp; origin fixed · legend in-bounds</text>
 </svg>

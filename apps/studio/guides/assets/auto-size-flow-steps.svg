@@ -1,73 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="470" viewBox="0 0 640 470" role="img" aria-labelledby="title desc">
-  <title id="title">Eight-step layout and legend calculation pipeline</title>
-  <desc id="desc">Steps 1 through 4 resolve the outer size, margins, viewBox and plot, and chart scales. Steps 5 through 8 compute item geometry, draw axes and bars, measure legend labels with Pretext, and pack and draw legend rows before the browser fits the SVG into the CSS box.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="500" viewBox="0 0 640 500" role="img" aria-labelledby="title desc">
+  <title id="title">Eight-step unified 4-side layout and Pretext legend pipeline</title>
+  <desc id="desc">Steps 1 to 4 resolve outer size, compute 4-side margins (axes, markers, title, legend, view controls, narrow compaction), set viewBox and plot origin, and build chart scales and models. Steps 5 to 8 run Pretext measurement-only legend sizing (when autoSize is true), refine margins in one exact pass, snapshot frozenLayout, and draw layers with direct track-anchored legends.</desc>
   <style>
     text { font-family: system-ui, -apple-system, sans-serif; fill: #17243b; }
-    .heading { font-size: 26px; font-weight: 750; }
-    .label { font-size: 18px; font-weight: 680; }
-    .small { font-size: 14.5px; }
+    .heading { font-size: 24px; font-weight: 750; }
+    .label { font-size: 16.5px; font-weight: 700; }
+    .small { font-size: 13.5px; }
     .muted { fill: #485b75; }
-    .event { fill: #edf1ff; stroke: #99abd8; stroke-width: 1.8; }
-    .resize { fill: #eaf7f0; stroke: #83b9a0; stroke-width: 1.8; }
+    .event { fill: #edf1ff; stroke: #8aa2d8; stroke-width: 1.8; }
+    .resize { fill: #eaf7f0; stroke: #78b398; stroke-width: 1.8; }
+    .keep { fill: #fff1e2; stroke: #d3a47b; stroke-width: 1.8; }
     .calc { fill: #fff; stroke: #bccae4; stroke-width: 1.8; }
     .num { fill: #354f94; }
-    .num-text { fill: #fff; font-size: 16px; font-weight: 750; text-anchor: middle; }
+    .num-g { fill: #155f49; }
+    .num-o { fill: #9a5216; }
+    .num-text { fill: #fff; font-size: 15px; font-weight: 750; text-anchor: middle; }
   </style>
-  <rect width="640" height="470" rx="20" fill="#f5f7ff"/>
-  <text x="24" y="42" class="heading">2. Eight-step layout &amp; legend pipeline</text>
+  <rect width="640" height="500" rx="20" fill="#f5f7ff"/>
+  <text x="24" y="40" class="heading">2. Unified 4-side &amp; Pretext layout pipeline</text>
 
-  <!-- Left Column: Steps 1 to 4 -->
-  <rect x="20" y="64" width="292" height="72" rx="12" class="calc"/>
-  <circle cx="46" cy="100" r="15" class="num"/>
-  <text x="46" y="106" class="num-text">1</text>
-  <text x="72" y="93" class="label">Resolve outer size</text>
-  <text x="72" y="116" class="small muted">Config → attr → host → parent</text>
+  <!-- Left column: Steps 1-4 -->
+  <rect x="20" y="60" width="292" height="78" rx="12" class="calc"/>
+  <circle cx="44" cy="99" r="14" class="num"/>
+  <text x="44" y="104" class="num-text">1</text>
+  <text x="68" y="88" class="label">Resolve outer size</text>
+  <text x="68" y="109" class="small muted">Config → attr → host → parent</text>
+  <text x="68" y="127" class="small muted">Clamped ≥ 160 × 140 px</text>
 
-  <rect x="20" y="148" width="292" height="72" rx="12" class="calc"/>
-  <circle cx="46" cy="184" r="15" class="num"/>
-  <text x="46" y="190" class="num-text">2</text>
-  <text x="72" y="177" class="label">Resolve margins</text>
-  <text x="72" y="200" class="small muted">112 px bottom for axis + legend</text>
+  <rect x="20" y="150" width="292" height="78" rx="12" class="calc"/>
+  <circle cx="44" cy="189" r="14" class="num"/>
+  <text x="44" y="194" class="num-text">2</text>
+  <text x="68" y="178" class="label">Resolve 4-side margins</text>
+  <text x="68" y="199" class="small muted">Axes, markers, title band, legend,</text>
+  <text x="68" y="217" class="small muted">view controls, &lt;420 px compaction</text>
 
-  <rect x="20" y="232" width="292" height="72" rx="12" class="calc"/>
-  <circle cx="46" cy="268" r="15" class="num"/>
-  <text x="46" y="274" class="num-text">3</text>
-  <text x="72" y="261" class="label">Set viewBox &amp; plot</text>
-  <text x="72" y="284" class="small muted">360 × 320 SVG · 280 × 184 plot</text>
+  <rect x="20" y="240" width="292" height="78" rx="12" class="calc"/>
+  <circle cx="44" cy="279" r="14" class="num"/>
+  <text x="44" y="284" class="num-text">3</text>
+  <text x="68" y="268" class="label">Set viewBox &amp; plot origin</text>
+  <text x="68" y="289" class="small muted">translate(margin.left, margin.top)</text>
+  <text x="68" y="307" class="small muted">innerWidth &amp; innerHeight ≥ 40 px</text>
 
-  <rect x="20" y="316" width="292" height="72" rx="12" class="calc"/>
-  <circle cx="46" cy="352" r="15" class="num"/>
-  <text x="46" y="358" class="num-text">4</text>
-  <text x="72" y="345" class="label">Build chart scales</text>
-  <text x="72" y="368" class="small muted">Categories → X bands · Y scale</text>
+  <rect x="20" y="330" width="292" height="78" rx="12" class="calc"/>
+  <circle cx="44" cy="369" r="14" class="num"/>
+  <text x="44" y="374" class="num-text">4</text>
+  <text x="68" y="358" class="label">Build model &amp; scales</text>
+  <text x="68" y="379" class="small muted">prepareContext() computes scales,</text>
+  <text x="68" y="397" class="small muted">marks, radii, and markers</text>
 
-  <!-- Right Column: Steps 5 to 8 -->
-  <rect x="328" y="64" width="292" height="72" rx="12" class="calc"/>
-  <circle cx="354" cy="100" r="15" class="num"/>
-  <text x="354" y="106" class="num-text">5</text>
-  <text x="380" y="93" class="label">Compute item geometry</text>
-  <text x="380" y="116" class="small muted">Q1 blue: (14, 92) · 36 × 92 px</text>
+  <!-- Right column: Steps 5-8 -->
+  <rect x="328" y="60" width="292" height="78" rx="12" class="resize"/>
+  <circle cx="352" cy="99" r="14" class="num-g"/>
+  <text x="352" y="104" class="num-text">5</text>
+  <text x="376" y="88" class="label">Measure legend (Pretext)</text>
+  <text x="376" y="109" class="small muted">autoSize: true only · 0 DOM writes</text>
+  <text x="376" y="127" class="small muted">Exact wrapped boxWidth / boxHeight</text>
 
-  <rect x="328" y="148" width="292" height="72" rx="12" class="calc"/>
-  <circle cx="354" cy="184" r="15" class="num"/>
-  <text x="354" y="190" class="num-text">6</text>
-  <text x="380" y="177" class="label">Draw axes &amp; grouped bars</text>
-  <text x="380" y="200" class="small muted">Plot Q1 &amp; Q2 across 3 series</text>
+  <rect x="328" y="150" width="292" height="78" rx="12" class="resize"/>
+  <circle cx="352" cy="189" r="14" class="num-g"/>
+  <text x="352" y="194" class="num-text">6</text>
+  <text x="376" y="178" class="label">1-pass margin refinement</text>
+  <text x="376" y="199" class="small muted">If rows/cols grew or shrank, refine</text>
+  <text x="376" y="217" class="small muted">margin &amp; rebuild model once</text>
 
-  <rect x="328" y="232" width="292" height="72" rx="12" class="resize"/>
-  <circle cx="354" cy="268" r="15" class="num"/>
-  <text x="354" y="274" class="num-text">7</text>
-  <text x="380" y="261" class="label">Measure legend (Pretext)</text>
-  <text x="380" y="284" class="small muted">2 lines ≤ 110 px + 15 px swatch</text>
+  <rect x="328" y="240" width="292" height="78" rx="12" class="keep"/>
+  <circle cx="352" cy="279" r="14" class="num-o"/>
+  <text x="352" y="284" class="num-text">7</text>
+  <text x="376" y="268" class="label">Snapshot #frozenLayout</text>
+  <text x="376" y="289" class="small muted">Locks outer size, 4 margins &amp; inner</text>
+  <text x="376" y="307" class="small muted">clearance for autoSize: false</text>
 
-  <rect x="328" y="316" width="292" height="72" rx="12" class="resize"/>
-  <circle cx="354" cy="352" r="15" class="num"/>
-  <text x="354" y="358" class="num-text">8</text>
-  <text x="380" y="345" class="label">Pack &amp; draw legend rows</text>
-  <text x="380" y="368" class="small muted">256 px/row → 2 entries + 1 entry</text>
+  <rect x="328" y="330" width="292" height="78" rx="12" class="calc"/>
+  <circle cx="352" cy="369" r="14" class="num"/>
+  <text x="352" y="374" class="num-text">8</text>
+  <text x="376" y="358" class="label">Draw layers &amp; legend</text>
+  <text x="376" y="379" class="small muted">Direct track anchor (no wrap drift)</text>
+  <text x="376" y="397" class="small muted">In-bounds fallback when frozen</text>
 
-  <!-- Final Output Banner -->
-  <rect x="20" y="402" width="600" height="50" rx="12" class="event"/>
-  <text x="40" y="433" class="label">Browser fits the SVG into the CSS box</text>
-  <text x="372" y="433" class="small muted">(viewBox sets displayed scale)</text>
+  <!-- Footer -->
+  <rect x="20" y="424" width="600" height="56" rx="12" class="event"/>
+  <text x="38" y="449" class="label">1-pass convergence on all 4 sides</text>
+  <text x="38" y="470" class="small muted">Top/bottom margins preserve innerWidth · Left/right margins preserve innerHeight</text>
 </svg>
