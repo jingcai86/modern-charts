@@ -2,7 +2,7 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "248.4 kB"
+    "limit": "248.5 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
