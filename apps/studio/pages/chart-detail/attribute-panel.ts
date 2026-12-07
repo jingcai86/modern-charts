@@ -185,8 +185,6 @@ export function createAttributePanel(opts: {
 
   const controlSyncCallbacks = new Map<string, () => void>();
   const conditionalRows = new Map<HTMLElement, NonNullable<ChartAttributeSpec['visibleWhen']>>();
-  const isHeatmapLegendControl = (spec: ChartAttributeSpec) =>
-    entry.id === 'heatmap' && spec.configPath.startsWith('legend.');
   const isHeatmapColorScheme = (spec: ChartAttributeSpec) =>
     entry.id === 'heatmap' && spec.configPath === 'colorScheme';
 
@@ -236,16 +234,16 @@ export function createAttributePanel(opts: {
     return val !== undefined ? val : spec.defaultValue;
   }
 
-  function setHeatmapLegendValue(path: string, value: unknown): void {
+  function setLegendValue(path: string, value: unknown): void {
     const legend = config.legend;
     if (typeof legend === 'boolean') {
       config.legend = { enabled: legend };
     } else if (typeof legend?.padding === 'number' && path.startsWith('legend.padding.')) {
-      const padding = legend.padding;
-      config.legend = { ...legend, padding: { top: padding, right: padding, bottom: padding, left: padding } };
+      const p = legend.padding;
+      config.legend = { ...legend, padding: { top: p, right: p, bottom: p, left: p } };
     }
 
-    if (path.startsWith('legend.tickFormat.') && (value === '' || value === undefined)) {
+    if (entry.id === 'heatmap' && path.startsWith('legend.tickFormat.') && (value === '' || value === undefined)) {
       const format = getByPath(config, 'legend.tickFormat');
       if (!format || typeof format !== 'object') return;
       const options = { ...format };
@@ -254,7 +252,8 @@ export function createAttributePanel(opts: {
       return;
     }
 
-    const clearsLabel = value === '' && (path === 'legend.minLabel' || path === 'legend.maxLabel');
+    const clearsLabel =
+      entry.id === 'heatmap' && value === '' && (path === 'legend.minLabel' || path === 'legend.maxLabel');
     setByPath(config, path, clearsLabel ? undefined : value);
   }
 
@@ -311,22 +310,8 @@ export function createAttributePanel(opts: {
         const key = spec.configPath.split('.')[1] as 'maxWidth' | 'maxChars';
         delete (config.labelOverflow as Record<string, any>)[key];
       }
-    } else if (isHeatmapLegendControl(spec)) {
-      setHeatmapLegendValue(spec.configPath, rawVal);
     } else if (spec.configPath.startsWith('legend.')) {
-      if (typeof config.legend === 'boolean') {
-        config.legend = { enabled: config.legend };
-      } else if (
-        typeof config.legend?.padding === 'number' &&
-        spec.configPath.startsWith('legend.padding.')
-      ) {
-        const padding = config.legend.padding;
-        config.legend = {
-          ...config.legend,
-          padding: { top: padding, right: padding, bottom: padding, left: padding }
-        };
-      }
-      setByPath(config, spec.configPath, rawVal);
+      setLegendValue(spec.configPath, rawVal);
     } else if (spec.configPath.startsWith('selection.')) {
       if (typeof config.selection === 'boolean') {
         config.selection = { enabled: config.selection };

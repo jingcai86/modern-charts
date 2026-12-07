@@ -1050,14 +1050,16 @@ export function renderChartDetailPage(
   studioGrid.appendChild(attrPanel.element);
   root.appendChild(studioGrid);
 
-  // Chart connects and performs its initial render (including wrapped-legend
-  // measurement) once studioGrid enters the DOM; sync resolved margins now.
-  const mountedMargin = getResolvedMargin();
-  attrPanel.syncMarginControls();
-  editorPanel.syncFromConfig(config, features, mountedMargin);
+  // Sync resolved margins after studioGrid enters the DOM (initial render + wrapped legend).
+  let lastMargin = getResolvedMargin();
+  const syncLiveMargins = (syncEditor = true) => {
+    lastMargin = getResolvedMargin();
+    attrPanel.syncMarginControls();
+    if (syncEditor) editorPanel.syncFromConfig(config, features, lastMargin);
+  };
+  syncLiveMargins();
 
   if (typeof ResizeObserver !== 'undefined') {
-    let lastObservedMarginKey = JSON.stringify(mountedMargin);
     const stageObserver = new ResizeObserver(() => {
       if (!stage.isConnected) {
         stageObserver.disconnect();
@@ -1065,14 +1067,16 @@ export function renderChartDetailPage(
       }
       queueMicrotask(() => {
         if (!stage.isConnected) return;
-        const nextMargin = getResolvedMargin();
-        const nextKey = JSON.stringify(nextMargin);
-        if (nextKey === lastObservedMarginKey) return;
-        lastObservedMarginKey = nextKey;
-        attrPanel.syncMarginControls();
-        if (!editorPanel.isEditorFocused()) {
-          editorPanel.syncFromConfig(config, features, nextMargin);
+        const m = getResolvedMargin();
+        if (
+          m.top === lastMargin.top &&
+          m.right === lastMargin.right &&
+          m.bottom === lastMargin.bottom &&
+          m.left === lastMargin.left
+        ) {
+          return;
         }
+        syncLiveMargins(!editorPanel.isEditorFocused());
       });
     });
     stageObserver.observe(stage);

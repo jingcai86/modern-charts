@@ -1511,7 +1511,8 @@ export abstract class MCBaseChart<
   }
 
   #resolveCurrentLayout(
-    commitFrozen: boolean
+    commitFrozen: boolean,
+    useMeasured = true
   ): ResolvedChartLayout {
     if (!this.autoSize && this.#frozenLayout) {
       const { layout, updatedFrozen } = resolveFrozenChartLayout(
@@ -1519,16 +1520,14 @@ export abstract class MCBaseChart<
         this._config,
         this.#frozenLayout
       );
-      if (commitFrozen) {
-        this.#frozenLayout = updatedFrozen;
-      }
+      if (commitFrozen) this.#frozenLayout = updatedFrozen;
       return layout;
     }
     return resolveChartLayout(
       this,
       this._config,
       this.labelEngine,
-      this.#measuredLegendSize
+      useMeasured ? this.#measuredLegendSize : null
     );
   }
 
@@ -1722,9 +1721,7 @@ export abstract class MCBaseChart<
 
     if (!svg || !rootGroup || !viewportGroup) return;
 
-    let layout = this.autoSize
-      ? resolveChartLayout(this, this._config, this.labelEngine)
-      : this.#resolveCurrentLayout(true);
+    let layout = this.#resolveCurrentLayout(true, false);
     let dims = layout.dimensions;
     this._chartState.__legendInnerClearance = layout.legendInnerClearance;
     this.#lastRenderedWidth = dims.width;
@@ -2052,25 +2049,21 @@ export abstract class MCBaseChart<
     const builtInLegendsLayer = layers.find(
       (layerDef) => layerDef.builtIn && layerDef.name === 'legends'
     );
+    this.#measuredLegendSize = null;
     if (
       this.autoSize &&
       legendConfig.enabled &&
       builtInLegendsLayer &&
       !(this.chartType === 'heatmap' && isHeatmapColorLegend(legendConfig))
     ) {
-      const prevLayerGroup = ctx.layerGroup;
       ctx.state.__measureLegendOnly = true;
       ctx.state.__measuredLegendLayout = null;
-      ctx.layerGroup = document.createElementNS(SVG_NS, 'g');
       try {
         builtInLegendsLayer.render(ctx);
       } finally {
         ctx.state.__measureLegendOnly = false;
-        ctx.layerGroup = prevLayerGroup;
       }
-      const measured = ctx.state.__measuredLegendLayout as
-        | ComputedLegendLayout
-        | null;
+      const measured = ctx.state.__measuredLegendLayout as ComputedLegendLayout | null;
       if (measured && measured.items.length > 0) {
         this.#measuredLegendSize = {
           position: legendConfig.position,
@@ -2078,15 +2071,9 @@ export abstract class MCBaseChart<
           width: dims.width,
           height: dims.height,
           boxWidth: measured.boxWidth,
-          boxHeight: measured.boxHeight,
-          itemCount: measured.items.length
+          boxHeight: measured.boxHeight
         };
-        const refined = resolveChartLayout(
-          this,
-          this._config,
-          this.labelEngine,
-          this.#measuredLegendSize
-        );
+        const refined = resolveChartLayout(this, this._config, this.labelEngine, this.#measuredLegendSize);
         const rm = refined.dimensions.margin;
         if (
           rm.top !== dims.margin.top ||
@@ -2098,27 +2085,20 @@ export abstract class MCBaseChart<
           dims = refined.dimensions;
           this._lastMargin = dims.margin;
           this._chartState.__legendInnerClearance = refined.legendInnerClearance;
-          rootGroup.setAttribute(
-            'transform',
-            `translate(${dims.margin.left}, ${dims.margin.top})`
-          );
+          rootGroup.setAttribute('transform', `translate(${dims.margin.left}, ${dims.margin.top})`);
           ctx.margin = dims.margin;
           ctx.innerWidth = dims.innerWidth;
           ctx.innerHeight = dims.innerHeight;
-          const resetThresholdCtrl = this.markerEngine.createThresholdContext([]);
+          const resetThresholds = this.markerEngine.createThresholdContext([]);
           ctx.markers = [];
-          ctx.thresholds = resetThresholdCtrl;
-          ctx.evaluateThresholds = resetThresholdCtrl.evaluate;
+          ctx.thresholds = resetThresholds;
+          ctx.evaluateThresholds = resetThresholds.evaluate;
           ctx.xScale = undefined;
           ctx.yScale = undefined;
           ctx.colorScale = createOrdinalColorScale(theme);
           prepareModelAndMarkers();
         }
-      } else {
-        this.#measuredLegendSize = null;
       }
-    } else {
-      this.#measuredLegendSize = null;
     }
 
     // Snapshot the final plottable layout so turning autoSize off (or keeping

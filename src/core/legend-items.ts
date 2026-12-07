@@ -29,36 +29,32 @@ export function renderLegendItems(
       left: 8
     };
 
-  const defaultSideColBudget =
-    getLegendSideWidthBudget(cfg) + cfg.padding.left + cfg.padding.right;
-  const dedicatedTrackWidth = isVertical
-    ? ctx.margin[cfg.position] - innerClearance[cfg.position] - 4
-    : ctx.innerWidth;
-  const hasDedicatedSideTrack = !isVertical || dedicatedTrackWidth >= 40;
-  const sideSlotWidth = isVertical
-    ? hasDedicatedSideTrack
+  let availableWidth = ctx.innerWidth;
+  let effectiveMaxItemWidth = cfg.maxItemWidth;
+  let hasDedicatedSideTrack = true;
+  let sideColBudget = 0;
+
+  if (isVertical) {
+    const defaultColBudget = getLegendSideWidthBudget(cfg) + cfg.padding.left + cfg.padding.right;
+    const dedicatedTrackWidth = ctx.margin[cfg.position] - innerClearance[cfg.position] - 4;
+    hasDedicatedSideTrack = dedicatedTrackWidth >= 40;
+    availableWidth = hasDedicatedSideTrack
       ? dedicatedTrackWidth
-      : Math.max(40, Math.min(ctx.width - 8, defaultSideColBudget))
-    : ctx.innerWidth;
-  const maxSwatchWidth = Math.max(
-    cfg.swatchSize,
-    combinedItems.some((item) => item.swatch === 'line') ? 16 : cfg.swatchSize
-  );
-  const sideColBudget = Math.min(sideSlotWidth, defaultSideColBudget);
-  const maxVerticalTextWidth = Math.max(
-    24,
-    sideColBudget - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
-  );
-  const effectiveMaxItemWidth = isVertical
-    ? cfg.maxItemWidth !== undefined
-      ? Math.min(cfg.maxItemWidth, maxVerticalTextWidth)
-      : maxVerticalTextWidth
-    : cfg.maxItemWidth;
+      : Math.max(40, Math.min(ctx.width - 8, defaultColBudget));
+    sideColBudget = Math.min(availableWidth, defaultColBudget);
+    const maxSwatchWidth = combinedItems.some((item) => item.swatch === 'line')
+      ? Math.max(cfg.swatchSize, 16)
+      : cfg.swatchSize;
+    const maxTextWidth = Math.max(
+      24,
+      sideColBudget - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
+    );
+    effectiveMaxItemWidth =
+      cfg.maxItemWidth !== undefined ? Math.min(cfg.maxItemWidth, maxTextWidth) : maxTextWidth;
+  }
+
   const layoutCfg =
-    effectiveMaxItemWidth === cfg.maxItemWidth
-      ? cfg
-      : { ...cfg, maxItemWidth: effectiveMaxItemWidth };
-  const availableWidth = sideSlotWidth;
+    effectiveMaxItemWidth === cfg.maxItemWidth ? cfg : { ...cfg, maxItemWidth: effectiveMaxItemWidth };
   const availableHeight = ctx.innerHeight;
 
   const layout = computeLegendLayout(

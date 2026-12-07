@@ -600,118 +600,7 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
     }
   });
 
-  it('keeps pie size, margins, and legend position fixed across legend.enabled, legend.wrap, and layer toggles on all 4 sides when autoSize is false', () => {
-    const pieEntry = CHART_CATALOG.find((item) => item.id === 'pie')!;
-    const container = document.createElement('div');
-    setBoxSize(container, 620, 420);
-    document.body.appendChild(container);
-
-    const pie = document.createElement('mc-pie-chart') as MCPieChart;
-    setBoxSize(pie, 620, 420);
-    container.appendChild(pie);
-
-    const getPieOuterRadius = (): number => {
-      const model = (pie as unknown as { _chartState?: { model?: { outerRadius?: number } } })
-        ._chartState?.model;
-      return model?.outerRadius ?? 0;
-    };
-
-    const manySlices = Array.from({ length: 10 }, (_, i) => ({
-      id: `Segment ${i + 1}`,
-      value: 20 + i * 5
-    }));
-
-    for (const pos of ALL_LEGEND_POSITIONS) {
-      const isSide = pos === 'left' || pos === 'right';
-      setBoxSize(container, isSide ? 760 : 620, isSide ? 220 : 420);
-      setBoxSize(pie, isSide ? 760 : 620, isSide ? 220 : 420);
-
-      const baseCfg = {
-        ...pieEntry.createDefaultConfig('light'),
-        ...(isSide ? { data: manySlices, title: undefined } : {}),
-        autoSize: false,
-        animate: false
-      };
-
-      // 1. Enabled + wrap: true
-      pie.setConfig({ ...baseCfg, legend: { enabled: true, position: pos, wrap: true } });
-      const wrappedDims = pie.resolveDimensions();
-      const wrappedRadius = getPieOuterRadius();
-      const wrappedTransform = pie.shadowRoot
-        ?.querySelector('.mc-legend')
-        ?.getAttribute('transform');
-
-      // 2. Enabled + wrap: false -> pie size, margins, and legend anchor stay fixed
-      pie.setConfig({ ...baseCfg, legend: { enabled: true, position: pos, wrap: false } });
-      const singleDims = pie.resolveDimensions();
-      const singleRadius = getPieOuterRadius();
-      const singleTransform = pie.shadowRoot
-        ?.querySelector('.mc-legend')
-        ?.getAttribute('transform');
-
-      expect(singleDims.margin).toEqual(wrappedDims.margin);
-      expect(singleDims.innerWidth).toBe(wrappedDims.innerWidth);
-      expect(singleDims.innerHeight).toBe(wrappedDims.innerHeight);
-      expect(singleRadius).toBe(wrappedRadius);
-      expect(singleTransform).toBe(wrappedTransform);
-
-      // 3. Disabled (legend.enabled: false) -> legend hides, pie size and margins stay fixed
-      pie.setConfig({ ...baseCfg, legend: { enabled: false, position: pos, wrap: true } });
-      expect(pie.shadowRoot?.querySelector('.mc-legend')).toBeNull();
-      const disabledDims = pie.resolveDimensions();
-      expect(disabledDims.margin).toEqual(wrappedDims.margin);
-      expect(disabledDims.innerWidth).toBe(wrappedDims.innerWidth);
-      expect(disabledDims.innerHeight).toBe(wrappedDims.innerHeight);
-      expect(getPieOuterRadius()).toBe(wrappedRadius);
-
-      // 4. Removing 'legends' layer -> legend hides, pie size and margins stay fixed
-      pie.setConfig({
-        ...baseCfg,
-        legend: { enabled: true, position: pos },
-        layers: pieEntry.defaultLayers.filter((layer) => layer !== 'legends')
-      });
-      expect(pie.shadowRoot?.querySelector('.mc-legend')).toBeNull();
-      expect(pie.resolveDimensions().margin).toEqual(wrappedDims.margin);
-      expect(getPieOuterRadius()).toBe(wrappedRadius);
-    }
-
-    // Also verify boolean shorthand legend: false with autoSize: false keeps default bottom slot fixed
-    setBoxSize(container, 620, 420);
-    setBoxSize(pie, 620, 420);
-    const defaultOffBase = {
-      ...pieEntry.createDefaultConfig('light'),
-      autoSize: false,
-      animate: false
-    };
-    pie.setConfig({ ...defaultOffBase });
-    const defaultDims = pie.resolveDimensions();
-    const defaultRadius = getPieOuterRadius();
-    pie.setConfig({ ...defaultOffBase, legend: false });
-    expect(pie.shadowRoot?.querySelector('.mc-legend')).toBeNull();
-    expect(pie.resolveDimensions().margin).toEqual(defaultDims.margin);
-    expect(getPieOuterRadius()).toBe(defaultRadius);
-
-    // Even with a large explicit custom margin, toggling wrap with autoSize: false keeps legend origin fixed
-    setBoxSize(container, 620, 420);
-    setBoxSize(pie, 620, 420);
-    const customMarginCfg = {
-      ...pieEntry.createDefaultConfig('light'),
-      margin: { top: 64, right: 80, bottom: 112, left: 80 },
-      autoSize: false,
-      animate: false
-    };
-    pie.setConfig({ ...customMarginCfg, legend: { enabled: true, position: 'bottom', wrap: true } });
-    const customWrappedTransform = pie.shadowRoot
-      ?.querySelector('.mc-legend')
-      ?.getAttribute('transform');
-    pie.setConfig({ ...customMarginCfg, legend: { enabled: true, position: 'bottom', wrap: false } });
-    const customSingleTransform = pie.shadowRoot
-      ?.querySelector('.mc-legend')
-      ?.getAttribute('transform');
-    expect(customSingleTransform).toBe(customWrappedTransform);
-  });
-
-  it('freezes pie size, center, root transform, and outer dimensions across ALL legend/title/control/container mutations when autoSize is turned off', () => {
+  it('freezes pie size, center, root transform, legend anchor, and outer dimensions across ALL legend/title/control/container mutations when autoSize is off', () => {
     const pieEntry = CHART_CATALOG.find((item) => item.id === 'pie')!;
     const container = document.createElement('div');
     setBoxSize(container, 680, 420);
@@ -758,7 +647,7 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
 
     // 3. Move legend across ALL 4 sides (left, right, top, bottom) while autoSize is false:
     //    pie stays at the EXACT same SVG center and radius, and legend remains inside SVG bounds
-    for (const pos of ['left', 'right', 'top', 'bottom'] as const) {
+    for (const pos of ALL_LEGEND_POSITIONS) {
       pie.setConfig({
         ...baseCfg,
         autoSize: false,
@@ -819,7 +708,18 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
       expect(getPieGeometry()).toEqual(locked);
     }
 
-    // 5. Turn autoSize back ON -> immediately adapts to the resized 440x300 container
+    // 5. Explicit custom margin still applies when autoSize is false, and wrap keeps legend anchor fixed
+    const customMarginCfg = {
+      ...baseCfg,
+      margin: { top: 64, right: 80, bottom: 112, left: 80 },
+      autoSize: false
+    };
+    pie.setConfig({ ...customMarginCfg, legend: { enabled: true, position: 'bottom', wrap: true } });
+    const customWrappedTransform = pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('transform');
+    pie.setConfig({ ...customMarginCfg, legend: { enabled: true, position: 'bottom', wrap: false } });
+    expect(pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('transform')).toBe(customWrappedTransform);
+
+    // 6. Turn autoSize back ON -> immediately adapts to the resized 440x300 container
     pie.setConfig({ ...baseCfg, autoSize: true, legend: { enabled: false } });
     const resumed = getPieGeometry();
     expect(resumed.dims.width).toBe(440);

@@ -41,7 +41,7 @@
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [gzip]",
     "path": "dist/candlestick.js",
     "gzip": true,
-    "limit": "128.5 kB"
+    "limit": "128 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
@@ -57,18 +57,18 @@
   {
     "name": "Standalone Pie chart (modern-charts/pie) [brotli]",
     "path": "dist/pie.js",
-    "limit": "114.5 kB"
+    "limit": "114 kB"
   },
   {
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
     "path": "dist/pie.js",
     "gzip": true,
-    "limit": "131.5 kB"
+    "limit": "131 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
     "path": "dist/heatmap.js",
-    "limit": "144 kB"
+    "limit": "143.5 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [gzip]",
@@ -118,12 +118,12 @@
     "name": "Standalone Scatter chart (modern-charts/scatter) [gzip]",
     "path": "dist/scatter.js",
     "gzip": true,
-    "limit": "162.5 kB"
+    "limit": "162 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [brotli]",
     "path": "dist/treemap.js",
-    "limit": "141 kB"
+    "limit": "140.5 kB"
   },
   {
     "name": "Standalone Treemap chart (modern-charts/treemap) [gzip]",
@@ -156,18 +156,18 @@
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [brotli]",
     "path": "dist/gauge.js",
-    "limit": "113.5 kB"
+    "limit": "113 kB"
   },
   {
     "name": "Standalone Gauge chart (modern-charts/gauge) [gzip]",
     "path": "dist/gauge.js",
     "gzip": true,
-    "limit": "130.5 kB"
+    "limit": "130 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [brotli]",
     "path": "dist/funnel.js",
-    "limit": "109 kB"
+    "limit": "108.5 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [gzip]",
@@ -189,7 +189,7 @@
   {
     "name": "Standalone Bump chart (modern-charts/bump) [brotli]",
     "path": "dist/bump.js",
-    "limit": "115 kB"
+    "limit": "114.5 kB"
   },
   {
     "name": "Standalone Bump chart (modern-charts/bump) [gzip]",

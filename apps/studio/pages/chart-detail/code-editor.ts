@@ -204,32 +204,19 @@ export function createCodeEditorPanel(opts: {
     editVersion++;
     runButton.hidden = true;
     features = nextFeatures;
-    // Include Studio's generated colors and live resolved margins so the snippet
-    // always reflects the chart's actual layout while keeping inherited sides clean.
     const inheritedMargin: Partial<ChartMargin> = {};
-    let displayMargin: ChartMargin | undefined;
     if (resolvedMargin) {
-      displayMargin = {
-        top: resolvedMargin.top,
-        right: resolvedMargin.right,
-        bottom: resolvedMargin.bottom,
-        left: resolvedMargin.left
-      };
       for (const side of MARGIN_SIDES) {
-        if (nextCfg.margin?.[side] === undefined) {
-          inheritedMargin[side] = resolvedMargin[side];
-        }
+        if (nextCfg.margin?.[side] === undefined) inheritedMargin[side] = resolvedMargin[side];
       }
-      lastInheritedMargin = Object.keys(inheritedMargin).length > 0 ? inheritedMargin : null;
-    } else {
-      lastInheritedMargin = null;
     }
+    lastInheritedMargin = Object.keys(inheritedMargin).length ? inheritedMargin : null;
     const snippetConfig: ChartConfig<any> = {
       ...nextCfg,
       ...(nextCfg.palette === 'neutral' && !nextCfg.colors?.length
         ? { colors: STUDIO_PALETTES.neutral }
         : {}),
-      ...(displayMargin ? { margin: displayMargin } : {})
+      ...(resolvedMargin ? { margin: { ...resolvedMargin } } : {})
     };
     const generatedData = isHeatmap ? describeLargeHeatmapData(snippetConfig.data) : undefined;
     const nextSnippet = generateWebComponentHtmlSnippet(
@@ -294,26 +281,16 @@ export function createCodeEditorPanel(opts: {
           const data = readLargeHeatmapData(rawMarkup.slice(configBlock.end), config.data);
           if (data !== undefined || nextCfg.data === undefined) nextCfg.data = data ?? config.data;
         }
-        // Treat previewed auto-resolved margin sides as inherited unless the user edited them.
-        if (
-          lastInheritedMargin &&
-          nextCfg.margin &&
-          typeof nextCfg.margin === 'object'
-        ) {
+        // Strip unchanged previewed auto-margins so unrelated markup edits keep auto-layout live.
+        if (lastInheritedMargin && nextCfg.margin && typeof nextCfg.margin === 'object') {
           const explicitMargin: Partial<ChartMargin> = { ...nextCfg.margin };
           for (const side of MARGIN_SIDES) {
-            if (
-              lastInheritedMargin[side] !== undefined &&
-              explicitMargin[side] === lastInheritedMargin[side]
-            ) {
+            if (lastInheritedMargin[side] !== undefined && explicitMargin[side] === lastInheritedMargin[side]) {
               delete explicitMargin[side];
             }
           }
-          if (Object.keys(explicitMargin).length === 0) {
-            delete nextCfg.margin;
-          } else {
-            nextCfg.margin = explicitMargin;
-          }
+          if (Object.keys(explicitMargin).length) nextCfg.margin = explicitMargin;
+          else delete nextCfg.margin;
         }
         // Treat the generated array as inherited unless the user edits its colors.
         if (

@@ -483,6 +483,22 @@ export function computeTreeChartModel(
     { x: number; y: number; angle: number; radialRadius: number }
   >();
 
+  const normalizeBreadth = (
+    nodes: readonly { x: number }[],
+    pad: number,
+    usable: number,
+    fallback: number
+  ): ((x: number) => number) => {
+    let min = Infinity;
+    let max = -Infinity;
+    for (const d of nodes) {
+      if (d.x < min) min = d.x;
+      if (d.x > max) max = d.x;
+    }
+    const span = max - min;
+    return (x: number) => (span > 0.001 ? pad + ((x - min) / span) * usable : fallback);
+  };
+
   if (visibleDescendants.length <= 1) {
     rawPositions.set(annotatedRoot.pathKey, {
       x: cx,
@@ -526,21 +542,11 @@ export function computeTreeChartModel(
     const usableH = Math.max(40, ctx.innerHeight - topPad - bottomPad);
     const isBT = orient === 'BT';
 
-    const treeLayout = d3Tree<AnnotatedTreeNode>().size([usableW, usableH]);
-    const laidOut = treeLayout(rootHierarchy);
-    const laidOutNodes = laidOut.descendants();
-    let minX = Infinity;
-    let maxX = -Infinity;
+    const laidOutNodes = d3Tree<AnnotatedTreeNode>().size([usableW, usableH])(rootHierarchy).descendants();
+    const mapX = normalizeBreadth(laidOutNodes, hPad, usableW, cx);
     for (const d of laidOutNodes) {
-      if (d.x < minX) minX = d.x;
-      if (d.x > maxX) maxX = d.x;
-    }
-    const spanX = maxX - minX;
-    for (const d of laidOutNodes) {
-      const normalizedX =
-        spanX > 0.001 ? hPad + ((d.x - minX) / spanX) * usableW : cx;
       rawPositions.set(d.data.pathKey, {
-        x: normalizedX,
+        x: mapX(d.x),
         y: isBT ? topPad + usableH - d.y : topPad + d.y,
         angle: isBT ? -Math.PI / 2 : Math.PI / 2,
         radialRadius: 0
@@ -581,22 +587,12 @@ export function computeTreeChartModel(
     const usableW = Math.max(40, ctx.innerWidth - leftPad - rightPad);
     const usableH = Math.max(40, ctx.innerHeight - vPad * 2);
 
-    const treeLayout = d3Tree<AnnotatedTreeNode>().size([usableH, usableW]);
-    const laidOut = treeLayout(rootHierarchy);
-    const laidOutNodes = laidOut.descendants();
-    let minY = Infinity;
-    let maxY = -Infinity;
+    const laidOutNodes = d3Tree<AnnotatedTreeNode>().size([usableH, usableW])(rootHierarchy).descendants();
+    const mapY = normalizeBreadth(laidOutNodes, vPad, usableH, cy);
     for (const d of laidOutNodes) {
-      if (d.x < minY) minY = d.x;
-      if (d.x > maxY) maxY = d.x;
-    }
-    const spanY = maxY - minY;
-    for (const d of laidOutNodes) {
-      const normalizedY =
-        spanY > 0.001 ? vPad + ((d.x - minY) / spanY) * usableH : cy;
       rawPositions.set(d.data.pathKey, {
         x: isRL ? leftPad + usableW - d.y : leftPad + d.y,
-        y: normalizedY,
+        y: mapY(d.x),
         angle: isRL ? Math.PI : 0,
         radialRadius: 0
       });
