@@ -1,4 +1,4 @@
-import { getGlobalPalette, STUDIO_PALETTES, type StudioPaletteName } from '../state/theme';
+import { getGlobalPalette, type StudioPaletteName } from '../state/theme';
 import { generateColorPalette } from '../../../src/core/theme-palette';
 import { generateGradientPalette, resolveGradientAngles } from '../../../src/core/theme-gradients';
 import type { GradientDirection, GradientStop, LinearGradientDef, MCBaseChart, ThemeModePreference } from '../../../src/index';
@@ -163,16 +163,15 @@ export function appendGradientGenerator(
     gradSwatchStrip.replaceChildren(frag);
   };
 
-  const renderGradUsageSnippet = () => {
+  const renderGradUsageSnippet = (source: string | string[], usesGradientColors: boolean) => {
     const dirLiteral = `'${gradDirection}'`;
-    const palette = gradSourceMode === 'seed' ? gradSeedColor : gradPaletteName;
-    const sourceColors =
-      gradSourceMode === 'array'
-        ? gradCustomColors
-        : gradSourceMode === 'theme' && gradPaletteName === 'neutral'
-          ? STUDIO_PALETTES.neutral
-          : undefined;
-    const sourceExpr = JSON.stringify(sourceColors ?? palette);
+    const usesColors = Array.isArray(source);
+    const sourceExpr = JSON.stringify(source);
+    const colorLine = usesGradientColors
+      ? ''
+      : `//   ${usesColors ? 'colors' : 'palette'}: ${sourceExpr},
+`;
+    const gradientColor = usesGradientColors ? `colors: ${sourceExpr}, ` : '';
     const countLine = gradSourceMode === 'seed' ? `\n  count: ${gradCount},` : '';
 
     const snippet = `
@@ -198,10 +197,9 @@ chart.config = {
 // chart.config = {
 //   data,
 //   layout: '${gradLayout}',
-//   ${sourceColors ? 'colors' : 'palette'}: ${sourceExpr},
-//   gradient: { direction: ${dirLiteral}, reverseOnNegative: ${gradFlipNegative} }
+${colorLine}//   gradient: { ${gradientColor}direction: ${dirLiteral}, reverseOnNegative: ${gradFlipNegative} }
 // };
-${sourceColors ? '' : `// <mc-bar-chart palette="${palette}" layout="${gradLayout}" gradient="auto"></mc-bar-chart>`}
+${usesColors || usesGradientColors ? '' : `// <mc-bar-chart palette="${source}" layout="${gradLayout}" gradient="auto"></mc-bar-chart>`}
 `;
     gradUsageHost.replaceChildren(
       createCodeBlock(snippet, 'How to Use generateGradientPalette() & config.gradient')
@@ -225,7 +223,9 @@ ${sourceColors ? '' : `// <mc-bar-chart palette="${palette}" layout="${gradLayou
       data: divergingBarData.map((r) => ({ ...r }))
     };
 
-    if (gradSourceMode === 'theme') {
+    if (gradSourceMode === 'theme' && gradPaletteName === 'neutral') {
+      cfg.gradient.colors = '#737373';
+    } else if (gradSourceMode === 'theme') {
       cfg.palette = gradPaletteName;
     } else if (gradSourceMode === 'seed') {
       const ramp = generateColorPalette(gradSeedColor, gradCount);
@@ -284,16 +284,15 @@ ${sourceColors ? '' : `// <mc-bar-chart palette="${palette}" layout="${gradLayou
       ? `Pos: ${describeAngle(positiveAngle)} · Neg: ${describeAngle(negativeAngle)}`
       : `All bars: ${describeAngle(positiveAngle)}`;
 
-    const previewSource =
-      gradSourceMode === 'seed'
-        ? typeof cfg.palette === 'string'
-          ? cfg.palette
-          : gradSeedColor
-        : Array.isArray(cfg.colors) && cfg.colors.length > 0
-          ? cfg.colors
-          : typeof cfg.palette === 'string'
-            ? cfg.palette
-            : gradPaletteName;
+    const gradientColors = typeof rawGrad === 'object' ? rawGrad?.colors : undefined;
+    const fallbackSource = typeof cfg.palette === 'string'
+      ? cfg.palette
+      : gradSourceMode === 'seed' ? gradSeedColor : gradPaletteName;
+    const previewSource = gradientColors ?? (
+      gradSourceMode !== 'seed' && Array.isArray(cfg.colors) && cfg.colors.length > 0
+        ? cfg.colors
+        : fallbackSource
+    );
     const previewGenerated = generateGradientPalette(previewSource, {
       count: gradCount,
       direction: activeDir,
@@ -307,7 +306,7 @@ ${sourceColors ? '' : `// <mc-bar-chart palette="${palette}" layout="${gradLayou
       positiveAngle,
       gradSourceMode === 'seed'
     );
-    renderGradUsageSnippet();
+    renderGradUsageSnippet(previewSource, gradientColors !== undefined);
 
     gradChartEl.setConfig({
       autoSize: true,
