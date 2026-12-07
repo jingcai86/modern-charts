@@ -143,7 +143,7 @@ describe('Customizable CSV export across all 10 chart types (Issue #125)', () =>
           data: SAMPLE_PIE_DATA
         },
         expectedHeader: 'id,value,percentage',
-        expectedSubstring: 'D3 Scales & Layout,420,32.31',
+        expectedSubstring: 'Scales,420,32.31',
         minRows: 5
       },
       {

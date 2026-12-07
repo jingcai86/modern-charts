@@ -489,11 +489,18 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
 
     const baseCfg = {
       ...pieEntry.createDefaultConfig('light'),
+      data: [
+        { id: 'D3 Scales & Layout', value: 420 },
+        { id: 'Pretext Text Engine', value: 310 },
+        { id: 'Shadow DOM Layers', value: 245 },
+        { id: 'AI Stream Controller', value: 185 },
+        { id: 'View Zoom Roam', value: 140 }
+      ],
       autoSize: true,
       animate: false
     };
 
-    // 1. Bottom legend: wrap: true wraps SAMPLE_PIE_DATA onto 2+ rows -> toggling wrap: false reclaims height and grows pie radius
+    // 1. Bottom legend: wrap: true wraps multi-word slices onto 2+ rows -> toggling wrap: false reclaims height and grows pie radius
     pie.setConfig({ ...baseCfg, legend: { enabled: true, position: 'bottom', wrap: true } });
     const bottomWrappedRows = Number(
       pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('data-legend-rows')

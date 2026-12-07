@@ -82,11 +82,11 @@ export const SAMPLE_BAR_DATA: BarDatum[] = [
 ];
 
 export const SAMPLE_PIE_DATA: PieDatum[] = [
-  { id: 'D3 Scales & Layout', value: 420 },
-  { id: 'Pretext Text Engine', value: 310 },
-  { id: 'Shadow DOM Layers', value: 245 },
-  { id: 'AI Stream Controller', value: 185 },
-  { id: 'View Zoom Roam', value: 140 }
+  { id: 'Scales', value: 420 },
+  { id: 'Pretext', value: 310 },
+  { id: 'Layers', value: 245 },
+  { id: 'Stream', value: 185 },
+  { id: 'Zoom', value: 140 }
 ];
 
 export const SAMPLE_HEATMAP_DATA: HeatmapRow[] = [
