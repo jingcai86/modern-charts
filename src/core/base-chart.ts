@@ -22,6 +22,7 @@ import {
   resolveChartViewConfig
 } from './chart-config';
 import { resolveElementAnchor } from './tooltip-anchor';
+import { getItemTooltipContent } from './item-tooltip-content';
 import {
   beginLayerItemCollection,
   endLayerItemCollection,
@@ -2317,7 +2318,8 @@ export abstract class MCBaseChart<
       const formattedValue = typeof item.value === 'number'
         ? i18n.formatNumber(item.value, { useGrouping: false })
         : String(item.value ?? '');
-      const anchor = item.anchor ?? resolveElementAnchor(element);
+      const content = getItemTooltipContent(element);
+      const anchor = content?.anchor ?? item.anchor ?? resolveElementAnchor(element);
       const container = this.shadowRoot?.querySelector(
         '.mc-chart-container'
       ) as HTMLDivElement | null;
@@ -2355,6 +2357,7 @@ export abstract class MCBaseChart<
           color: item.color,
           percentage: item.percentage,
           datum: item.datum,
+          ...content,
           anchor,
           source: 'keyboard'
         },

@@ -1,5 +1,7 @@
 import { HTMLElementBase } from '../../core/dom';
 import { formatGroupedNumber } from '../../core/format';
+import type { ItemTooltipContent } from '../../core/item-tooltip-content';
+import { bindItemTooltip } from './item-tooltip-interaction';
 import {
   resolveChartPointAnchor,
   resolveElementAnchor
@@ -12,12 +14,11 @@ import type {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-function showBoxplotTooltip(
+function buildBoxplotTooltip(
   box: ComputedBoxplotItemModel,
   ctx: ChartRenderContext<any>,
-  event: MouseEvent,
   boxRectEl: SVGRectElement
-): void {
+): ItemTooltipContent {
   const fmt = (val: number) => formatGroupedNumber(val, ctx.i18n);
   const maxText = fmt(box.max);
   const q3Text = fmt(box.q3);
@@ -37,95 +38,90 @@ function showBoxplotTooltip(
     box.hitRect.height
   );
 
-  ctx.showTooltip(
-    {
-      title: box.label,
-      label: box.label,
-      category: box.label,
-      seriesId: box.label,
-      value: box.median,
-      formattedValue: medianText,
-      color: box.borderColor,
-      badge: `IQR ${iqrText}`,
-      items: [
-        {
-          id: 'max',
-          label: 'Max (Upper Whisker)',
-          value: box.max,
-          formattedValue: maxText,
-          color: box.borderColor
-        },
-        {
-          id: 'q3',
-          label: 'Q3 (75%)',
-          value: box.q3,
-          formattedValue: q3Text,
-          color: box.borderColor
-        },
-        {
-          id: 'median',
-          label: 'Median (50%)',
-          value: box.median,
-          formattedValue: medianText,
-          color: box.borderColor
-        },
-        {
-          id: 'q1',
-          label: 'Q1 (25%)',
-          value: box.q1,
-          formattedValue: q1Text,
-          color: box.borderColor
-        },
-        {
-          id: 'min',
-          label: 'Min (Lower Whisker)',
-          value: box.min,
-          formattedValue: minText,
-          color: box.borderColor
-        },
-        {
-          id: 'iqr',
-          label: 'IQR (Q3 − Q1)',
-          value: box.iqr,
-          formattedValue: iqrText,
-          color: box.borderColor
-        },
-        {
-          id: 'outliers',
-          label: 'Outliers',
-          value: box.outlierCount,
-          formattedValue: outlierCountText,
-          color: box.borderColor
-        }
-      ],
-      threshold: box.threshold.matched ? box.threshold : undefined,
-      anchor: resolveElementAnchor(boxRectEl, fallbackAnchor),
-      datum: {
-        ...box.datum,
-        id: box.id,
-        category: box.category,
-        label: box.label,
-        min: box.min,
-        q1: box.q1,
-        median: box.median,
-        q3: box.q3,
-        max: box.max,
-        iqr: box.iqr,
-        outliers: box.outliers,
-        outlierCount: box.outlierCount
+  return {
+    title: box.label,
+    label: box.label,
+    category: box.label,
+    seriesId: box.label,
+    value: box.median,
+    formattedValue: medianText,
+    color: box.borderColor,
+    badge: `IQR ${iqrText}`,
+    items: [
+      {
+        id: 'max',
+        label: 'Max (Upper Whisker)',
+        value: box.max,
+        formattedValue: maxText,
+        color: box.borderColor
+      },
+      {
+        id: 'q3',
+        label: 'Q3 (75%)',
+        value: box.q3,
+        formattedValue: q3Text,
+        color: box.borderColor
+      },
+      {
+        id: 'median',
+        label: 'Median (50%)',
+        value: box.median,
+        formattedValue: medianText,
+        color: box.borderColor
+      },
+      {
+        id: 'q1',
+        label: 'Q1 (25%)',
+        value: box.q1,
+        formattedValue: q1Text,
+        color: box.borderColor
+      },
+      {
+        id: 'min',
+        label: 'Min (Lower Whisker)',
+        value: box.min,
+        formattedValue: minText,
+        color: box.borderColor
+      },
+      {
+        id: 'iqr',
+        label: 'IQR (Q3 − Q1)',
+        value: box.iqr,
+        formattedValue: iqrText,
+        color: box.borderColor
+      },
+      {
+        id: 'outliers',
+        label: 'Outliers',
+        value: box.outlierCount,
+        formattedValue: outlierCountText,
+        color: box.borderColor
       }
-    },
-    event.clientX,
-    event.clientY
-  );
+    ],
+    threshold: box.threshold.matched ? box.threshold : undefined,
+    anchor: resolveElementAnchor(boxRectEl, fallbackAnchor),
+    datum: {
+      ...box.datum,
+      id: box.id,
+      category: box.category,
+      label: box.label,
+      min: box.min,
+      q1: box.q1,
+      median: box.median,
+      q3: box.q3,
+      max: box.max,
+      iqr: box.iqr,
+      outliers: box.outliers,
+      outlierCount: box.outlierCount
+    }
+  };
 }
 
-function showBoxplotOutlierTooltip(
+function buildBoxplotOutlierTooltip(
   outlier: ComputedBoxplotOutlierModel,
   ctx: ChartRenderContext<any>,
-  event: MouseEvent,
   circleEl: SVGCircleElement
-): void {
+): ItemTooltipContent {
   const fmt = (val: number) => formatGroupedNumber(val, ctx.i18n);
   const valueText = fmt(outlier.value);
   const medianText = fmt(outlier.median);
@@ -145,61 +141,57 @@ function showBoxplotOutlierTooltip(
     outlier.radius * 2
   );
 
-  ctx.showTooltip(
-    {
-      title: `${outlier.label} — Outlier`,
-      label: `${outlier.label} outlier`,
-      category: outlier.label,
-      seriesId: outlier.label,
-      value: outlier.value,
-      formattedValue: valueText,
-      color: outlier.color,
-      badge,
-      items: [
-        {
-          id: 'value',
-          label: 'Outlier Value',
-          value: outlier.value,
-          formattedValue: valueText,
-          color: outlier.color
-        },
-        {
-          id: 'median',
-          label: 'Category Median',
-          value: outlier.median,
-          formattedValue: medianText,
-          color: outlier.color
-        },
-        {
-          id: 'whisker',
-          label: boundLabel,
-          value: boundValue,
-          formattedValue: fmt(boundValue),
-          color: outlier.color
-        }
-      ],
-      anchor: resolveElementAnchor(circleEl, fallbackAnchor),
-      datum: {
-        ...outlier.datum,
-        id: outlier.id,
-        boxId: outlier.boxId,
-        category: outlier.category,
-        label: outlier.label,
+  return {
+    title: `${outlier.label} — Outlier`,
+    label: `${outlier.label} outlier`,
+    category: outlier.label,
+    seriesId: outlier.label,
+    value: outlier.value,
+    formattedValue: valueText,
+    color: outlier.color,
+    badge,
+    items: [
+      {
+        id: 'value',
+        label: 'Outlier Value',
         value: outlier.value,
-        outlierIndex: outlier.outlierIndex,
-        isAbove: outlier.isAbove,
-        isBelow: outlier.isBelow,
-        min: outlier.min,
-        q1: outlier.q1,
-        median: outlier.median,
-        q3: outlier.q3,
-        max: outlier.max,
-        iqr: outlier.iqr
+        formattedValue: valueText,
+        color: outlier.color
+      },
+      {
+        id: 'median',
+        label: 'Category Median',
+        value: outlier.median,
+        formattedValue: medianText,
+        color: outlier.color
+      },
+      {
+        id: 'whisker',
+        label: boundLabel,
+        value: boundValue,
+        formattedValue: fmt(boundValue),
+        color: outlier.color
       }
-    },
-    event.clientX,
-    event.clientY
-  );
+    ],
+    anchor: resolveElementAnchor(circleEl, fallbackAnchor),
+    datum: {
+      ...outlier.datum,
+      id: outlier.id,
+      boxId: outlier.boxId,
+      category: outlier.category,
+      label: outlier.label,
+      value: outlier.value,
+      outlierIndex: outlier.outlierIndex,
+      isAbove: outlier.isAbove,
+      isBelow: outlier.isBelow,
+      min: outlier.min,
+      q1: outlier.q1,
+      median: outlier.median,
+      q3: outlier.q3,
+      max: outlier.max,
+      iqr: outlier.iqr
+    }
+  };
 }
 
 /**
@@ -383,16 +375,8 @@ export function renderBoxplotBoxItem(
       boxRect.style.filter = hovered ? 'brightness(1.08)' : '';
     };
 
-    group.addEventListener('mouseenter', (e) => {
-      setHovered(true);
-      showBoxplotTooltip(box, ctx, e, boxRect);
-    });
-    group.addEventListener('mouseleave', () => {
-      setHovered(false);
-      ctx.hideTooltip();
-    });
-    group.addEventListener('focus', () => setHovered(true));
-    group.addEventListener('blur', () => setHovered(false));
+    const getTooltipContent = () => buildBoxplotTooltip(box, ctx, boxRect);
+    bindItemTooltip(group, getTooltipContent, setHovered, ctx);
   }
 
   ctx.registerEventTarget(group, {
@@ -510,16 +494,8 @@ export function renderBoxplotOutlierItem(
       circle.setAttribute('fill', hovered ? outlier.color : ctx.theme.background);
     };
 
-    circle.addEventListener('mouseenter', (e) => {
-      setHovered(true);
-      showBoxplotOutlierTooltip(outlier, ctx, e, circle);
-    });
-    circle.addEventListener('mouseleave', () => {
-      setHovered(false);
-      ctx.hideTooltip();
-    });
-    circle.addEventListener('focus', () => setHovered(true));
-    circle.addEventListener('blur', () => setHovered(false));
+    const getTooltipContent = () => buildBoxplotOutlierTooltip(outlier, ctx, circle);
+    bindItemTooltip(circle, getTooltipContent, setHovered, ctx);
   }
 
   ctx.registerEventTarget(circle, {

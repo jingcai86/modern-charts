@@ -1,5 +1,7 @@
 import { HTMLElementBase } from '../../core/dom';
 import { formatGroupedNumber } from '../../core/format';
+import type { ItemTooltipContent } from '../../core/item-tooltip-content';
+import { bindItemTooltip } from './item-tooltip-interaction';
 import {
   resolveChartPointAnchor,
   resolveElementAnchor
@@ -29,12 +31,11 @@ function formatSignedDelta(
   return `${deltaStr} (${pctStr})`;
 }
 
-function showCandlestickTooltip(
+function buildCandlestickTooltip(
   candle: ComputedCandlestickItemModel,
   ctx: ChartRenderContext<any>,
-  event: MouseEvent,
   bodyEl: SVGRectElement
-): void {
+): ItemTooltipContent {
   const formatPrice = (val: number) =>
     formatGroupedNumber(val, ctx.i18n);
   const openText = formatPrice(candle.open);
@@ -50,65 +51,61 @@ function showCandlestickTooltip(
     Math.max(4, candle.wickBottomY - candle.wickTopY)
   );
 
-  ctx.showTooltip(
-    {
-      title: candle.label,
-      label: candle.label,
-      category: candle.label,
-      seriesId: candle.direction,
-      value: candle.close,
-      formattedValue: closeText,
-      color: candle.borderColor,
-      badge: formatSignedDelta(candle.change, candle.changePercent, ctx),
-      items: [
-        {
-          id: 'open',
-          label: 'Open',
-          value: candle.open,
-          formattedValue: openText,
-          color: candle.borderColor
-        },
-        {
-          id: 'high',
-          label: 'High',
-          value: candle.high,
-          formattedValue: highText,
-          color: candle.borderColor
-        },
-        {
-          id: 'low',
-          label: 'Low',
-          value: candle.low,
-          formattedValue: lowText,
-          color: candle.borderColor
-        },
-        {
-          id: 'close',
-          label: 'Close',
-          value: candle.close,
-          formattedValue: closeText,
-          color: candle.borderColor
-        }
-      ],
-      threshold: candle.threshold.matched ? candle.threshold : undefined,
-      anchor: resolveElementAnchor(bodyEl, fallbackAnchor),
-      datum: {
-        ...candle.datum,
-        id: candle.id,
-        date: candle.rawDate,
-        label: candle.label,
-        open: candle.open,
-        high: candle.high,
-        low: candle.low,
-        close: candle.close,
-        change: candle.change,
-        changePercent: candle.changePercent,
-        direction: candle.direction
+  return {
+    title: candle.label,
+    label: candle.label,
+    category: candle.label,
+    seriesId: candle.direction,
+    value: candle.close,
+    formattedValue: closeText,
+    color: candle.borderColor,
+    badge: formatSignedDelta(candle.change, candle.changePercent, ctx),
+    items: [
+      {
+        id: 'open',
+        label: 'Open',
+        value: candle.open,
+        formattedValue: openText,
+        color: candle.borderColor
+      },
+      {
+        id: 'high',
+        label: 'High',
+        value: candle.high,
+        formattedValue: highText,
+        color: candle.borderColor
+      },
+      {
+        id: 'low',
+        label: 'Low',
+        value: candle.low,
+        formattedValue: lowText,
+        color: candle.borderColor
+      },
+      {
+        id: 'close',
+        label: 'Close',
+        value: candle.close,
+        formattedValue: closeText,
+        color: candle.borderColor
       }
-    },
-    event.clientX,
-    event.clientY
-  );
+    ],
+    threshold: candle.threshold.matched ? candle.threshold : undefined,
+    anchor: resolveElementAnchor(bodyEl, fallbackAnchor),
+    datum: {
+      ...candle.datum,
+      id: candle.id,
+      date: candle.rawDate,
+      label: candle.label,
+      open: candle.open,
+      high: candle.high,
+      low: candle.low,
+      close: candle.close,
+      change: candle.change,
+      changePercent: candle.changePercent,
+      direction: candle.direction
+    }
+  };
 }
 
 /**
@@ -250,16 +247,8 @@ export function renderCandlestickItem(
       );
     };
 
-    group.addEventListener('mouseenter', (e) => {
-      setHovered(true);
-      showCandlestickTooltip(candle, ctx, e, body);
-    });
-    group.addEventListener('mouseleave', () => {
-      setHovered(false);
-      ctx.hideTooltip();
-    });
-    group.addEventListener('focus', () => setHovered(true));
-    group.addEventListener('blur', () => setHovered(false));
+    const getTooltipContent = () => buildCandlestickTooltip(candle, ctx, body);
+    bindItemTooltip(group, getTooltipContent, setHovered, ctx);
   }
 
   ctx.registerEventTarget(group, {
