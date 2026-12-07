@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CHART_CATALOG } from '../apps/studio/catalog';
 import { GUIDES_CATALOG } from '../apps/studio/guides/types';
+import { createStudioCopyTranslator } from '../apps/studio/state/interface-copy';
+import zhCN from '../apps/studio/state/interface-messages/zh-CN.json';
+import arEG from '../apps/studio/state/interface-messages/ar-EG.json';
 import {
   searchStudioItems,
   STUDIO_SEARCH_ITEMS,
@@ -225,5 +230,28 @@ describe('Studio search dialog UI', () => {
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate.mock.calls[0][0].id).toBe('image-export');
     expect(controller.dialog.open).toBe(false);
+  });
+
+  it('keeps the English option literal in #global-language-select across translated locales', () => {
+    const html = readFileSync(resolve(process.cwd(), 'apps/studio/index.html'), 'utf8');
+    const selectMatch = html.match(/<select id="global-language-select"[\s\S]*?<\/select>/);
+    expect(selectMatch).not.toBeNull();
+
+    const host = document.createElement('div');
+    host.innerHTML = selectMatch![0];
+    document.body.appendChild(host);
+
+    const englishOpt = host.querySelector<HTMLOptionElement>('option[value="en-US"]')!;
+    const germanOpt = host.querySelector<HTMLOptionElement>('option[value="de-DE"]')!;
+    expect(englishOpt.getAttribute('translate')).toBe('no');
+
+    const applyCopy = createStudioCopyTranslator(host);
+    applyCopy(zhCN);
+    expect(englishOpt.textContent).toBe('English');
+    expect(germanOpt.textContent).toBe(zhCN.German);
+
+    applyCopy(arEG);
+    expect(englishOpt.textContent).toBe('English');
+    expect(germanOpt.textContent).toBe(arEG.German);
   });
 });
