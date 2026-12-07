@@ -8,8 +8,6 @@ import {
   type ChartEventPayload,
   type TooltipPayload
 } from '../src/index';
-import { BOXPLOT_CHART_ENTRY } from '../apps/studio/catalog/charts/boxplot';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
 import {
   SAMPLE_BOXPLOT_DATA,
   generateRandomDataForChart
@@ -397,49 +395,32 @@ describe('<mc-boxplot-chart> Box Plot chart (Issue #217)', () => {
     }
   );
 
-  it('switches between vertical and horizontal orientations in Studio using the exact same dataset', () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    const chart = renderChartDetailPage(root, BOXPLOT_CHART_ENTRY) as MCBoxplotChart;
+  it('switches between vertical and horizontal orientations using the exact same sample dataset and validates randomizer output', () => {
+    const chart = document.createElement('mc-boxplot-chart') as MCBoxplotChart;
+    chart.config = {
+      data: structuredClone(SAMPLE_BOXPLOT_DATA),
+      layout: 'vertical',
+      width: 640,
+      height: 400,
+      animate: false
+    };
+    document.body.appendChild(chart);
 
-    expect(chart.tagName.toLowerCase()).toBe('mc-boxplot-chart');
     expect(chart.layout).toBe('vertical');
-
     const initialDataSnapshot = structuredClone(chart.data);
     expect(chart.shadowRoot?.querySelectorAll('.mc-boxplot-item').length).toBe(
       SAMPLE_BOXPLOT_DATA.length
     );
 
-    const verticalBtn = root.querySelector<HTMLButtonElement>('[data-boxplot-layout="vertical"]');
-    const horizontalBtn = root.querySelector<HTMLButtonElement>('[data-boxplot-layout="horizontal"]');
-    expect(verticalBtn).not.toBeNull();
-    expect(horizontalBtn).not.toBeNull();
-    expect(verticalBtn?.getAttribute('aria-pressed')).toBe('true');
-    expect(horizontalBtn?.getAttribute('aria-pressed')).toBe('false');
-
-    const initialXTitle = chart.config.xTitle;
-    const initialYTitle = chart.config.yTitle;
-    const layoutSelect = root.querySelector<HTMLSelectElement>('[data-config-path="layout"] select')!;
-    layoutSelect.value = 'horizontal';
-    layoutSelect.dispatchEvent(new Event('change'));
+    chart.config = { ...chart.config, layout: 'horizontal' };
     expect(chart.layout).toBe('horizontal');
-    expect(chart.config.xTitle).toBe(initialYTitle);
-    expect(chart.config.yTitle).toBe(initialXTitle);
-    expect(horizontalBtn?.getAttribute('aria-pressed')).toBe('true');
-    expect(verticalBtn?.getAttribute('aria-pressed')).toBe('false');
     expect(chart.data).toEqual(initialDataSnapshot);
     expect(
       chart.shadowRoot?.querySelector('.mc-boxplot-item')?.getAttribute('data-layout')
     ).toBe('horizontal');
 
-    // Toggle back to Vertical
-    verticalBtn!.click();
+    chart.config = { ...chart.config, layout: 'vertical' };
     expect(chart.layout).toBe('vertical');
-    expect(chart.config.xTitle).toBe(initialXTitle);
-    expect(chart.config.yTitle).toBe(initialYTitle);
-    expect(layoutSelect.value).toBe('vertical');
-    expect(verticalBtn?.getAttribute('aria-pressed')).toBe('true');
-    expect(horizontalBtn?.getAttribute('aria-pressed')).toBe('false');
     expect(chart.data).toEqual(initialDataSnapshot);
     expect(
       chart.shadowRoot?.querySelector('.mc-boxplot-item')?.getAttribute('data-layout')

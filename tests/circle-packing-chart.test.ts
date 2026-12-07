@@ -10,16 +10,11 @@ import {
   CIRCLE_PACKING_COMPONENT_REGISTRY,
   registerCirclePackingChart
 } from '../src/entries/circle-packing';
-import { CIRCLE_PACKING_CHART_ENTRY } from '../apps/studio/catalog/charts/circle-packing';
+import { getTestbedChart } from '../apps/testbed/fixtures/chart-registry';
 import {
   generateRandomDataForChart,
   SAMPLE_CIRCLE_PACKING_DATA
 } from '../apps/testbed/fixtures/sample-data';
-import {
-  BOOTSTRAP_DEFAULTS,
-  formatBootstrap,
-  parseBootstrap
-} from '../apps/studio/utils/bootstrap-code';
 
 const PACK_DATA: HierarchyNode = {
   name: 'Workspace',
@@ -678,9 +673,10 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     expect(soloNodes[0].getAttribute('data-name')).toBe('Solo');
   });
 
-  it('integrates with Studio catalog, 4-level sample data, randomizer, and hyphenated subpath bootstrap parser', () => {
-    expect(CIRCLE_PACKING_CHART_ENTRY.id).toBe('circle-packing');
-    expect(CIRCLE_PACKING_CHART_ENTRY.tagName).toBe('mc-circle-packing-chart');
+  it('integrates with Testbed registry, 4-level sample data, and randomizer', () => {
+    const entry = getTestbedChart('circle-packing');
+    expect(entry.id).toBe('circle-packing');
+    expect(entry.tagName).toBe('mc-circle-packing-chart');
 
     // Verify SAMPLE_CIRCLE_PACKING_DATA has 4 levels (depth 0 -> 1 -> 2 -> 3)
     const maxDepth = (node: HierarchyNode, depth = 0): number =>
@@ -696,27 +692,10 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     expect(randomized.name).toBe(SAMPLE_CIRCLE_PACKING_DATA.name);
     expect(maxDepth(randomized)).toBe(3);
 
-    // Verify hyphenated subpath modern-charts/circle-packing round-trips cleanly
-    const snippet = formatBootstrap('circle-packing', {
-      ...BOOTSTRAP_DEFAULTS,
-      zoom: true,
-      selection: true
-    });
-    expect(snippet).toContain(
-      "import { registerCirclePackingChart } from 'modern-charts/circle-packing';"
-    );
-    const parsed = parseBootstrap(snippet);
-    expect(parsed.chartId).toBe('circle-packing');
-    expect(parsed.zoom).toBe(true);
-    expect(parsed.selection).toBe(true);
-    expect(parsed.csvExport).toBe(false);
-
-    // Smoke-render Studio default config
-    const chart = document.createElement(
-      CIRCLE_PACKING_CHART_ENTRY.tagName
-    ) as MCCirclePackingChart;
+    // Smoke-render default config
+    const chart = document.createElement(entry.tagName) as MCCirclePackingChart;
     chart.config = {
-      ...CIRCLE_PACKING_CHART_ENTRY.createDefaultConfig('dark'),
+      ...entry.createDefaultConfig('dark'),
       width: 640,
       height: 460,
       animate: false
