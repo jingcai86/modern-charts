@@ -219,6 +219,19 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     expect(coreDepthFill).toBe(chartsDepthFill);
     expect(engineDepthFill).not.toBe(coreDepthFill);
 
+    const depthLegend = () => chart.shadowRoot!.querySelector('[data-legend-id="Depth 1"]');
+    expect(depthLegend()?.textContent).toContain('Depth 1');
+    chart.config = {
+      ...chart.config,
+      i18n: {
+        locale: 'ar-EG',
+        direction: 'rtl',
+        messages: { circlePackingDepth: 'العمق {{depth}}' }
+      }
+    };
+    expect(depthLegend()?.textContent).toContain('العمق ١');
+    expect(chart.shadowRoot!.querySelector('[data-path="Core"]')!.getAttribute('fill')).toBe(coreDepthFill);
+
     // colorBy: 'node' assigns distinct colors per node
     chart.config = { ...chart.config, colorBy: 'node' };
     const engineNodeFill = chart.shadowRoot!.querySelector(

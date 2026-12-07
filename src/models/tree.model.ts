@@ -466,7 +466,7 @@ export function computeTreeChartModel(
   const measureNodeLabelWidth = (info: AnnotatedTreeNode): number => {
     const text =
       info.hasChildren && info.collapsed
-        ? `${info.name} (+${info.childCount})`
+        ? `${info.name} (+${ctx.i18n.formatNumber(info.childCount)})`
         : info.name;
     return ctx.measureText(text, {
       type: 'node',

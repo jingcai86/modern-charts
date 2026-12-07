@@ -68,6 +68,7 @@
     "markerAnnotation": "Hinweis zur Markierung: {{label}}",
     "underThreshold": "Unter dem Schwellenwert",
     "crossesThreshold": "Kreuzt den Schwellenwert",
+    "circlePackingDepth": "Tiefe {{depth}}",
     "root": "Wurzel"
   },
   "es-ES": {
@@ -139,6 +140,7 @@
     "markerAnnotation": "Anotación del marcador: {{label}}",
     "underThreshold": "Por debajo del umbral",
     "crossesThreshold": "Cruza el umbral",
+    "circlePackingDepth": "Profundidad {{depth}}",
     "root": "Raíz"
   },
   "fr-FR": {
@@ -210,6 +212,7 @@
     "markerAnnotation": "Annotation du repère : {{label}}",
     "underThreshold": "En dessous du seuil",
     "crossesThreshold": "Franchit le seuil",
+    "circlePackingDepth": "Profondeur {{depth}}",
     "root": "Racine"
   },
   "it-IT": {
@@ -281,6 +284,7 @@
     "markerAnnotation": "Annotazione dell’indicatore: {{label}}",
     "underThreshold": "Sotto la soglia",
     "crossesThreshold": "Attraversa la soglia",
+    "circlePackingDepth": "Profondità {{depth}}",
     "root": "Radice"
   },
   "pt-BR": {
@@ -352,6 +356,7 @@
     "markerAnnotation": "Anotação do marcador: {{label}}",
     "underThreshold": "Abaixo do limite",
     "crossesThreshold": "Cruza o limite",
+    "circlePackingDepth": "Profundidade {{depth}}",
     "root": "Raiz"
   },
   "ja-JP": {
@@ -423,6 +428,7 @@
     "markerAnnotation": "マーカーの注釈：{{label}}",
     "underThreshold": "しきい値未満",
     "crossesThreshold": "しきい値をまたぐ",
+    "circlePackingDepth": "深さ {{depth}}",
     "root": "ルート"
   },
   "ko-KR": {
@@ -494,6 +500,7 @@
     "markerAnnotation": "표시 주석: {{label}}",
     "underThreshold": "임계값 미만",
     "crossesThreshold": "임계값을 가로지름",
+    "circlePackingDepth": "깊이 {{depth}}",
     "root": "루트"
   },
   "zh-CN": {
@@ -565,6 +572,7 @@
     "markerAnnotation": "标记注释：{{label}}",
     "underThreshold": "低于阈值",
     "crossesThreshold": "跨过阈值",
+    "circlePackingDepth": "深度 {{depth}}",
     "root": "根节点"
   },
   "ar-EG": {
@@ -636,6 +644,7 @@
     "markerAnnotation": "تعليق على العلامة: {{label}}",
     "underThreshold": "أقل من الحد",
     "crossesThreshold": "يمتد عبر الحد",
+    "circlePackingDepth": "العمق {{depth}}",
     "root": "الجذر"
   }
 }

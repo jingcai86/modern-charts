@@ -320,9 +320,11 @@ export function computeCirclePackingChartModel(
 
   const topCategories =
     colorBy === 'depth'
-      ? depthKeys.map((key) => ({
+      ? depthKeys.map((key, index) => ({
           id: key,
-          label: key,
+          label: ctx.i18n.message('circlePackingDepth', {
+            depth: ctx.i18n.formatNumber(depthNumbers[index])
+          }),
           color: ctx.colorScale(key)
         }))
       : (focusNode.children ?? []).map((child) => {
