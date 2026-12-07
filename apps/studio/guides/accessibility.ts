@@ -4,12 +4,12 @@ import { createScreenReaderTabCards } from './accessibility-screen-reader';
 import { appendGuideTabs, type GuideTabSpec } from './guide-tabs';
 import { createLiveConfigEditor } from './shared';
 
-const a11yOverviewGif = new URL(
-  './assets/accessibility-overview.gif',
+const a11yOverviewAnimation = new URL(
+  './assets/accessibility-overview.webp',
   import.meta.url
 ).href;
 const a11yOverviewPoster = new URL(
-  './assets/accessibility-overview-poster.png',
+  './assets/accessibility-overview-poster.webp',
   import.meta.url
 ).href;
 
@@ -38,11 +38,11 @@ function createOverviewCard(): HTMLElement {
         </p>
       </div>
       <figure class="auto-size-figure auto-size-card">
-        <a href="${a11yOverviewGif}" target="_blank" rel="noopener">
+        <a href="${a11yOverviewAnimation}" target="_blank" rel="noopener">
           <picture>
-            <source srcset="${a11yOverviewPoster}" media="(prefers-reduced-motion: reduce)" />
+            <source srcset="${a11yOverviewPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
             <img
-              src="${a11yOverviewGif}"
+              src="${a11yOverviewAnimation}"
               width="800"
               height="445"
               loading="lazy"

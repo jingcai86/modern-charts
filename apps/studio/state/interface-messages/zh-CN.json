@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "按需加载设置与浏览器注意事项",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "延迟加载独立SVG和高dpi PNG/JPEG/WebP 导出（chart.exportSvg()，chart.exportPng()，chart.exportImage()） Shadow DOM 样式内联和WebGL2画布合成。 见{{0}}。",
   "Left-to-right text anchors, legends, and tooltips.": "从左到右的文本锚、图例和工具提示。",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "左：基线 SVG DOM 渲染器。 右：带有SVG Chrome覆盖的画布WebGL2实例化渲染器。 使用 {{0}}，显示一个静态海报框架而不是动画 GIF。",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "左：基线 SVG DOM 渲染器。 右：带有SVG Chrome覆盖的画布WebGL2实例化渲染器。 使用 {{0}}，显示一个静态海报框架而不是动画。",
   "Legends, Tooltips & Markers": "图例、提示框和标记",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "链接工具提示{{0}}，节点工具提示{{1}}，node/linkARIA模板（{{2}}/{{3}}）和 {{4}} / {{5}} 角色。",
   "Live": "生活",

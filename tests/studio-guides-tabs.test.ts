@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerModernCharts } from '../src/index';
 import { renderAccessibilityGuide } from '../apps/studio/guides/accessibility';
 import { renderBootstrappingGuide } from '../apps/studio/guides/bootstrapping';
@@ -42,7 +42,7 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(guideLink?.textContent).toContain('Unified Tooltips');
   });
 
-  it('organizes the Accessibility guide into left-rail vertical tabs with a Screen Reader walkthrough GIF and reduced-motion poster', () => {
+  it('organizes the Accessibility guide into left-rail vertical tabs with a Screen Reader walkthrough animation and reduced-motion poster', () => {
     renderAccessibilityGuide(host, 'dark');
 
     const tablist = host.querySelector('#guide-accessibility-tablist');
@@ -74,12 +74,12 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[2].hasAttribute('hidden')).toBe(false);
     expect(panels[0].getAttribute('hidden')).toBe('until-found');
 
-    const gifImg = panels[2].querySelector<HTMLImageElement>('picture img');
+    const animationImg = panels[2].querySelector<HTMLImageElement>('picture img');
     const reducedMotionSource = panels[2].querySelector<HTMLSourceElement>(
       'picture source[media="(prefers-reduced-motion: reduce)"]'
     );
-    expect(gifImg?.getAttribute('src')).toContain('accessibility-screen-reader.gif');
-    expect(reducedMotionSource?.getAttribute('srcset')).toContain('accessibility-screen-reader-poster.png');
+    expect(animationImg?.getAttribute('src')).toContain('accessibility-screen-reader.webp');
+    expect(reducedMotionSource?.getAttribute('srcset')).toContain('accessibility-screen-reader-poster.webp');
 
     // Data table fallback preview renders immediately after mount when aria.includeDataTable is true
     const previewTable = panels[2].querySelector('#a11y-table-preview table.mc-aria-table');
@@ -164,7 +164,7 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     expect(panels[4].textContent).toContain('ariaSankeyLink');
   });
 
-  it('organizes the Canvas WebGL2 Rendering guide into tabs with benchmark tables, GIF + reduced-motion poster, activation snippets, supported charts, and live demo', () => {
+  it('organizes the Canvas WebGL2 Rendering guide into tabs with benchmark tables, animation and reduced-motion poster, activation snippets, supported charts, and live demo', async () => {
     renderWebGLGuide(host, 'dark');
 
     const tablist = host.querySelector('#guide-webgl-tablist');
@@ -186,13 +186,13 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     );
     expect(panels).toHaveLength(4);
 
-    // Overview tab includes side-by-side GIF with reduced-motion PNG poster and 3 comparison tables
-    const gifImg = panels[0].querySelector<HTMLImageElement>('picture img');
+    // Overview tab includes side-by-side animation with a reduced-motion poster and 3 comparison tables
+    const animationImg = panels[0].querySelector<HTMLImageElement>('picture img');
     const posterSource = panels[0].querySelector<HTMLSourceElement>(
       'picture source[media="(prefers-reduced-motion: reduce)"]'
     );
-    expect(gifImg?.getAttribute('src')).toContain('webgl-benchmark-comparison.gif');
-    expect(posterSource?.getAttribute('srcset')).toContain('webgl-benchmark-comparison-poster.png');
+    expect(animationImg?.getAttribute('src')).toContain('webgl-benchmark-comparison.webp');
+    expect(posterSource?.getAttribute('srcset')).toContain('webgl-benchmark-comparison-poster.webp');
     expect(panels[0].querySelectorAll('table.guide-table')).toHaveLength(3);
 
     // Activation tab documents auto, webgl, and eager preload code snippets
@@ -221,12 +221,12 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     const chartSelect = panels[3].querySelector<HTMLSelectElement>('#webgl-demo-chart')!;
     chartSelect.value = 'heatmap';
     chartSelect.dispatchEvent(new Event('change'));
-    expect(panels[3].querySelector('mc-heatmap-chart')).toBeTruthy();
+    await vi.waitFor(() => expect(panels[3].querySelector('mc-heatmap-chart')).toBeTruthy());
     chartSelect.value = 'bar';
     chartSelect.dispatchEvent(new Event('change'));
-    expect(panels[3].querySelector('mc-bar-chart')).toBeTruthy();
+    await vi.waitFor(() => expect(panels[3].querySelector('mc-bar-chart')).toBeTruthy());
     chartSelect.value = 'line';
     chartSelect.dispatchEvent(new Event('change'));
-    expect(panels[3].querySelector('mc-line-chart')).toBeTruthy();
+    await vi.waitFor(() => expect(panels[3].querySelector('mc-line-chart')).toBeTruthy());
   }, 15_000);
 });

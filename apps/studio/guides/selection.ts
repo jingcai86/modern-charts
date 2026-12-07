@@ -1,3 +1,4 @@
+import { createGuideChartLoader } from './guide-chart-loader';
 import { CHART_CATALOG, type ChartCatalogEntry } from '../catalog';
 import { getGlobalPalette } from '../state/theme';
 import { SAMPLE_BAR_DATA } from '../sample-data';
@@ -8,7 +9,7 @@ import type {
   SelectionMode,
   ThemeModePreference
 } from '../../../src/index';
-import { createFeatureGuideBootstrap } from './bootstrapping';
+import { createFeatureGuideBootstrap } from './bootstrap-code';
 
 function formatSelectedItemLine(item: SelectedChartItem): string {
   if (item.chartType === 'heatmap') {
@@ -352,6 +353,7 @@ export function renderSelectionGuide(
   });
   ex2.querySelector('#sel-editor-2')!.appendChild(editor2.element);
 
+  const loadChart = createGuideChartLoader(stage2);
   for (const entry of CHART_CATALOG) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -361,17 +363,19 @@ export function renderSelectionGuide(
     btn.setAttribute('aria-pressed', String(isSelected));
     btn.classList.toggle('btn-primary', isSelected);
     btn.addEventListener('click', () => {
-      activeEntry2 = entry;
-      for (const b of typeBtnsWrap2.querySelectorAll<HTMLButtonElement>(
-        'button[data-sel-chart-type]'
-      )) {
-        const match = b.dataset.selChartType === entry.id;
-        b.setAttribute('aria-pressed', String(match));
-        b.classList.toggle('btn-primary', match);
-      }
-      const nextCfg = buildEx2Config(entry);
-      updateEx2Chart(entry, nextCfg);
-      editor2.syncConfig(nextCfg);
+      void loadChart(entry.id, () => {
+        activeEntry2 = entry;
+        for (const b of typeBtnsWrap2.querySelectorAll<HTMLButtonElement>(
+          'button[data-sel-chart-type]'
+        )) {
+          const match = b.dataset.selChartType === entry.id;
+          b.setAttribute('aria-pressed', String(match));
+          b.classList.toggle('btn-primary', match);
+        }
+        const nextCfg = buildEx2Config(entry);
+        updateEx2Chart(entry, nextCfg);
+        editor2.syncConfig(nextCfg);
+      });
     });
     typeBtnsWrap2.appendChild(btn);
   }

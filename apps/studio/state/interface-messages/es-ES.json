@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "Configuración de carga diferida y advertencias del navegador",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "Lazy-Loads SVG independiente y alto DPI PNG/JPEG/WebP exportación (chart.exportSvg(), chart.exportPng(), chart.exportImage()) con Shadow DOM Estilo enlineado y composición de lienzos WebGL2. Ver {{0}}.",
   "Left-to-right text anchors, legends, and tooltips.": "Anclajes de texto de izquierda a derecha, leyendas e información sobre herramientas.",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "Izquierda: renderizador SVG DOM de línea base. Derecha: Canvas WebGL2 Renderizador instanciado con superposición de Chrome SVG. Con {{0}}, se muestra un marco de póster estático en lugar del GIF animado.",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "Izquierda: renderizador SVG DOM de línea base. Derecha: Canvas WebGL2 Renderizador instanciado con superposición de Chrome SVG. Con {{0}}, se muestra un marco de póster estático en lugar de la animación.",
   "Legends, Tooltips & Markers": "Leyendas, información sobre herramientas y marcadores",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "Enlace Tooltip {{0}}, Nodo Tooltip {{1}}, node/link Plantillas ARIA ({{2}} / {{3}}), y {{4}} / {{5}} Funciones.",
   "Live": "Vivo",

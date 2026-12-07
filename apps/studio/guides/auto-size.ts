@@ -1,3 +1,4 @@
+import { createGuideChartLoader } from './guide-chart-loader';
 import type {
   BarDatum,
   ChartConfig,
@@ -25,14 +26,14 @@ const anatomyPlotImage = new URL('./assets/auto-size-anatomy-plot.svg', import.m
 const anatomyLegendImage = new URL('./assets/auto-size-anatomy-legend.svg', import.meta.url).href;
 const flowTriggerImage = new URL('./assets/auto-size-flow-trigger.svg', import.meta.url).href;
 const flowStepsImage = new URL('./assets/auto-size-flow-steps.svg', import.meta.url).href;
-const resizeOnGif = new URL('./assets/auto-size-resize-on.gif', import.meta.url).href;
-const resizeOnPoster = new URL('./assets/auto-size-resize-on-poster.png', import.meta.url).href;
-const resizeOffGif = new URL('./assets/auto-size-resize-off.gif', import.meta.url).href;
-const resizeOffPoster = new URL('./assets/auto-size-resize-off-poster.png', import.meta.url).href;
-const configOnGif = new URL('./assets/auto-size-config-on.gif', import.meta.url).href;
-const configOnPoster = new URL('./assets/auto-size-config-on-poster.png', import.meta.url).href;
-const configOffGif = new URL('./assets/auto-size-config-off.gif', import.meta.url).href;
-const configOffPoster = new URL('./assets/auto-size-config-off-poster.png', import.meta.url).href;
+const resizeOnAnimation = new URL('./assets/auto-size-resize-on.webp', import.meta.url).href;
+const resizeOnPoster = new URL('./assets/auto-size-resize-on-poster.webp', import.meta.url).href;
+const resizeOffAnimation = new URL('./assets/auto-size-resize-off.webp', import.meta.url).href;
+const resizeOffPoster = new URL('./assets/auto-size-resize-off-poster.webp', import.meta.url).href;
+const configOnAnimation = new URL('./assets/auto-size-config-on.webp', import.meta.url).href;
+const configOnPoster = new URL('./assets/auto-size-config-on-poster.webp', import.meta.url).href;
+const configOffAnimation = new URL('./assets/auto-size-config-off.webp', import.meta.url).href;
+const configOffPoster = new URL('./assets/auto-size-config-off-poster.webp', import.meta.url).href;
 
 const legendKeys = ['North America Sales', 'Europe Sales', 'Asia Pacific Sales'];
 const workedBarConfig: ChartConfig<BarDatum[]> = {
@@ -120,18 +121,18 @@ const freezeComparisonExample = `
 </script>
 `;
 
-function renderReducedMotionGif(
-  gifUrl: string,
+function renderReducedMotionAnimation(
+  animationUrl: string,
   posterUrl: string,
   width: number,
   height: number,
   alt: string
 ): string {
   return `
-    <a href="${gifUrl}" target="_blank" rel="noopener">
+    <a href="${animationUrl}" target="_blank" rel="noopener">
       <picture>
-        <source srcset="${posterUrl}" media="(prefers-reduced-motion: reduce)" />
-        <img src="${gifUrl}" width="${width}" height="${height}" loading="lazy" alt="${alt}" />
+        <source srcset="${posterUrl}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
+        <img src="${animationUrl}" width="${width}" height="${height}" loading="lazy" alt="${alt}" />
       </picture>
     </a>
   `;
@@ -215,8 +216,8 @@ export function renderAutoSizeGuide(
     </p>
     <div class="auto-size-compare-grid">
       <figure class="auto-size-figure auto-size-card">
-        ${renderReducedMotionGif(
-          configOnGif,
+        ${renderReducedMotionAnimation(
+          configOnAnimation,
           configOnPoster,
           560,
           400,
@@ -227,8 +228,8 @@ export function renderAutoSizeGuide(
         </figcaption>
       </figure>
       <figure class="auto-size-figure auto-size-card">
-        ${renderReducedMotionGif(
-          configOffGif,
+        ${renderReducedMotionAnimation(
+          configOffAnimation,
           configOffPoster,
           560,
           400,
@@ -381,8 +382,8 @@ export function renderAutoSizeGuide(
     </p>
     <div class="auto-size-compare-grid">
       <figure class="auto-size-figure auto-size-card">
-        ${renderReducedMotionGif(
-          resizeOnGif,
+        ${renderReducedMotionAnimation(
+          resizeOnAnimation,
           resizeOnPoster,
           560,
           400,
@@ -393,8 +394,8 @@ export function renderAutoSizeGuide(
         </figcaption>
       </figure>
       <figure class="auto-size-figure auto-size-card">
-        ${renderReducedMotionGif(
-          resizeOffGif,
+        ${renderReducedMotionAnimation(
+          resizeOffAnimation,
           resizeOffPoster,
           560,
           400,
@@ -821,9 +822,14 @@ export function renderAutoSizeGuide(
     chartSelect.append(element);
   }
   chartSelect.value = entry.id;
+  const loadChart = createGuideChartLoader(stage);
   chartSelect.addEventListener('change', () => {
     const nextEntry = CHART_CATALOG.find((option) => option.id === chartSelect.value);
-    if (nextEntry) mountChart(nextEntry);
+    if (nextEntry) {
+      void loadChart(nextEntry.id, () => mountChart(nextEntry), () => {
+        chartSelect.value = entry.id;
+      });
+    }
   });
 
   syncControlsFromSizing();

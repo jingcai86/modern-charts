@@ -1,8 +1,5 @@
-import {
-  generateColorPalette,
-  type MCBaseChart,
-  type ThemeModePreference
-} from '../../../src/index';
+import { generateColorPalette } from '../../../src/core/theme-palette';
+import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
 
 export function appendColorGenerator(

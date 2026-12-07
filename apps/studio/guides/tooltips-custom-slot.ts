@@ -1,12 +1,7 @@
 import { getGlobalPalette } from '../state/theme';
-import {
-  defineCustomElement,
-  type MCBaseChart,
-  type ThemeModePreference,
-  type TooltipPayload,
-  type TooltipTarget
-} from '../../../src/index';
-import type { createFeatureGuideBootstrap } from './bootstrapping';
+import { defineCustomElement } from '../../../src/core/dom';
+import type { MCBaseChart, ThemeModePreference, TooltipPayload, TooltipTarget } from '../../../src/index';
+import type { createFeatureGuideBootstrap } from './bootstrap-code';
 
 export class DashboardTooltipElement extends HTMLElement {
   #lastPayload: TooltipPayload | null = null;

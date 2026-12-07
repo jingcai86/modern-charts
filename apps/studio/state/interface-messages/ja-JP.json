@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "遅延読み込みの設定とブラウザーでの注意点",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "Lazy-Loads スタンドアロン SVG および高 DPI PNG/JPEG/WebP エクスポート (chart.exportSvg()、chart.exportPng()、chart.exportImage()) Shadow DOM スタイルのインライン化と WebGL2 キャンバス合成。 {{0}}を参照してください。",
   "Left-to-right text anchors, legends, and tooltips.": "左から右へのテキスト アンカー、凡例、およびツールチップ。",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "左: ベースライン SVG DOM レンダラー。 右: Canvas WebGL2 SVG Chrome オーバーレイを使用したインスタンス化されたレンダラー。 {{0}}を使用すると、アニメーション GIF の代わりに静的なポスター フレームが表示されます。",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "左: ベースライン SVG DOM レンダラー。 右: Canvas WebGL2 SVG Chrome オーバーレイを使用したインスタンス化されたレンダラー。 {{0}}を使用すると、アニメーションの代わりに静的なポスター フレームが表示されます。",
   "Legends, Tooltips & Markers": "凡例、ツールチップ、マーカー",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "リンク ツールチップ {{0}}、ノード ツールチップ {{1}}、node/link ARIA テンプレート ({{2}} / {{3}})、および {{4}}/{{5}}の役割。",
   "Live": "ライブ",

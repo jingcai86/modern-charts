@@ -1,11 +1,5 @@
-import {
-  patternDots,
-  patternLines,
-  patternSquares,
-  radialGradientDef,
-  type MCBaseChart,
-  type ThemeModePreference
-} from '../../../src/index';
+import { patternDots, patternLines, patternSquares, radialGradientDef } from '../../../src/core/pattern-engine';
+import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { createLiveConfigEditor, createLiveHtmlEditor } from './shared';
 
 export function appendPatternGallery(container: HTMLElement, themeMode: ThemeModePreference): MCBaseChart<any>[] {

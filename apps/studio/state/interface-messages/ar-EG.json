@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "إعداد التحميل عند الطلب وقيود المتصفح",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "Lazy-loads مستقل SVG و High-DPI PNG/JPEG/WebP تصدير (chart.exportSvg() ، chart.exportPng() ، chart.exportImage()) مع Shadow DOM نمط مضمّن وتركيب WebGL2 قماش. انظر {{0}}.",
   "Left-to-right text anchors, legends, and tooltips.": "مثبتات النص من اليسار إلى اليمين ، والأساطير ، وتلميحات الأدوات.",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "على اليسار، محرّك رسم SVG الأساسي المعتمد على DOM. على اليمين، محرّك الرسم المكرر على Canvas WebGL2 مع طبقة SVG فوقه. عند تفعيل {{0}}، تظهر صورة ثابتة بدلًا من GIF المتحرك.",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "على اليسار، محرّك رسم SVG الأساسي المعتمد على DOM. على اليمين، محرّك الرسم المكرر على Canvas WebGL2 مع طبقة SVG فوقه. عند تفعيل {{0}}، تظهر صورة ثابتة بدلًا من الرسم المتحرك.",
   "Legends, Tooltips & Markers": "الأساطير وتلميحات الأدوات والعلامات",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "تلميح أداة الارتباط {{0}} ، تلميح أداة العقدة {{1}} ، node/link قوالب ARIA ({{2}} / {{3}}) ، و {{4}} / {{5}} أدوار.",
   "Live": "يعيش",

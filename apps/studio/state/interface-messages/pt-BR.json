@@ -1939,7 +1939,7 @@
   "Lazy-Loading Setup & Browser Caveats": "Configuração do carregamento sob demanda e limitações do navegador",
   "Lazy-loads standalone SVG and high-DPI PNG/JPEG/WebP export (chart.exportSvg(), chart.exportPng(), chart.exportImage()) with Shadow DOM style inlining and WebGL2 canvas compositing. See {{0}}.": "Lazy-loads SVG autônomos e altos DPI PNG/JPEG/WebP Exportação (chart.exportSvg(), chart.exportPng(), chart.exportImage()) com Shadow DOM Estilo embutido e WebGL2 Composição de tela. Consulte {{0}}.",
   "Left-to-right text anchors, legends, and tooltips.": "âncoras, legendas e dicas de ferramentas da esquerda para a direita.",
-  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animated GIF.": "À esquerda, o renderizador SVG baseado no DOM. À direita, o renderizador instanciado em canvas WebGL2 com sobreposição SVG. Com {{0}}, uma imagem estática substitui o GIF animado.",
+  "Left: baseline SVG DOM renderer. Right: Canvas WebGL2 instanced renderer with SVG chrome overlay. With {{0}}, a static poster frame is shown instead of the animation.": "À esquerda, o renderizador SVG baseado no DOM. À direita, o renderizador instanciado em canvas WebGL2 com sobreposição SVG. Com {{0}}, uma imagem estática substitui a animação.",
   "Legends, Tooltips & Markers": "Legendas, dicas de ferramentas e marcadores",
   "Link tooltip {{0}}, node tooltip {{1}}, node/link ARIA templates ({{2}} / {{3}}), and {{4}} / {{5}} roles.": "Dica de ferramenta de link {{0}}, dica de ferramenta do nó {{1}}, node/link templates Aria ({{2}} / {{3}}), e {{4}} / {{5}} Funções.",
   "Live": "Viver",

@@ -1,4 +1,4 @@
-import { createChartI18n } from '../../../src/index';
+import { createChartI18n } from '../../../src/core/i18n';
 
 const COMMON_LOCALES: ReadonlyArray<{ locale: string; label: string; currency: string }> = [
   { locale: 'en-US', label: 'English (United States)', currency: 'USD' },
