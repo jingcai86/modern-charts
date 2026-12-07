@@ -49,7 +49,7 @@ chart.config = {
   initialTreeDepth: -1,
   enableLabels: false,
   view: { zoomable: true, pannable: true, showControls: true },
-  selectionMode: 'multiple'
+  selection: { enabled: true, mode: 'multiple' }
 };`;
 
 const forceWebGLSnippet = `import 'modern-charts/heatmap';
