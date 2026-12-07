@@ -347,6 +347,56 @@ describe('<mc-boxplot-chart> Box Plot chart (Issue #217)', () => {
     expect(firstOutlier?.hasAttribute('tabindex')).toBe(false);
   });
 
+  it('keeps repeated category names and suffixed category names in separate bands', () => {
+    const chart = createBoxplotChart({
+      data: [
+        { ...DISTRIBUTION_DATA[0], category: 'Service' },
+        { ...DISTRIBUTION_DATA[1], category: 'Service' },
+        { ...DISTRIBUTION_DATA[2], category: 'Service#2' },
+        { ...DISTRIBUTION_DATA[3], category: 'Service::outlier-0' }
+      ]
+    });
+    const items = [...chart.shadowRoot!.querySelectorAll('.mc-boxplot-item')];
+    const ids = items.map((item) => item.getAttribute('data-box-id'));
+    const positions = items.map((item) =>
+      item.querySelector('.mc-boxplot-box')?.getAttribute('x')
+    );
+    const outlierIds = [...chart.shadowRoot!.querySelectorAll('.mc-boxplot-outlier')]
+      .map((item) => item.getAttribute('data-outlier-id'));
+
+    expect(new Set(ids).size).toBe(4);
+    expect(new Set(positions).size).toBe(4);
+    expect(new Set([...ids, ...outlierIds]).size).toBe(ids.length + outlierIds.length);
+  });
+
+  it.each(['vertical', 'horizontal'])(
+    'fits small positive values in the %s automatic log scale',
+    (layout) => {
+      const chart = createBoxplotChart({
+        data: [{
+          category: 'Microseconds',
+          min: 1e-7,
+          q1: 2e-7,
+          median: 4e-7,
+          q3: 7e-7,
+          max: 2e-6
+        }],
+        layout,
+        ...(layout === 'horizontal'
+          ? { xScale: { type: 'log' } }
+          : { yScale: { type: 'log' } })
+      });
+      const cap = chart.shadowRoot!.querySelector('.mc-boxplot-cap-lower')!;
+      const { innerWidth, innerHeight } = chart.resolveDimensions();
+      const position = Number(cap.getAttribute(layout === 'horizontal' ? 'x1' : 'y1'));
+
+      expect(position).toBeGreaterThanOrEqual(-0.01);
+      expect(position).toBeLessThanOrEqual(
+        (layout === 'horizontal' ? innerWidth : innerHeight) + 0.01
+      );
+    }
+  );
+
   it('switches between vertical and horizontal orientations in Studio using the exact same dataset', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
@@ -367,9 +417,14 @@ describe('<mc-boxplot-chart> Box Plot chart (Issue #217)', () => {
     expect(verticalBtn?.getAttribute('aria-pressed')).toBe('true');
     expect(horizontalBtn?.getAttribute('aria-pressed')).toBe('false');
 
-    // Toggle to Horizontal
-    horizontalBtn!.click();
+    const initialXTitle = chart.config.xTitle;
+    const initialYTitle = chart.config.yTitle;
+    const layoutSelect = root.querySelector<HTMLSelectElement>('[data-config-path="layout"] select')!;
+    layoutSelect.value = 'horizontal';
+    layoutSelect.dispatchEvent(new Event('change'));
     expect(chart.layout).toBe('horizontal');
+    expect(chart.config.xTitle).toBe(initialYTitle);
+    expect(chart.config.yTitle).toBe(initialXTitle);
     expect(horizontalBtn?.getAttribute('aria-pressed')).toBe('true');
     expect(verticalBtn?.getAttribute('aria-pressed')).toBe('false');
     expect(chart.data).toEqual(initialDataSnapshot);
@@ -380,6 +435,9 @@ describe('<mc-boxplot-chart> Box Plot chart (Issue #217)', () => {
     // Toggle back to Vertical
     verticalBtn!.click();
     expect(chart.layout).toBe('vertical');
+    expect(chart.config.xTitle).toBe(initialXTitle);
+    expect(chart.config.yTitle).toBe(initialYTitle);
+    expect(layoutSelect.value).toBe('vertical');
     expect(verticalBtn?.getAttribute('aria-pressed')).toBe('true');
     expect(horizontalBtn?.getAttribute('aria-pressed')).toBe('false');
     expect(chart.data).toEqual(initialDataSnapshot);
