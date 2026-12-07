@@ -12,6 +12,7 @@ import type {
 } from '../core/types';
 import {
   computeTreeChartModel,
+  encodeTreePathSegment,
   type ComputedTreeNodeModel,
   type TreeChartModel
 } from '../models/tree.model';
@@ -181,7 +182,7 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
 
   #resolveBranchKey(pathOrKey: string | readonly string[]): string | undefined {
     const rawKey = Array.isArray(pathOrKey)
-      ? pathOrKey.join('/')
+      ? pathOrKey.map(encodeTreePathSegment).join('/')
       : String(pathOrKey ?? '').trim();
     if (!rawKey) return undefined;
     const allKeys = this.#lastModel?.allBranchKeys ?? [];

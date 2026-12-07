@@ -60,7 +60,7 @@ export function renderCirclePackingNodeItem(
   node: ComputedCirclePackingNodeModel,
   ctx: ChartRenderContext<HierarchyNode>,
   interactiveDrilldown: boolean,
-  onFocusGroup?: (pathNames: string[]) => void,
+  onFocusGroup?: (pathNames: string[], pathKey: string) => void,
   onZoomOut?: () => void
 ): SVGCircleElement {
   const circle = document.createElementNS(SVG_NS, 'circle');
@@ -183,7 +183,7 @@ export function renderCirclePackingNodeItem(
         if (node.isFocused) {
           onZoomOut?.();
         } else if (node.hasChildren) {
-          onFocusGroup?.(node.pathNames);
+          onFocusGroup?.(node.pathNames, node.pathKey);
         }
       });
     }

@@ -81,14 +81,14 @@ function showChordArcTooltip(
   const items: TooltipItemEntry[] = [
     {
       id: `${arc.id}-out`,
-      label: 'Outgoing',
+      label: ctx.i18n.message('chordOutgoing'),
       value: arc.outgoingTotal,
       formattedValue: formatChordValue(arc.outgoingTotal, ctx.i18n),
       color: arc.color
     },
     {
       id: `${arc.id}-in`,
-      label: 'Incoming',
+      label: ctx.i18n.message('chordIncoming'),
       value: arc.incomingTotal,
       formattedValue: formatChordValue(arc.incomingTotal, ctx.i18n),
       color: arc.color

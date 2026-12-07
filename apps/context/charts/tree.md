@@ -86,3 +86,5 @@ interface TreeNode {
 - `data` is a **single `TreeNode` object** (NOT an array).
 - Collapsed branches are filled solid in their branch color and expose `aria-expanded="false"`, while expanded branches use a hollow fill with `aria-expanded="true"`.
 - Set `initialTreeDepth: -1` to start with every branch expanded.
+
+When a branch name contains a path separator such as `/` or a literal suffix such as `#2`, pass the original names as an array to `expandNode()` or `collapseNode()` (for example, `['Root', 'Team/Platform']`). You can also pass the exact path key from `getExpandedPaths()` or `getCollapsedPaths()`.

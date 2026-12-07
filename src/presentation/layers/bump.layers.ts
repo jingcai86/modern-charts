@@ -242,9 +242,10 @@ export function renderBumpLabelsLayer(
 
   const renderLabelGroup = (
     items: readonly BumpLabelLayerItem[],
-    physicalAnchor: 'start' | 'end',
-    maxWidth: number
+    side: 'left' | 'right'
   ) => {
+    const anchor = physicalTextAnchor(side === 'left' ? 'end' : 'start', ctx.i18n.direction);
+    const maxWidth = Math.max(40, ctx.margin[side] - 16);
     items.forEach((item) => {
       const rendered = ctx.renderLabel(ctx.layerGroup, {
         id: item.id,
@@ -253,7 +254,7 @@ export function renderBumpLabelsLayer(
         y: item.y,
         type: 'data',
         className: 'mc-bump-label',
-        anchor: physicalTextAnchor(physicalAnchor, ctx.i18n.direction),
+        anchor,
         baseline: 'middle',
         maxWidth,
         fontSize,
@@ -275,14 +276,13 @@ export function renderBumpLabelsLayer(
     });
   };
 
+  const reverseX = ctx.scaleConfig?.x?.reverse;
   if (model.startLabel) {
-    const startMaxWidth = Math.max(40, ctx.margin.left - 16);
-    renderLabelGroup(model.startLabels, 'end', startMaxWidth);
+    renderLabelGroup(model.startLabels, reverseX ? 'right' : 'left');
   }
 
   if (model.endLabel) {
-    const endMaxWidth = Math.max(40, ctx.margin.right - 16);
-    renderLabelGroup(model.endLabels, 'start', endMaxWidth);
+    renderLabelGroup(model.endLabels, reverseX ? 'left' : 'right');
   }
 }
 

@@ -3,7 +3,7 @@ import {
   resolveChartPointAnchor,
   resolveElementAnchor
 } from '../../core/tooltip-anchor';
-import type { ChartRenderContext } from '../../core/types';
+import type { ChartI18n, ChartRenderContext } from '../../core/types';
 import type {
   BumpChartModel,
   ComputedBumpPointModel,
@@ -16,11 +16,11 @@ function formatRank(rank: number, ctx: ChartRenderContext<any>): string {
   return `#${ctx.i18n.formatNumber(rank, { useGrouping: false })}`;
 }
 
-function buildTieBadge(pt: ComputedBumpPointModel): string | undefined {
+function buildTieBadge(pt: ComputedBumpPointModel, i18n: ChartI18n): string | undefined {
   if (!pt.isTied) return undefined;
   const peers = pt.tiedSeriesIds.filter((id) => id !== pt.seriesId);
   if (peers.length === 0) return undefined;
-  return `Tied with ${peers.join(', ')}`;
+  return i18n.message('bumpTiedWith', { series: peers.join(', ') });
 }
 
 function showBumpPointTooltip(
@@ -45,7 +45,7 @@ function showBumpPointTooltip(
       value: pt.rank,
       formattedValue: formattedRank,
       color: pt.color,
-      badge: buildTieBadge(pt),
+      badge: buildTieBadge(pt, ctx.i18n),
       anchor:
         resolveElementAnchor(element) ??
         resolveChartPointAnchor(

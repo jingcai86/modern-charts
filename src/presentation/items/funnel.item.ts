@@ -153,13 +153,13 @@ export function renderFunnelStageItem(
             },
             {
               id: `${stage.id}-from-first`,
-              label: 'From first',
+              label: ctx.i18n.message('funnelFromFirst'),
               value: stage.conversionFromFirst ?? '—',
               formattedValue: stage.formattedConversionFromFirst
             },
             {
               id: `${stage.id}-from-previous`,
-              label: 'From previous',
+              label: ctx.i18n.message('funnelFromPrevious'),
               value: stage.conversionFromPrevious ?? '—',
               formattedValue: stage.formattedConversionFromPrevious
             }

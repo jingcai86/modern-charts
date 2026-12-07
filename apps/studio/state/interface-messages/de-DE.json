@@ -2356,6 +2356,8 @@
   "Zero-Stage Case": "Null-Stufen-Fall",
   "Horizontal Layout": "Horizontales Layout",
   "Vertical Layout": "Vertikales Layout",
+  "1st: {{0}}": "Erste: {{0}}",
+  "Prev: {{0}}": "Vorherige: {{0}}",
   "Conversion from first stage": "Konversion ab erster Stufe",
   "Conversion from previous stage": "Konversion ab vorheriger Stufe",
   "Fill and wick color for bullish periods where close >= open.": "Füll- und Dochtfarbe für steigende Perioden (Schluss >= Eröffnung).",

@@ -219,6 +219,10 @@ function normalizeSortOrder(value: unknown): ChordSortOrder {
   return 'none';
 }
 
+function escapeRibbonEndpointId(id: string): string {
+  return id.replaceAll('%', '%25').replaceAll('-', '%2D').replaceAll('>', '%3E');
+}
+
 function normalizeColorMode(value: unknown): ChordRibbonColorMode {
   if (value === 'source' || value === 'target' || value === 'gradient') {
     return value;
@@ -285,11 +289,18 @@ export function computeChordChartModel(
   const arcBorderWidth = clamp(input.arcBorderWidth ?? 1, 0, 6, 1);
 
   const keys = rawKeys.map((k, idx) => String(k ?? `Category ${idx + 1}`));
+  const reservedKeys = new Set(keys);
   const seenKeys = new Map<string, number>();
   const arcIds = keys.map((key) => {
-    const count = seenKeys.get(key) ?? 0;
-    seenKeys.set(key, count + 1);
-    return count === 0 ? key : `${key}-${count + 1}`;
+    const previousSuffix = seenKeys.get(key);
+    if (previousSuffix === undefined) {
+      seenKeys.set(key, 1);
+      return key;
+    }
+    let suffix = previousSuffix + 1;
+    while (reservedKeys.has(`${key}-${suffix}`)) suffix++;
+    seenKeys.set(key, suffix);
+    return `${key}-${suffix}`;
   });
 
   ctx.colorScale = createOrdinalColorScale(ctx.theme, arcIds);
@@ -433,16 +444,14 @@ export function computeChordChartModel(
     const { sx, sy, tx, ty, midPoint } = computeChordRibbonEndpoints(geometry);
     const color =
       ribbonColorMode === 'target' ? target.color : source.color;
-    const canonicalPair =
-      source.id <= target.id
-        ? [source.id, target.id]
-        : [target.id, source.id];
-    const transitionKey = directed
-      ? JSON.stringify(['dir', source.id, target.id])
-      : JSON.stringify(['pair', canonicalPair[0], canonicalPair[1]]);
-    const id = directed
-      ? `chord-ribbon-${source.id}->${target.id}`
-      : `chord-ribbon-${source.id}-${target.id}`;
+    // D3 can change the dominant source of a paired flow without changing
+    // which categories it connects. Use the same pair identity for selection
+    // and hover that the renderer uses for its keyed transition.
+    const endpoints = directed || source.id <= target.id
+      ? [source.id, target.id]
+      : [target.id, source.id];
+    const transitionKey = JSON.stringify([directed ? 'dir' : 'pair', ...endpoints]);
+    const id = `chord-ribbon-${endpoints.map(escapeRibbonEndpointId).join(directed ? '->' : '-')}`;
 
     ribbons.push({
       index: ribbons.length,

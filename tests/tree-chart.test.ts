@@ -100,6 +100,35 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     expect(new Set(ids).size).toBe(6);
   });
 
+  it('keeps path separator and duplicate sibling names distinct during layout and collapse', () => {
+    const chart = createTreeChart({
+      initialTreeDepth: -1,
+      data: {
+        name: 'Root',
+        children: [
+          { name: 'Team', children: [{ name: 'Nested', children: [{ name: 'Nested leaf' }] }] },
+          { name: 'Team', children: [{ name: 'Duplicate leaf' }] },
+          { name: 'Team#2', children: [{ name: 'Literal suffix leaf' }] },
+          { name: 'Team/Nested', children: [{ name: 'Literal slash leaf' }] }
+        ]
+      }
+    });
+    const nodes = chart.shadowRoot!.querySelectorAll('.mc-tree-node');
+    const ids = [...nodes].map(node => node.getAttribute('data-node-id'));
+    expect(new Set(ids).size).toBe(nodes.length);
+
+    chart.collapseNode(['Root', 'Team#2']);
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Literal suffix leaf"]')).toBeNull();
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Duplicate leaf"]')).not.toBeNull();
+
+    chart.collapseNode(['Root', 'Team/Nested']);
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Literal slash leaf"]')).toBeNull();
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Nested leaf"]')).not.toBeNull();
+
+    chart.expandNode(['Root', 'Team#2']);
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Literal suffix leaf"]')).not.toBeNull();
+  });
+
   it('supports horizontal (LR/RL), vertical (TB/BT), and radial layouts', () => {
     const chart = createTreeChart({ initialTreeDepth: -1, layout: 'horizontal', orient: 'LR' });
     const getNode = (name: string) =>
@@ -178,6 +207,19 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     expect(radialLinkDs.some((d) => d.includes(' A '))).toBe(true);
   });
 
+  it('formats collapsed child counts for the chart locale', () => {
+    const chart = createTreeChart({ initialTreeDepth: 2 });
+    const displayedLabels = () => Array.from(
+      chart.shadowRoot!.querySelectorAll('.mc-label[data-label-type="node"]'),
+      (label) => label.textContent
+    );
+    expect(displayedLabels()).toContain('Platform (+2)');
+
+    chart.config = { ...chart.config, i18n: { locale: 'ar-EG', direction: 'rtl' } };
+    expect(displayedLabels()).toContain('Platform (+٢)');
+    expect(displayedLabels()).toContain('Engineering');
+  });
+
   it('honors initialTreeDepth and per-node collapsed flags', () => {
     // Default initialTreeDepth = 2 -> Platform (depth 2) is collapsed so Runtime & Storage are hidden
     const chart = createTreeChart({ initialTreeDepth: 2 });
@@ -242,9 +284,14 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     expect(expandedPlatform.getAttribute('aria-expanded')).toBe('true');
 
     // Keyboard Enter collapses Platform again
+    expandedPlatform.focus();
     expandedPlatform.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
     );
+    const collapsedPlatform = chart.shadowRoot?.querySelector<SVGCircleElement>(
+      '.mc-tree-node[data-name="Platform"]'
+    );
+    expect(chart.shadowRoot?.activeElement).toBe(collapsedPlatform);
     expect(chart.shadowRoot?.querySelectorAll('.mc-tree-node').length).toBe(7);
     expect(toggles).toHaveLength(2);
     expect(toggles[1].collapsed).toBe(true);
@@ -387,6 +434,14 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     const initialCount =
       chart.shadowRoot?.querySelectorAll('.mc-tree-node').length ?? 0;
     expect(chart.getCollapsedPaths().length).toBeGreaterThan(0);
+
+    // Changing layout through Attributes & Config also updates the toolbar.
+    const layout = root.querySelector<HTMLSelectElement>('[data-config-path="layout"] select')!;
+    layout.value = 'vertical';
+    layout.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(chart.layout).toBe('vertical');
+    expect(root.querySelector('[data-tree-layout="vertical"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-tree-layout="horizontal"]')?.getAttribute('aria-pressed')).toBe('false');
 
     // Change layout to radial via Studio layout button
     const radialBtn = root.querySelector<HTMLButtonElement>(

@@ -2356,6 +2356,8 @@
   "Zero-Stage Case": "零值阶段示例",
   "Horizontal Layout": "水平布局",
   "Vertical Layout": "垂直布局",
+  "1st: {{0}}": "首阶段：{{0}}",
+  "Prev: {{0}}": "上一阶段：{{0}}",
   "Conversion from first stage": "相对第一阶段的转化率",
   "Conversion from previous stage": "相对上一阶段的转化率",
   "Fill and wick color for bullish periods where close >= open.": "收盘价 >= 开盘价时阳线的填充与影线颜色。",

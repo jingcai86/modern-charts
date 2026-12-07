@@ -110,6 +110,14 @@ describe('shared chart internationalization', () => {
       .toBe('join / separate');
   });
 
+  it('renders missing placeholder values and unavailable message keys as empty text', () => {
+    const i18n = createChartI18n();
+    expect(i18n.message('circlePackingDepth')).toBe('Depth ');
+    // Untyped callers may look up messages from a newer version of the library.
+    const unavailable = 'unknownChartMessage' as keyof typeof i18n.messages;
+    expect(i18n.message(unavailable)).toBe('');
+  });
+
   it('keeps logical text direction separate from physical SVG geometry', () => {
     expect(physicalTextAnchor('start', 'rtl')).toBe('end');
     expect(physicalTextAnchor('end', 'rtl')).toBe('start');

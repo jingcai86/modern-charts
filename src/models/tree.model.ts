@@ -181,6 +181,15 @@ function normalizeAngleDeg(deg: number): number {
   return angle;
 }
 
+/** Preserves ordinary names while reserving delimiters for paths, duplicate siblings, and links. */
+export function encodeTreePathSegment(name: string): string {
+  return name
+    .replaceAll('~', '~0')
+    .replaceAll('/', '~1')
+    .replaceAll('#', '~2')
+    .replaceAll('>', '~3') || '~4';
+}
+
 function annotateHierarchy(
   raw: TreeNode,
   parentPathNames: string[],
@@ -222,7 +231,8 @@ function annotateHierarchy(
     const childName = String(child.name ?? '');
     const count = (nameCounts.get(childName) ?? 0) + 1;
     nameCounts.set(childName, count);
-    const seg = count === 1 ? childName : `${childName}#${count}`;
+    const encodedName = encodeTreePathSegment(childName);
+    const seg = count === 1 ? encodedName : `${encodedName}#${count}`;
     return annotateHierarchy(
       child,
       pathNames,
@@ -432,7 +442,7 @@ export function computeTreeChartModel(
     allBranchKeys,
     expandedBranchKeys,
     collapsedBranchKeys,
-    String(rawRoot.name ?? ctx.i18n.messages.root)
+    encodeTreePathSegment(String(rawRoot.name ?? ctx.i18n.messages.root))
   );
 
   const rootHierarchy = d3Hierarchy<AnnotatedTreeNode>(annotatedRoot, (node) =>
@@ -466,7 +476,7 @@ export function computeTreeChartModel(
   const measureNodeLabelWidth = (info: AnnotatedTreeNode): number => {
     const text =
       info.hasChildren && info.collapsed
-        ? `${info.name} (+${info.childCount})`
+        ? `${info.name} (+${ctx.i18n.formatNumber(info.childCount)})`
         : info.name;
     return ctx.measureText(text, {
       type: 'node',

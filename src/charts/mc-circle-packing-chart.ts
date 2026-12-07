@@ -36,6 +36,7 @@ export class MCCirclePackingChart extends MCBaseChart<
   ];
 
   #focusPath: string[] = [];
+  #focusPathKey: string | undefined;
 
   get chartType(): string {
     return 'circle-packing';
@@ -59,21 +60,26 @@ export class MCCirclePackingChart extends MCBaseChart<
 
   public focusGroup(path: string[]): void {
     this.#focusPath = Array.isArray(path) ? path.map(String) : [];
+    this.#focusPathKey = undefined;
     this.render();
   }
 
   public override zoomOut(factor?: number): void {
     if (factor === undefined && this.#focusPath.length > 0) {
-      this.#focusPath = this.#focusPath.slice(0, -1);
-      this.render();
+      this.#stepOut();
       return;
     }
     super.zoomOut(factor);
   }
 
-  public resetDrilldown(): void {
-    this.#focusPath = [];
+  #stepOut(): void {
+    this.#focusPath = this.#focusPath.slice(0, -1);
+    this.#focusPathKey = this.#focusPathKey?.split('/').slice(0, -1).join('/') || undefined;
     this.render();
+  }
+
+  public resetDrilldown(): void {
+    this.focusGroup([]);
   }
 
   public resetZoomFocus(): void {
@@ -99,6 +105,7 @@ export class MCCirclePackingChart extends MCBaseChart<
       | undefined;
     const model = computeCirclePackingChartModel(ctx, {
       focusPath: this.#focusPath,
+      focusPathKey: this.#focusPathKey,
       padding: this.getOption('padding', 'padding', 4) ?? 4,
       leavesOnly: Boolean(this.getOption('leavesOnly', 'leaves-only', false)),
       colorBy: rawColorBy,
@@ -121,6 +128,7 @@ export class MCCirclePackingChart extends MCBaseChart<
         ) !== false
     });
     this.#focusPath = model.focusPath;
+    this.#focusPathKey = model.focusPathKey;
     ctx.state.model = model;
     ctx.state.nodes = model.nodes;
   }
@@ -134,14 +142,12 @@ export class MCCirclePackingChart extends MCBaseChart<
         renderCirclePackingCirclesLayer(
           ctx.state.model as CirclePackingChartModel,
           ctx,
-          (nextPath) => {
+          (nextPath, pathKey) => {
             this.#focusPath = [...nextPath];
+            this.#focusPathKey = pathKey;
             this.render();
           },
-          () => {
-            this.#focusPath = this.#focusPath.slice(0, -1);
-            this.render();
-          }
+          () => this.#stepOut()
         ),
       labels: (ctx) =>
         renderCirclePackingLabelsLayer(
