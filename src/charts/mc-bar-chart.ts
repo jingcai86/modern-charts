@@ -95,8 +95,8 @@ export class MCBarChart extends MCBaseChart<BarDatum[], BarChartLayerItems> {
     return (ctx.state.model as BarChartModel | undefined)?.bars.length ?? 0;
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('bar', () => import('../core/webgl-render-bar'), full);
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {

@@ -64,8 +64,8 @@ export class MCTreemapChart extends MCBaseChart<
     return (ctx.state.model as TreemapChartModel | undefined)?.leaves.length ?? 0;
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('treemap', () => import('../core/webgl-render-treemap'), full);
   }
 
   protected getDefaultMargin(): ChartMargin {

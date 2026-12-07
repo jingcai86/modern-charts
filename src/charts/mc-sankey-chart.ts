@@ -67,8 +67,8 @@ export class MCSankeyChart extends MCBaseChart<
     return (renderNodes ? model.nodes.length : 0) + (renderLinks ? model.links.length : 0);
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('sankey', () => import('../core/webgl-render-sankey'), full);
   }
 
   protected getDefaultMargin(): ChartMargin {

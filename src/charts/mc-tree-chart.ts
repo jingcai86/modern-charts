@@ -90,8 +90,10 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
       (layers.renderLinks ? model.links.length : 0);
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadTreeWebGLLayer().then(() => loadWebGLRendererChunk());
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadTreeWebGLLayer().then(() =>
+      loadWebGLRendererChunk('tree', () => import('../core/webgl-render-tree'), full)
+    );
   }
 
   protected override getDefaultTooltipPosition(): TooltipPositionMode {

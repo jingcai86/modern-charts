@@ -81,8 +81,8 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
     return model.series.reduce((count, series) => count + series.definedCount, 0);
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('bump', () => import('../core/webgl-render-bump'), full);
   }
 
   #tryWebGL(ctx: ChartRenderContext<BumpSeries[]>): boolean {

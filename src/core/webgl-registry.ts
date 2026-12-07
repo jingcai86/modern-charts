@@ -1,30 +1,32 @@
-import type {
-  WebGLChartSurface,
-  WebGLSurfaceFactory
-} from './webgl-renderer.types';
+import type { WebGLSurfaceFactory } from './webgl-renderer.types';
 
-let factory: WebGLSurfaceFactory | null = null;
-const listeners = new Set<() => void>();
+const factories = new Map<string | undefined, WebGLSurfaceFactory>();
+const listeners = new Set<(chartType?: string) => void>();
 
-export function registerWebGLSurfaceFactory(next: WebGLSurfaceFactory): void {
-  if (factory === next) return;
-  factory = next;
-  for (const fn of [...listeners]) fn();
+export function registerWebGLSurfaceFactory(
+  next: WebGLSurfaceFactory,
+  chartType?: string
+): void {
+  if (factories.get(chartType) === next) return;
+  factories.set(chartType, next);
+  for (const listener of [...listeners]) listener(chartType);
 }
 
-export function createWebGLSurface(
-  container: HTMLElement,
-  svg: SVGSVGElement,
-  onContextRestored?: () => void
-): WebGLChartSurface | null {
-  return factory ? factory(container, svg, onContextRestored) : null;
+// The full renderer serves every chart. Otherwise, only use the factory
+// registered for this chart type.
+export function getWebGLSurfaceFactory(
+  chartType?: string
+): WebGLSurfaceFactory | undefined {
+  return factories.get(undefined) ?? factories.get(chartType);
 }
 
-export function subscribeWebGLRenderer(listener: () => void): () => void {
+export function subscribeWebGLRenderer(
+  listener: (chartType?: string) => void
+): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
 export function isWebGLSurfaceRegistered(): boolean {
-  return factory !== null;
+  return factories.size > 0;
 }

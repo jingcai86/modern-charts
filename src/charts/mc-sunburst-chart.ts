@@ -67,8 +67,8 @@ export class MCSunburstChart extends MCBaseChart<
     return (ctx.state.model as SunburstChartModel | undefined)?.arcs.length ?? 0;
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('sunburst', () => import('../core/webgl-render-sunburst'), full);
   }
 
   public resetDrilldown(): void {

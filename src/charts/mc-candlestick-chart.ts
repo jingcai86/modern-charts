@@ -87,8 +87,8 @@ export class MCCandlestickChart extends MCBaseChart<
     return (ctx.state.model as CandlestickChartModel).candles.length;
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('candlestick', () => import('../core/webgl-render-candlestick'), full);
   }
 
   protected override getDefaultTooltipPosition(): TooltipPositionMode {
