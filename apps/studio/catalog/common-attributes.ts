@@ -60,11 +60,11 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
       { label: 'follow (follow mouse)', value: 'follow' }
     ]),
   tooltip.range('tooltip.anchorGap', 'mc-tooltip[anchor-gap]', 10,
-    'Pixel gap between the active chart item and the tooltip in "item" anchor mode.', { min: 0, max: 32, step: 2 }),
-  tooltip.range('tooltip.offsetX', 'mc-tooltip[offset-x]', 14,
-    'Horizontal pixel offset from the cursor in "follow" mode.', { min: 0, max: 40, step: 2 }),
-  tooltip.range('tooltip.offsetY', 'mc-tooltip[offset-y]', 14,
-    'Vertical pixel offset from the cursor in "follow" mode.', { min: 0, max: 40, step: 2 }),
+    'Pixel gap between the active chart item and the tooltip in "item" anchor mode (overridden when tooltip.offsetY is set).', { min: 0, max: 32, step: 2 }),
+  tooltip.range('tooltip.offsetX', 'mc-tooltip[offset-x]', 0,
+    'Horizontal pixel offset from the item center in "item" mode (positive shifts right, negative shifts left) or from the cursor in "follow" mode (default 14).', { min: -40, max: 40, step: 2 }),
+  tooltip.range('tooltip.offsetY', 'mc-tooltip[offset-y]', 10,
+    'Vertical pixel offset in "item" mode (overrides anchorGap when set) or from the cursor in "follow" mode (default 14).', { min: -40, max: 40, step: 2 }),
 
   label.select('__labelIconPreset', 'mc-label[icon]', 'none',
     'Embeds an inline SVG icon inside every chart label <foreignObject>, measured via @chenglou/pretext.', [

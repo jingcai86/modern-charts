@@ -3,6 +3,7 @@ import {
   MCBarChart,
   MCPieChart,
   MCHeatmapChart,
+  MCScatterChart,
   MCTooltipElement,
   registerModernCharts,
   type TooltipPayload
@@ -418,5 +419,137 @@ describe('Configurable Tooltip Positioning: follow vs. item-anchored & keyboard 
     );
     slices[1].dispatchEvent(new FocusEvent('blur'));
     expect(tooltip.hidden).toBe(true);
+  });
+
+  it('applies offsetX (left/right) and offsetY (overriding anchorGap) in item mode for both top and bottom placements', () => {
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+
+    const baseData = [
+      { quarter: 'Q1', Cloud: 100 }, // tall bar near top -> flips to 'bottom' placement
+      { quarter: 'Q2', Cloud: 40 },  // medium bar in middle -> 'top' placement
+      { quarter: 'Q3', Cloud: 45 }
+    ];
+    const baseCfg = {
+      data: baseData,
+      width: 600,
+      height: 360,
+      margin: { top: 32, right: 32, bottom: 48, left: 60 },
+      indexBy: 'quarter',
+      keys: ['Cloud']
+    };
+
+    const triggerBar = (idx: number) => {
+      const bars = bar.shadowRoot?.querySelectorAll('.mc-bar-rect')!;
+      bars[idx].dispatchEvent(
+        new MouseEvent('mouseenter', { bubbles: true, clientX: 250, clientY: 200 })
+      );
+      return bar.getTooltipElement()!;
+    };
+
+    // Baseline: anchorGap = 10, no offsetX/offsetY
+    bar.config = { ...baseCfg, tooltip: { position: 'item', anchorGap: 10 } };
+    const tipBase = triggerBar(1);
+    expect(tipBase.getAttribute('data-placement')).toBe('top');
+    const basePos = parseTranslateXY(tipBase);
+
+    // Positive offsetX shifts right; negative offsetX shifts left
+    bar.config = { ...baseCfg, tooltip: { position: 'item', anchorGap: 10, offsetX: 24 } };
+    expect(parseTranslateXY(triggerBar(1))).toEqual({ x: basePos.x + 24, y: basePos.y });
+
+    bar.config = { ...baseCfg, tooltip: { position: 'item', anchorGap: 10, offsetX: -24 } };
+    expect(parseTranslateXY(triggerBar(1))).toEqual({ x: basePos.x - 24, y: basePos.y });
+
+    // offsetY overrides anchorGap when both are present (top placement: larger offsetY moves further up)
+    bar.config = {
+      ...baseCfg,
+      tooltip: { position: 'item', anchorGap: 10, offsetX: 16, offsetY: 24 }
+    };
+    expect(parseTranslateXY(triggerBar(1))).toEqual({
+      x: basePos.x + 16,
+      y: basePos.y - 14
+    });
+
+    // offsetY: 0 overrides non-zero anchorGap (sits flush against top edge)
+    bar.config = {
+      ...baseCfg,
+      tooltip: { position: 'item', anchorGap: 18, offsetY: 0 }
+    };
+    expect(parseTranslateXY(triggerBar(1))).toEqual({
+      x: basePos.x,
+      y: basePos.y + 10
+    });
+
+    // Negative offsetY shifts inward toward the anchor
+    bar.config = {
+      ...baseCfg,
+      tooltip: { position: 'item', anchorGap: 10, offsetY: -12 }
+    };
+    expect(parseTranslateXY(triggerBar(1))).toEqual({
+      x: basePos.x,
+      y: basePos.y + 22
+    });
+
+    // Bottom placement (scatter point near top edge with room below): offsetY overrides anchorGap downward
+    const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
+    document.body.appendChild(scatter);
+    const scatterBaseCfg = {
+      data: [
+        {
+          id: 'S1',
+          data: [
+            { x: 50, y: 100 }, // centered horizontally, near top edge -> flips below
+            { x: 0, y: 0 },
+            { x: 100, y: 0 }
+          ]
+        }
+      ],
+      width: 600,
+      height: 360,
+      margin: { top: 24, right: 32, bottom: 48, left: 60 }
+    };
+    const triggerTopPoint = () => {
+      const pts = scatter.shadowRoot?.querySelectorAll('.mc-scatter-node')!;
+      pts[0].dispatchEvent(
+        new MouseEvent('mouseenter', { bubbles: true, clientX: 300, clientY: 30 })
+      );
+      return scatter.getTooltipElement()!;
+    };
+
+    scatter.config = { ...scatterBaseCfg, tooltip: { position: 'item', anchorGap: 10 } };
+    const bottomBaseTip = triggerTopPoint();
+    expect(bottomBaseTip.getAttribute('data-placement')).toBe('bottom');
+    const bottomBasePos = parseTranslateXY(bottomBaseTip);
+
+    scatter.config = {
+      ...scatterBaseCfg,
+      tooltip: { position: 'item', anchorGap: 10, offsetX: 20, offsetY: 26 }
+    };
+    const bottomOffsetTip = triggerTopPoint();
+    expect(bottomOffsetTip.getAttribute('data-placement')).toBe('bottom');
+    expect(parseTranslateXY(bottomOffsetTip)).toEqual({
+      x: bottomBasePos.x + 20,
+      y: bottomBasePos.y + 16
+    });
+
+    // Declarative <mc-tooltip position="item" anchor-gap="10" offset-x="-18" offset-y="22">
+    const declBar = document.createElement('mc-bar-chart') as MCBarChart;
+    const declTip = document.createElement('mc-tooltip') as MCTooltipElement;
+    declTip.setAttribute('position', 'item');
+    declTip.setAttribute('anchor-gap', '10');
+    declTip.setAttribute('offset-x', '-18');
+    declTip.setAttribute('offset-y', '22');
+    declBar.appendChild(declTip);
+    document.body.appendChild(declBar);
+    declBar.config = baseCfg;
+
+    const declBars = declBar.shadowRoot?.querySelectorAll('.mc-bar-rect')!;
+    declBars[1].dispatchEvent(
+      new MouseEvent('mouseenter', { bubbles: true, clientX: 250, clientY: 200 })
+    );
+    expect(parseTranslateXY(declBar.getTooltipElement()!)).toEqual({
+      x: basePos.x - 18,
+      y: basePos.y - 12
+    });
   });
 });
