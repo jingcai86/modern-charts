@@ -13,7 +13,7 @@ import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
 import {
   SAMPLE_CANDLESTICK_DATA,
   generateRandomDataForChart
-} from '../apps/studio/sample-data';
+} from '../apps/testbed/fixtures/sample-data';
 
 registerModernCharts();
 

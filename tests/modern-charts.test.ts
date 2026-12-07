@@ -11,7 +11,7 @@ import {
   MCMarkerLayer,
   registerModernCharts
 } from '../src/index';
-import { SAMPLE_BAR_DATA, SAMPLE_LINE_DATA } from '../apps/studio/sample-data';
+import { SAMPLE_BAR_DATA, SAMPLE_LINE_DATA } from '../apps/testbed/fixtures/sample-data';
 
 beforeAll(async () => {
   await registerModernCharts();

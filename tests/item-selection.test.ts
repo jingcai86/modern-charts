@@ -23,8 +23,8 @@ import { registerFunnelChart } from '../src/entries/funnel';
 import { registerBumpChart } from '../src/entries/bump';
 import { registerBoxplotChart } from '../src/entries/boxplot';
 import { registerRadialBarChart } from '../src/entries/radial-bar';
-import { CHART_CATALOG } from '../apps/studio/catalog';
-import { SAMPLE_BAR_DATA, SAMPLE_HEATMAP_DATA } from '../apps/studio/sample-data';
+import { TESTBED_CHARTS as CHART_CATALOG } from '../apps/testbed/fixtures/chart-registry';
+import { SAMPLE_BAR_DATA, SAMPLE_HEATMAP_DATA } from '../apps/testbed/fixtures/sample-data';
 
 beforeAll(async () => {
   await registerModernCharts();

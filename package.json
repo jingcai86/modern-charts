@@ -138,9 +138,12 @@
   },
   "scripts": {
     "dev": "vite --config vite.apps.config.ts",
+    "dev:testbed": "vite --config vite.testbed.config.ts",
     "build": "tsc --noEmit && vite build && tsc -p tsconfig.build.json",
     "build:apps": "vite build --config vite.apps.config.ts",
+    "build:testbed": "vite build --config vite.testbed.config.ts",
     "preview:apps": "vite preview --config vite.apps.config.ts",
+    "preview:testbed": "vite preview --config vite.testbed.config.ts",
     "build:examples": "npm run build:apps",
     "preview:examples": "npm run preview:apps",
     "prepublishOnly": "npm test && npm run build",

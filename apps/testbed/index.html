@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>modern-charts — QA Testbed</title>
+    <style>
+      @import "./styles/testbed.css";
+    </style>
+  </head>
+  <body>
+    <header class="tb-header">
+      <div class="tb-header-brand">
+        <a href="#/" class="tb-brand-link">
+          <strong class="tb-brand-title">modern-charts</strong>
+          <span class="tb-badge tb-badge--beta">TESTBED</span>
+        </a>
+      </div>
+
+      <nav class="tb-nav" aria-label="Testbed suites">
+        <a href="#/" class="tb-nav-link" data-route="matrix">All-18 Matrix</a>
+        <a href="#/attributes/bar" class="tb-nav-link" data-route="attributes">Attribute Lab</a>
+        <a href="#/layout" class="tb-nav-link" data-route="layout">Layout &amp; Zoom</a>
+        <a href="#/edge-cases" class="tb-nav-link" data-route="edge-cases">Edge Cases</a>
+        <a href="#/features" class="tb-nav-link" data-route="features">Features</a>
+        <a href="#/a11y-i18n" class="tb-nav-link" data-route="a11y-i18n">A11y &amp; i18n</a>
+        <a href="#/runner" class="tb-nav-link" data-route="runner">Self-Test Runner</a>
+      </nav>
+
+      <div class="tb-global-controls" aria-label="Global testbed overrides">
+        <select id="tb-global-theme" aria-label="Theme" title="Theme">
+          <option value="dark" selected>Dark</option>
+          <option value="light">Light</option>
+          <option value="system">System</option>
+        </select>
+        <select id="tb-global-palette" aria-label="Palette" title="Palette">
+          <option value="shadcn" selected>Shadcn</option>
+          <option value="antd">Ant Design</option>
+          <option value="bootstrap">Bootstrap</option>
+          <option value="material">Material</option>
+          <option value="neutral">Neutral</option>
+        </select>
+        <select id="tb-global-renderer" aria-label="Renderer" title="Renderer">
+          <option value="auto" selected>Auto</option>
+          <option value="svg">SVG</option>
+          <option value="webgl">WebGL</option>
+        </select>
+        <select id="tb-global-locale" aria-label="Locale" title="Locale">
+          <option value="en-US" translate="no" selected>English (en-US)</option>
+          <option value="de-DE">Deutsch (de-DE)</option>
+          <option value="ja-JP">日本語 (ja-JP)</option>
+          <option value="zh-CN">中文 (zh-CN)</option>
+          <option value="ar-EG">العربية (ar-EG RTL)</option>
+        </select>
+      </div>
+    </header>
+
+    <main id="testbed-root" class="tb-main"></main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

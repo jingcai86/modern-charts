@@ -6,7 +6,7 @@ import {
   type MCScatterChart
 } from '../src/index';
 import { baseChartStyles } from '../src/core/chart-styles';
-import { SAMPLE_BAR_DATA, SAMPLE_SCATTER_DATA } from '../apps/studio/sample-data';
+import { SAMPLE_BAR_DATA, SAMPLE_SCATTER_DATA } from '../apps/testbed/fixtures/sample-data';
 
 function makePointerEvent(
   type: string,

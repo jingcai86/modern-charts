@@ -6,6 +6,14 @@ This directory hosts standalone web applications built on top of `modern-charts`
 apps/
 ├── context/                      # Structured AI Context (llms.txt, llms-full.txt, charts/*.md, charts.schema.json)
 │                                 # Copied into dist/context/ during `npm run build` and served by Studio via Vite publicDir
+├── testbed/                      # Permanent QA & Engineering Testbed (local dev + CI build; not published to Pages)
+│   ├── index.html                # Compact QA shell with global theme, palette, renderer & locale/RTL overrides
+│   ├── main.ts                   # Registers all 18 charts + all optional feature chunks and routes 7 QA suites
+│   ├── fixtures/
+│   │   ├── sample-data.ts        # Canonical chart test datasets (shared by Vitest suites & re-exported by Studio)
+│   │   ├── edge-case-data.ts     # Empty, single, zero, negative, long-label, gap, extreme & dense stress datasets
+│   │   └── chart-registry.ts     # All 18 chart entries, attribute specs & automated sweepChartAttributes() engine
+│   └── pages/                    # All-18 Matrix, Attribute Lab, Layout & Zoom, Edge Cases, Features, A11y/i18n, Runner
 └── studio/                       # Interactive Studio Playground & Documentation Site (published to GitHub Pages)
     ├── index.html                # App shell & top navigation (Gallery + Guides + AI Context)
     ├── main.ts                   # Slim entry point: registers charts, hash router & global theme switcher
@@ -52,7 +60,10 @@ apps/
 ## Scripts
 
 ```bash
-npm run dev           # Start Studio Playground dev server (http://localhost:5173)
-npm run build:apps    # Build Studio Playground + copy context/ into static output
-npm run preview:apps  # Preview the built Studio app locally
+npm run dev              # Start Studio Playground dev server (http://localhost:5173)
+npm run dev:testbed      # Start QA Testbed dev server (http://localhost:5174)
+npm run build:apps       # Build Studio Playground + copy context/ into static output
+npm run build:testbed    # Build standalone QA Testbed into dist-testbed/
+npm run preview:apps     # Preview the built Studio app locally
+npm run preview:testbed  # Preview the built QA Testbed locally
 ```

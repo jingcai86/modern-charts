@@ -11,7 +11,7 @@ import {
 } from '../src/index';
 import { TREE_CHART_ENTRY } from '../apps/studio/catalog/charts/tree';
 import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
-import { SAMPLE_TREE_DATA } from '../apps/studio/sample-data';
+import { SAMPLE_TREE_DATA } from '../apps/testbed/fixtures/sample-data';
 
 registerModernCharts();
 

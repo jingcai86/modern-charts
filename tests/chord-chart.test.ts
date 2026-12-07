@@ -17,7 +17,7 @@ import { CHORD_CHART_ENTRY } from '../apps/studio/catalog/charts/chord';
 import {
   SAMPLE_CHORD_DATA,
   generateRandomDataForChart
-} from '../apps/studio/sample-data';
+} from '../apps/testbed/fixtures/sample-data';
 
 const ASYMMETRIC_DATA: ChordData = {
   keys: ['Alpha', 'Beta', 'Gamma', 'Delta'],
