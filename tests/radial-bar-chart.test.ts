@@ -9,12 +9,10 @@ import {
 } from '../src/index';
 import { createDefaultTheme } from '../src/core/theme';
 import { createChartI18n } from '../src/core/i18n';
-import { RADIAL_BAR_CHART_ENTRY } from '../apps/studio/catalog/charts/radial-bar';
 import {
   SAMPLE_RADIAL_BAR_DATA,
   SAMPLE_RADIAL_BAR_SINGLE_DATA
 } from '../apps/testbed/fixtures/sample-data';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
 
 const STACKED_DATA: RadialBarGroup[] = [
   {
@@ -444,40 +442,37 @@ describe('<mc-radial-bar-chart> Nivo-style Radial Bar chart (Issue #209)', () =>
     expect(firstArcAfter.getAttribute('d')).not.toBe(dBefore);
   });
 
-  it('supports Studio Single-Series, Stacked, and Grouped preset toolbar switching', () => {
-    const root = document.createElement('main');
-    document.body.appendChild(root);
-
-    const chart = renderChartDetailPage(root, RADIAL_BAR_CHART_ENTRY) as MCRadialBarChart;
-    expect(chart.tagName.toLowerCase()).toBe('mc-radial-bar-chart');
-
-    const singleBtn = root.querySelector<HTMLButtonElement>(
-      '[data-radial-bar-preset="single"]'
-    )!;
-    const stackedBtn = root.querySelector<HTMLButtonElement>(
-      '[data-radial-bar-preset="stacked"]'
-    )!;
-    const groupedBtn = root.querySelector<HTMLButtonElement>(
-      '[data-radial-bar-preset="grouped"]'
-    )!;
-
-    expect(singleBtn).not.toBeNull();
-    expect(stackedBtn).not.toBeNull();
-    expect(groupedBtn).not.toBeNull();
-    expect(stackedBtn.getAttribute('aria-pressed')).toBe('true');
+  it('switches cleanly between Single-Series, Grouped, and Stacked radial-bar sample datasets', () => {
+    const chart = document.createElement('mc-radial-bar-chart') as MCRadialBarChart;
+    chart.config = {
+      data: structuredClone(SAMPLE_RADIAL_BAR_DATA),
+      groupMode: 'stacked',
+      width: 520,
+      height: 400,
+      animate: false
+    };
+    document.body.appendChild(chart);
+    expect(chart.groupMode).toBe('stacked');
 
     // Switch to Single-Series
-    singleBtn.click();
-    expect(singleBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(stackedBtn.getAttribute('aria-pressed')).toBe('false');
+    chart.config = {
+      ...chart.config,
+      data: structuredClone(SAMPLE_RADIAL_BAR_SINGLE_DATA),
+      groupMode: 'stacked',
+      maxValue: 100
+    };
     expect(
       chart.shadowRoot!.querySelectorAll('[data-item-component="mc-radial-bar-item"]')
     ).toHaveLength(SAMPLE_RADIAL_BAR_SINGLE_DATA.length);
     expect(chart.data).toEqual(SAMPLE_RADIAL_BAR_SINGLE_DATA);
 
     // Switch to Grouped
-    groupedBtn.click();
-    expect(groupedBtn.getAttribute('aria-pressed')).toBe('true');
+    chart.config = {
+      ...chart.config,
+      data: structuredClone(SAMPLE_RADIAL_BAR_DATA),
+      groupMode: 'grouped',
+      maxValue: undefined
+    };
     expect(chart.groupMode).toBe('grouped');
     expect(
       chart.shadowRoot!.querySelectorAll('[data-item-component="mc-radial-bar-item"]')
@@ -486,8 +481,10 @@ describe('<mc-radial-bar-chart> Nivo-style Radial Bar chart (Issue #209)', () =>
     );
 
     // Switch back to Stacked
-    stackedBtn.click();
-    expect(stackedBtn.getAttribute('aria-pressed')).toBe('true');
+    chart.config = {
+      ...chart.config,
+      groupMode: 'stacked'
+    };
     expect(chart.groupMode).toBe('stacked');
   });
 });

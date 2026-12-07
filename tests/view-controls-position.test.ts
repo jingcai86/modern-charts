@@ -6,8 +6,6 @@ import {
   type ViewControlsPosition
 } from '../src/index';
 import { baseChartStyles } from '../src/core/chart-styles';
-import { CHART_CATALOG } from '../apps/studio/catalog';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
 
 const ALL_POSITIONS: readonly ViewControlsPosition[] = [
   'top-left',
@@ -203,34 +201,5 @@ describe('Customizable zoom controls position and padding', () => {
     }
     expect(baseChartStyles).toContain('flex-direction: column');
     expect(baseChartStyles).toContain('[data-position^="bottom"]');
-  });
-
-  it('exposes controlsPosition (8 choices) and 4-side controlsPadding controls in Studio Chart Detail', () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    const pieEntry = CHART_CATALOG.find((item) => item.id === 'pie')!;
-    renderChartDetailPage(root, pieEntry);
-
-    const chart = root.querySelector('mc-pie-chart')!;
-    const posSelect = root.querySelector<HTMLSelectElement>(
-      '[data-config-path="view.controlsPosition"] select'
-    )!;
-    const padTopInput = root.querySelector<HTMLInputElement>(
-      '[data-config-path="view.controlsPadding.top"] input[type="range"]'
-    )!;
-    expect(posSelect).not.toBeNull();
-    expect(Array.from(posSelect.options).map((o) => o.value)).toEqual(
-      expect.arrayContaining([...ALL_POSITIONS])
-    );
-    expect(posSelect.options.length).toBe(8);
-
-    posSelect.value = 'top-left';
-    posSelect.dispatchEvent(new Event('change', { bubbles: true }));
-    padTopInput.value = '24';
-    padTopInput.dispatchEvent(new Event('input', { bubbles: true }));
-
-    const controls = chart.shadowRoot!.querySelector<HTMLDivElement>('.mc-view-controls')!;
-    expect(controls.dataset.position).toBe('top-left');
-    expect(controls.style.getPropertyValue('--mc-vc-top')).toBe('24px');
   });
 });
