@@ -179,7 +179,7 @@
     "@vitest/coverage-v8": "^5.1.1",
     "acorn": "^8.19.0",
     "happy-dom": "^21.0.4",
-    "modern-web-guidance": "1.0.2",
+    "modern-web-guidance": "1.0.3",
     "quickjs-emscripten-core": "^0.32.0",
     "size-limit": "^14.3.0",
     "typescript": "^7.0.2",
