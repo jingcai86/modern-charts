@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import { createGuideChartLoader } from './guide-chart-loader';
 import { setStudioCopyMessage } from '../state/interface-copy';
 import { generateHeatmapDataset } from '../heatmap-dataset';
@@ -407,7 +408,7 @@ export function renderWebGLGuide(
   const activateAutoCard = document.createElement('section');
   activateAutoCard.className = 'panel-card guide-section';
   activateAutoCard.innerHTML = `
-    <h2 class="panel-title">1. Automatic Threshold Mode (Recommended)</h2>
+    <h2 class="panel-title">${guideInstructionTitle(['Way', 1], "Automatic Threshold Mode (Recommended)")}</h2>
     <p class="guide-prose">
       Set <code>renderer: 'auto'</code> in <code>chart.config</code>. Charts below <code>webglThreshold</code> (default <code>2000</code>)
       stay in pure SVG; once the dataset reaches or exceeds the threshold, <code>&lt;mc-scatter-chart&gt;</code>,
@@ -422,7 +423,7 @@ export function renderWebGLGuide(
   const activateForceCard = document.createElement('section');
   activateForceCard.className = 'panel-card guide-section';
   activateForceCard.innerHTML = `
-    <h2 class="panel-title">2. Explicit WebGL2 &amp; Eager Preloading</h2>
+    <h2 class="panel-title">${guideInstructionTitle(['Way', 2], "Explicit WebGL2 &amp; Eager Preloading")}</h2>
     <p class="guide-prose">
       Set <code>renderer: 'webgl'</code> to always prefer WebGL2 regardless of point count. If you want zero async delay on the very first frame,
       preload the renderer via <code>import 'modern-charts/webgl'</code> or <code>features: { webgl: true }</code> at registration.
@@ -436,7 +437,7 @@ export function renderWebGLGuide(
   const activateAttrCard = document.createElement('section');
   activateAttrCard.className = 'panel-card guide-section';
   activateAttrCard.innerHTML = `
-    <h2 class="panel-title">3. HTML Attributes &amp; Runtime Inspection</h2>
+    <h2 class="panel-title">${guideInstructionTitle(['Way', 3], "HTML Attributes &amp; Runtime Inspection")}</h2>
     <p class="guide-prose">
       Configure rendering declaratively via <code>renderer="svg|webgl|auto"</code> and <code>webgl-threshold="2000"</code>,
       or inspect <code>chart.activeRenderer</code> and <code>data-renderer</code> on the Shadow DOM SVG at runtime.

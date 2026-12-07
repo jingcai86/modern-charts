@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import type {
   BarDatum,
   ChartConfig,
@@ -101,14 +102,14 @@ export function appendLayerReplacementExample(
     <div class="guide-pillars-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));">
       <div style="${columnStyle}">
         <header>
-          <h3 class="panel-title">JavaScript Callback</h3>
+          <h3 class="panel-title">${guideInstructionTitle(['Way', 1], "JavaScript Callback")}</h3>
           <p class="guide-prose">The callback maps each value with <code>ctx.yScale(value)</code> and spans the plot with <code>ctx.innerWidth</code>.</p>
         </header>
         <div class="guide-chart-stage"><mc-bar-chart id="guide-grid-callback"></mc-bar-chart></div>
       </div>
       <div style="${columnStyle}">
         <header>
-          <h3 class="panel-title">Declarative HTML</h3>
+          <h3 class="panel-title">${guideInstructionTitle(['Way', 2], "Declarative HTML")}</h3>
           <p class="guide-prose">HTML maps <code>data-y</code> to the same scale. Percentages in <code>data-x1</code> and <code>data-x2</code> span the plot.</p>
         </header>
         <div class="guide-chart-stage">${markup}</div>

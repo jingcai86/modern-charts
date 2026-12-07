@@ -1,3 +1,4 @@
+import { guideInstructionPrefix, type GuideInstruction } from './guide-instructions';
 import { renderChartActionButton } from '../pages/chart-detail/section-info';
 
 // ============================================================================
@@ -134,7 +135,11 @@ export function createCopyControl(targetId: string, iconLabel?: string): HTMLEle
 // ============================================================================
 // Read-Only Reference Snippet (for framework integration snippets)
 // ============================================================================
-export function createCodeBlock(code: string, title = 'Code Example'): HTMLElement {
+export function createCodeBlock(
+  code: string,
+  title = 'Code Example',
+  instruction?: GuideInstruction
+): HTMLElement {
   const targetId = `guide-code-ref-${nextGuideSnippetId()}`;
   const wrap = document.createElement('div');
   wrap.className = 'guide-code-wrap';
@@ -145,6 +150,9 @@ export function createCodeBlock(code: string, title = 'Code Example'): HTMLEleme
   const titleEl = document.createElement('span');
   titleEl.className = 'guide-code-title';
   titleEl.textContent = title;
+  if (instruction) {
+    titleEl.insertAdjacentHTML('afterbegin', guideInstructionPrefix(instruction));
+  }
 
   const actions = document.createElement('div');
   actions.className = 'guide-code-actions';

@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import { createGuideChartLoader } from './guide-chart-loader';
 import type {
   BarDatum,
@@ -482,33 +483,33 @@ export function renderAutoSizeGuide(
         </div>
       </div>
       <div class="auto-size-copy-stack">
-        <ol class="guide-prose auto-size-steps">
-          <li><strong>Measure the outer box.</strong> The chart fills its 360 × 320 host, setting
-            <code>viewBox="0 0 360 320"</code>.</li>
-          <li><strong>Compute pass-1 4-side margins.</strong> Base defaults are symmetric
+        <ol class="guide-prose auto-size-steps guide-instruction-steps" role="list">
+          <li>${guideInstructionTitle(['Step', 1], `<strong>Measure the outer box.</strong> The chart fills its 360 × 320 host, setting
+            <code>viewBox="0 0 360 320"</code>.`)}</li>
+          <li>${guideInstructionTitle(['Step', 2], `<strong>Compute pass-1 4-side margins.</strong> Base defaults are symmetric
             (<code>top 20, right 24, bottom 20, left 24</code>). Active Cartesian axes add
             <code>left: 52</code> (Y axis) and <code>legendInnerClearance.bottom = 26</code> (X axis).
             Pass 1 reserves a 1-row legend baseline (<code>26 + 38 + 8 = 72</code>) and confirms
             <code>left + right = 76 ≤ 44% × 360 (158)</code> so narrow compaction does not shrink them.
-            Pass-1 plot width is <code>360 − 52 − 24 = 284</code>.</li>
-          <li><strong>Pre-measure wrapped legend with Pretext (0 DOM writes).</strong>
+            Pass-1 plot width is <code>360 − 52 − 24 = 284</code>.`)}</li>
+          <li>${guideInstructionTitle(['Step', 3], `<strong>Pre-measure wrapped legend with Pretext (0 DOM writes).</strong>
             With <code>autoSize: true</code>, <code>MCBaseChart.render()</code> runs the built-in
             <code>legends</code> layer in measurement-only mode (<code>__measureLegendOnly = true</code>).
             Subtracting default horizontal legend padding (<code>12 + 12</code>) leaves
             <code>260 px</code> per row. Row 1 fits <code>127 + 14 + 89 = 230 px</code>;
             <code>Asia Pacific Sales</code> (<code>112 px</code>) wraps to Row 2.
-            Pretext reports exact <code>boxHeight = 16 + 8 + 16 + 8 + 12 = 60 px</code>.</li>
-          <li><strong>Refine margins in 1 exact pass.</strong>
+            Pretext reports exact <code>boxHeight = 16 + 8 + 16 + 8 + 12 = 60 px</code>.`)}</li>
+          <li>${guideInstructionTitle(['Step', 4], `<strong>Refine margins in 1 exact pass.</strong>
             <code>expandMarginForLegend()</code> expands <code>margin.bottom</code> from
             <code>72 → 26 + 60 + 8 = 94 px</code>. Plot height shrinks from <code>228 → 206 px</code>
             (<code>320 − 20 − 94</code>), while plot width stays <code>284 px</code>. Because changing
             <code>top</code>/<code>bottom</code> margins never alters <code>innerWidth</code> (and
             <code>left</code>/<code>right</code> never alters <code>innerHeight</code>), the layout
-            converges in <strong>one refinement pass</strong> on all four sides.</li>
-          <li><strong>Rebuild scales &amp; bars.</strong> X bands across <code>[0, 284]</code> give
+            converges in <strong>one refinement pass</strong> on all four sides.`)}</li>
+          <li>${guideInstructionTitle(['Step', 5], `<strong>Rebuild scales &amp; bars.</strong> X bands across <code>[0, 284]</code> give
             <code>step = 142</code>, <code>band = 113.6</code>, and bar width
             <code>(113.6 − 4) ÷ 3 = 36.5 px</code> (down from 68.5 px at 600 px). Y maps
-            <code>[0, 100]</code> onto <code>[206, 0]</code> so value 100 spans the full 206 px plot.</li>
+            <code>[0, 100]</code> onto <code>[206, 0]</code> so value 100 spans the full 206 px plot.`)}</li>
         </ol>
       </div>
     </div>
@@ -522,8 +523,8 @@ export function renderAutoSizeGuide(
         </figcaption>
       </figure>
       <div class="auto-size-copy-stack">
-        <ol class="guide-prose auto-size-steps" start="6">
-          <li><strong>Anchor the legend directly to its margin track.</strong>
+        <ol class="guide-prose auto-size-steps guide-instruction-steps" start="6" role="list">
+          <li>${guideInstructionTitle(['Step', 6], `<strong>Anchor the legend directly to its margin track.</strong>
             The legend group never centers itself using <code>(slotSize − boxSize) / 2</code>.
             Instead, it anchors directly to its dedicated track edge:
             <code>bottom</code> at <code>innerHeight + innerClearance.bottom</code> (SVG <code>y = 252</code>),
@@ -531,8 +532,9 @@ export function renderAutoSizeGuide(
             <code>right</code> at <code>innerWidth + innerClearance.right</code>, and
             <code>left</code> at <code>−margin.left + 4</code>. Wrapping changes only the legend's
             own height/width — <strong>never its own anchor</strong>. Only <code>autoSize</code>
-            margin reflow moves the track.</li>
-          <li><strong>Why radial charts react differently in landscape vs. portrait boxes.</strong>
+            margin reflow moves the track.`)}</li>
+        </ol>
+        <p class="guide-prose"><strong>Why radial charts react differently in landscape vs. portrait boxes.</strong>
             Pie, Sunburst, Radar, Chord, and Radial Bar compute radius from
             <code>Math.min(innerWidth, innerHeight)</code>. In a <strong>landscape</strong> box
             (<code>innerWidth &gt; innerHeight</code>), top/bottom legend wrapping or hiding changes
@@ -540,8 +542,7 @@ export function renderAutoSizeGuide(
             In a <strong>portrait</strong> box (<code>innerWidth &lt; innerHeight</code>), width is the
             bottleneck — changing <code>margin.bottom</code> shifts vertical center <code>cy</code>
             while <code>outerRadius</code> stays capped by <code>innerWidth</code> (whereas a
-            <code>left</code>/<code>right</code> legend changes <code>innerWidth</code> and directly resizes the radius).</li>
-        </ol>
+            <code>left</code>/<code>right</code> legend changes <code>innerWidth</code> and directly resizes the radius).</p>
       </div>
     </div>
   `;

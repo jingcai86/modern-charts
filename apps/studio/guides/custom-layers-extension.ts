@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import {
   type BarChartConfig,
   type BarDatum,
@@ -71,7 +72,7 @@ const standaloneExampleCode = `<mc-bar-chart id="${chartId}" style="height: 380p
 ${standaloneScript.split('\n').map((line) => (line ? `  ${line}` : line)).join('\n')}
 </script>`;
 
-const extensionPatternsCode = `// 1. Chain multiple extensions on the same built-in layer key
+const extensionPatternsCode = `// Way 1 · Chain multiple extensions on the same built-in layer key
 chart.config = {
   ...baseConfig,
   layerExtensions: {
@@ -84,7 +85,7 @@ chart.config = {
   }
 };
 
-// 2. Imperative registration (survives chart.data = ... updates; returns a disposer)
+// Way 2 · Imperative registration (survives chart.data = ... updates; returns a disposer)
 const dispose = chart.extendLayer('bars', (ctx) => {
   for (const { item, mark } of ctx.items) {
     if (item.value >= 75) mark.setAttribute('stroke-dasharray', '4 2');
@@ -92,7 +93,7 @@ const dispose = chart.extendLayer('bars', (ctx) => {
 });
 // Later: dispose(); or chart.clearLayerExtensions('bars');
 
-// 3. Declarative HTML layer extension
+// Way 3 · Declarative HTML layer extension
 const barsLayer = chart.querySelector('mc-chart-layer[name="bars"]');
 if (barsLayer) {
   barsLayer.extension = outlineTargetBars;
@@ -213,9 +214,9 @@ export function createLayerExtensionApiDetailsCard(): HTMLElement {
       Built-in layer extensions work on every built-in layer key across all 16 charts (see <strong>API Reference</strong> for the complete key table). Use whichever registration style fits your app:
     </p>
     <ul class="layers-note-list">
-      <li><strong><code>config.layerExtensions</code>:</strong> Pass a single callback or an array of callbacks per key (for example <code>bars: [extA, extB]</code>). Setting <code>chart.layerExtensions = { ... }</code> updates extensions directly and re-renders.</li>
-      <li><strong><code>chart.extendLayer(key, fn)</code>:</strong> Imperatively attach an extension that survives subsequent <code>chart.data = …</code> updates. It returns a disposer function (<code>dispose()</code>), and <code>chart.clearLayerExtensions(key?)</code> removes imperative extensions in bulk.</li>
-      <li><strong><code>&lt;mc-chart-layer name="bars"&gt;.extension</code>:</strong> Attach an extension directly on a declarative chart layer element.</li>
+      <li>${guideInstructionTitle(['Way', 1], `<strong><code>config.layerExtensions</code>:</strong> Pass a single callback or an array of callbacks per key (for example <code>bars: [extA, extB]</code>). Setting <code>chart.layerExtensions = { ... }</code> updates extensions directly and re-renders.`)}</li>
+      <li>${guideInstructionTitle(['Way', 2], `<strong><code>chart.extendLayer(key, fn)</code>:</strong> Imperatively attach an extension that survives subsequent <code>chart.data = …</code> updates. It returns a disposer function (<code>dispose()</code>), and <code>chart.clearLayerExtensions(key?)</code> removes imperative extensions in bulk.`)}</li>
+      <li>${guideInstructionTitle(['Way', 3], `<strong><code>&lt;mc-chart-layer name="bars"&gt;.extension</code>:</strong> Attach an extension directly on a declarative chart layer element.`)}</li>
       <li><strong><code>mark</code> vs. <code>group</code>:</strong> Mutate visual attributes (<code>stroke</code>, <code>stroke-width</code>, <code>opacity</code>, CSS classes) on <code>mark</code>. If you append an extra per-item SVG shape (like a peak dot or star), append it to <code>group</code> with <code>pointer-events="none"</code> so it animates together with the item during keyed transitions and clears cleanly on re-render.</li>
       <li><strong>Transition safety &amp; partial thresholds:</strong> Exiting transition ghosts are automatically excluded from <code>ctx.items</code>. When a bar partially crosses a threshold marker, <code>mark</code> is the logical <code>&lt;g&gt;</code> host wrapping clipped segments.</li>
       <li><strong>When to add a custom layer instead:</strong> Insert a separate custom layer in <code>chart.config.layers</code> (see <strong>Use Cases → Add Custom Layers</strong>) for chart-level annotations like reference bands, cross-bar callouts, or floating alert badges that need their own z-order independent of individual marks.</li>

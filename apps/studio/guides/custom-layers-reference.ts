@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import { createCodeBlock } from './shared';
 
 const layersPipelineAnimation = new URL(
@@ -350,9 +351,9 @@ export function createCustomOverlayModesCard(): HTMLElement {
       A custom layer callback can produce SVG in three ways, and declarative <code>&lt;mc-custom-layer&gt;</code> elements can position themselves relative to any built-in layer key without replacing the full <code>layers</code> array:
     </p>
     <ul class="layers-note-list">
-      <li><strong>Mutate layerGroup directly:</strong> Append SVG nodes or call <code>ctx.renderLabel(ctx.layerGroup, descriptor)</code> and return <code>void</code>.</li>
-      <li><strong>Return an SVGElement:</strong> Build a detached <code>&lt;g&gt;</code> (for example with D3 or <code>document.createElementNS</code>) and return it; the chart appends it to <code>ctx.layerGroup</code>.</li>
-      <li><strong>Return an SVG markup string:</strong> Return trusted SVG markup (avoid interpolating untrusted user text) to populate <code>ctx.layerGroup.innerHTML</code>.</li>
+      <li>${guideInstructionTitle(['Way', 1], `<strong>Mutate layerGroup directly:</strong> Append SVG nodes or call <code>ctx.renderLabel(ctx.layerGroup, descriptor)</code> and return <code>void</code>.`)}</li>
+      <li>${guideInstructionTitle(['Way', 2], `<strong>Return an SVGElement:</strong> Build a detached <code>&lt;g&gt;</code> (for example with D3 or <code>document.createElementNS</code>) and return it; the chart appends it to <code>ctx.layerGroup</code>.`)}</li>
+      <li>${guideInstructionTitle(['Way', 3], `<strong>Return an SVG markup string:</strong> Return trusted SVG markup (avoid interpolating untrusted user text) to populate <code>ctx.layerGroup.innerHTML</code>.`)}</li>
       <li><strong>Declarative relative ordering:</strong> Add <code>order="before:bars"</code> or <code>order="after:bars"</code> on <code>&lt;mc-custom-layer&gt;</code> to splice it before or after a named layer while keeping the chart’s default stack intact.</li>
     </ul>
   `;

@@ -177,7 +177,7 @@ export function appendGradientGenerator(
     const snippet = `
 import { generateGradientPalette } from 'modern-charts';
 
-// 1. Programmatic utility — works with theme palette names, a single seed color, or colors[]:
+// Way 1 · Programmatic utility — works with theme palette names, a single seed color, or colors[]:
 const grad = generateGradientPalette(${sourceExpr}, {${countLine}
   direction: ${dirLiteral},       // 'auto' | 'vertical' | 'horizontal' | 'left-to-right' | 'diagonal' | deg
   layout: '${gradLayout}',       // used when direction is 'auto'
@@ -193,7 +193,7 @@ chart.config = {
   ...grad
 };
 
-// 2. Zero-import shorthand — set gradient directly on chart.config (or HTML attribute):
+// Way 2 · Zero-import shorthand — set gradient directly on chart.config (or HTML attribute):
 // chart.config = {
 //   data,
 //   layout: '${gradLayout}',

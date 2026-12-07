@@ -20,15 +20,15 @@ export function renderDynamicUpdatesGuide(
     </p>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
-        <h3>1. Immutable Assignment vs. In-Place Mutation</h3>
+        <h3>Immutable Assignment vs. In-Place Mutation</h3>
         <p>Assigning <code>chart.data = newData</code> or <code>chart.config = { ... }</code> triggers an immediate re-render. In-place array mutations (like <code>arr.push(...)</code>) are <strong>not</strong> auto-observed — assign a new reference or call <code>chart.render()</code>.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>2. Batching Runtime Changes</h3>
+        <h3>Batching Runtime Changes</h3>
         <p>When updating multiple options (data, palette, legend, layout) together, pass a single object to <code>chart.setConfig({ ... })</code> so the chart computes layout and renders strictly <strong>once</strong>.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>3. High-Frequency Feeds &amp; State</h3>
+        <h3>High-Frequency Feeds &amp; State</h3>
         <p>For 1s+ dashboards keep animations on; for rapid sub-second feeds set <code>animate: false</code> to skip transition timers. Active tooltips dismiss cleanly and <code>chart.data = null</code> switches to <code>:state(empty)</code>.</p>
       </div>
     </div>
