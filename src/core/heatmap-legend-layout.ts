@@ -1,3 +1,4 @@
+import { getLegendMarginSide } from './legend-layout';
 import type { LegendPosition, ResolvedLegendConfig, ScaleConfig } from './types';
 
 export const COLOR_LEGEND_LABEL_GAP = 6;
@@ -9,7 +10,8 @@ export function isHeatmapColorLegend(legend: ResolvedLegendConfig): boolean {
 }
 
 export function getHeatmapLegendMetrics(legend: ResolvedLegendConfig) {
-  const vertical = legend.position === 'left' || legend.position === 'right';
+  const side = getLegendMarginSide(legend.position);
+  const vertical = side === 'left' || side === 'right';
   const labelPlacement = legend.labelPlacement ?? 'ends';
   const fontSize = legend.fontSize ?? 10;
   const labelHeight = Math.ceil(fontSize * 1.3);
@@ -30,14 +32,15 @@ export function getHeatmapLegendAxisClearance(
   hasXTitle: boolean,
   hasYTitle: boolean
 ): number {
+  const side = getLegendMarginSide(position);
   const xPosition = scales.x.position ?? 'bottom';
   const yPosition = scales.y.position ?? 'left';
-  if (position === 'top' || position === 'bottom') {
-    return xPosition === position || xPosition === 'both'
+  if (side === 'top' || side === 'bottom') {
+    return xPosition === side || xPosition === 'both'
       ? (hasXTitle || scales.x.title ? 44 : 26)
       : 0;
   }
-  return yPosition === position || yPosition === 'both'
+  return yPosition === side || yPosition === 'both'
     ? (hasYTitle || scales.y.title ? 68 : 52)
     : 0;
 }

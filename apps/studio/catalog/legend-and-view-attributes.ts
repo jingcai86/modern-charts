@@ -1,4 +1,5 @@
 import { createAttributeControls } from './attribute-controls';
+import { LEGEND_POSITION_OPTIONS } from './legend-position-options';
 import type { ChartAttributeSpec } from './types';
 
 const legend = createAttributeControls('Legend (<mc-legend>)');
@@ -7,13 +8,9 @@ const view = createAttributeControls('View & Zoom (<mc-view-layer>)');
 export const LEGEND_ATTRIBUTES: ChartAttributeSpec[] = [
   legend.toggle('legend.enabled', 'mc-legend[enabled]', true,
     'Shows or hides the unified Pretext-measured SVG legend shared across categorical charts.'),
-  legend.select('legend.position', 'mc-legend[position]', 'bottom',
-    'Places the legend on any of the 4 sides (top, bottom, left, right) with automatic margin reservation.', [
-      'bottom',
-      'top',
-      'left',
-      'right'
-    ]),
+  legend.select('legend.position', 'mc-legend[position]', 'bottom-center',
+    'Choose one of twelve legend positions, three per side. The chart reserves space on the corresponding side.',
+    LEGEND_POSITION_OPTIONS),
   legend.toggle('legend.wrap', 'mc-legend[wrap]', true,
     'Wraps legend items onto additional rows (top/bottom) or columns (left/right) by default using @chenglou/pretext measurements.'),
   legend.toggle('legend.enableTooltip', 'mc-legend[enable-tooltip]', true,

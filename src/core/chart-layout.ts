@@ -6,6 +6,7 @@ import {
   isHeatmapColorLegend
 } from './heatmap-legend-layout';
 import type { LabelEngine } from './label-engine';
+import { getLegendMarginSide } from './legend-layout';
 import { resolveMarkerAnnotation } from './marker-engine';
 import type {
   ChartConfig,
@@ -421,9 +422,10 @@ function expandMarginForLegend(
   if (!legend.enabled || !layers.includes('legends')) return;
 
   const { padding: pad, position } = legend;
-  const vertical = position === 'left' || position === 'right';
+  const side = getLegendMarginSide(position);
+  const vertical = side === 'left' || side === 'right';
   const space = vertical ? width - margin.left - margin.right : height - margin.top - margin.bottom;
-  const maxMargin = Math.max(margin[position], margin[position] + space - 40);
+  const maxMargin = Math.max(margin[side], margin[side] + space - 40);
 
   if (chart.chartType === 'heatmap' && isHeatmapColorLegend(legend)) {
     const { depth } = getHeatmapLegendMetrics(legend);
@@ -436,8 +438,8 @@ function expandMarginForLegend(
         )
       : 0;
     const crossPad = vertical ? pad.left + pad.right : pad.top + pad.bottom;
-    const titleExtra = position === 'top' && chart.chartTitle ? getChartTitleBand(chart.resolveTheme()).height : 0;
-    margin[position] = Math.max(margin[position], Math.min(Math.ceil(axisClearance + depth + crossPad + titleExtra), maxMargin));
+    const titleExtra = side === 'top' && chart.chartTitle ? getChartTitleBand(chart.resolveTheme()).height : 0;
+    margin[side] = Math.max(margin[side], Math.min(Math.ceil(axisClearance + depth + crossPad + titleExtra), maxMargin));
     return;
   }
 
@@ -451,7 +453,7 @@ function expandMarginForLegend(
     chart.chartType !== 'heatmap' &&
     (chart.chartType !== 'gauge' || isMultiSeriesGauge);
 
-  if (!hasCustomLegend && (!usesCategoricalLegend || explicitSides.has(position))) return;
+  if (!hasCustomLegend && (!usesCategoricalLegend || explicitSides.has(side))) return;
 
   const matchedMeasured =
     chart.autoSize &&
@@ -469,20 +471,20 @@ function expandMarginForLegend(
       getLegendSideWidthBudget(legend) + pad.left + pad.right,
       matchedMeasured?.boxWidth ?? 0
     );
-    needed = innerClearance[position] + sideBoxW + 4;
+    needed = innerClearance[side] + sideBoxW + 4;
   } else {
     const baseRowH = Math.max(16, (legend.fontSize ?? 11) + 6);
     const rowBoxH = Math.max(baseRowH + pad.top + pad.bottom, matchedMeasured?.boxHeight ?? 0);
     const outerPad =
-      position === 'top'
+      side === 'top'
         ? chart.chartTitle
           ? getChartTitleBand(chart.resolveTheme()).height
           : 4
         : 8;
-    needed = innerClearance[position] + rowBoxH + outerPad;
+    needed = innerClearance[side] + rowBoxH + outerPad;
   }
 
-  margin[position] = Math.max(margin[position], Math.min(Math.ceil(needed), maxMargin));
+  margin[side] = Math.max(margin[side], Math.min(Math.ceil(needed), maxMargin));
 }
 
 export function resolveChartMargin(

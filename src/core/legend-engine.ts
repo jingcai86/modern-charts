@@ -1,6 +1,7 @@
 import { createSequentialColorScale, type SequentialColorScale } from './color-schemes';
 import { renderContinuousLegend } from './legend-continuous';
 import { renderLegendItems } from './legend-items';
+import { getLegendPlacementAlign, isLegendPosition } from './legend-layout';
 import { buildMarkerLegendItems } from './marker-engine';
 import { resolveSequentialColorRamp } from './theme';
 import type {
@@ -13,8 +14,13 @@ import type {
   TooltipConfig
 } from './types';
 
-export { computeLegendLayout } from './legend-layout';
-export type { ComputedLegendLayout, PositionedLegendItem } from './legend-layout';
+export {
+  computeLegendLayout,
+  getLegendMarginSide,
+  isLegendPosition,
+  LEGEND_POSITIONS
+} from './legend-layout';
+export type { ComputedLegendLayout, LegendMarginSide, PositionedLegendItem } from './legend-layout';
 
 export const DEFAULT_LEGEND_PADDING: LegendPadding = {
   top: 8,
@@ -22,6 +28,14 @@ export const DEFAULT_LEGEND_PADDING: LegendPadding = {
   bottom: 12,
   left: 12
 };
+
+function clampLegendNumber<Fallback extends number | undefined>(
+  value: number | undefined,
+  minimum: number,
+  fallback: Fallback
+): number | Fallback {
+  return value !== undefined && Number.isFinite(value) ? Math.max(minimum, value) : fallback;
+}
 
 export function resolveLegendPadding(
   input?: number | Partial<LegendPadding>
@@ -34,22 +48,10 @@ export function resolveLegendPadding(
     return { ...DEFAULT_LEGEND_PADDING };
   }
   return {
-    top:
-      input?.top !== undefined && Number.isFinite(input.top)
-        ? Math.max(0, input.top)
-        : DEFAULT_LEGEND_PADDING.top,
-    right:
-      input?.right !== undefined && Number.isFinite(input.right)
-        ? Math.max(0, input.right)
-        : DEFAULT_LEGEND_PADDING.right,
-    bottom:
-      input?.bottom !== undefined && Number.isFinite(input.bottom)
-        ? Math.max(0, input.bottom)
-        : DEFAULT_LEGEND_PADDING.bottom,
-    left:
-      input?.left !== undefined && Number.isFinite(input.left)
-        ? Math.max(0, input.left)
-        : DEFAULT_LEGEND_PADDING.left
+    top: clampLegendNumber(input?.top, 0, DEFAULT_LEGEND_PADDING.top),
+    right: clampLegendNumber(input?.right, 0, DEFAULT_LEGEND_PADDING.right),
+    bottom: clampLegendNumber(input?.bottom, 0, DEFAULT_LEGEND_PADDING.bottom),
+    left: clampLegendNumber(input?.left, 0, DEFAULT_LEGEND_PADDING.left)
   };
 }
 
@@ -57,11 +59,12 @@ export function createDefaultLegendConfig(
   input?: boolean | LegendConfig,
   fallbackPosition: LegendPosition = 'bottom'
 ): ResolvedLegendConfig {
+  const fallback = isLegendPosition(fallbackPosition) ? fallbackPosition : 'bottom';
   if (typeof input === 'boolean') {
     return {
       enabled: input,
-      position: fallbackPosition,
-      align: 'middle',
+      position: fallback,
+      align: getLegendPlacementAlign(fallback),
       labelPlacement: 'ends',
       padding: { ...DEFAULT_LEGEND_PADDING },
       wrap: true,
@@ -79,20 +82,16 @@ export function createDefaultLegendConfig(
       ? { enabled: rawTooltip }
       : { ...(rawTooltip ?? {}) };
 
-  const enableTooltip =
-    input?.enableTooltip === false ||
-    rawTooltip === false ||
-    tooltipObj.enabled === false
-      ? false
-      : true;
+  const enableTooltip = input?.enableTooltip !== false && tooltipObj.enabled !== false;
 
   tooltipObj.enabled = enableTooltip;
 
+  const position = isLegendPosition(input?.position) ? input.position : fallback;
   return {
     enabled: input?.enabled !== false,
     type: input?.type,
-    position: input?.position ?? fallbackPosition,
-    align: input?.align ?? 'middle',
+    position,
+    align: getLegendPlacementAlign(position, input?.align),
     min: input?.min,
     max: input?.max,
     colorScheme: input?.colorScheme,
@@ -103,12 +102,8 @@ export function createDefaultLegendConfig(
     height: input?.height !== undefined && Number.isFinite(input.height) && input.height > 0
       ? input.height
       : undefined,
-    borderRadius: input?.borderRadius !== undefined && Number.isFinite(input.borderRadius)
-      ? Math.max(0, input.borderRadius)
-      : undefined,
-    blockGap: input?.blockGap !== undefined && Number.isFinite(input.blockGap)
-      ? Math.max(0, input.blockGap)
-      : undefined,
+    borderRadius: clampLegendNumber(input?.borderRadius, 0, undefined),
+    blockGap: clampLegendNumber(input?.blockGap, 0, undefined),
     labelPlacement: input?.labelPlacement === 'none' || (
       input?.type === 'discrete' && input.labelPlacement === 'ticks'
     ) ? input.labelPlacement : 'ends',
@@ -120,18 +115,9 @@ export function createDefaultLegendConfig(
     wrap: input?.wrap !== false,
     enableTooltip,
     tooltip: tooltipObj,
-    itemGap:
-      input?.itemGap !== undefined && Number.isFinite(input.itemGap)
-        ? Math.max(2, input.itemGap)
-        : 14,
-    rowGap:
-      input?.rowGap !== undefined && Number.isFinite(input.rowGap)
-        ? Math.max(2, input.rowGap)
-        : 8,
-    swatchSize:
-      input?.swatchSize !== undefined && Number.isFinite(input.swatchSize)
-        ? Math.max(4, input.swatchSize)
-        : 10,
+    itemGap: clampLegendNumber(input?.itemGap, 2, 14),
+    rowGap: clampLegendNumber(input?.rowGap, 2, 8),
+    swatchSize: clampLegendNumber(input?.swatchSize, 4, 10),
     maxItemWidth: input?.maxItemWidth,
     fontSize: input?.fontSize
   };

@@ -1,5 +1,6 @@
 import { normalizeTooltipPosition } from '../../../../src/components/mc-tooltip';
 import type { ChartConfig, ChartMargin } from '../../../../src/index';
+import { getLegendMarginSide, getLegendPlacementAlign, isLegendPosition } from '../../../../src/core/legend-layout';
 import {
   SVG_ICON_PRESETS,
   getAttributeDisabledReason,
@@ -9,6 +10,7 @@ import {
   type ChartAttributeSpec,
   type ChartCatalogEntry
 } from '../../catalog';
+import { getLegendPositionOption } from '../../catalog/legend-position-options';
 import {
   buildMarkersForVirtualState,
   type ChartVirtualState
@@ -288,6 +290,14 @@ export function createAttributePanel(opts: {
     if (spec.configPath.startsWith('legend.')) {
       const legend = config.legend;
       if (spec.configPath === 'legend.enabled' && typeof legend === 'boolean') return legend;
+      const options = typeof legend === 'object' ? legend : undefined;
+      if (spec.configPath === 'legend.position') {
+        return getLegendPositionOption(options?.position, entry.id === 'heatmap' ? options?.align : undefined);
+      }
+      if (spec.configPath === 'legend.align' && entry.id === 'heatmap') {
+        const position = isLegendPosition(options?.position) ? options.position : 'bottom';
+        return getLegendPlacementAlign(position, options?.align);
+      }
       if (
         spec.configPath.startsWith('legend.padding.') &&
         typeof legend === 'object' &&
@@ -342,6 +352,23 @@ export function createAttributePanel(opts: {
       const options = { ...format };
       delete options[path.split('.')[2]];
       setByPath(config, 'legend.tickFormat', Object.keys(options).length ? options : undefined);
+      return;
+    }
+
+    if (entry.id === 'heatmap' && path === 'legend.align') {
+      // Named slots set their own alignment. Editing alignment switches to the same bare side.
+      const position = getByPath(config, 'legend.position');
+      setByPath(config, 'legend.position', getLegendMarginSide(isLegendPosition(position) ? position : 'bottom'));
+      setByPath(config, path, value);
+      controlSyncCallbacks.get('legend.position')?.();
+      return;
+    }
+
+    if (entry.id === 'heatmap' && path === 'legend.position' && isLegendPosition(value)) {
+      const options = typeof config.legend === 'object' && config.legend ? { ...config.legend } : {};
+      delete options.align;
+      config.legend = { ...options, position: value };
+      controlSyncCallbacks.get('legend.align')?.();
       return;
     }
 

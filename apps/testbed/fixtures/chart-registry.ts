@@ -1,6 +1,5 @@
 import type {
   ChartConfig,
-  LegendPosition,
   MCBaseChart,
   ThemeModePreference,
   ViewControlsPosition
@@ -44,7 +43,7 @@ export const TESTBED_LOCALES = [
   { code: 'ar-EG', label: 'العربية (EG / RTL)', direction: 'rtl' as const, currency: 'EGP', timeZone: 'Africa/Cairo' }
 ] as const;
 
-export const LEGEND_POSITIONS: readonly LegendPosition[] = ['top', 'right', 'bottom', 'left'];
+export { LEGEND_POSITIONS } from '../../../src/core/legend-layout';
 
 export const VIEW_CONTROL_POSITIONS: readonly ViewControlsPosition[] = [
   'top-left',

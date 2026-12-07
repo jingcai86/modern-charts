@@ -12,6 +12,7 @@ import type {
 import { CHART_CATALOG, type ChartCatalogEntry } from '../catalog';
 import { BAR_CHART_ENTRY } from '../catalog/charts/bar';
 import { PIE_CHART_ENTRY } from '../catalog/charts/pie';
+import { getLegendPositionOption, LEGEND_POSITION_OPTIONS } from '../catalog/legend-position-options';
 import { getGlobalPalette } from '../state/theme';
 import { formatConfigAsJsObject } from '../utils/code-sync';
 import { createCodeBlock, createLiveConfigEditor } from './shared';
@@ -331,8 +332,8 @@ export function renderAutoSizeGuide(
             <td>Hides or shows the legend in place; margins and plot size stay frozen.</td>
           </tr>
           <tr>
-            <th scope="row"><code>legend.position</code> (4 sides)</th>
-            <td>Releases the old side and reserves the new side (<code>top</code>, <code>right</code>, <code>bottom</code>, or <code>left</code>) outside axes, markers, and titles.</td>
+            <th scope="row"><code>legend.position</code> (twelve positions)</th>
+            <td>Reserves space on the chosen side outside axes, markers, and titles. Moving between slots on the same side keeps the plot in place.</td>
             <td>Moves the legend to the requested edge inside SVG bounds (with full legible column width) without moving the plot or pie.</td>
           </tr>
           <tr>
@@ -426,10 +427,9 @@ export function renderAutoSizeGuide(
       <label for="auto-size-legend-pos">
         Legend
         <select id="auto-size-legend-pos">
-          <option value="bottom" selected>bottom</option>
-          <option value="right">right</option>
-          <option value="top">top</option>
-          <option value="left">left</option>
+          ${LEGEND_POSITION_OPTIONS.map(({ value, label }) =>
+            `<option value="${value}" ${value === 'bottom-center' ? 'selected' : ''}>${label}</option>`
+          ).join('')}
           <option value="off">off</option>
         </select>
       </label>
@@ -684,7 +684,7 @@ export function renderAutoSizeGuide(
   let entry: ChartCatalogEntry = PIE_CHART_ENTRY;
   let sizing: SizingConfig = {
     autoSize: true,
-    legend: { position: 'bottom', wrap: true, enabled: true }
+    legend: { position: 'bottom-center', wrap: true, enabled: true }
   };
 
   const renderPlotBounds = (ctx: ChartRenderContext) => {
@@ -718,7 +718,7 @@ export function renderAutoSizeGuide(
     if (sizing.legend === false || leg?.enabled === false) {
       legendPosSelect.value = 'off';
     } else {
-      legendPosSelect.value = (leg?.position as LegendPosition | undefined) ?? 'bottom';
+      legendPosSelect.value = getLegendPositionOption(leg?.position, entry.id === 'heatmap' ? leg?.align : undefined);
     }
     legendWrapToggle.checked = leg?.wrap !== false;
     titleToggle.checked = Boolean(sizing.title);
@@ -769,15 +769,17 @@ export function renderAutoSizeGuide(
   });
   demo.querySelector('#auto-size-editor')!.append(editor.element);
 
-  const pushSizingFromControls = () => {
-    const nextLegend =
-      legendPosSelect.value === 'off'
-        ? { position: 'bottom' as LegendPosition, wrap: legendWrapToggle.checked, enabled: false }
-        : {
-            position: legendPosSelect.value as LegendPosition,
-            wrap: legendWrapToggle.checked,
-            enabled: true
-          };
+  const pushSizingFromControls = (event: Event) => {
+    const previousLegend = typeof sizing.legend === 'object' ? sizing.legend : undefined;
+    const enabled = legendPosSelect.value !== 'off';
+    const nextLegend = {
+      ...previousLegend,
+      ...(enabled && event.currentTarget === legendPosSelect
+        ? { position: legendPosSelect.value as LegendPosition }
+        : {}),
+      wrap: legendWrapToggle.checked,
+      enabled
+    };
     const next: SizingConfig = {
       ...sizing,
       autoSize: autoSizeToggle.checked,
@@ -810,6 +812,7 @@ export function renderAutoSizeGuide(
     chart.append(boundsLayer);
     chart.setAttribute('data-defer-initial-render', '');
     charts[0] = chart;
+    syncControlsFromSizing();
     stage.replaceChildren(chart);
     applySizing();
     chart.removeAttribute('data-defer-initial-render');
@@ -833,7 +836,6 @@ export function renderAutoSizeGuide(
     }
   });
 
-  syncControlsFromSizing();
   mountChart(entry);
   return charts;
 }

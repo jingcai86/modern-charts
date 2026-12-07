@@ -1,10 +1,58 @@
 import type {
   ChartTheme,
+  LegendAlignment,
   LegendItem,
   LegendPosition,
   MeasuredLabel,
   ResolvedLegendConfig
 } from './types';
+
+export const LEGEND_POSITIONS = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'right-top',
+  'right-center',
+  'right-bottom',
+  'bottom-right',
+  'bottom-center',
+  'bottom-left',
+  'left-bottom',
+  'left-center',
+  'left-top'
+] as const satisfies readonly LegendPosition[];
+
+const LEGEND_MARGIN_SIDES = ['top', 'bottom', 'left', 'right'] as const;
+
+export type LegendMarginSide = typeof LEGEND_MARGIN_SIDES[number];
+
+export function isLegendPosition(value: unknown): value is LegendPosition {
+  return typeof value === 'string' &&
+    ((LEGEND_MARGIN_SIDES as readonly string[]).includes(value) ||
+      (LEGEND_POSITIONS as readonly string[]).includes(value));
+}
+
+export function getLegendMarginSide(position: LegendPosition): LegendMarginSide {
+  if (position.startsWith('left')) return 'left';
+  if (position.startsWith('right')) return 'right';
+  return position.startsWith('top') ? 'top' : 'bottom';
+}
+
+export function getLegendPlacementAlign(
+  position: LegendPosition,
+  sideAlignment: LegendAlignment = 'middle'
+): LegendAlignment {
+  if (position.endsWith('-left') || position.endsWith('-top')) return 'start';
+  if (position.endsWith('-right') || position.endsWith('-bottom')) return 'end';
+  if (position.endsWith('-center')) return 'middle';
+  return sideAlignment;
+}
+
+export function getLegendAlignmentOffset(spare: number, align?: LegendAlignment): number {
+  if (align === 'start') return 0;
+  if (align === 'end') return spare;
+  return spare / 2;
+}
 
 export interface PositionedLegendItem {
   item: LegendItem;
@@ -37,8 +85,8 @@ export interface ComputedLegendLayout {
  * Pure Pretext-powered SVG legend layout engine.
  * Measures every legend item's exact text width & height via `@chenglou/pretext`
  * without DOM reflow, packs items into wrapped rows (top/bottom) or columns
- * (left/right) when `wrap: true`, and centers every row/column symmetrically
- * inside the padded available area.
+ * (left/right) when `wrap: true`, and aligns every row or column inside
+ * the padded available area.
  */
 export function computeLegendLayout(
   items: LegendItem[],
@@ -56,7 +104,8 @@ export function computeLegendLayout(
   const swatchSize = config.swatchSize;
   const swatchGap = 5;
   const pad = config.padding;
-  const isVertical = config.position === 'left' || config.position === 'right';
+  const side = getLegendMarginSide(config.position);
+  const isVertical = side === 'left' || side === 'right';
 
   const measuredEntries = items.map((item, index) => {
     const measured = measureText(item.label, {
@@ -90,7 +139,10 @@ export function computeLegendLayout(
   const positioned: PositionedLegendItem[] = [];
 
   if (!isVertical) {
-    // Horizontal layout ('top' or 'bottom'): pack items into rows, wrapping when wrap !== false
+    // Horizontal layout (top/top-left/top-right or bottom/bottom-left/bottom-right):
+    // pack items into rows, wrapping when wrap !== false
+    const horizAlign = getLegendPlacementAlign(config.position);
+    const isRtl = direction === 'rtl';
     const usableWidth = Math.max(40, availableWidth - pad.left - pad.right);
     const rows: typeof measuredEntries[] = [];
     let currentRow: typeof measuredEntries = [];
@@ -125,11 +177,12 @@ export function computeLegendLayout(
       const rowHeight = Math.max(...row.map((e) => e.height));
       maxRowWidth = Math.max(maxRowWidth, rowWidth);
 
-      // Exact per-row horizontal centering inside [pad.left, availableWidth - pad.right]
-      const rowStartX = pad.left + (usableWidth - rowWidth) / 2;
-      let cursorX = rowStartX;
+      // Per-row horizontal alignment inside [pad.left, availableWidth - pad.right]
+      const rowStartX = pad.left + getLegendAlignmentOffset(usableWidth - rowWidth, horizAlign);
+      let cursorX = rowStartX + (isRtl ? rowWidth : 0);
 
       row.forEach((entry, colIndex) => {
+        if (isRtl) cursorX -= entry.width;
         positioned.push({
           item: entry.item,
           index: entry.index,
@@ -141,17 +194,12 @@ export function computeLegendLayout(
           colIndex,
           measured: entry.measured
         });
-        cursorX += entry.width + config.itemGap;
+        cursorX += isRtl ? -config.itemGap : entry.width + config.itemGap;
       });
 
       cursorY += rowHeight + (rowIndex < rows.length - 1 ? config.rowGap : 0);
     });
 
-    if (direction === 'rtl') {
-      for (const item of positioned) {
-        item.x = 2 * pad.left + usableWidth - item.x - item.width;
-      }
-    }
     const contentHeight = cursorY;
     return {
       position: config.position,
@@ -168,7 +216,8 @@ export function computeLegendLayout(
     };
   }
 
-  // Vertical layout ('left' or 'right'): stack items vertically, wrapping into columns when wrap !== false
+  // Stack items vertically and wrap into more columns when needed.
+  const verticalAlign = getLegendPlacementAlign(config.position);
   const usableHeight = Math.max(40, availableHeight - pad.top - pad.bottom);
   const columns: typeof measuredEntries[] = [];
   let currentCol: typeof measuredEntries = [];
@@ -203,8 +252,7 @@ export function computeLegendLayout(
     );
     maxColHeight = Math.max(maxColHeight, colHeight);
 
-    // Exact vertical centering inside [pad.top, availableHeight - pad.bottom]
-    const colStartY = pad.top + (usableHeight - colHeight) / 2;
+    const colStartY = pad.top + getLegendAlignmentOffset(usableHeight - colHeight, verticalAlign);
     let cursorY = colStartY;
 
     col.forEach((entry, rowIndex) => {

@@ -1,6 +1,7 @@
 import { MCBaseChart } from '../core/base-chart';
 import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import { getHeatmapLegendAxisClearance, isHeatmapColorLegend } from '../core/heatmap-legend-layout';
+import { getLegendMarginSide } from '../core/legend-layout';
 import {
   createDefaultScaleConfig,
   renderCartesianAxes
@@ -139,11 +140,12 @@ export class MCHeatmapChart extends MCBaseChart<
         const { position } = legendConfig;
         const xTitle = this.getOption('xTitle', 'x-title');
         const yTitle = this.getOption('yTitle', 'y-title');
+        const side = getLegendMarginSide(position);
         const clearance = isHeatmapColorLegend(legendConfig) && this.getActiveLayers().includes('legends')
           ? getHeatmapLegendAxisClearance(position, ctx.scaleConfig, Boolean(xTitle), Boolean(yTitle))
           : 0;
         // Keep axis labels within the part of the margin reserved for the axis.
-        const axisMargin = clearance ? { ...margin, [position]: Math.min(margin[position], clearance) } : margin;
+        const axisMargin = clearance ? { ...margin, [side]: Math.min(margin[side], clearance) } : margin;
         renderCartesianAxes({ ...ctx, margin: axisMargin }, { xTitle, yTitle });
       },
       cells: (ctx) =>

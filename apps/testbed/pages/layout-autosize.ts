@@ -9,7 +9,7 @@ import {
 import type { TestbedGlobalState, TestbedPageCleanup } from '../types';
 
 /**
- * Page 3 (#/layout): AutoSize, 4-Side Legend Reflow, Margins & 8-Slot Zoom Controls Matrix.
+ * Page 3 (#/layout): AutoSize, Legend Placement, Margins & 8-Slot Zoom Controls Matrix.
  */
 export function renderLayoutAutosizePage(
   root: HTMLElement,
@@ -50,7 +50,7 @@ export function renderLayoutAutosizePage(
       </div>
     </div>
 
-    <h2 class="tb-section-heading">1. autoSize: true vs. autoSize: false (4 Legend Positions)</h2>
+    <h2 class="tb-section-heading">1. autoSize: true vs. autoSize: false (${LEGEND_POSITIONS.length} Legend Positions)</h2>
     <div class="tb-matrix-grid" id="tb-layout-legend-grid"></div>
 
     <h2 class="tb-section-heading">2. All 8 Zoom Controls Positions &amp; Padding</h2>
@@ -72,7 +72,7 @@ export function renderLayoutAutosizePage(
     legendGrid.style.setProperty('--tb-card-min', `${containerWidth}px`);
     controlsGrid.style.setProperty('--tb-card-min', `${Math.min(containerWidth, 340)}px`);
 
-    // 1. autoSize true vs false across all 4 legend sides
+    // 1. autoSize true vs false across every legend position
     const legendFrag = document.createDocumentFragment();
     for (const autoSize of [true, false]) {
       for (const pos of LEGEND_POSITIONS) {

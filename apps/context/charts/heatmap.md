@@ -40,8 +40,8 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | `steps` | `steps` | Requested custom color count and number of discrete color blocks (`1`–`100`). Defaults to `10`. |
 | `min`, `max` | `min`, `max` | Override the shared color domain. Otherwise, the chart bounds or the data bounds apply. |
 | `colorScheme` | `color-scheme` | Set to `'theme'` to use the active palette for both the cells and the legend. Omit to inherit the chart's ramp. |
-| `position` | `position` | `'bottom'` (default), `'top'`, `'left'`, or `'right'`. |
-| `align` | `align` | `'start'`, `'middle'` (default), or `'end'` along the chosen side. Start and end are left and right on horizontal legends, and top and bottom on vertical legends, regardless of text direction. |
+| `position` | `position` | `top-left`, `top-center`, `top-right`, `right-top`, `right-center`, `right-bottom`, `bottom-right`, `bottom-center`, `bottom-left`, `left-bottom`, `left-center`, or `left-top`. The default is centered at the bottom. Bare sides remain supported. |
+| `align` | `align` | With `top`, `bottom`, `left`, or `right`, choose `start`, `middle` (default), or `end` along the side. Named positions set their own alignment. Start and end are left and right on horizontal legends, and top and bottom on vertical legends, regardless of text direction. |
 | `width`, `height` | `width`, `height` | Requested SVG dimensions in pixels, bounded by available space. Omit for position-specific sizing. |
 | `borderRadius`, `blockGap` | `border-radius`, `block-gap` | Corner radius (default `4px`) and spacing between discrete blocks (default `2px`). Both accept `0`. |
 | `labelPlacement` | `label-placement` | `'ends'` (default), `'ticks'` for discrete range boundaries, or `'none'`. Continuous mode uses end labels unless set to `'none'`. |
@@ -59,8 +59,7 @@ chart.config = {
   ...chart.config,
   legend: {
     type: 'discrete',
-    position: 'bottom',
-    align: 'start',
+    position: 'bottom-left',
     min: 0,
     max: 100,
     steps: 5,
@@ -84,7 +83,7 @@ chart.config = {
 The corresponding declarative legend goes inside `<mc-heatmap-chart>`.
 
 ```html
-<mc-legend type="discrete" position="bottom" align="start" min="0" max="100" steps="5"
+<mc-legend type="discrete" position="bottom-left" min="0" max="100" steps="5"
   width="240" height="14" border-radius="3" block-gap="2"
   label-placement="ticks"
   tick-format='{"minimumFractionDigits":1,"maximumFractionDigits":1}'></mc-legend>

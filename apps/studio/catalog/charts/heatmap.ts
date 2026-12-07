@@ -1,11 +1,12 @@
 import { SAMPLE_HEATMAP_DATA } from '../../sample-data';
+import { LEGEND_POSITION_OPTIONS } from '../legend-position-options';
 import { LEGEND_ATTRIBUTES } from '../shared-attributes';
 import type { ChartAttributeSpec, ChartCatalogEntry } from '../types';
 
 function colorLegendSelect(
   key: string,
   attribute: string,
-  choices: [value: string, label: string][],
+  choices: readonly (readonly [value: string, label: string])[],
   defaultValue: string,
   description: string
 ): Omit<ChartAttributeSpec, 'category'> {
@@ -35,15 +36,15 @@ const colorLegendAttributes = ([
   },
   colorLegendSelect(
     'position', 'position',
-    [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']],
-    'bottom',
-    'Choose the side of the chart where the legend appears.'
+    LEGEND_POSITION_OPTIONS.map(({ value, label }) => [value, label]),
+    'bottom-center',
+    'Choose one of twelve legend positions, three per side. The chart reserves space on the corresponding side.'
   ),
   colorLegendSelect(
     'align', 'align',
     [['start', 'Start'], ['middle', 'Middle'], ['end', 'End']],
     'middle',
-    'Align along the chosen side. Start is left for a horizontal legend and top for a vertical legend.'
+    'Adjust alignment along the current side. Start is left on horizontal legends and top on vertical legends.'
   ),
   {
     configPath: 'legend.min',

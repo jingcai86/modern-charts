@@ -134,8 +134,8 @@ export async function runTestbedSelfTests(
     return 'All 8 positions + 4-side padding verified';
   });
 
-  // 5. Legend 4 sides + autoSize freeze check
-  await runCheck('Layout & Zoom', '4-side legend placement with autoSize true & false', () => {
+  // 5. Legend positions + autoSize freeze check
+  await runCheck('Layout & Zoom', 'Twelve legend positions with autoSize true & false', () => {
     const bar = TESTBED_CHARTS.find((c) => c.id === 'bar')!;
     const chart = document.createElement(bar.tagName) as MCBaseChart<any>;
     sandbox.appendChild(chart);
@@ -144,12 +144,13 @@ export async function runTestbedSelfTests(
       for (const position of LEGEND_POSITIONS) {
         chart.setConfig({ ...base, autoSize, legend: { enabled: true, position, wrap: true } });
         chart.render();
-        if (!chart.shadowRoot?.querySelector('svg')) {
-          throw new Error(`Missing SVG for autoSize=${autoSize}, legend=${position}`);
+        const legend = chart.shadowRoot?.querySelector('.mc-legend');
+        if (legend?.getAttribute('data-legend-position') !== position) {
+          throw new Error(`Missing legend placement ${position} for autoSize=${autoSize}`);
         }
       }
     }
-    return '8 legend × autoSize combinations verified';
+    return `${LEGEND_POSITIONS.length * 2} legend position and AutoSize combinations verified`;
   });
 
   // 6. Accessibility, Data-Table Fallback & RTL

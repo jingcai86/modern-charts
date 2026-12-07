@@ -152,6 +152,133 @@ describe('Unified SVG <mc-legend> Component (Issue #16)', () => {
     expect(Number(noWrapLegend.getAttribute('data-legend-rows'))).toBe(1);
   });
 
+  it.each(['ltr', 'rtl'] as const)(
+    'draws each wrapped legend row at its physical left, center or right in %s',
+    (direction) => {
+      const line = document.createElement('mc-line-chart') as MCLineChart;
+      const base: MCLineChart['config'] = {
+        data: ['North America Enterprise', 'Europe Commercial', 'Asia-Pacific Cloud', 'Latin America Growth']
+          .map(id => ({ id, data: [{ x: 'Jan', y: 10 }, { x: 'Feb', y: 20 }] })),
+        width: 360,
+        height: 300,
+        autoSize: true,
+        animate: false,
+        i18n: { direction }
+      };
+      document.body.append(line);
+
+      const padding = { top: 10, right: 16, bottom: 12, left: 20 };
+      for (const position of ['bottom-left', 'bottom-center', 'bottom-right'] as const) {
+        line.setConfig({ ...base, legend: { position, padding } });
+        const legend = line.shadowRoot!.querySelector('.mc-legend')!;
+        const rowCount = Number(legend.getAttribute('data-legend-rows'));
+        expect(rowCount).toBeGreaterThan(1);
+
+        const rightEdge = line.resolveDimensions().innerWidth - padding.right;
+        for (let row = 0; row < rowCount; row++) {
+          const items = Array.from(legend.querySelectorAll(`[data-legend-row="${row}"]`));
+          expect(items.length).toBeGreaterThan(0);
+          const bounds = items.map(item => {
+            const [x] = item.getAttribute('transform')!.slice('translate('.length, -1).split(',').map(Number);
+            const hit = item.querySelector('.mc-legend-hit')!;
+            // The hit target adds the same inset outside both edges.
+            const itemWidth = Number(hit.getAttribute('width')) + 2 * Number(hit.getAttribute('x'));
+            return { left: x, right: x + itemWidth };
+          });
+          const left = Math.min(...bounds.map(bound => bound.left));
+          const right = Math.max(...bounds.map(bound => bound.right));
+          if (position === 'bottom-left') expect(left).toBeCloseTo(padding.left);
+          if (position === 'bottom-center') expect(left - padding.left).toBeCloseTo(rightEdge - right);
+          if (position === 'bottom-right') expect(right).toBeCloseTo(rightEdge);
+        }
+      }
+    }
+  );
+
+  it.each(['ltr', 'rtl'] as const)(
+    'aligns wrapped columns on either side to the selected vertical slot in %s',
+    (direction) => {
+      const line = document.createElement('mc-line-chart') as MCLineChart;
+      const base: MCLineChart['config'] = {
+        data: ['Enterprise', 'Commercial', 'Cloud', 'Growth', 'Regional']
+          .map(id => ({ id, data: [{ x: 'Jan', y: 10 }, { x: 'Feb', y: 20 }] })),
+        width: 640,
+        height: 260,
+        autoSize: true,
+        animate: false,
+        i18n: { direction }
+      };
+      document.body.append(line);
+
+      const padding = { top: 12, right: 16, bottom: 20, left: 18 };
+      for (const side of ['left', 'right'] as const) {
+        for (const alignment of ['top', 'center', 'bottom'] as const) {
+          line.setConfig({ ...base, legend: { position: `${side}-${alignment}`, padding, rowGap: 64 } });
+          const legend = line.shadowRoot!.querySelector('.mc-legend')!;
+          const columnCount = Number(legend.getAttribute('data-legend-columns'));
+          expect(columnCount).toBeGreaterThan(1);
+
+          const bottomEdge = line.resolveDimensions().innerHeight - padding.bottom;
+          for (let column = 0; column < columnCount; column++) {
+            const items = Array.from(legend.querySelectorAll(`[data-legend-col="${column}"]`));
+            expect(items.length).toBeGreaterThan(0);
+            const bounds = items.map(item => {
+              const [, y] = item.getAttribute('transform')!.slice('translate('.length, -1).split(',').map(Number);
+              const hit = item.querySelector('.mc-legend-hit')!;
+              // The hit target extends two pixels above and below the item.
+              const halfHeight = Number(hit.getAttribute('height')) / 2 - 2;
+              return { top: y - halfHeight, bottom: y + halfHeight };
+            });
+            const top = Math.min(...bounds.map(bound => bound.top));
+            const bottom = Math.max(...bounds.map(bound => bound.bottom));
+            if (alignment === 'top') expect(top).toBeCloseTo(padding.top);
+            if (alignment === 'center') expect(top - padding.top).toBeCloseTo(bottomEdge - bottom);
+            if (alignment === 'bottom') expect(bottom).toBeCloseTo(bottomEdge);
+          }
+        }
+      }
+    }
+  );
+
+  it.each([
+    ['top-center', 'top'],
+    ['bottom-center', 'bottom'],
+    ['left-center', 'left'],
+    ['right-center', 'right']
+  ] as const)('renders %s and its legacy %s shorthand in the same place via mc-legend', (position, legacy) => {
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    const control = document.createElement('mc-legend');
+    control.setAttribute('position', position);
+    bar.append(control);
+    bar.setConfig({
+      data: SAMPLE_BAR_DATA,
+      width: 640,
+      height: 360,
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge', 'AI'],
+      autoSize: true,
+      animate: false
+    });
+    document.body.append(bar);
+
+    const renderedGeometry = () => {
+      const group = bar.shadowRoot!.querySelector('.mc-legend')!;
+      return {
+        anchor: group.getAttribute('transform'),
+        items: Array.from(group.querySelectorAll('.mc-legend-item'), item => item.getAttribute('transform')),
+        margins: bar.resolveDimensions().margin
+      };
+    };
+
+    expect(bar.resolveLegendConfig().position).toBe(position);
+    const named = renderedGeometry();
+    expect(named.items).toHaveLength(3);
+
+    control.setAttribute('position', legacy);
+    expect(bar.resolveLegendConfig().position).toBe(legacy);
+    expect(renderedGeometry()).toEqual(named);
+  });
+
   it('shows a dedicated legend tooltip on hover and keyboard Tab focus, separate from item tooltip, with custom config & disable flag', () => {
     const bar = document.createElement('mc-bar-chart') as MCBarChart;
     document.body.appendChild(bar);

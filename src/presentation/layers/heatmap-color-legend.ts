@@ -7,8 +7,9 @@ import {
   getHeatmapLegendMetrics
 } from '../../core/heatmap-legend-layout';
 import { physicalTextAnchor } from '../../core/i18n';
+import { getLegendAlignmentOffset, getLegendMarginSide } from '../../core/legend-layout';
 import { allocateUniqueSvgId } from '../../core/threshold-clip';
-import type { ChartRenderContext, HeatmapRow, LegendAlignment, LegendItem } from '../../core/types';
+import type { ChartRenderContext, HeatmapRow, LegendItem } from '../../core/types';
 import type { HeatmapChartModel, HeatmapColorBin } from '../../models/heatmap.model';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -41,12 +42,6 @@ function getValueFormatter(ctx: HeatmapContext): (value: number) => string {
   return (value) => ctx.i18n.formatNumber(value, { useGrouping: false, maximumSignificantDigits: 12 });
 }
 
-function getAlignmentOffset(spareSpace: number, align: LegendAlignment | undefined): number {
-  if (align === 'start') return 0;
-  if (align === 'end') return spareSpace;
-  return spareSpace / 2;
-}
-
 function getHorizontalGeometry(
   ctx: HeatmapContext,
   minText: string,
@@ -56,11 +51,12 @@ function getHorizontalGeometry(
   const cfg = ctx.legendConfig;
   const metrics = getHeatmapLegendMetrics(cfg);
   const { padding } = cfg;
-  const top = cfg.position === 'top';
+  const side = getLegendMarginSide(cfg.position);
+  const top = side === 'top';
   const titleClearance = top && ctx.rootGroup.querySelector('.mc-layer--title')
     ? getChartTitleBand(ctx.theme).height
     : 0;
-  const availableDepth = ctx.margin[cfg.position] - padding.top - padding.bottom - clearance - titleClearance;
+  const availableDepth = ctx.margin[side] - padding.top - padding.bottom - clearance - titleClearance;
   const depth = Math.max(1, availableDepth >= metrics.thickness ? availableDepth : metrics.depth);
   const tickDepth = metrics.labelPlacement === 'ticks'
     ? Math.min(Math.max(0, depth - 1), COLOR_LEGEND_TICK_OFFSET + metrics.labelHeight)
@@ -79,7 +75,7 @@ function getHorizontalGeometry(
   const maxSpace = sideSpace(maxText);
   const width = Math.min(cfg.width ?? defaultWidth, Math.max(1, availableWidth - minSpace - maxSpace));
   const spareWidth = Math.max(0, availableWidth - width - minSpace - maxSpace);
-  const x = padding.left + minSpace + getAlignmentOffset(spareWidth, cfg.align);
+  const x = padding.left + minSpace + getLegendAlignmentOffset(spareWidth, cfg.align);
   const y = top
     ? -clearance - padding.bottom - height - tickDepth
     : ctx.innerHeight + clearance + padding.top;
@@ -90,8 +86,9 @@ function getVerticalGeometry(ctx: HeatmapContext, minText: string, maxText: stri
   const cfg = ctx.legendConfig;
   const metrics = getHeatmapLegendMetrics(cfg);
   const { padding } = cfg;
-  const leftSide = cfg.position === 'left';
-  const availableDepth = ctx.margin[cfg.position] - padding.left - padding.right - clearance;
+  const side = getLegendMarginSide(cfg.position);
+  const leftSide = side === 'left';
+  const availableDepth = ctx.margin[side] - padding.left - padding.right - clearance;
   const depth = Math.max(1, availableDepth >= metrics.thickness ? availableDepth : metrics.depth);
   const labelWidth = metrics.labelPlacement === 'ticks'
     ? Math.min(metrics.labelWidth, Math.max(1, depth - metrics.thickness - COLOR_LEGEND_TICK_OFFSET))
@@ -112,7 +109,7 @@ function getVerticalGeometry(ctx: HeatmapContext, minText: string, maxText: stri
     ? Math.min(220, Math.max(60, ctx.innerHeight * 0.84))
     : Math.min(130, Math.max(60, ctx.innerHeight * 0.45));
   const height = Math.min(cfg.height ?? defaultHeight, availableHeight);
-  const y = padding.top + endSpace + getAlignmentOffset(availableHeight - height, cfg.align);
+  const y = padding.top + endSpace + getLegendAlignmentOffset(availableHeight - height, cfg.align);
   return { ...metrics, x, y, width, height, labelWidth, minSpace: labelWidth, maxSpace: labelWidth };
 }
 
@@ -313,7 +310,7 @@ function renderBoundaryTicks(
   boundaries: Boundary[]
 ): void {
   const { vertical, width, height, fontSize, labelHeight } = geometry;
-  const left = ctx.legendConfig.position === 'left';
+  const left = getLegendMarginSide(ctx.legendConfig.position) === 'left';
   const tickStart = left ? 0 : width;
   const sign = left ? -1 : 1;
   const maxWidth = vertical ? geometry.labelWidth : Math.max(1, width / 2 - 3);
@@ -374,7 +371,8 @@ export function renderHeatmapColorLegend(
   const format = getValueFormatter(ctx);
   const minText = cfg.minLabel ?? format(min);
   const maxText = cfg.maxLabel ?? format(max);
-  const geometry = cfg.position === 'left' || cfg.position === 'right'
+  const side = getLegendMarginSide(cfg.position);
+  const geometry = side === 'left' || side === 'right'
     ? getVerticalGeometry(ctx, minText, maxText, clearance)
     : getHorizontalGeometry(ctx, minText, maxText, clearance);
 

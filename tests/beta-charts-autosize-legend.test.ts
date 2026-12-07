@@ -5,10 +5,10 @@ import {
   MCHeatmapChart,
   MCPieChart,
   MCTreeChart,
-  registerModernCharts,
-  type LegendPosition
+  registerModernCharts
 } from '../src/index';
 import { TESTBED_CHARTS as CHART_CATALOG } from '../apps/testbed/fixtures/chart-registry';
+import { LEGEND_SLOTS } from './helpers/legend-slots';
 
 const CATEGORICAL_LEGEND_CHART_IDS = [
   'bar',
@@ -26,7 +26,8 @@ const CATEGORICAL_LEGEND_CHART_IDS = [
   'radar',
   'sunburst',
   'sankey',
-  'treemap'
+  'treemap',
+  'gauge'
 ] as const;
 
 const EDGE_FILLING_CONTROL_CHART_IDS = [
@@ -36,12 +37,7 @@ const EDGE_FILLING_CONTROL_CHART_IDS = [
   'funnel'
 ] as const;
 
-const ALL_LEGEND_POSITIONS: readonly LegendPosition[] = [
-  'top',
-  'right',
-  'bottom',
-  'left'
-];
+const MARGIN_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
 class FakeResizeObserver {
   static instances: FakeResizeObserver[] = [];
@@ -144,7 +140,7 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
   );
 
   it.each(CATEGORICAL_LEGEND_CHART_IDS)(
-    '%s dynamically reserves and releases margin on all 4 legend sides (top, right, bottom, left) without disturbing the other 3 sides',
+    '%s reserves and releases the correct margin for all twelve legend slots',
     (chartId) => {
       const entry = CHART_CATALOG.find((item) => item.id === chartId)!;
       expect(entry).toBeDefined();
@@ -188,21 +184,20 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
       chart.setConfig({ ...baseCfg, legend: { enabled: true } });
       expect(chart.resolveDimensions().margin).toEqual(initialDims.margin);
 
-      // 4. Test all 4 legend positions symmetrically
-      for (const pos of ALL_LEGEND_POSITIONS) {
+      // 4. Each slot reserves space on its corresponding side only.
+      for (const [position, side] of LEGEND_SLOTS) {
         chart.setConfig({
           ...baseCfg,
-          legend: { enabled: true, position: pos }
+          legend: { enabled: true, position }
         });
         const dims = chart.resolveDimensions();
         const legendG = chart.shadowRoot?.querySelector('.mc-legend');
         expect(legendG).not.toBeNull();
-        expect(legendG?.getAttribute('data-legend-position')).toBe(pos);
+        expect(legendG?.getAttribute('data-legend-position')).toBe(position);
 
-        // Only `pos` expands; the other 3 sides stay identical to legendOffDims
-        expect(dims.margin[pos]).toBeGreaterThan(legendOffDims.margin[pos]);
-        for (const other of ALL_LEGEND_POSITIONS) {
-          if (other !== pos) {
+        expect(dims.margin[side]).toBeGreaterThan(legendOffDims.margin[side]);
+        for (const other of MARGIN_SIDES) {
+          if (other !== side) {
             expect(dims.margin[other]).toBe(legendOffDims.margin[other]);
           }
         }
@@ -214,7 +209,7 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
         const titleEl = chart.shadowRoot?.querySelector(
           '.mc-layer--title [data-label-id="chart-title"]'
         );
-        if (pos === 'top') {
+        if (side === 'top') {
           expect(originY).toBeLessThan(0);
           expect(originY).toBeGreaterThanOrEqual(-dims.margin.top);
           if (titleEl) {
@@ -222,10 +217,10 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
             expect(Number.isFinite(titleY)).toBe(true);
             expect(titleY).toBeLessThan(originY);
           }
-        } else if (pos === 'bottom') {
+        } else if (side === 'bottom') {
           expect(originY).toBeGreaterThanOrEqual(dims.innerHeight);
           expect(originY).toBeLessThan(dims.innerHeight + dims.margin.bottom);
-        } else if (pos === 'left') {
+        } else if (side === 'left') {
           expect(originX).toBeLessThan(0);
           expect(originX).toBeGreaterThanOrEqual(-dims.margin.left);
         } else {
@@ -233,10 +228,9 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
           expect(originX).toBeLessThan(dims.innerWidth + dims.margin.right);
         }
 
-        // Disabling legend at `pos` restores all 4 sides cleanly
         chart.setConfig({
           ...baseCfg,
-          legend: { enabled: false, position: pos }
+          legend: { enabled: false, position }
         });
         expect(chart.resolveDimensions().margin).toEqual(legendOffDims.margin);
       }
@@ -644,13 +638,13 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
     pie.setConfig({ ...baseCfg, autoSize: false });
     expect(getPieGeometry()).toEqual(locked);
 
-    // 3. Move legend across ALL 4 sides (left, right, top, bottom) while autoSize is false:
+    // 3. Move the legend through all twelve slots while autoSize is false:
     //    pie stays at the EXACT same SVG center and radius, and legend remains inside SVG bounds
-    for (const pos of ALL_LEGEND_POSITIONS) {
+    for (const [position] of LEGEND_SLOTS) {
       pie.setConfig({
         ...baseCfg,
         autoSize: false,
-        legend: { enabled: true, position: pos, wrap: true }
+        legend: { enabled: true, position, wrap: true }
       });
       expect(getPieGeometry()).toEqual(locked);
 
@@ -669,7 +663,7 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
       pie.setConfig({
         ...baseCfg,
         autoSize: false,
-        legend: { enabled: true, position: pos, wrap: false }
+        legend: { enabled: true, position, wrap: false }
       });
       expect(getPieGeometry()).toEqual(locked);
       expect(pie.shadowRoot?.querySelector('.mc-legend')?.getAttribute('transform')).toBe(

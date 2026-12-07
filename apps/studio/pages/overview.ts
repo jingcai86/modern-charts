@@ -15,7 +15,6 @@ import {
 import { escapeHtml } from '../utils/html';
 import { getOrInitChartConfig } from '../state/config-store';
 import { getGlobalThemeMode } from '../state/theme';
-import { GUIDE_PREVIEW_SVGS } from './overview-guide-previews';
 
 type HomeTabId = 'examples' | 'guides';
 
@@ -83,9 +82,7 @@ function createGuideGroup(id: string, title: string, cards: GuideCard[], default
         <h3 class="overview-guide-card-title">${item.icon} ${escapeHtml(item.title)}</h3>
         <span class="overview-guide-arrow" aria-hidden="true">${item.external ? '↗' : '→'}</span>
       </div>
-      <div class="overview-guide-preview">
-        ${GUIDE_PREVIEW_SVGS[item.id]}
-      </div>
+      <div class="overview-guide-preview" data-guide-preview="${item.id}"></div>
       <p class="overview-guide-summary">${escapeHtml(item.summary)}</p>
     `;
     guidesGrid.appendChild(link);
@@ -375,11 +372,30 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
   }
   guidesPanel.appendChild(createGuideGroups());
 
+  let guidePreviewsRequested = false;
+  function loadGuidePreviews(): void {
+    if (guidePreviewsRequested) return;
+    guidePreviewsRequested = true;
+    void import('./overview-guide-previews').then(
+      ({ GUIDE_PREVIEW_SVGS }) => {
+        if (disposed) return;
+        for (const [id, svg] of Object.entries(GUIDE_PREVIEW_SVGS)) {
+          const preview = guidesPanel.querySelector(`[data-guide-preview="${id}"]`);
+          if (preview) preview.innerHTML = svg;
+        }
+      },
+      () => {
+        guidePreviewsRequested = false;
+      }
+    );
+  }
+
   panelsContainer.append(examplesPanel, guidesPanel);
   root.appendChild(panelsContainer);
   tabsHost.append(tablist);
   tabsHost.hidden = false;
   if (initialTab === 'examples') observePreviews();
+  else loadGuidePreviews();
 
   const tabs: Array<{ id: HomeTabId; btn: HTMLButtonElement; panel: HTMLElement }> = [
     { id: 'examples', btn: examplesTab, panel: examplesPanel },
@@ -418,6 +434,7 @@ export function renderOverviewPage(root: HTMLElement, tabsHost: HTMLElement): MC
       });
       observePreviews();
     } else {
+      loadGuidePreviews();
       cardObserver?.disconnect();
       nearbyCards.clear();
       readyCards.clear();

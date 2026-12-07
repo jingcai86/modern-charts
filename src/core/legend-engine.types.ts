@@ -1,6 +1,22 @@
 import type { TooltipConfig } from '../components/mc-tooltip.types';
 
-export type LegendPosition = 'top' | 'bottom' | 'left' | 'right';
+export type LegendPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'right-top'
+  | 'right-center'
+  | 'right-bottom'
+  | 'bottom-right'
+  | 'bottom-center'
+  | 'bottom-left'
+  | 'left-bottom'
+  | 'left-center'
+  | 'left-top'
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right';
 
 export type LegendAlignment = 'start' | 'middle' | 'end';
 
@@ -39,9 +55,9 @@ export interface LegendConfig {
   enabled?: boolean;
   /** Legend mode (`'categorical'` default, `'continuous'` gradient bar, `'piecewise'` range items, or `'discrete'` heatmap blocks). */
   type?: LegendType;
-  /** Legend placement around the plot area. Defaults to `'top'` for heatmaps and `'bottom'` for other charts. */
+  /** Legend placement in one of twelve positions around the plot area. The four side names remain supported. Defaults to `'bottom'`. */
   position?: LegendPosition;
-  /** Alignment along the heatmap color legend's side. Start is left or top. Default `'middle'`. */
+  /** Heatmap color legend alignment when position is a bare side. Start is left or top. Defaults to `'middle'`. */
   align?: LegendAlignment;
   /** Minimum domain value for a color legend. */
   min?: number;
