@@ -75,8 +75,8 @@ export class MCHeatmapChart extends MCBaseChart<
     return (ctx.state.model as HeatmapChartModel | undefined)?.cells.length ?? 0;
   }
 
-  protected override loadWebGLRenderer(): Promise<void> | undefined {
-    return loadWebGLRendererChunk();
+  protected override loadWebGLRenderer(full = false): Promise<void> | undefined {
+    return loadWebGLRendererChunk('heatmap', () => import('../core/webgl-render-heatmap'), full);
   }
 
   protected getDefaultMargin(): ChartMargin {
