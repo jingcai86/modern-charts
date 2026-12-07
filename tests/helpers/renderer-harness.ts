@@ -178,6 +178,16 @@ export function createMockWebGL2Capture(): MockWebGL2Capture {
         bufferDataMap.set(boundBuffer, new Float32Array(data));
       }
     },
+    bufferSubData: (_target: number, byteOffset: number, data: Float32Array, start = 0, length = data.length - start) => {
+      if (!boundBuffer) return;
+      const previous = bufferDataMap.get(boundBuffer);
+      if (!previous) return;
+      const update = data.slice(start, start + length);
+      const next = new Float32Array(previous);
+      next.set(update, byteOffset / Float32Array.BYTES_PER_ELEMENT);
+      bufferDataMap.set(boundBuffer, next);
+      capture.bufferUploads.push({ buffer: boundBuffer, byteLength: update.byteLength, data: update });
+    },
     deleteBuffer: () => {
       capture.deletedBuffers++;
     },

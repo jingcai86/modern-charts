@@ -1,4 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import {
   renderCartesianAxes,
   renderCartesianGrid
@@ -22,6 +23,11 @@ import {
   renderBumpPointsLayer
 } from '../presentation/layers/bump.layers';
 
+type RenderBumpWebGL = typeof import('../presentation/layers/bump-webgl.layers').renderBumpWebGL;
+let renderWebGL: RenderBumpWebGL | undefined;
+let pendingAdapter: Promise<void> | undefined;
+let adapterFailed = false;
+
 /**
  * `<mc-bump-chart>` Orchestrator Web Component.
  * Visualizes rank trajectories across ordered steps with rank 1 at the top by default,
@@ -29,6 +35,8 @@ import {
  * configurable point markers and start/end series labels, and keyed transitions.
  */
 export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> {
+  #adapterRequest?: Promise<void>;
+
   static observedAttributes = [
     ...MCBaseChart.baseObservedAttributes,
     'interpolation',
@@ -58,6 +66,62 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
 
   get defaultLayers(): string[] {
     return ['grid', 'axes', 'lines', 'points', 'labels', 'legends'];
+  }
+
+  protected override get supportsWebGL(): boolean {
+    if (adapterFailed || this.layerExtensions?.lines || this.layerExtensions?.points) return false;
+    const layers = this.getResolvedLayerSequence();
+    const lines = layers.findIndex((layer) => layer.builtIn && layer.name === 'lines');
+    const points = layers.findIndex((layer) => layer.builtIn && layer.name === 'points');
+    return (lines >= 0 || points >= 0) && (points < 0 || lines < points);
+  }
+
+  protected override getWebGLItemCount(ctx: ChartRenderContext<BumpSeries[]>): number {
+    const model = ctx.state.model as BumpChartModel;
+    return model.series.reduce((count, series) => count + series.definedCount, 0);
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadWebGLRendererChunk();
+  }
+
+  #tryWebGL(ctx: ChartRenderContext<BumpSeries[]>): boolean {
+    if (ctx.state.__webglPending) {
+      ctx.layerGroup.replaceChildren();
+      return true;
+    }
+    if (ctx.renderer !== 'webgl') {
+      if (ctx.layerGroup.querySelector('.mc-bump-webgl-hit')) {
+        ctx.layerGroup.replaceChildren();
+      }
+      return false;
+    }
+    if (ctx.state.bumpWebGLRendered) {
+      ctx.layerGroup.replaceChildren();
+      return true;
+    }
+    if (!renderWebGL) {
+      pendingAdapter ??= import('../presentation/layers/bump-webgl.layers')
+        .then((module) => { renderWebGL = module.renderBumpWebGL; })
+        .catch(() => { adapterFailed = true; });
+      if (this.#adapterRequest !== pendingAdapter) {
+        this.#adapterRequest = pendingAdapter;
+        void pendingAdapter.then(() => { if (this.isConnected) this.render(); });
+      }
+      ctx.layerGroup.replaceChildren();
+      return true;
+    }
+    const layers = this.getResolvedLayerSequence();
+    const renderLines = layers.some((layer) => layer.builtIn && layer.name === 'lines');
+    const renderPoints = layers.some((layer) => layer.builtIn && layer.name === 'points');
+    const rendered = renderWebGL(
+      ctx.state.model as BumpChartModel, ctx, { renderLines, renderPoints }
+    );
+    ctx.state.bumpWebGLRendered = rendered;
+    if (!rendered && ctx.layerGroup.querySelector('.mc-bump-webgl-hit')) {
+      ctx.layerGroup.replaceChildren();
+    }
+    return rendered;
   }
 
   protected override get retainedItemLayers(): readonly string[] {
@@ -176,6 +240,8 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
     });
 
     ctx.state.model = model;
+    ctx.state.bumpWebGLRendered = false;
+    ctx.state.bumpWebGLFocus = undefined;
     ctx.state.computedSeries = model.series;
   }
 
@@ -194,10 +260,12 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
             `#${ctx.i18n.formatNumber(Number(v), { useGrouping: false })}`
         });
       },
-      lines: (ctx) =>
-        renderBumpLinesLayer(ctx.state.model as BumpChartModel, ctx),
-      points: (ctx) =>
-        renderBumpPointsLayer(ctx.state.model as BumpChartModel, ctx),
+      lines: (ctx) => {
+        if (!this.#tryWebGL(ctx)) renderBumpLinesLayer(ctx.state.model as BumpChartModel, ctx);
+      },
+      points: (ctx) => {
+        if (!this.#tryWebGL(ctx)) renderBumpPointsLayer(ctx.state.model as BumpChartModel, ctx);
+      },
       labels: (ctx) =>
         renderBumpLabelsLayer(ctx.state.model as BumpChartModel, ctx),
       legends: (ctx) =>

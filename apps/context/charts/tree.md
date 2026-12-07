@@ -7,6 +7,14 @@
 - **Supports Markers/Thresholds**: No
 - **Supports Expand/Collapse**: Yes (click or press Enter/Space on any branch node to toggle its subtree, or call `expandNode()`, `collapseNode()`, `toggleNode()`, `expandAll()`, `collapseAll()`, `resetExpansion()`)
 
+## WebGL2 Rendering
+
+Set `renderer: 'webgl'` to prefer WebGL2 or use `renderer: 'auto'` with `webglThreshold` to activate it for dense data. The chart falls back to SVG when WebGL2 is unavailable.
+
+WebGL2 draws the visible nodes and links. The chart keeps labels and legends in SVG and supports branch expansion, tooltips, and selection. The Studio Tree playground includes a generated 2,500-node dataset.
+
+Arrow keys reach every visible node through a single keyboard focus target. Branch expansion and collapse update GPU geometry directly. SVG handles paint servers and keyed transitions.
+
 ## Data Schema (`TreeNode`)
 
 Single root node of a nested hierarchy. Values are optional (ideal for org charts, file trees, or dependency graphs). Any branch node may optionally set `collapsed: true` to start collapsed.

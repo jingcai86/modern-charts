@@ -1,4 +1,6 @@
 import { MCBaseChart } from '../core/base-chart';
+import { loadWebGLRendererChunk } from '../core/webgl-loader';
+import type { WebGLTreeRenderOptions } from '../core/webgl-renderer.types';
 import type {
   ChartRenderContext,
   TooltipPositionMode,
@@ -22,6 +24,18 @@ import {
   renderTreeLinksLayer,
   renderTreeNodesLayer
 } from '../presentation/layers/tree.layers';
+
+type TreeWebGLRenderer = typeof import('../presentation/layers/tree-webgl.layer');
+let treeWebGLRenderer: TreeWebGLRenderer | undefined;
+let pendingTreeWebGL: Promise<TreeWebGLRenderer> | undefined;
+
+function loadTreeWebGLLayer(): Promise<TreeWebGLRenderer> {
+  pendingTreeWebGL ??= import('../presentation/layers/tree-webgl.layer').then(module => {
+    treeWebGLRenderer = module;
+    return module;
+  });
+  return pendingTreeWebGL;
+}
 
 /**
  * `<mc-tree-chart>` Orchestrator Web Component.
@@ -50,6 +64,7 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
   #expandedOverrides = new Map<string, boolean>();
   #lastInitialTreeDepth: number | undefined;
   #lastModel: TreeChartModel | undefined;
+  #waitingForWebGLLayer = false;
 
   get chartType(): string {
     return 'tree';
@@ -61,6 +76,22 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
 
   protected override get retainedItemLayers(): readonly string[] {
     return ['links', 'nodes'];
+  }
+
+  protected override get supportsWebGL(): boolean {
+    const layers = this._chartState.treeWebgl as WebGLTreeRenderOptions | undefined;
+    return Boolean(layers?.renderLinks || layers?.renderNodes);
+  }
+
+  protected override getWebGLItemCount(ctx: ChartRenderContext<TreeNode>): number {
+    const model = ctx.state.model as TreeChartModel;
+    const layers = ctx.state.treeWebgl as WebGLTreeRenderOptions;
+    return (layers.renderNodes ? model.nodes.length : 0) +
+      (layers.renderLinks ? model.links.length : 0);
+  }
+
+  protected override loadWebGLRenderer(): Promise<void> | undefined {
+    return loadTreeWebGLLayer().then(() => loadWebGLRendererChunk());
   }
 
   protected override getDefaultTooltipPosition(): TooltipPositionMode {
@@ -267,6 +298,38 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
     ctx.state.model = model;
     ctx.state.nodes = model.nodes;
     ctx.state.links = model.links;
+    const layers = this.getResolvedLayerSequence().filter(layer => layer.builtIn).map(layer => layer.name);
+    const links = layers.indexOf('links');
+    const nodes = layers.indexOf('nodes');
+    ctx.state.treeWebgl = {
+      renderLinks: links >= 0,
+      renderNodes: nodes >= 0,
+      linksOnTop: links > nodes,
+      onToggleNode: node => this.#handleToggleNode(node)
+    } satisfies WebGLTreeRenderOptions;
+    ctx.state.treeWebglResult = undefined;
+  }
+
+  #renderWebGL(ctx: ChartRenderContext<TreeNode>): boolean {
+    if (ctx.state.treeWebglResult === true || ctx.state.__webglPending) {
+      ctx.layerGroup.replaceChildren();
+      return true;
+    }
+    if (ctx.renderer === 'webgl' && ctx.state.treeWebglResult === undefined) {
+      if (!treeWebGLRenderer && !this.#waitingForWebGLLayer) {
+        this.#waitingForWebGLLayer = true;
+        void loadTreeWebGLLayer().then(() => {
+          this.#waitingForWebGLLayer = false;
+          if (this.isConnected) this.render();
+        });
+      }
+      const model = ctx.state.model as TreeChartModel;
+      const options = ctx.state.treeWebgl as WebGLTreeRenderOptions;
+      ctx.state.treeWebglResult = treeWebGLRenderer?.renderTreeWebGL(model, ctx, options) ?? false;
+      if (ctx.state.treeWebglResult) return true;
+    }
+    ctx.layerGroup.querySelectorAll('.mc-tree-webgl-hit, .mc-tree-webgl-focus').forEach(element => element.remove());
+    return false;
   }
 
   protected getLayerRenderers(): Record<
@@ -274,14 +337,17 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
     (ctx: ChartRenderContext<TreeNode>) => void
   > {
     return {
-      links: (ctx) =>
-        renderTreeLinksLayer(ctx.state.model as TreeChartModel, ctx),
-      nodes: (ctx) =>
+      links: (ctx) => {
+        if (!this.#renderWebGL(ctx)) renderTreeLinksLayer(ctx.state.model as TreeChartModel, ctx);
+      },
+      nodes: (ctx) => {
+        if (this.#renderWebGL(ctx)) return;
         renderTreeNodesLayer(
           ctx.state.model as TreeChartModel,
           ctx,
           (node) => this.#handleToggleNode(node)
-        ),
+        );
+      },
       labels: (ctx) =>
         renderTreeLabelsLayer(ctx.state.model as TreeChartModel, ctx),
       legends: (ctx) =>

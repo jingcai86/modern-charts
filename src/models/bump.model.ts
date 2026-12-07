@@ -1,6 +1,7 @@
 import { curveBumpX, curveLinear, line } from 'd3';
 import { scaleLinear, scalePoint } from '../core/scales';
 import { createOrdinalColorScale } from '../core/theme';
+import { expandBumpPathCoords } from './bump-path-geometry';
 import type {
   BumpInterpolation,
   BumpLabelLayerItem,
@@ -136,47 +137,6 @@ export function buildBumpPathD(
   const definedCount = points.reduce((acc, pt) => acc + (pt.defined ? 1 : 0), 0);
   if (definedCount < 2) return '';
 
-  const clampedPad = clamp(Number.isFinite(xPadding) ? xPadding : 0.6, 0, 0.9);
-  const halfPlateau =
-    stepWidth > 0 && clampedPad > 0 ? (stepWidth * clampedPad) / 2 : 0;
-
-  const expanded: BumpPathCoord[] = [];
-  for (let i = 0; i < points.length; i += 1) {
-    const pt = points[i];
-    if (!pt.defined) {
-      expanded.push({ px: pt.px, py: pt.py, defined: false });
-      continue;
-    }
-
-    const prevDefined = i > 0 && points[i - 1].defined;
-    const nextDefined = i < points.length - 1 && points[i + 1].defined;
-
-    if (!prevDefined && !nextDefined) {
-      expanded.push(pt);
-      continue;
-    }
-
-    if (halfPlateau > 0) {
-      if (prevDefined) {
-        const prev = points[i - 1];
-        const maxLeft = Math.abs(pt.px - prev.px) * 0.45;
-        const leftDx =
-          Math.min(halfPlateau, maxLeft) * (pt.px >= prev.px ? 1 : -1);
-        expanded.push({ px: pt.px - leftDx, py: pt.py, defined: true });
-      }
-      expanded.push({ px: pt.px, py: pt.py, defined: true });
-      if (nextDefined) {
-        const next = points[i + 1];
-        const maxRight = Math.abs(next.px - pt.px) * 0.45;
-        const rightDx =
-          Math.min(halfPlateau, maxRight) * (next.px >= pt.px ? 1 : -1);
-        expanded.push({ px: pt.px + rightDx, py: pt.py, defined: true });
-      }
-    } else {
-      expanded.push(pt);
-    }
-  }
-
   const curveFactory = interpolation === 'linear' ? curveLinear : curveBumpX;
   const lineGen = line<BumpPathCoord>()
     .defined((d) => d.defined)
@@ -184,7 +144,7 @@ export function buildBumpPathD(
     .y((d) => d.py)
     .curve(curveFactory);
 
-  return lineGen(expanded) || '';
+  return lineGen(expandBumpPathCoords(points, stepWidth, xPadding)) || '';
 }
 
 function buildRankYScale(
@@ -341,6 +301,14 @@ export function computeBumpChartModel(
     reverse
   );
 
+  const tickBudget = Math.max(2, Math.floor(ctx.innerWidth / 52));
+  if (stepKeys.length > tickBudget) {
+    const tickCount = Math.max(2, Math.min(tickBudget, ctx.scaleConfig?.x?.tickCount ?? tickBudget));
+    const visibleSteps = Array.from({ length: tickCount }, (_, index) =>
+      stepKeys[Math.round((index * (stepKeys.length - 1)) / (tickCount - 1))]
+    );
+    Object.assign(xScale, { ticks: () => visibleSteps });
+  }
   ctx.xScale = xScale;
   ctx.yScale = yScale;
   ctx.colorScale = createOrdinalColorScale(

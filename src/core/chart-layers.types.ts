@@ -73,8 +73,15 @@ export interface ChartRenderContext<TData = unknown> {
   ) => MeasuredLabel;
   decorateAriaItem: (
     element: SVGElement,
-    descriptor: AriaItemDescriptor
+    descriptor: AriaItemDescriptor,
+    options?: {
+      /** A shared keyboard target without a persistent item element. */
+      virtual?: boolean;
+      navigateRelative?: (delta: number | 'first' | 'last') => void;
+    }
   ) => SVGElement;
+  /** Adds a model-backed item to the accessible data table without creating a DOM mark. */
+  registerVirtualAriaItem?: (descriptor: AriaItemDescriptor) => void;
   animateItem: (
     element: SVGElement,
     spec: ItemAnimationSpec

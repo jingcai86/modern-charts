@@ -26,7 +26,7 @@ export interface ChartVirtualState {
   __markerAnnotationPadding: number;
   __markerAnnotationTooltip: boolean;
   __labelIconPreset: string;
-  heatmapDatasetMode?: 'normal' | 'large';
+  datasetMode?: 'normal' | 'large';
 }
 
 // Per-chart active config state so user customizations persist across route changes

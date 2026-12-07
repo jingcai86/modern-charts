@@ -7,6 +7,8 @@ import type {
   ChartConfig
 } from './types';
 
+export const ARIA_DATA_TABLE_ROW_LIMIT = 100;
+
 export function createDefaultAriaConfig(): AriaConfig {
   return {
     enabled: true,
@@ -436,7 +438,7 @@ export class AriaEngine {
   ): string {
     if (items.length === 0) return '';
     const rowsHtml = items
-      .slice(0, 100)
+      .slice(0, ARIA_DATA_TABLE_ROW_LIMIT)
       .map(
         ({ item, label }) =>
           `<tr><th scope="row">${this.escapeHtml(

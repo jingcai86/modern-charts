@@ -2,12 +2,15 @@ import type { ChartDimensions } from './chart-layout.types';
 import type { ChartRenderContext } from './chart-layers.types';
 import type { ChartTheme } from './theme.types';
 import type { BarChartModel } from '../models/bar.model';
+import type { LineWebGLGeometry, ResolveRgbaFn } from './webgl-line';
 import type { HeatmapChartModel } from '../models/heatmap.model';
 import type { LineChartModel } from '../models/line.model';
 import type { SankeyChartModel } from '../models/sankey.model';
 import type { ScatterChartModel } from '../models/scatter.model';
 import type { TreemapChartModel } from '../models/treemap.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
+import type { ComputedTreeNodeModel } from '../models/tree.model';
+import type { ResolveTreeRgba, TreeWebGLGeometry, TreeWebGLUpdateRanges } from './webgl-tree-geometry';
 
 export type ChartRendererMode = 'svg' | 'webgl' | 'auto';
 export type ActiveChartRenderer = 'svg' | 'webgl';
@@ -54,6 +57,26 @@ export interface WebGLSankeyRenderOptions {
   linksOnTop?: boolean;
 }
 
+export interface WebGLRectBatch {
+  rects: Float32Array;
+  fills: Float32Array;
+  corners: Float32Array;
+  groups: Float32Array;
+  groupMap: Map<string, number>;
+}
+
+export interface WebGLTreeRenderOptions {
+  renderLinks: boolean;
+  renderNodes: boolean;
+  linksOnTop?: boolean;
+  onToggleNode?: (node: ComputedTreeNodeModel) => void;
+}
+
+export interface WebGLTreeBatch {
+  geometry: TreeWebGLGeometry;
+  update(ranges: TreeWebGLUpdateRanges): void;
+}
+
 export interface WebGLChartSurface {
   readonly isAvailable: boolean;
   readonly isContextLost: boolean;
@@ -96,6 +119,11 @@ export interface WebGLChartSurface {
     model: BarChartModel,
     ctx: ChartRenderContext<any>
   ): boolean;
+  /** Draws an instanced rectangle batch with chart-local coordinates. */
+  renderRects?(build: (resolveColor: (color: string) => readonly [number, number, number, number]) => WebGLRectBatch): boolean;
+  renderGroupedLineBuffers?(
+    build: (resolveColor: ResolveRgbaFn) => LineWebGLGeometry
+  ): boolean;
   renderLineLayer(
     model: LineChartModel,
     ctx: ChartRenderContext<any>,
@@ -106,6 +134,11 @@ export interface WebGLChartSurface {
     ctx: ChartRenderContext<any>,
     options?: WebGLSankeyRenderOptions
   ): boolean;
+  renderTreeLayer?(
+    buildGeometry: (resolveRgba: ResolveTreeRgba) => TreeWebGLGeometry | null,
+    linksOnTop: boolean,
+    pointStrokeWidth: number
+  ): WebGLTreeBatch | null;
   destroy(): void;
 }
 
