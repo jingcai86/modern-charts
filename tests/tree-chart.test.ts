@@ -100,6 +100,35 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     expect(new Set(ids).size).toBe(6);
   });
 
+  it('keeps path separator and duplicate sibling names distinct during layout and collapse', () => {
+    const chart = createTreeChart({
+      initialTreeDepth: -1,
+      data: {
+        name: 'Root',
+        children: [
+          { name: 'Team', children: [{ name: 'Nested', children: [{ name: 'Nested leaf' }] }] },
+          { name: 'Team', children: [{ name: 'Duplicate leaf' }] },
+          { name: 'Team#2', children: [{ name: 'Literal suffix leaf' }] },
+          { name: 'Team/Nested', children: [{ name: 'Literal slash leaf' }] }
+        ]
+      }
+    });
+    const nodes = chart.shadowRoot!.querySelectorAll('.mc-tree-node');
+    const ids = [...nodes].map(node => node.getAttribute('data-node-id'));
+    expect(new Set(ids).size).toBe(nodes.length);
+
+    chart.collapseNode(['Root', 'Team#2']);
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Literal suffix leaf"]')).toBeNull();
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Duplicate leaf"]')).not.toBeNull();
+
+    chart.collapseNode(['Root', 'Team/Nested']);
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Literal slash leaf"]')).toBeNull();
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Nested leaf"]')).not.toBeNull();
+
+    chart.expandNode(['Root', 'Team#2']);
+    expect(chart.shadowRoot!.querySelector('.mc-tree-node[data-name="Literal suffix leaf"]')).not.toBeNull();
+  });
+
   it('supports horizontal (LR/RL), vertical (TB/BT), and radial layouts', () => {
     const chart = createTreeChart({ initialTreeDepth: -1, layout: 'horizontal', orient: 'LR' });
     const getNode = (name: string) =>
