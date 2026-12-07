@@ -242,9 +242,14 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     expect(expandedPlatform.getAttribute('aria-expanded')).toBe('true');
 
     // Keyboard Enter collapses Platform again
+    expandedPlatform.focus();
     expandedPlatform.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
     );
+    const collapsedPlatform = chart.shadowRoot?.querySelector<SVGCircleElement>(
+      '.mc-tree-node[data-name="Platform"]'
+    );
+    expect(chart.shadowRoot?.activeElement).toBe(collapsedPlatform);
     expect(chart.shadowRoot?.querySelectorAll('.mc-tree-node').length).toBe(7);
     expect(toggles).toHaveLength(2);
     expect(toggles[1].collapsed).toBe(true);

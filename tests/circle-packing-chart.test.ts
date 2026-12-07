@@ -282,6 +282,49 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     ).toBe(0);
   });
 
+  it('exposes the breadcrumb as a keyboard zoom-out control only while drilldown is interactive', () => {
+    const chart = document.createElement('mc-circle-packing-chart') as MCCirclePackingChart;
+    chart.config = {
+      data: PACK_DATA,
+      width: 640,
+      height: 480,
+      animate: false,
+      i18n: { messages: { zoomOut: 'Zoom arrière' } }
+    };
+    document.body.appendChild(chart);
+    chart.focusGroup(['Charts', 'Hierarchy']);
+
+    const getBreadcrumb = () => chart.shadowRoot!.querySelector<SVGGElement>(
+      '.mc-circle-packing-breadcrumb'
+    )!;
+    const breadcrumb = getBreadcrumb();
+    expect(breadcrumb.getAttribute('role')).toBe('button');
+    expect(breadcrumb.getAttribute('tabindex')).toBe('0');
+    expect(breadcrumb.getAttribute('aria-label')).toBe('Zoom arrière: Workspace › Charts › Hierarchy');
+
+    breadcrumb.focus();
+    expect(chart.shadowRoot!.activeElement).toBe(breadcrumb);
+    breadcrumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(chart.focusPath).toEqual(['Charts']);
+    expect(chart.shadowRoot!.activeElement).toBe(getBreadcrumb());
+
+    const spaceDown = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    getBreadcrumb().dispatchEvent(spaceDown);
+    expect(spaceDown.defaultPrevented).toBe(true);
+    expect(chart.focusPath).toEqual(['Charts']);
+    getBreadcrumb().dispatchEvent(new KeyboardEvent('keyup', { key: ' ' }));
+    expect(chart.focusPath).toEqual([]);
+    expect(chart.shadowRoot!.activeElement?.classList.contains('mc-circle-packing-node')).toBe(true);
+
+    chart.config = { ...chart.config, interactiveDrilldown: false };
+    chart.focusGroup(['Charts']);
+    const staticBreadcrumb = getBreadcrumb();
+    expect(staticBreadcrumb.hasAttribute('role')).toBe(false);
+    expect(staticBreadcrumb.hasAttribute('tabindex')).toBe(false);
+    staticBreadcrumb.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.focusPath).toEqual(['Charts']);
+  });
+
   it('focuses a group on click (zooming in) and zooms back out via focused circle, breadcrumb, backdrop, and public API', () => {
     const chart = document.createElement(
       'mc-circle-packing-chart'
