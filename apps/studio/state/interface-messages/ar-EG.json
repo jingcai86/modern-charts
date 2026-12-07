@@ -2356,6 +2356,8 @@
   "Zero-Stage Case": "حالة مرحلة صفرية",
   "Horizontal Layout": "تخطيط أفقي",
   "Vertical Layout": "تخطيط عمودي",
+  "1st: {{0}}": "الأولى: {{0}}",
+  "Prev: {{0}}": "السابقة: {{0}}",
   "Conversion from first stage": "التحويل من المرحلة الأولى",
   "Conversion from previous stage": "التحويل من المرحلة السابقة",
   "Fill and wick color for bullish periods where close >= open.": "لون التعبئة والفتيل للفترات الصاعدة حيث الإغلاق >= الافتتاح.",

@@ -3,6 +3,8 @@ import {
   SAMPLE_FUNNEL_DATA,
   SAMPLE_FUNNEL_ZERO_STAGE_DATA
 } from '../../sample-data';
+import { setStudioCopyMessage } from '../../state/interface-copy';
+import { getStudioLanguage, type StudioLanguage } from '../../state/language';
 import { escapeHtml } from '../../utils/html';
 
 export interface FunnelConversionEditorController {
@@ -10,9 +12,31 @@ export interface FunnelConversionEditorController {
   sync(config: ChartConfig<any>): void;
 }
 
-function formatPct(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return '—';
-  return `${value === 100 || value === 0 ? value.toFixed(0) : value.toFixed(1)}%`;
+export function localizeFunnelConversionPercentages(
+  root: ParentNode,
+  locale: StudioLanguage
+): void {
+  const percentages = root.querySelectorAll<HTMLElement>('[data-funnel-conversion-ratio]');
+  if (percentages.length === 0) return;
+
+  const options = { style: 'percent', useGrouping: false } as const;
+  const wholePercent = new Intl.NumberFormat(locale, options);
+  const decimalPercent = new Intl.NumberFormat(locale, {
+    ...options,
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
+  for (const percentage of percentages) {
+    const ratio = Number(percentage.dataset.funnelConversionRatio);
+    percentage.textContent = (ratio === 0 || ratio === 1 ? wholePercent : decimalPercent).format(ratio);
+  }
+}
+
+function setConversionBadge(element: HTMLElement, message: string, ratio: number | null): void {
+  setStudioCopyMessage(element, message, ['—']);
+  if (ratio !== null && Number.isFinite(ratio)) {
+    element.querySelector('bdi')!.dataset.funnelConversionRatio = String(ratio);
+  }
 }
 
 /**
@@ -93,14 +117,14 @@ export function createFunnelConversionEditor(
         Number.isFinite(Number(stage.value)) && Number(stage.value) > 0
           ? Number(stage.value)
           : 0;
-      const fromFirst = firstVal > 0 ? (value / firstVal) * 100 : null;
+      const fromFirst = firstVal > 0 ? value / firstVal : null;
       const fromPrev =
         index === 0
           ? value > 0
-            ? 100
+            ? 1
             : null
           : prevVal > 0
-          ? (value / prevVal) * 100
+          ? value / prevVal
           : null;
       prevVal = value;
 
@@ -122,12 +146,14 @@ export function createFunnelConversionEditor(
           data-stage-index="${index}"
           style="width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid var(--border-subtle);border-radius:6px;background:var(--bg-code);color:var(--text-main);font:inherit;font-variant-numeric:tabular-nums;"
         />
-        <span style="display:flex;justify-content:space-between;gap:4px;color:var(--text-muted);font-size:0.69rem;font-variant-numeric:tabular-nums;">
-          <span title="Conversion from first stage">1st: ${formatPct(fromFirst)}</span>
-          <span title="Conversion from previous stage">Prev: ${formatPct(fromPrev)}</span>
+        <span style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px;color:var(--text-muted);font-size:0.69rem;font-variant-numeric:tabular-nums;">
+          <span class="funnel-from-first" title="Conversion from first stage"></span>
+          <span class="funnel-from-previous" title="Conversion from previous stage"></span>
         </span>
       `;
 
+      setConversionBadge(card.querySelector<HTMLElement>('.funnel-from-first')!, '1st: {{0}}', fromFirst);
+      setConversionBadge(card.querySelector<HTMLElement>('.funnel-from-previous')!, 'Prev: {{0}}', fromPrev);
       const input = card.querySelector<HTMLInputElement>('input')!;
       input.addEventListener('change', () => {
         const nextVal = Math.max(0, Number(input.value) || 0);
@@ -145,6 +171,7 @@ export function createFunnelConversionEditor(
       frag.appendChild(card);
     });
 
+    localizeFunnelConversionPercentages(frag, getStudioLanguage());
     stagesGrid.replaceChildren(frag);
   };
 
