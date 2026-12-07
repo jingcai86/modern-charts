@@ -9,7 +9,7 @@ import {
   registerModernCharts
 } from '../src/index';
 import { resolveChartLabelOverrides } from '../src/core/chart-visual-config';
-import { SAMPLE_BAR_DATA } from '../apps/studio/sample-data';
+import { SAMPLE_BAR_DATA } from '../apps/testbed/fixtures/sample-data';
 
 beforeAll(async () => {
   await registerModernCharts();

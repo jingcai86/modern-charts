@@ -9,7 +9,7 @@ import { BUMP_CHART_ENTRY } from '../apps/studio/catalog/charts/bump';
 import {
   generateRandomDataForChart,
   SAMPLE_BUMP_DATA
-} from '../apps/studio/sample-data';
+} from '../apps/testbed/fixtures/sample-data';
 
 beforeAll(async () => {
   await registerBumpChart({

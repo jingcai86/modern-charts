@@ -14,7 +14,7 @@ import { CIRCLE_PACKING_CHART_ENTRY } from '../apps/studio/catalog/charts/circle
 import {
   generateRandomDataForChart,
   SAMPLE_CIRCLE_PACKING_DATA
-} from '../apps/studio/sample-data';
+} from '../apps/testbed/fixtures/sample-data';
 import {
   BOOTSTRAP_DEFAULTS,
   formatBootstrap,

@@ -25,7 +25,7 @@ import {
   SAMPLE_SANKEY_DATA,
   SAMPLE_SCATTER_DATA,
   SAMPLE_SUNBURST_DATA
-} from '../apps/studio/sample-data';
+} from '../apps/testbed/fixtures/sample-data';
 
 registerModernCharts();
 

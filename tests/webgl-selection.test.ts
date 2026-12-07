@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { CHART_CATALOG } from '../apps/studio/catalog';
+import { TESTBED_CHARTS as CHART_CATALOG } from '../apps/testbed/fixtures/chart-registry';
 import type { MCBaseChart, SelectionChangeDetail } from '../src/index';
 import { registerModernCharts } from '../src/index';
 import { getSharedWebGLContextPool } from '../src/core/webgl-context-pool';

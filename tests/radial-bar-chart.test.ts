@@ -13,7 +13,7 @@ import { RADIAL_BAR_CHART_ENTRY } from '../apps/studio/catalog/charts/radial-bar
 import {
   SAMPLE_RADIAL_BAR_DATA,
   SAMPLE_RADIAL_BAR_SINGLE_DATA
-} from '../apps/studio/sample-data';
+} from '../apps/testbed/fixtures/sample-data';
 import { renderChartDetailPage } from '../apps/studio/pages/chart-detail';
 
 const STACKED_DATA: RadialBarGroup[] = [

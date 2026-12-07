@@ -150,3 +150,6 @@ jobs:
 
       - name: Build demo site
         run: npm run build:examples
+
+      - name: Build testbed app
+        run: npm run build:testbed
