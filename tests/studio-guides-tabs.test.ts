@@ -3,6 +3,7 @@ import { registerModernCharts } from '../src/index';
 import { renderAccessibilityGuide } from '../apps/studio/guides/accessibility';
 import { renderBootstrappingGuide } from '../apps/studio/guides/bootstrapping';
 import { renderI18nGuide } from '../apps/studio/guides/i18n';
+import { renderSsrGuide } from '../apps/studio/guides/ssr';
 import { renderWebGLGuide } from '../apps/studio/guides/webgl';
 
 describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical tabs', () => {
@@ -229,4 +230,47 @@ describe('Studio guides: Bootstrapping link fix & Accessibility/i18n vertical ta
     chartSelect.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(panels[3].querySelector('mc-line-chart')).toBeTruthy());
   }, 15_000);
+
+  it('renders the redesigned SSR guide comparing SSR vs Client-Only and Next.js vs Regular HTML side by side without a live chart preview', () => {
+    const charts = renderSsrGuide(host, 'dark');
+    expect(charts).toEqual([]);
+    expect(host.querySelector('mc-bar-chart')).toBeNull();
+    expect(host.querySelector('.ssr-config')).toBeNull();
+
+    // Comparison animation, reduced-motion poster, and accessible Pause/Play toggle
+    const animationImg = host.querySelector<HTMLImageElement>('.ssr-comparison-figure picture img');
+    const posterSource = host.querySelector<HTMLSourceElement>(
+      '.ssr-comparison-figure picture source[media="(prefers-reduced-motion: reduce)"]'
+    );
+    const toggleBtn = host.querySelector<HTMLButtonElement>('#ssr-animation-toggle');
+    expect(animationImg?.getAttribute('src')).toContain('ssr-hydration-flow.webp');
+    expect(posterSource?.getAttribute('srcset')).toContain('ssr-hydration-flow-poster.webp');
+    expect(toggleBtn?.textContent?.trim()).toBe('Pause animation');
+    expect(toggleBtn?.hasAttribute('aria-pressed')).toBe(false);
+
+    toggleBtn!.click();
+    expect(toggleBtn?.textContent?.trim()).toBe('Play animation');
+    expect(animationImg?.getAttribute('src')).toContain('ssr-hydration-flow-poster.webp');
+    toggleBtn!.click();
+    expect(toggleBtn?.textContent?.trim()).toBe('Pause animation');
+    expect(animationImg?.getAttribute('src')).toContain('ssr-hydration-flow.webp');
+
+    // SSR vs. Client-Only comparison table
+    const comparisonRows = host.querySelectorAll('table.guide-table tbody tr');
+    expect(comparisonRows).toHaveLength(4);
+    expect(host.querySelector('table.guide-table')?.textContent).toContain('Without SSR (Client-Only)');
+    expect(host.querySelector('table.guide-table')?.textContent).toContain('With SSR (Modern Charts)');
+
+    // Side-by-side Next.js vs Regular HTML code comparison (2 code blocks each)
+    const nextjsCol = host.querySelector<HTMLElement>('.ssr-code-compare-grid [data-ssr-variant="nextjs"]');
+    const regularCol = host.querySelector<HTMLElement>('.ssr-code-compare-grid [data-ssr-variant="regular"]');
+    expect(nextjsCol).toBeTruthy();
+    expect(regularCol).toBeTruthy();
+    expect(nextjsCol?.querySelectorAll('.guide-code-wrap')).toHaveLength(2);
+    expect(regularCol?.querySelectorAll('.guide-code-wrap')).toHaveLength(2);
+    expect(nextjsCol?.textContent).toContain("'use client'");
+    expect(nextjsCol?.textContent).toContain('app/sales/page.tsx');
+    expect(regularCol?.textContent).toContain('index.html');
+    expect(regularCol?.textContent).toContain('sales-chart.js');
+  });
 });
