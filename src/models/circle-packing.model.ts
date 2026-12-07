@@ -163,14 +163,15 @@ export function computeCirclePackingChartModel(
     ? Math.max(0, Number(input.minRadiusForLabel))
     : 20;
 
-  const hierarchy = d3Hierarchy<HierarchyNode>(rawRoot)
+  const hierarchy = d3Hierarchy<HierarchyNode>(rawRoot);
+  const pathKeys = collectPathKeys(hierarchy);
+  hierarchy
     .sum((d) =>
       d.children && d.children.length > 0
         ? 0
         : Math.max(0, Number(d.value ?? 0))
-    );
-  const pathKeys = collectPathKeys(hierarchy);
-  hierarchy.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+    )
+    .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
 
   const rootTotal = hierarchy.value ?? 0;
   const baseDiameter = Math.max(
