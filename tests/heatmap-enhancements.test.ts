@@ -274,7 +274,7 @@ describe.each(RENDERER_MODES)(
     });
 
     it.each(['continuous', 'discrete'] as const)(
-      'positions the %s color bar in all eight slots and reserves the matching margin',
+      'positions the %s color bar in all twelve slots and reserves the matching margin',
       (type) => {
         const heatmap = mountHeatmap({ autoSize: true, legend: false });
         const base = heatmap.config;

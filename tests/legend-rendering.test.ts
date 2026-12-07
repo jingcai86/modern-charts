@@ -195,6 +195,51 @@ describe('Unified SVG <mc-legend> Component (Issue #16)', () => {
     }
   );
 
+  it.each(['ltr', 'rtl'] as const)(
+    'aligns wrapped columns on either side to the selected vertical slot in %s',
+    (direction) => {
+      const line = document.createElement('mc-line-chart') as MCLineChart;
+      const base: MCLineChart['config'] = {
+        data: ['Enterprise', 'Commercial', 'Cloud', 'Growth', 'Regional']
+          .map(id => ({ id, data: [{ x: 'Jan', y: 10 }, { x: 'Feb', y: 20 }] })),
+        width: 640,
+        height: 260,
+        autoSize: true,
+        animate: false,
+        i18n: { direction }
+      };
+      document.body.append(line);
+
+      const padding = { top: 12, right: 16, bottom: 20, left: 18 };
+      for (const side of ['left', 'right'] as const) {
+        for (const alignment of ['top', 'center', 'bottom'] as const) {
+          line.setConfig({ ...base, legend: { position: `${side}-${alignment}`, padding, rowGap: 64 } });
+          const legend = line.shadowRoot!.querySelector('.mc-legend')!;
+          const columnCount = Number(legend.getAttribute('data-legend-columns'));
+          expect(columnCount).toBeGreaterThan(1);
+
+          const bottomEdge = line.resolveDimensions().innerHeight - padding.bottom;
+          for (let column = 0; column < columnCount; column++) {
+            const items = Array.from(legend.querySelectorAll(`[data-legend-col="${column}"]`));
+            expect(items.length).toBeGreaterThan(0);
+            const bounds = items.map(item => {
+              const [, y] = item.getAttribute('transform')!.slice('translate('.length, -1).split(',').map(Number);
+              const hit = item.querySelector('.mc-legend-hit')!;
+              // The hit target extends two pixels above and below the item.
+              const halfHeight = Number(hit.getAttribute('height')) / 2 - 2;
+              return { top: y - halfHeight, bottom: y + halfHeight };
+            });
+            const top = Math.min(...bounds.map(bound => bound.top));
+            const bottom = Math.max(...bounds.map(bound => bound.bottom));
+            if (alignment === 'top') expect(top).toBeCloseTo(padding.top);
+            if (alignment === 'center') expect(top - padding.top).toBeCloseTo(bottomEdge - bottom);
+            if (alignment === 'bottom') expect(bottom).toBeCloseTo(bottomEdge);
+          }
+        }
+      }
+    }
+  );
+
   it.each([
     ['top-center', 'top'],
     ['bottom-center', 'bottom'],

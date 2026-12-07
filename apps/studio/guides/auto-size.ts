@@ -332,7 +332,7 @@ export function renderAutoSizeGuide(
             <td>Hides or shows the legend in place; margins and plot size stay frozen.</td>
           </tr>
           <tr>
-            <th scope="row"><code>legend.position</code> (eight positions)</th>
+            <th scope="row"><code>legend.position</code> (twelve positions)</th>
             <td>Reserves space on the chosen side outside axes, markers, and titles. Moving between slots on the same side keeps the plot in place.</td>
             <td>Moves the legend to the requested edge inside SVG bounds (with full legible column width) without moving the plot or pie.</td>
           </tr>

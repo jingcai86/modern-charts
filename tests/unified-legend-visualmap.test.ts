@@ -6,7 +6,7 @@ import type { MCHeatmapChart } from '../src/charts/mc-heatmap-chart';
 import type { MCScatterChart } from '../src/charts/mc-scatter-chart';
 
 describe('Unified <mc-legend> & VisualMap Across All Charts (Issue #73)', () => {
-  it('routes <mc-heatmap-chart> through the unified <mc-legend> component supporting all 4 positions, continuous calculable handles, and piecewise bins', () => {
+  it('renders continuous handles and piecewise bins from declarative Heatmap legend settings', () => {
     const heatmap = document.createElement('mc-heatmap-chart') as MCHeatmapChart;
     heatmap.innerHTML = `
       <mc-legend type="continuous" position="right" calculable="true" min="0" max="100"></mc-legend>
@@ -51,10 +51,17 @@ describe('Unified <mc-legend> & VisualMap Across All Charts (Issue #73)', () => 
       pieceLegend?.querySelectorAll('.mc-legend-item').length
     ).toBe(4);
 
+    // The generic piecewise renderer also accepts named vertical slots.
+    legEl.setAttribute('position', 'left-top');
+    const sideLegend = heatmap.shadowRoot?.querySelector(
+      '.mc-legend[data-legend-type="piecewise"][data-legend-position="left-top"]'
+    );
+    expect(sideLegend?.querySelectorAll('.mc-legend-item')).toHaveLength(4);
+
     heatmap.remove();
   });
 
-  it('places generic continuous legends in named slots and keeps the legacy top alignment', () => {
+  it('aligns continuous legends along horizontal and vertical tracks while preserving side shorthands', () => {
     const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
     const config: MCScatterChart['config'] = {
       width: 600,
@@ -69,9 +76,11 @@ describe('Unified <mc-legend> & VisualMap Across All Charts (Issue #73)', () => 
       scatter.setConfig({ ...config, legend: { type: 'continuous', position } });
       const legend = scatter.shadowRoot!.querySelector('.mc-legend--continuous')!;
       const [x, y] = legend.getAttribute('transform')!.slice('translate('.length, -1).split(',').map(Number);
-      const width = Number(legend.querySelector('.mc-legend-gradient-bar')!.getAttribute('width'));
+      const gradientBar = legend.querySelector('.mc-legend-gradient-bar')!;
+      const width = Number(gradientBar.getAttribute('width'));
+      const height = Number(gradientBar.getAttribute('height'));
       expect(legend.getAttribute('data-legend-position')).toBe(position);
-      return { x, y, width };
+      return { x, y, width, height };
     }
 
     const left = getGeometry('top-left');
@@ -84,6 +93,19 @@ describe('Unified <mc-legend> & VisualMap Across All Charts (Issue #73)', () => 
     expect(left.y).toBe(middle.y);
     expect(right.y).toBe(middle.y);
     expect(legacy).toEqual(right);
+
+    for (const side of ['left', 'right'] as const) {
+      const top = getGeometry(`${side}-top`);
+      const center = getGeometry(`${side}-center`);
+      const bottom = getGeometry(`${side}-bottom`);
+      const innerHeight = scatter.resolveDimensions().innerHeight;
+      expect(top.y).toBeLessThan(center.y);
+      expect(bottom.y).toBeGreaterThan(center.y);
+      expect(Math.abs(center.y + center.height / 2 - innerHeight / 2)).toBeLessThanOrEqual(1);
+      expect(top.x).toBe(center.x);
+      expect(bottom.x).toBe(center.x);
+      expect(getGeometry(side)).toEqual(center);
+    }
 
     scatter.remove();
   });

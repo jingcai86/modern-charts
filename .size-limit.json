@@ -2,7 +2,7 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "248.5 kB"
+    "limit": "248.4 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
@@ -41,7 +41,7 @@
     "name": "Standalone Candlestick chart (modern-charts/candlestick) [gzip]",
     "path": "dist/candlestick.js",
     "gzip": true,
-    "limit": "167.7 kB"
+    "limit": "167.8 kB"
   },
   {
     "name": "Standalone Line chart (modern-charts/line) [brotli]",
@@ -63,18 +63,18 @@
     "name": "Standalone Pie chart (modern-charts/pie) [gzip]",
     "path": "dist/pie.js",
     "gzip": true,
-    "limit": "132.1 kB"
+    "limit": "132.2 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [brotli]",
     "path": "dist/heatmap.js",
-    "limit": "147.9 kB"
+    "limit": "148.1 kB"
   },
   {
     "name": "Standalone Heatmap chart (modern-charts/heatmap) [gzip]",
     "path": "dist/heatmap.js",
     "gzip": true,
-    "limit": "169.5 kB"
+    "limit": "169.6 kB"
   },
   {
     "name": "Standalone Radar chart (modern-charts/radar) [brotli]",
@@ -101,7 +101,7 @@
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [brotli]",
     "path": "dist/sankey.js",
-    "limit": "144.2 kB"
+    "limit": "144.3 kB"
   },
   {
     "name": "Standalone Sankey chart (modern-charts/sankey) [gzip]",
@@ -167,7 +167,7 @@
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [brotli]",
     "path": "dist/funnel.js",
-    "limit": "109.5 kB"
+    "limit": "109.7 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [gzip]",

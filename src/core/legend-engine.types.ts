@@ -4,11 +4,15 @@ export type LegendPosition =
   | 'top-left'
   | 'top-center'
   | 'top-right'
+  | 'right-top'
   | 'right-center'
+  | 'right-bottom'
   | 'bottom-right'
   | 'bottom-center'
   | 'bottom-left'
+  | 'left-bottom'
   | 'left-center'
+  | 'left-top'
   | 'top'
   | 'bottom'
   | 'left'
@@ -51,7 +55,7 @@ export interface LegendConfig {
   enabled?: boolean;
   /** Legend mode (`'categorical'` default, `'continuous'` gradient bar, `'piecewise'` range items, or `'discrete'` heatmap blocks). */
   type?: LegendType;
-  /** Legend placement around the plot area. The four side names remain supported. Defaults to `'bottom'`. */
+  /** Legend placement in one of twelve positions around the plot area. The four side names remain supported. Defaults to `'bottom'`. */
   position?: LegendPosition;
   /** Heatmap color legend alignment when position is a bare side. Start is left or top. Defaults to `'middle'`. */
   align?: LegendAlignment;

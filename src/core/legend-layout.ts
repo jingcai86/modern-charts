@@ -11,11 +11,15 @@ export const LEGEND_POSITIONS = [
   'top-left',
   'top-center',
   'top-right',
+  'right-top',
   'right-center',
+  'right-bottom',
   'bottom-right',
   'bottom-center',
   'bottom-left',
-  'left-center'
+  'left-bottom',
+  'left-center',
+  'left-top'
 ] as const satisfies readonly LegendPosition[];
 
 const LEGEND_MARGIN_SIDES = ['top', 'bottom', 'left', 'right'] as const;
@@ -38,8 +42,8 @@ export function getLegendPlacementAlign(
   position: LegendPosition,
   sideAlignment: LegendAlignment = 'middle'
 ): LegendAlignment {
-  if (position.endsWith('-left')) return 'start';
-  if (position.endsWith('-right')) return 'end';
+  if (position.endsWith('-left') || position.endsWith('-top')) return 'start';
+  if (position.endsWith('-right') || position.endsWith('-bottom')) return 'end';
   if (position.endsWith('-center')) return 'middle';
   return sideAlignment;
 }
@@ -212,7 +216,8 @@ export function computeLegendLayout(
     };
   }
 
-  // Vertical layout ('left' or 'right'): stack items vertically, wrapping into columns when wrap !== false
+  // Stack items vertically and wrap into more columns when needed.
+  const verticalAlign = getLegendPlacementAlign(config.position);
   const usableHeight = Math.max(40, availableHeight - pad.top - pad.bottom);
   const columns: typeof measuredEntries[] = [];
   let currentCol: typeof measuredEntries = [];
@@ -247,8 +252,7 @@ export function computeLegendLayout(
     );
     maxColHeight = Math.max(maxColHeight, colHeight);
 
-    // Exact vertical centering inside [pad.top, availableHeight - pad.bottom]
-    const colStartY = pad.top + (usableHeight - colHeight) / 2;
+    const colStartY = pad.top + getLegendAlignmentOffset(usableHeight - colHeight, verticalAlign);
     let cursorY = colStartY;
 
     col.forEach((entry, rowIndex) => {

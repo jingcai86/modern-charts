@@ -36,12 +36,9 @@ const colorLegendAttributes = ([
   },
   colorLegendSelect(
     'position', 'position',
-    LEGEND_POSITION_OPTIONS.map(({ value, label }) => [
-      value,
-      value === 'left-center' ? 'left' : value === 'right-center' ? 'right' : label
-    ] as const),
+    LEGEND_POSITION_OPTIONS.map(({ value, label }) => [value, label]),
     'bottom-center',
-    'Choose one of eight legend positions. The chart reserves space on the corresponding side.'
+    'Choose one of twelve legend positions, three per side. The chart reserves space on the corresponding side.'
   ),
   colorLegendSelect(
     'align', 'align',

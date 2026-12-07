@@ -201,8 +201,10 @@ interface SharedChartConfig<TData> {
     enabled?: boolean;
     type?: 'categorical' | 'continuous' | 'piecewise' | 'discrete';
     position?:
-      | 'top-left' | 'top-center' | 'top-right' | 'right-center'
-      | 'bottom-right' | 'bottom-center' | 'bottom-left' | 'left-center'
+      | 'top-left' | 'top-center' | 'top-right'
+      | 'right-top' | 'right-center' | 'right-bottom'
+      | 'bottom-right' | 'bottom-center' | 'bottom-left'
+      | 'left-bottom' | 'left-center' | 'left-top'
       | 'top' | 'bottom' | 'left' | 'right'; // defaults to 'bottom'
     min?: number;
     max?: number;
@@ -500,8 +502,8 @@ When `features.tooltip` is `true` (default), every interactive chart lazy-loads 
 
 The unified legend serves categorical charts and heatmaps. Heatmaps default to a continuous gradient centered below the plot. Set `legend.type: 'discrete'` to color cells and legend blocks by the same value ranges. Use a named placement such as `legend.position: 'top-left'` to place the color legend directly. With a bare side such as `'left'`, `legend.align` still selects start, middle, or end. See the [Heatmap color legend](./charts/heatmap.md#heatmap-color-legend) for sizing, labels, and range tooltips.
 
-- Choose any of the eight perimeter positions with `legend.position` in config or `position` on a direct `<mc-legend>` child. The chart reserves space on the selected side. A number or per-side `legend.padding` object controls the spacing.
-- `@chenglou/pretext` measures every categorical legend label. Top and bottom legends wrap into rows aligned to the chosen position. Left and right legends wrap into centered columns. Set `legend.wrap: false` to keep a single row or column.
+- Choose any of the twelve perimeter positions with `legend.position` in config or `position` on a direct `<mc-legend>` child. The first word sets the side where the chart reserves space. For example, `top-left` puts a horizontal legend above the plot, and `left-top` puts a vertical legend beside the plot. A number or per-side `legend.padding` object controls the spacing.
+- `@chenglou/pretext` measures every categorical legend label. Top and bottom legends wrap into rows aligned to the chosen position. Left and right legends wrap into columns aligned to the top, center, or bottom. Set `legend.wrap: false` to keep a single row or column.
 - **Dedicated legend tooltip (hover + keyboard Tab)**: Hovering or Tab-focusing a legend item shows a separate singleton `<mc-tooltip class="mc-legend-tooltip">` (distinct from the chart item tooltip `.mc-tooltip`), disabled via `legend.enableTooltip: false` or `legend.tooltip: false`, and customizable via `chart.config.legend.tooltip` (`formatter`, `renderer`, `offsetX`, `offsetY`) or declarative `<mc-legend><mc-tooltip>...</mc-tooltip></mc-legend>`.
 - **Style via CSS `::part()`**: `::part(legend-tooltip)`, `::part(legend-tooltip-header)`, `::part(legend-tooltip-body)`, `::part(legend-tooltip-row)`, `::part(legend-tooltip-swatch)`, `::part(legend-tooltip-label)`, `::part(legend-tooltip-value)`, `::part(legend-tooltip-badge)`.
 

@@ -140,7 +140,7 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
   );
 
   it.each(CATEGORICAL_LEGEND_CHART_IDS)(
-    '%s reserves and releases the correct margin for all eight legend slots',
+    '%s reserves and releases the correct margin for all twelve legend slots',
     (chartId) => {
       const entry = CHART_CATALOG.find((item) => item.id === chartId)!;
       expect(entry).toBeDefined();
@@ -638,7 +638,7 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
     pie.setConfig({ ...baseCfg, autoSize: false });
     expect(getPieGeometry()).toEqual(locked);
 
-    // 3. Move the legend through all eight slots while autoSize is false:
+    // 3. Move the legend through all twelve slots while autoSize is false:
     //    pie stays at the EXACT same SVG center and radius, and legend remains inside SVG bounds
     for (const [position] of LEGEND_SLOTS) {
       pie.setConfig({

@@ -57,12 +57,12 @@ export function renderContinuousLegend(
       const hasXTitle = hasBottomAxis && Boolean(ctx.config.xTitle);
       originY = ctx.innerHeight + (hasBottomAxis ? (hasXTitle ? 46 : 28) : 12);
     }
-  } else if (side === 'right') {
-    originX = ctx.innerWidth + 16;
-    originY = (ctx.innerHeight - barLen) / 2;
   } else {
-    originX = -Math.max(36, ctx.margin.left - 18);
-    originY = (ctx.innerHeight - barLen) / 2;
+    originX = side === 'right' ? ctx.innerWidth + 16 : -Math.max(36, ctx.margin.left - 18);
+    const spareHeight = ctx.innerHeight - barLen;
+    const edgeInset = Math.min(18, Math.max(0, spareHeight / 4));
+    const align = getLegendPlacementAlign(cfg.position);
+    originY = edgeInset + getLegendAlignmentOffset(spareHeight - 2 * edgeInset, align);
   }
 
   const legendG = document.createElementNS(SVG_NS, 'g');

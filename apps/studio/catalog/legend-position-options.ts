@@ -12,7 +12,10 @@ export function getLegendPositionOption(
   if (slot) return slot;
 
   const side = getLegendMarginSide(isLegendPosition(position) ? position : 'bottom');
-  if (side === 'top' || side === 'bottom') {
+  if (side === 'left' || side === 'right') {
+    if (align === 'start') return `${side}-top`;
+    if (align === 'end') return `${side}-bottom`;
+  } else {
     if (align === 'start') return `${side}-left`;
     if (align === 'end') return `${side}-right`;
   }

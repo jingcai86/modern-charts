@@ -30,7 +30,7 @@ function parseTickFormat(raw: string | null): Intl.NumberFormatOptions | undefin
 /**
  * `<mc-legend>` Declarative Legend Configuration Web Component.
  *
- * Place inside any `<mc-*-chart>` to configure legend placement (eight named
+ * Place inside any `<mc-*-chart>` to configure legend placement (twelve named
  * perimeter positions or the four side names), mode
  * (`categorical`, `continuous`, `piecewise`, `discrete`),
  * visualMap domain/calculable handles, 4-side padding, wrapping, and dedicated

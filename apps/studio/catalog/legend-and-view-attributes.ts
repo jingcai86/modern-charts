@@ -9,7 +9,7 @@ export const LEGEND_ATTRIBUTES: ChartAttributeSpec[] = [
   legend.toggle('legend.enabled', 'mc-legend[enabled]', true,
     'Shows or hides the unified Pretext-measured SVG legend shared across categorical charts.'),
   legend.select('legend.position', 'mc-legend[position]', 'bottom-center',
-    'Choose one of eight legend positions. The chart reserves space on the corresponding side.',
+    'Choose one of twelve legend positions, three per side. The chart reserves space on the corresponding side.',
     LEGEND_POSITION_OPTIONS),
   legend.toggle('legend.wrap', 'mc-legend[wrap]', true,
     'Wraps legend items onto additional rows (top/bottom) or columns (left/right) by default using @chenglou/pretext measurements.'),

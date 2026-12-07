@@ -8,7 +8,7 @@ export type { LegendItem };
 
 /**
  * Renders chart legends via the unified SVG `LegendEngine`, measuring every item
- * with `@chenglou/pretext` for exact alignment & wrapping, supporting all 8
+ * with `@chenglou/pretext` for exact alignment & wrapping, supporting all 12
  * named perimeter positions, four side aliases, 4-side padding, keyboard focus,
  * and dedicated customizable legend tooltips.
  */

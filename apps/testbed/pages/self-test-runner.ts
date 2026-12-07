@@ -135,7 +135,7 @@ export async function runTestbedSelfTests(
   });
 
   // 5. Legend positions + autoSize freeze check
-  await runCheck('Layout & Zoom', 'Eight legend positions with autoSize true & false', () => {
+  await runCheck('Layout & Zoom', 'Twelve legend positions with autoSize true & false', () => {
     const bar = TESTBED_CHARTS.find((c) => c.id === 'bar')!;
     const chart = document.createElement(bar.tagName) as MCBaseChart<any>;
     sandbox.appendChild(chart);
