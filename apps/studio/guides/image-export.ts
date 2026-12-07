@@ -480,9 +480,9 @@ export function renderImageExportGuide(
     <div class="guide-body-stack" id="ie-recipe-blocks"></div>
   `;
   recipes.querySelector('#ie-recipe-blocks')!.append(
-    createCodeBlock(OPT_IN_SNIPPET, '1. Opt in at registration (SVG + PNG)'),
-    createCodeBlock(ON_DEMAND_SNIPPET, '2. Lazy-load on button click with custom handler'),
-    createCodeBlock(CORS_SAFE_SNIPPET, '3. Handling cross-origin <foreignObject> images safely')
+    createCodeBlock(OPT_IN_SNIPPET, 'Opt in at registration (SVG + PNG)', ['Way', 1]),
+    createCodeBlock(ON_DEMAND_SNIPPET, 'Lazy-load on button click with custom handler', ['Way', 2]),
+    createCodeBlock(CORS_SAFE_SNIPPET, 'Handling cross-origin <foreignObject> images safely')
   );
 
   container.append(intro, demo, recipes);

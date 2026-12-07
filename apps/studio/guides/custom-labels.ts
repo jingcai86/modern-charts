@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import { layoutWithLines, prepareWithSegments } from '@chenglou/pretext';
 import { getGlobalPalette } from '../state/theme';
 import type {
@@ -32,19 +33,19 @@ export function renderCustomLabelsGuide(
       <button type="button" class="guide-pillar-card guide-label-mode-option" id="btn-lbl-svg"
         aria-pressed="true" aria-controls="guide-label-preview"
         aria-labelledby="lbl-mode-svg-title" aria-describedby="lbl-mode-svg-description">
-        <span class="guide-pillar-title" id="lbl-mode-svg-title" data-studio-message>SVG Mode (<code>renderMode: 'svg'</code>)</span>
+        <span class="guide-pillar-title" id="lbl-mode-svg-title" data-studio-message>${guideInstructionTitle(['Way', 1], "SVG Mode (<code>renderMode: 'svg'</code>)")}</span>
         <span class="guide-pillar-description" id="lbl-mode-svg-description" data-studio-message>Renders crisp SVG <code>&lt;text&gt;</code>/<code>&lt;tspan&gt;</code> with automatic Pretext line wrapping, custom <code>formatter</code> strings/functions, backgrounds, and padding.</span>
       </button>
       <button type="button" class="guide-pillar-card guide-label-mode-option" id="btn-lbl-fo"
         aria-pressed="false" aria-controls="guide-label-preview"
         aria-labelledby="lbl-mode-fo-title" aria-describedby="lbl-mode-fo-description">
-        <span class="guide-pillar-title" id="lbl-mode-fo-title" data-studio-message>Rich HTML Mode (<code>renderMode: 'foreignObject'</code>)</span>
+        <span class="guide-pillar-title" id="lbl-mode-fo-title" data-studio-message>${guideInstructionTitle(['Way', 2], "Rich HTML Mode (<code>renderMode: 'foreignObject'</code>)")}</span>
         <span class="guide-pillar-description" id="lbl-mode-fo-description" data-studio-message>Renders Pretext-sized SVG <code>&lt;foreignObject&gt;</code> HTML pills with inline SVG icons (<code>icon</code>, <code>iconPosition</code>) and custom <code>templateHtml</code>.</span>
       </button>
       <button type="button" class="guide-pillar-card guide-label-mode-option" id="btn-lbl-custom"
         aria-pressed="false" aria-controls="guide-label-preview"
         aria-labelledby="lbl-mode-custom-title" aria-describedby="lbl-mode-custom-description">
-        <span class="guide-pillar-title" id="lbl-mode-custom-title" data-studio-message>Custom Renderer (<code>labelRenderer</code>)</span>
+        <span class="guide-pillar-title" id="lbl-mode-custom-title" data-studio-message>${guideInstructionTitle(['Way', 3], "Custom Renderer (<code>labelRenderer</code>)")}</span>
         <span class="guide-pillar-description" id="lbl-mode-custom-description" data-studio-message>Take complete programmatic control via <code>(descriptor, measured, defaultRender) =&gt; SVGElement | HTMLElement</code> with exact Pretext dimensions pre-computed for you.</span>
       </button>
     </div>

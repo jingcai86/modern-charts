@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { createCodeBlock } from './shared';
 
@@ -243,9 +244,8 @@ export function renderSsrGuide(
   comparison.innerHTML = `
     <h2 class="panel-title">Side-by-side code: Regular HTML vs. Next.js</h2>
     <p class="guide-prose">
-      Both setups follow the exact same two-step pattern: install <code>modern-charts</code>
-      (<code>npm install modern-charts</code>), serve the data table and reserved chart host in
-      HTML, then load the chart module in the browser and assign <code>chart.config</code>.
+      Install <code>modern-charts</code> with <code>npm install modern-charts</code> before using either approach.
+      Both approaches serve the data table and chart host first. Then a browser module loads the chart and assigns <code>chart.config</code>.
     </p>
   `;
 
@@ -257,16 +257,16 @@ export function renderSsrGuide(
   nextjsCol.dataset.ssrVariant = 'nextjs';
   nextjsCol.innerHTML = `
     <div class="ssr-column-header">
-      <span class="ssr-variant-badge ssr-variant-badge--nextjs">Next.js (App Router)</span>
+      <span class="ssr-variant-badge ssr-variant-badge--nextjs">${guideInstructionTitle(['Way', 2], "Next.js (App Router)")}</span>
       <span class="ssr-column-caption">Server Component + <code>'use client'</code> island</span>
     </div>
-    <h3 class="ssr-step-heading">1. Server Component renders HTML table &amp; passes data</h3>
+    <h3 class="ssr-step-heading">${guideInstructionTitle(['Step', 1], "Server Component renders HTML table &amp; passes data")}</h3>
   `;
   nextjsCol.append(createCodeBlock(nextjsServerPage, 'app/sales/page.tsx · Server Component'));
 
   const nextStep2Heading = document.createElement('h3');
   nextStep2Heading.className = 'ssr-step-heading';
-  nextStep2Heading.textContent = '2. Client Component lazy-loads chart & assigns config';
+  nextStep2Heading.innerHTML = guideInstructionTitle(['Step', 2], "Client Component lazy-loads chart &amp; assigns config");
   nextjsCol.append(
     nextStep2Heading,
     createCodeBlock(nextjsClientComponent, "app/sales/sales-chart.tsx · 'use client'")
@@ -277,16 +277,16 @@ export function renderSsrGuide(
   regularCol.dataset.ssrVariant = 'regular';
   regularCol.innerHTML = `
     <div class="ssr-column-header">
-      <span class="ssr-variant-badge ssr-variant-badge--regular">Regular HTML + JS</span>
+      <span class="ssr-variant-badge ssr-variant-badge--regular">${guideInstructionTitle(['Way', 1], "Regular HTML + JS")}</span>
       <span class="ssr-column-caption">Any backend (Express, Rails, Django, Go, PHP, static)</span>
     </div>
-    <h3 class="ssr-step-heading">1. Server response serves table &amp; reserved chart slot</h3>
+    <h3 class="ssr-step-heading">${guideInstructionTitle(['Step', 1], "Server response serves table &amp; reserved chart slot")}</h3>
   `;
   regularCol.append(createCodeBlock(regularServerHtml, 'index.html · Server HTML response'));
 
   const regularStep2Heading = document.createElement('h3');
   regularStep2Heading.className = 'ssr-step-heading';
-  regularStep2Heading.textContent = '2. Browser module imports chart & reads table rows';
+  regularStep2Heading.innerHTML = guideInstructionTitle(['Step', 2], "Browser module imports chart &amp; reads table rows");
   regularCol.append(
     regularStep2Heading,
     createCodeBlock(regularBrowserModule, 'sales-chart.js · Browser module')

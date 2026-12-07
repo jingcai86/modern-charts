@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import type { MCBaseChart, ThemeModePreference } from '../../../src/index';
 import { createLiveConfigEditor } from './shared';
 
@@ -26,17 +27,17 @@ function createWalkthroughCard(): HTMLElement {
           focusing individual SVG items with polite live announcements, and browsing the automatically generated
           visually hidden semantic HTML <code>&lt;table&gt;</code>.
         </p>
-        <ol class="guide-prose auto-size-steps">
-          <li><strong>Tab into the chart.</strong> The first datum receives focus (<code>tabindex="0"</code>),
-            anchors its <code>&lt;mc-tooltip&gt;</code>, and updates the polite <code>role="status"</code> live region.</li>
-          <li><strong>Arrow through items.</strong> <code>ArrowRight</code>, <code>ArrowLeft</code>, <code>Home</code>,
+        <ol class="guide-prose auto-size-steps guide-instruction-steps" role="list">
+          <li>${guideInstructionTitle(['Step', 1], `<strong>Tab into the chart.</strong> The first datum receives focus (<code>tabindex="0"</code>),
+            anchors its <code>&lt;mc-tooltip&gt;</code>, and updates the polite <code>role="status"</code> live region.`)}</li>
+          <li>${guideInstructionTitle(['Step', 2], `<strong>Arrow through items.</strong> <code>ArrowRight</code>, <code>ArrowLeft</code>, <code>Home</code>,
             and <code>End</code> move sequentially across bars while announcing custom <code>aria-label</code> and
-            <code>aria-roledescription</code> metadata.</li>
-          <li><strong>Activate with Enter or Space.</strong> Triggers <code>mc-item-activate</code> and synthesizes a click
-            for drill-downs or cross-filtering.</li>
-          <li><strong>Browse as a table.</strong> Screen-reader table navigation (such as VoiceOver Rotor → Tables or NVDA
-            <code>T</code>) discovers the hidden <code>.mc-aria-table</code> fallback directly inside the chart.</li>
+            <code>aria-roledescription</code> metadata.`)}</li>
+          <li>${guideInstructionTitle(['Step', 3], `<strong>Activate with Enter or Space.</strong> Triggers <code>mc-item-activate</code> and synthesizes a click
+            for drill-downs or cross-filtering.`)}</li>
         </ol>
+        <p class="guide-prose"><strong>Browse as a table.</strong> Screen-reader table navigation (such as VoiceOver Rotor → Tables or NVDA
+          <code>T</code>) discovers the hidden <code>.mc-aria-table</code> fallback directly inside the chart.</p>
         <p class="guide-prose">
           Open the animation in a new tab to inspect at full resolution. Users with
           <code>prefers-reduced-motion: reduce</code> automatically see a static preview frame.
@@ -263,7 +264,7 @@ function createClientDemoPlaybookCard(): HTMLElement {
     </p>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
-        <h3>1. macOS VoiceOver (Built-In)</h3>
+        <h3>macOS VoiceOver (Built-In)</h3>
         <p>
           Press <code>Cmd + F5</code> to toggle VoiceOver and keep the <strong>Caption Panel</strong> visible so clients
           on screen shares can read every announcement live. Press <code>Tab</code> + <code>Arrow</code> keys across bars,
@@ -272,7 +273,7 @@ function createClientDemoPlaybookCard(): HTMLElement {
         </p>
       </div>
       <div class="guide-pillar-card">
-        <h3>2. Windows NVDA (Free)</h3>
+        <h3>Windows NVDA (Free)</h3>
         <p>
           Enable <strong>NVDA Menu → Tools → Speech Viewer</strong> to display a live transcript during client reviews.
           Use <code>Tab</code> + <code>Arrow</code> keys for interactive focus announcements, and press <code>T</code>
@@ -280,7 +281,7 @@ function createClientDemoPlaybookCard(): HTMLElement {
         </p>
       </div>
       <div class="guide-pillar-card">
-        <h3>3. DevTools &amp; Automated Audits</h3>
+        <h3>DevTools &amp; Automated Audits</h3>
         <p>
           Open Chrome DevTools → <strong>Elements → Accessibility</strong> (or toggle the Full-page Accessibility Tree)
           and inspect inside <code>#shadow-root</code> to verify <code>role="img"</code>, computed item names,

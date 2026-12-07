@@ -341,8 +341,8 @@ function createRegistrationPatternsSection(): HTMLElement {
   `;
   const grid = card.querySelector('#bs-registration-snippets')!;
   grid.append(
-    createCodeBlock(BOOTSTRAP_FULL_SNIPPET, 'Full library registration'),
-    createCodeBlock(BOOTSTRAP_STANDALONE_SNIPPET, 'Standalone chart (headless opt-out)')
+    createCodeBlock(BOOTSTRAP_FULL_SNIPPET, 'Full library registration', ['Way', 1]),
+    createCodeBlock(BOOTSTRAP_STANDALONE_SNIPPET, 'Standalone chart (headless opt-out)', ['Way', 2])
   );
   return card;
 }
@@ -473,9 +473,9 @@ function createLazyLoadingRecipesSection(): HTMLElement {
   `;
   const stack = card.querySelector('#bs-lazy-recipes')!;
   stack.append(
-    createCodeBlock(LAZY_DYNAMIC_ENTRY_SNIPPET, '1. Lazy-load a chart entry when scrolled into view'),
-    createCodeBlock(LAZY_ON_DEMAND_FEATURE_SNIPPET, '2. Lazy-load a feature chunk on button click'),
-    createCodeBlock(LAZY_AUTO_WEBGL_SNIPPET, '3. Auto lazy-load WebGL2 only for dense datasets')
+    createCodeBlock(LAZY_DYNAMIC_ENTRY_SNIPPET, 'Lazy-load a chart entry when scrolled into view'),
+    createCodeBlock(LAZY_ON_DEMAND_FEATURE_SNIPPET, 'Lazy-load a feature chunk on button click'),
+    createCodeBlock(LAZY_AUTO_WEBGL_SNIPPET, 'Auto lazy-load WebGL2 only for dense datasets')
   );
   return card;
 }

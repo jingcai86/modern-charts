@@ -60,15 +60,15 @@ function createOverviewCard(): HTMLElement {
     </div>
     <div class="guide-pillars-grid">
       <div class="guide-pillar-card">
-        <h3>1. Roles &amp; Screen-Reader Labels</h3>
+        <h3>Roles &amp; Screen-Reader Labels</h3>
         <p>The SVG root uses <code>role="img"</code> wired via <code>&lt;title&gt;</code>, <code>&lt;desc&gt;</code>, and <code>aria-label</code>. Interactive items receive <code>role="graphics-symbol"</code> and customizable accessors (<code>barAriaLabel</code>, <code>arcAriaLabel</code>, <code>pointAriaLabel</code>).</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>2. Keyboard Navigation &amp; Announcements</h3>
+        <h3>Keyboard Navigation &amp; Announcements</h3>
         <p>When <code>isInteractive: true</code> and <code>isFocusable: true</code> (default), every data item receives <code>tabindex="0"</code>, roving <code>Arrow</code>/<code>Home</code>/<code>End</code> navigation, item-anchored focus tooltips, and polite <code>aria-live="polite"</code> announcements.</p>
       </div>
       <div class="guide-pillar-card">
-        <h3>3. Reduced Motion &amp; Data-Table Fallback</h3>
+        <h3>Reduced Motion &amp; Data-Table Fallback</h3>
         <p>Entry and layer animations respect <code>prefers-reduced-motion: reduce</code> automatically. <code>aria.includeDataTable: true</code> (default) exposes a visually hidden semantic <code>&lt;table&gt;</code> of all chart items for assistive tech.</p>
       </div>
     </div>

@@ -313,6 +313,11 @@
   padding-inline-start: 1.25rem;
 }
 
+.guide-instruction-steps {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
 .auto-size-steps li + li {
   margin-top: 8px;
 }
@@ -755,8 +760,7 @@
 }
 
 .ssr-variant-badge {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 0.78rem;

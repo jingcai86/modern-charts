@@ -73,7 +73,7 @@ export function appendColorGenerator(
     const snippet = `
 import { generateColorPalette } from 'modern-charts';
 
-// 1. Generate ${ramp.length} colors ordered light → dark (exact midpoint at index ${midIdx} = '${ramp[midIdx]}')
+// Way 1 · Generate ${ramp.length} colors ordered light → dark (exact midpoint at index ${midIdx} = '${ramp[midIdx]}')
 const ramp = generateColorPalette('${seed}', ${count});
 // ramp[0]  = '${ramp[0]}' (lightest)
 // ramp[${midIdx}]  = '${ramp[midIdx]}' (exact seed color)
@@ -90,7 +90,7 @@ chart.config = {
   colors: [ramp[${i0}], ramp[${i1}], ramp[${midIdx}], ramp[${i3}], ramp[${i4}]]
 };
 
-// 2. Zero-import shorthand — pass any seed color directly to palette:
+// Way 2 · Zero-import shorthand — pass any seed color directly to palette:
 // chart.config = { data, palette: '${seed}' };
 // <mc-bar-chart palette="${seed}"></mc-bar-chart>
 `;

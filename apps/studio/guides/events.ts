@@ -1,3 +1,4 @@
+import { guideInstructionTitle } from './guide-instructions';
 import { getGlobalPalette } from '../state/theme';
 import type {
   ChartEventPayload,
@@ -58,7 +59,7 @@ function createConfigEventsPlaygroundCard(
   section.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Wiring Events in <code>chart.config</code> (<code>on*</code> &amp; <code>config.events</code>)</h2>
+        <h2 class="panel-title">${guideInstructionTitle(['Way', 1], "Wiring Events in <code>chart.config</code> (<code>on*</code> &amp; <code>config.events</code>)")}</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Attach camelCase handlers directly inside <code>chart.config</code> — either top-level (such as <code>onClick</code>, <code>onKeyDown</code>)
           or scoped by category under <code>config.events</code> (<code>item</code>, <code>axis</code>, <code>legend</code>, <code>canvas</code>).
@@ -193,7 +194,7 @@ function createOnApiPlaygroundCard(
   section.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Wiring Events with <code>chart.on()</code></h2>
+        <h2 class="panel-title">${guideInstructionTitle(['Way', 2], "Wiring Events with <code>chart.on()</code>")}</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Pass an event pattern (<code>'pieSlice:click'</code>, <code>'legend:click'</code>, or <code>'canvas:click'</code>) and a handler.
           <code>chart.on()</code> returns an unsubscribe function so you can detach listeners cleanly.
@@ -308,7 +309,7 @@ function createDomEventsPlaygroundCard(
   ex1.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Wiring Events with <code>addEventListener()</code> (DOM &amp; <code>mc-*</code> Events)</h2>
+        <h2 class="panel-title">${guideInstructionTitle(['Way', 3], "Wiring Events with <code>addEventListener()</code> (DOM &amp; <code>mc-*</code> Events)")}</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           Listen for standard composed DOM <code>CustomEvent</code>s directly on the element (or any ancestor, since all events set
           <code>bubbles: true, composed: true</code>). Hover bars or legends, click or double-click targets, zoom, press <strong>Tab + Enter</strong>,

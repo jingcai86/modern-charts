@@ -1,3 +1,4 @@
+import { guideInstructionPrefix } from './guide-instructions';
 import type { ChartConfig, MCBaseChart, PieDatum, ThemeModePreference } from '../../../src/index';
 import { getGlobalPalette } from '../state/theme';
 import { createLiveConfigEditor } from './guide-live-editor';
@@ -137,6 +138,10 @@ export function renderLabelCssGuide(
     inactiveBadge.textContent = 'Inactive';
     editor.element.querySelector('.guide-code-title-group')!.prepend(inactiveBadge);
   }
+  configEditor.element.querySelector('.guide-code-title')!
+    .insertAdjacentHTML('afterbegin', guideInstructionPrefix(['Way', 1]));
+  htmlEditor.element.querySelector('.guide-code-title')!
+    .insertAdjacentHTML('afterbegin', guideInstructionPrefix(['Way', 2]));
   configPanel.append(configEditor.element);
   htmlPanel.append(htmlEditor.element);
   source.addEventListener('change', () => {
