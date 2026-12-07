@@ -388,6 +388,24 @@ describe('<mc-funnel-chart> (Issue #207)', () => {
     expect(ariaTable?.textContent).toContain('Retained');
   });
 
+  it('uses chart message overrides for both funnel conversion tooltip rows', () => {
+    const chart = createFunnel({
+      i18n: {
+        messages: {
+          funnelFromFirst: 'Depuis la première étape',
+          funnelFromPrevious: 'Depuis l’étape précédente'
+        }
+      }
+    });
+    chart.shadowRoot!.querySelectorAll('.mc-funnel-stage')[1]
+      .dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+
+    const tooltip = chart.shadowRoot!.querySelector('mc-tooltip') as any;
+    expect(tooltip.lastPayload.items.map(({ label }: { label: string }) => label)).toEqual([
+      'Value', 'Depuis la première étape', 'Depuis l’étape précédente'
+    ]);
+  });
+
   it('exports funnel stages and conversion rates to CSV without NaN/Infinity', () => {
     const payload = serializeChartCsv('funnel', SAMPLE_FUNNEL_ZERO_STAGE_DATA);
     expect(payload.columns).toEqual([

@@ -251,7 +251,11 @@ describe('<mc-bump-chart> — Nivo-style Bump Chart (Issue #208)', () => {
       }
     ];
 
-    const chart = createBumpChart(data, { startLabel: false, endLabel: true });
+    const chart = createBumpChart(data, {
+      startLabel: false,
+      endLabel: true,
+      i18n: { messages: { bumpTiedWith: 'À égalité avec {{series}}' } }
+    });
     const rust2023 = chart.shadowRoot!.querySelector<SVGCircleElement>(
       '.mc-bump-point[data-series-id="Rust"][data-step="2023"]'
     )!;
@@ -283,7 +287,7 @@ describe('<mc-bump-chart> — Nivo-style Bump Chart (Issue #208)', () => {
     expect(tooltipEvents[0].title).toBe('Rust');
     expect(tooltipEvents[0].category).toBe('2023');
     expect(tooltipEvents[0].formattedValue).toBe('#1');
-    expect(tooltipEvents[0].badge).toContain('Go');
+    expect(tooltipEvents[0].badge).toBe('À égalité avec Go');
 
     // End labels tied at #2 in 2024 are vertically separated
     const endLabels = Array.from(
