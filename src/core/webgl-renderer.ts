@@ -32,7 +32,6 @@ import type {
   ComputedHeatmapCellModel,
   HeatmapChartModel
 } from '../models/heatmap.model';
-import { resolvePlotCoords, trackWebGLHover } from './webgl-pointer';
 import type { LineChartModel } from '../models/line.model';
 import {
   buildWebGLRectOutline,
@@ -79,8 +78,11 @@ import type {
   WebGLLineRenderOptions,
   WebGLRectBatch,
   WebGLSankeyRenderOptions,
+  WebGLTreeBatch,
   WebGLViewportTransform
 } from './webgl-renderer.types';
+import type { TreeWebGLGeometry } from './webgl-tree-geometry';
+import { resolvePlotCoords, trackWebGLHover } from './webgl-pointer';
 import {
   buildSunburstArcEventReg,
   createSunburstProgram,
@@ -1083,7 +1085,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #dims = { width: 0, height: 0, marginLeft: 0, marginTop: 0, innerWidth: 0, innerHeight: 0 };
   #transform: WebGLViewportTransform = { k: 1, x: 0, y: 0 };
   #barSvgPaints: BarSvgPaint[] = [];
-  #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'sunburst' | 'bar' | 'line' | 'sankey' | null = null;
+  #lastMode: 'scatter' | 'heatmap' | 'treemap' | 'sunburst' | 'bar' | 'line' | 'sankey' | 'tree' | null = null;
   #lastCount = 0;
   #lastLinkCount = 0;
   #lastNodeCount = 0;
@@ -1091,6 +1093,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
   #lineSegCount = 0;
   #linePointCount = 0;
   #linePointStrokeWidth = 2.2;
+  #treeLinksOnTop = false;
   #lastClip = false;
   #lastBlendMode = 'normal';
   #brushRect: [number, number, number, number] = [0, 0, 0, 0];
@@ -1410,7 +1413,7 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       this.#drawHeatmapActive();
     } else if (this.#lastMode === 'sunburst') {
       this.#drawSunburstActive();
-    } else if (this.#lastMode === 'line') {
+    } else if (this.#lastMode === 'line' || this.#lastMode === 'tree') {
       this.#drawLineActive();
     } else if (this.#lastMode === 'sankey') {
       this.#drawSankeyActive();
@@ -1918,6 +1921,81 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       callbacks
     });
     return true;
+  }
+
+  renderTreeLayer(
+    buildGeometry: (resolveRgba: typeof resolveNormalizedRgba) => TreeWebGLGeometry | null,
+    linksOnTop: boolean,
+    pointStrokeWidth: number
+  ): WebGLTreeBatch | null {
+    if (!this.isAvailable) return null;
+    const gl = this.#gl!;
+    const geom = buildGeometry(resolveNormalizedRgba);
+    if (!geom) {
+      this.#clear();
+      return null;
+    }
+
+    const linkCount = geom.segGroup.length;
+    const nodeCount = geom.pointSymbol.length;
+    const segments = linkCount ? this.#ensureLineSegProgram(gl) : null;
+    const points = nodeCount ? this.#ensureScatterProgram(gl) : null;
+    if ((linkCount && !segments) || (nodeCount && !points)) {
+      this.#clear();
+      return null;
+    }
+
+    this.#lastMode = 'tree';
+    this.#lastCount = linkCount + nodeCount;
+    this.#lineAreaCount = 0;
+    this.#lineSegCount = linkCount;
+    this.#linePointCount = nodeCount;
+    this.#linePointStrokeWidth = pointStrokeWidth;
+    this.#treeLinksOnTop = linksOnTop;
+
+    const upload = (buffer: WebGLBuffer, values: Float32Array) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, values, gl.DYNAMIC_DRAW);
+    };
+    if (segments) {
+      upload(segments.pointsVbo, geom.segPoints);
+      upload(segments.colorVbo, geom.segColor);
+      upload(segments.styleVbo, geom.segStyle);
+      upload(segments.groupVbo, geom.segGroup);
+      upload(segments.clipBoundsVbo, geom.segClipBounds);
+    }
+    if (points) {
+      upload(points.posRadRotVbo, geom.pointPosRadRot);
+      upload(points.fillVbo, geom.pointFill);
+      upload(points.strokeVbo, geom.pointStroke);
+      upload(points.symbolVbo, geom.pointSymbol);
+      upload(points.groupVbo, geom.pointGroup);
+    }
+
+    this.#drawLineActive();
+    const update: WebGLTreeBatch['update'] = (ranges) => {
+      if (!this.isAvailable) return;
+      const updateRows = (buffer: WebGLBuffer, values: Float32Array, start: number, end: number) => {
+        if (start === end) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, start * 16, values, start * 4, (end - start) * 4);
+      };
+      if (segments) {
+        for (const [start, end] of ranges.links) {
+          updateRows(segments.colorVbo, geom.segColor, start, end);
+          updateRows(segments.styleVbo, geom.segStyle, start, end);
+        }
+      }
+      if (points) {
+        for (const [start, end] of ranges.nodes) {
+          updateRows(points.posRadRotVbo, geom.pointPosRadRot, start, end);
+          updateRows(points.fillVbo, geom.pointFill, start, end);
+          updateRows(points.strokeVbo, geom.pointStroke, start, end);
+        }
+      }
+      this.#drawLineActive();
+    };
+    return { geometry: geom, update };
   }
 
   renderSankeyLayer(
@@ -2493,6 +2571,17 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bindVertexArray(null);
     }
 
+    if (this.#lastMode === 'tree' && this.#treeLinksOnTop) {
+      this.#drawLinePoints(gl);
+      this.#drawLineSegments(gl);
+    } else {
+      this.#drawLineSegments(gl);
+      this.#drawLinePoints(gl);
+    }
+    this.#endDraw();
+  }
+
+  #drawLineSegments(gl: WebGL2RenderingContext): void {
     if (this.#lineSegCount > 0 && this.#lineSeg) {
       const h = this.#lineSeg;
       gl.useProgram(h.program);
@@ -2505,6 +2594,9 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.bindVertexArray(null);
     }
 
+  }
+
+  #drawLinePoints(gl: WebGL2RenderingContext): void {
     if (this.#linePointCount > 0 && this.#scatter) {
       const h = this.#scatter;
       gl.useProgram(h.program);
@@ -2519,7 +2611,6 @@ class WebGL2ChartSurface implements WebGLChartSurface {
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.#linePointCount);
       gl.bindVertexArray(null);
     }
-    this.#endDraw();
   }
 
   #drawSunburstActive(): void {

@@ -1930,7 +1930,7 @@ export abstract class MCBaseChart<
         }
         return this.labelEngine.measure(text, options, theme);
       },
-      decorateAriaItem: (element: SVGElement, item: AriaItemDescriptor) => {
+      decorateAriaItem: (element, item, options) => {
         if (!isInteractive) {
           return element;
         }
@@ -1950,12 +1950,15 @@ export abstract class MCBaseChart<
                 this.clearSelection({ source: 'keyboard' });
               }
             },
-            navigateRelative: (currentEl, delta) =>
-              this.#navigateAriaItems(currentEl, delta)
+            navigateRelative: (currentEl, delta) => {
+              if (options?.navigateRelative) options.navigateRelative(delta);
+              else this.#navigateAriaItems(currentEl, delta);
+            }
           },
           i18n
         );
         decorated.setAttribute('data-aria-id', item.id);
+        if (options?.virtual) return decorated;
         this._decoratedAriaItems.push({
           item,
           label: decorated.getAttribute('aria-label') || item.id
@@ -1968,6 +1971,13 @@ export abstract class MCBaseChart<
           ...(existingRecord?.eventReg ? { eventReg: existingRecord.eventReg } : {})
         });
         return decorated;
+      },
+      registerVirtualAriaItem: (item) => {
+        if (!isInteractive || !ariaConfig.enabled || !ariaConfig.includeDataTable) return;
+        this._decoratedAriaItems.push({
+          item,
+          label: this.ariaEngine.resolveItemLabel(item, ariaConfig, this._config, i18n)
+        });
       },
       animateItem: (element: SVGElement, spec: ItemAnimationSpec) =>
         this.animationEngine.animateItem(element, spec, animationConfig),

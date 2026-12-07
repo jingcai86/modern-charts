@@ -8,6 +8,8 @@ import type { SankeyChartModel } from '../models/sankey.model';
 import type { ScatterChartModel } from '../models/scatter.model';
 import type { TreemapChartModel } from '../models/treemap.model';
 import type { SunburstChartModel } from '../models/sunburst.model';
+import type { ComputedTreeNodeModel } from '../models/tree.model';
+import type { ResolveTreeRgba, TreeWebGLGeometry, TreeWebGLUpdateRanges } from './webgl-tree-geometry';
 
 export type ChartRendererMode = 'svg' | 'webgl' | 'auto';
 export type ActiveChartRenderer = 'svg' | 'webgl';
@@ -60,6 +62,18 @@ export interface WebGLRectBatch {
   corners: Float32Array;
   groups: Float32Array;
   groupMap: Map<string, number>;
+}
+
+export interface WebGLTreeRenderOptions {
+  renderLinks: boolean;
+  renderNodes: boolean;
+  linksOnTop?: boolean;
+  onToggleNode?: (node: ComputedTreeNodeModel) => void;
+}
+
+export interface WebGLTreeBatch {
+  geometry: TreeWebGLGeometry;
+  update(ranges: TreeWebGLUpdateRanges): void;
 }
 
 export interface WebGLChartSurface {
@@ -116,6 +130,11 @@ export interface WebGLChartSurface {
     ctx: ChartRenderContext<any>,
     options?: WebGLSankeyRenderOptions
   ): boolean;
+  renderTreeLayer?(
+    buildGeometry: (resolveRgba: ResolveTreeRgba) => TreeWebGLGeometry | null,
+    linksOnTop: boolean,
+    pointStrokeWidth: number
+  ): WebGLTreeBatch | null;
   destroy(): void;
 }
 
