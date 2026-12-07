@@ -18,7 +18,7 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
   'auto-size':
     'Compare dynamic 4-side Pretext layout reflow (autoSize: true) against the frozen snapshot contract (autoSize: false). Follow container resizes and live legend, wrap, position, and title changes to see how margins, plots, and radial sizes adapt—or stay completely locked in place.',
   'ssr':
-    'Serve a chart host and a data table as HTML so readers can see the values before chart JavaScript loads. The browser registers the chart element and draws into that host. Follow a plain HTML example and a Next.js Client Component to see where the data comes from and when the chart code is loaded.',
+    'See how server-rendered HTML tables plus a pre-sized chart host eliminate blank loading states and layout shifts compared to client-only rendering, then compare Next.js App Router and regular HTML + JS setups side by side.',
   'i18n':
     'Set a locale, timezone, text direction, and translated messages for your application or an individual chart. The live examples cover numbers, percentages, and currency, show how the same timestamp appears in different timezones, and preview right-to-left labels, legends, and screen-reader text.',
   'dynamic-updates':
