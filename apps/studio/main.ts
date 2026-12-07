@@ -64,6 +64,28 @@ function openGuideMenuGroup(link: Element | null): void {
   if (group) group.open = true;
 }
 
+function positionPopoverFallback(trigger: HTMLElement, panel: HTMLElement): void {
+  if (typeof CSS !== 'undefined' && CSS.supports('position-area', 'block-end')) {
+    return;
+  }
+  const triggerRect = trigger.getBoundingClientRect();
+  const gap = 8;
+  const availableSpace = Math.max(triggerRect.top, window.innerHeight - triggerRect.bottom);
+  panel.style.maxBlockSize = `${Math.max(0, availableSpace - gap * 2)}px`;
+  const panelRect = panel.getBoundingClientRect();
+  let top = triggerRect.bottom + gap;
+  if (top + panelRect.height > window.innerHeight - gap) {
+    top = Math.max(gap, triggerRect.top - panelRect.height - gap);
+  }
+  const maxLeft = Math.max(gap, window.innerWidth - panelRect.width - gap);
+  const left = Math.max(
+    gap,
+    Math.min(triggerRect.right - panelRect.width, maxLeft)
+  );
+  panel.style.top = `${Math.round(top)}px`;
+  panel.style.left = `${Math.round(left)}px`;
+}
+
 if (navTrigger && navMenu) {
   const resourcesItem = navMenu.querySelector('#studio-pages-resources');
   navMenu.insertBefore(createGuideNavigationGroups(), resourcesItem);
@@ -88,29 +110,7 @@ if (navTrigger && navMenu) {
           }
         });
       openGuideMenuGroup(navMenu.querySelector('[aria-current="page"]'));
-    }
-
-    // Anchor positioning fallback for browsers without CSS `position-area`
-    if (
-      isOpen &&
-      (typeof CSS === 'undefined' || !CSS.supports('position-area', 'block-end'))
-    ) {
-      const triggerRect = navTrigger.getBoundingClientRect();
-      const gap = 8;
-      const availableSpace = Math.max(triggerRect.top, window.innerHeight - triggerRect.bottom);
-      navMenu.style.maxBlockSize = `${Math.max(0, availableSpace - gap * 2)}px`;
-      const menuRect = navMenu.getBoundingClientRect();
-      let top = triggerRect.bottom + gap;
-      if (top + menuRect.height > window.innerHeight - gap) {
-        top = Math.max(gap, triggerRect.top - menuRect.height - gap);
-      }
-      const maxLeft = Math.max(gap, window.innerWidth - menuRect.width - gap);
-      const left = Math.max(
-        gap,
-        Math.min(triggerRect.right - menuRect.width, maxLeft)
-      );
-      navMenu.style.top = `${Math.round(top)}px`;
-      navMenu.style.left = `${Math.round(left)}px`;
+      positionPopoverFallback(navTrigger, navMenu);
     }
   });
 
@@ -126,6 +126,21 @@ if (navTrigger && navMenu) {
       if (typeof navMenu.hidePopover === 'function') {
         navMenu.hidePopover();
       }
+    }
+  });
+}
+
+// Display & language settings popover
+const settingsTrigger = document.getElementById(
+  'studio-settings-trigger'
+) as HTMLButtonElement | null;
+const settingsMenu = document.getElementById('studio-settings-menu') as HTMLElement | null;
+if (settingsTrigger && settingsMenu) {
+  settingsMenu.addEventListener('toggle', (event) => {
+    const isOpen = (event as ToggleEvent).newState === 'open';
+    settingsTrigger.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      positionPopoverFallback(settingsTrigger, settingsMenu);
     }
   });
 }

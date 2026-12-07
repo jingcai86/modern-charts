@@ -1,22 +1,19 @@
 .site-header {
   max-width: 1440px;
   margin: 0 auto;
-  padding-block-start: max(20px, env(safe-area-inset-top, 0px));
-  padding-block-end: 16px;
+  padding-block-start: max(12px, env(safe-area-inset-top, 0px));
+  padding-block-end: 12px;
   padding-inline-start: max(24px, env(safe-area-inset-left, 0px));
   padding-inline-end: max(24px, env(safe-area-inset-right, 0px));
-  display: grid;
-  grid-template-columns: minmax(13rem, 1fr) minmax(0, 54rem);
-  align-items: start;
-  gap: 16px 24px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.site-header:where(:has(.header-home-tabs:not([hidden]))) {
-  grid-template-columns: minmax(13rem, 1fr) minmax(0, max-content);
-}
-
 .site-header > .header-left {
+  flex: 0 0 auto;
   min-inline-size: 0;
 }
 
@@ -25,9 +22,9 @@
 }
 
 :root[dir="rtl"] .site-header :is(
-  .brand-subtitle,
   .control-group label,
   .nav-dropdown-panel,
+  .header-settings-panel,
   #nav-pages-current-label,
   .studio-search-trigger,
   select[data-studio-localize-options]
@@ -48,25 +45,27 @@
 .brand-group {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-wrap: nowrap;
+  gap: 8px;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 1.32rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  white-space: nowrap;
   background: var(--brand-grad);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .version-pill {
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
+  white-space: nowrap;
   background: var(--pill-purple-bg);
   color: var(--pill-purple-fg);
   border: 1px solid rgba(99, 102, 241, 0.38);
@@ -114,137 +113,131 @@
   }
 }
 
-.brand-subtitle {
-  margin: 5px 0 0;
-  font-size: 0.86rem;
-  color: var(--text-muted);
-}
-
-.header-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 12px;
-  min-inline-size: 0;
-}
-
 .header-home-tabs {
+  flex: 0 1 auto;
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 
-.header-actions {
+.header-home-tabs[hidden] {
+  display: none;
+}
+
+.header-utilities {
+  margin-inline-start: auto;
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 8px;
   min-inline-size: 0;
 }
 
-.global-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 12px;
-  inline-size: fit-content;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-.global-controls,
 .header-home-tabs .overview-tablist {
-  --header-control-padding-block: 8px;
-  --header-control-padding-inline: 12px;
+  --header-control-padding-block: 3px;
+  --header-control-padding-inline: 3px;
   padding: var(--header-control-padding-block) var(--header-control-padding-inline);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--bg-controls);
 }
 
+.header-settings {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.header-icon-btn,
 .header-github-link {
   display: grid;
   place-items: center;
   flex: none;
-  min-inline-size: 34px;
-  min-block-size: 34px;
-  border-radius: 8px;
+  inline-size: 36px;
+  block-size: 36px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-controls);
   color: var(--text-main);
   text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
+.header-icon-btn:hover,
+.header-icon-btn[aria-expanded="true"],
 .header-github-link:hover {
+  border-color: var(--border-focus);
   background-color: var(--bg-elevated);
   color: var(--pill-purple-fg);
 }
 
-.global-controls .control-group {
+.header-settings-panel {
+  min-inline-size: 17rem;
+  max-inline-size: calc(100dvw - 2rem);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(12px);
+}
+
+.header-settings-panel:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+.header-settings-panel:is(:popover-open, .\:popover-open) {
+  display: grid;
+  gap: 10px;
+}
+
+.header-settings-panel .control-group {
+  display: grid;
+  grid-template-columns: minmax(4.75rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
   min-inline-size: 0;
 }
 
-.global-controls .control-group label {
+.header-settings-panel .control-group label {
   white-space: nowrap;
 }
 
-.global-controls .control-group select {
-  min-inline-size: 8.25rem;
-  min-block-size: 34px;
-  max-inline-size: 100%;
-}
-
-.global-controls :is(#global-appearance-select, #global-language-select) {
+.header-settings-panel .control-group select {
+  inline-size: 100%;
   min-inline-size: 0;
+  min-block-size: 34px;
 }
 
-#global-appearance-select {
-  inline-size: 5.75rem;
-}
-
-#global-language-select {
-  inline-size: 8rem;
-}
-
-@supports (field-sizing: content) {
-  .global-controls :is(#global-appearance-select, #global-language-select) {
-    field-sizing: content;
-    inline-size: auto;
-  }
-}
-
-@media (max-width: 1050px) {
+@media (max-width: 860px) {
   .site-header {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 12px;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .header-home-tabs {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .header-home-tabs .overview-tablist {
+    inline-size: 100%;
   }
 }
 
 @media (max-width: 640px) {
-  .header-navigation > :is(.header-home-tabs, .header-actions) {
+  .site-nav {
+    order: 3;
     flex: 1 1 100%;
-  }
-
-  .global-controls {
-    inline-size: 100%;
-  }
-
-  .global-controls .site-nav {
-    flex: 1 0 100%;
     min-inline-size: 0;
   }
 
-  .global-controls .nav-dropdown-trigger {
+  .site-nav .nav-dropdown-trigger {
     inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .global-controls .control-group {
-    flex: 1 1 13rem;
-    justify-content: space-between;
-  }
-
-  .global-controls .control-group select {
-    flex: 1 1 auto;
     min-inline-size: 0;
   }
 }
@@ -271,7 +264,9 @@
   align-items: center;
   gap: 8px;
   min-inline-size: 9.5rem;
-  min-block-size: 34px;
+  min-block-size: 36px;
+  border-radius: 10px;
+  background: var(--bg-controls);
   justify-content: space-between;
 }
 
@@ -310,7 +305,7 @@
 }
 
 @supports (position-area: block-end) {
-  .nav-dropdown-panel {
+  :is(.nav-dropdown-panel, .header-settings-panel) {
     position: fixed;
     inset: auto;
     margin: 0;
@@ -323,27 +318,27 @@
 }
 
 @supports not (position-area: block-end) {
-  .nav-dropdown-panel {
+  :is(.nav-dropdown-panel, .header-settings-panel) {
     position: fixed;
     margin: 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nav-dropdown-panel {
+  :is(.nav-dropdown-panel, .header-settings-panel) {
     opacity: 0;
     translate: 0 -4px;
     transition: opacity 150ms ease, translate 150ms ease, display 150ms, overlay 150ms;
     transition-behavior: allow-discrete;
   }
 
-  .nav-dropdown-panel:is(:popover-open, .\:popover-open) {
+  :is(.nav-dropdown-panel, .header-settings-panel):is(:popover-open, .\:popover-open) {
     opacity: 1;
     translate: 0 0;
   }
 
   @starting-style {
-    .nav-dropdown-panel:is(:popover-open, .\:popover-open) {
+    :is(.nav-dropdown-panel, .header-settings-panel):is(:popover-open, .\:popover-open) {
       opacity: 0;
       translate: 0 -4px;
     }
@@ -424,6 +419,7 @@ details[open] > :is(.nav-dropdown-group-label, .overview-guide-group-summary)::a
 .nav-dropdown-trigger:focus-visible,
 .nav-dropdown-group-label:focus-visible,
 .overview-guide-group-summary:focus-visible,
+.header-icon-btn:focus-visible,
 .header-github-link:focus-visible,
 #global-palette-select:focus-visible,
 #global-appearance-select:focus-visible,
@@ -446,7 +442,7 @@ details[open] > :is(.nav-dropdown-group-label, .overview-guide-group-summary)::a
 }
 
 @media (forced-colors: active) {
-  .nav-dropdown-panel {
+  :is(.nav-dropdown-panel, .header-settings-panel) {
     border: 1px solid CanvasText;
   }
   .nav-dropdown-link[aria-current="page"] {
@@ -641,6 +637,7 @@ body {
     min-inline-size: 44px;
   }
 
+  .header-icon-btn,
   .header-github-link {
     min-inline-size: 44px;
     min-block-size: 44px;
