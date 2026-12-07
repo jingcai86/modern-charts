@@ -40,6 +40,29 @@
 
       <div class="header-navigation">
         <div id="studio-home-tabs" class="header-home-tabs" hidden></div>
+        <button
+          type="button"
+          id="studio-search-trigger"
+          class="studio-search-trigger"
+          aria-haspopup="dialog"
+          aria-controls="studio-search-dialog"
+          aria-keyshortcuts="Control+K Meta+K /"
+        >
+          <svg
+            class="studio-search-trigger-icon"
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.6" />
+            <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span class="studio-search-trigger-label">Search charts &amp; guides…</span>
+          <kbd class="studio-search-kbd" aria-hidden="true">⌘K</kbd>
+        </button>
         <div class="header-actions">
           <a
             class="header-github-link"

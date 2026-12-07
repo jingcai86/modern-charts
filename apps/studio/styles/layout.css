@@ -29,6 +29,7 @@
   .control-group label,
   .nav-dropdown-panel,
   #nav-pages-current-label,
+  .studio-search-trigger,
   select[data-studio-localize-options]
 ) {
   direction: rtl;

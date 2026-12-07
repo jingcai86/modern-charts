@@ -16,6 +16,7 @@ import {
 import { disposeOverviewPage, renderOverviewPage, writeStoredHomeTab } from './pages/overview';
 import { renderChartDetailPage } from './pages/chart-detail';
 import { localizeFunnelConversionPercentages } from './pages/chart-detail/funnel-conversion-editor';
+import { initStudioSearch } from './search/studio-search';
 import { syncAllStoredConfigsPalette, syncAllStoredConfigsTheme } from './state/config-store';
 import { createStudioInterfaceLocalizer } from './state/interface-language';
 import {
@@ -383,5 +384,7 @@ globalLanguageSelect?.addEventListener('change', () => {
   syncStudioLanguage(setStudioLanguage(globalLanguageSelect.value));
 });
 subscribeStudioLanguageChanges(syncStudioLanguage);
+
+initStudioSearch();
 
 handleRoute();
