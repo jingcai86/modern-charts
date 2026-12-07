@@ -47,6 +47,9 @@ export default defineConfig({
     rollupOptions: {
       external: ['d3', '@chenglou/pretext'],
       output: {
+        // Compact published ESM while retaining tree-shaking hints and license notices.
+        minify: { codegen: true },
+        comments: { annotation: true, legal: true },
         entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js'
       }
