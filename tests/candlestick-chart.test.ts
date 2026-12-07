@@ -8,8 +8,6 @@ import {
   type ChartEventPayload,
   type TooltipPayload
 } from '../src/index';
-import { CANDLESTICK_CHART_ENTRY } from '../apps/studio/catalog/charts/candlestick';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
 import {
   SAMPLE_CANDLESTICK_DATA,
   generateRandomDataForChart
@@ -290,12 +288,16 @@ describe('<mc-candlestick-chart> OHLC Candlestick chart (Issue #205)', () => {
     expect(Number(wick.getAttribute('y2'))).toBeLessThanOrEqual(innerHeight + 0.01);
   });
 
-  it('mounts cleanly in Studio with OHLC sample data and randomizer', () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    const chart = renderChartDetailPage(root, CANDLESTICK_CHART_ENTRY) as MCCandlestickChart;
+  it('renders testbed OHLC sample data cleanly and validates randomizer invariants', () => {
+    const chart = document.createElement('mc-candlestick-chart') as MCCandlestickChart;
+    chart.config = {
+      data: structuredClone(SAMPLE_CANDLESTICK_DATA),
+      width: 640,
+      height: 360,
+      animate: false
+    };
+    document.body.appendChild(chart);
 
-    expect(chart.tagName.toLowerCase()).toBe('mc-candlestick-chart');
     expect(chart.shadowRoot?.querySelectorAll('.mc-candlestick-item').length).toBe(
       SAMPLE_CANDLESTICK_DATA.length
     );

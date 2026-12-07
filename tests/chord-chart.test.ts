@@ -13,7 +13,7 @@ import {
   CHORD_COMPONENT_REGISTRY,
   registerChordChart
 } from '../src/entries/chord';
-import { CHORD_CHART_ENTRY } from '../apps/studio/catalog/charts/chord';
+import { getTestbedChart } from '../apps/testbed/fixtures/chart-registry';
 import {
   SAMPLE_CHORD_DATA,
   generateRandomDataForChart
@@ -459,14 +459,15 @@ describe('<mc-chord-chart> (Issue #210)', () => {
     }
   });
 
-  it('provides a valid Studio catalog entry and randomized asymmetric matrix generator', () => {
-    expect(CHORD_CHART_ENTRY.id).toBe('chord');
-    expect(CHORD_CHART_ENTRY.tagName).toBe('mc-chord-chart');
-    expect(CHORD_CHART_ENTRY.defaultLayers).toEqual(['ribbons', 'arcs', 'labels', 'legends']);
+  it('provides a valid Testbed chord entry and randomized asymmetric matrix generator', () => {
+    const chordEntry = getTestbedChart('chord');
+    expect(chordEntry.id).toBe('chord');
+    expect(chordEntry.tagName).toBe('mc-chord-chart');
+    expect(chordEntry.defaultLayers).toEqual(['ribbons', 'arcs', 'labels', 'legends']);
 
-    const defaultCfg = CHORD_CHART_ENTRY.createDefaultConfig('dark');
-    const studioChart = mountChord(defaultCfg);
-    expect(studioChart.shadowRoot!.querySelectorAll('.mc-chord-arc')).toHaveLength(
+    const defaultCfg = chordEntry.createDefaultConfig('dark');
+    const chart = mountChord(defaultCfg);
+    expect(chart.shadowRoot!.querySelectorAll('.mc-chord-arc')).toHaveLength(
       SAMPLE_CHORD_DATA.keys.length
     );
 

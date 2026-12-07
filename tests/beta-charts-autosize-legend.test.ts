@@ -8,8 +8,7 @@ import {
   registerModernCharts,
   type LegendPosition
 } from '../src/index';
-import { CHART_CATALOG } from '../apps/studio/catalog';
-import { renderChartDetailPage } from '../apps/studio/pages/chart-detail/index';
+import { TESTBED_CHARTS as CHART_CATALOG } from '../apps/testbed/fixtures/chart-registry';
 
 const CATEGORICAL_LEGEND_CHART_IDS = [
   'bar',
@@ -724,81 +723,5 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
     const resumed = getPieGeometry();
     expect(resumed.dims.width).toBe(440);
     expect(resumed.dims.height).toBe(300);
-  });
-
-  it('syncs resolved margins into Studio Attributes & Config sliders and chart.config markup when re-enabling autoSize', () => {
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    const pieEntry = CHART_CATALOG.find((item) => item.id === 'pie')!;
-    renderChartDetailPage(root, pieEntry);
-
-    const chart = root.querySelector('mc-pie-chart') as MCPieChart;
-    const htmlEditor = root.querySelector<HTMLTextAreaElement>('#detail-html-preview')!;
-    const autoSizeToggle = root.querySelector<HTMLInputElement>(
-      '.attr-row[data-config-path="autoSize"] input[type="checkbox"]'
-    )!;
-    const legendPosSelect = root.querySelector<HTMLSelectElement>(
-      '.attr-row[data-config-path="legend.position"] select'
-    )!;
-    const getMarginSlider = (side: 'top' | 'right' | 'bottom' | 'left') =>
-      root.querySelector<HTMLInputElement>(
-        `.attr-row[data-config-path="margin.${side}"] input[type="range"]`
-      )!;
-    const getMarginBadge = (side: 'top' | 'right' | 'bottom' | 'left') =>
-      root.querySelector<HTMLElement>(
-        `.attr-row[data-config-path="margin.${side}"] .attr-range-val`
-      )!;
-
-    // 1. Initial load reflects Pie's real resolved margin (not hardcoded 36/28/76/56)
-    const initialMargin = chart.resolveDimensions().margin;
-    expect(Number(getMarginSlider('left').value)).toBe(initialMargin.left);
-    expect(Number(getMarginSlider('right').value)).toBe(initialMargin.right);
-    expect(Number(getMarginSlider('bottom').value)).toBe(initialMargin.bottom);
-    expect(htmlEditor.value).toContain(`left: ${initialMargin.left}`);
-
-    // 2. Turn autoSize OFF, drag margin.left manually to 40, and move legend to 'left'
-    autoSizeToggle.checked = false;
-    autoSizeToggle.dispatchEvent(new Event('change'));
-
-    const leftSlider = getMarginSlider('left');
-    leftSlider.value = '40';
-    leftSlider.dispatchEvent(new Event('input'));
-    expect(chart.resolveDimensions().margin.left).toBe(40);
-    expect(htmlEditor.value).toContain('left: 40');
-
-    legendPosSelect.value = 'left';
-    legendPosSelect.dispatchEvent(new Event('change'));
-    // While autoSize is off, margin stays frozen at 40
-    expect(chart.resolveDimensions().margin.left).toBe(40);
-
-    // 3. Re-enable autoSize ON -> chart auto-expands margin.left for the left legend
-    //    AND both Attributes & Config sliders + chart.config markup reflect the exact new margins
-    autoSizeToggle.checked = true;
-    autoSizeToggle.dispatchEvent(new Event('change'));
-
-    const autoMargin = chart.resolveDimensions().margin;
-    expect(autoMargin.left).toBeGreaterThanOrEqual(80 + 104);
-    expect(autoMargin.bottom).toBe(20);
-    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
-      expect(Number(getMarginSlider(side).value)).toBe(autoMargin[side]);
-      expect(getMarginBadge(side).textContent).toBe(String(autoMargin[side]));
-      expect(htmlEditor.value).toContain(`${side}: ${autoMargin[side]}`);
-    }
-
-    // 4. Editing an unrelated field in chart.config markup does not lock the previewed auto-margin
-    htmlEditor.value = htmlEditor.value.replace(
-      "title: 'Runtime Footprint'",
-      "title: 'Updated Footprint'"
-    );
-    htmlEditor.dispatchEvent(new Event('input'));
-    legendPosSelect.value = 'bottom';
-    legendPosSelect.dispatchEvent(new Event('change'));
-    const bottomAutoMargin = chart.resolveDimensions().margin;
-    expect(bottomAutoMargin.left).toBe(80);
-    expect(bottomAutoMargin.bottom).toBeGreaterThan(20);
-    expect(Number(getMarginSlider('left').value)).toBe(80);
-    expect(Number(getMarginSlider('bottom').value)).toBe(bottomAutoMargin.bottom);
-    expect(htmlEditor.value).toContain(`left: 80`);
-    expect(htmlEditor.value).toContain(`bottom: ${bottomAutoMargin.bottom}`);
   });
 });
