@@ -504,6 +504,31 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     expect(leavesCsv).toContain('CirclePack,Hierarchy,3,260');
   });
 
+  it('renders valid circles when another leaf has a non-finite value', () => {
+    const chart = document.createElement('mc-circle-packing-chart') as MCCirclePackingChart;
+    chart.config = {
+      data: {
+        name: 'Root',
+        children: [
+          { name: 'Valid', value: 10 },
+          { name: 'Infinite', value: Infinity },
+          { name: 'Not a number', value: NaN },
+          { name: 'Zero', value: 0 }
+        ]
+      },
+      width: 640,
+      height: 480,
+      animate: false
+    };
+    document.body.appendChild(chart);
+
+    expect(chart.chartState).toBe('ready');
+    const marks = [...chart.shadowRoot!.querySelectorAll('.mc-circle-packing-node')];
+    expect(marks.map(mark => mark.getAttribute('data-name'))).toEqual(['Valid']);
+    const radius = Number(marks[0].getAttribute('r'));
+    expect(Number.isFinite(radius) && radius > 0).toBe(true);
+  });
+
   it('animates circle transitions smoothly during focus zoom and handles empty & single-node data', () => {
     const chart = document.createElement(
       'mc-circle-packing-chart'
