@@ -123,11 +123,27 @@ describe('Bump WebGL parity', () => {
     expect(chart.selectedIds).toEqual([point.id, beta.points[0].id]);
   });
 
+  it('hits an inactive marker that is wider than the active size', async () => {
+    const chart = createChart({ inactivePointSize: 100, isFocusable: false });
+    const root = chart.shadowRoot!;
+    await vi.waitFor(() => expect(root.querySelector('.mc-bump-webgl-hit')).not.toBeNull());
+    const [alpha, beta] = model(chart).series;
+    hit(chart, 'mousemove', alpha.points[0].px, alpha.points[0].py);
+    const point = beta.points[0];
+    const nextColumn = (Math.floor((point.px + 9) / 32) + 1) * 32 + 1;
+    hit(chart, 'mousemove', nextColumn, point.py);
+    expect(root.querySelector('.mc-bump-webgl-highlight')?.hasAttribute('display')).toBe(false);
+    expect(root.querySelector('.mc-bump-label[data-series-id="Beta"]')?.getAttribute('data-focus-state')).toBe('active');
+  });
+
   it('limits dense interactive DOM and keeps focus selection available', async () => {
-    const data = [{ id: 'Alpha', data: Array.from({ length: 750 }, (_, i) => ({
-      x: `W${i + 1}`,
-      y: i % 8 + 1
-    })) }];
+    const data = ['Alpha', 'Beta'].map((id, series) => ({
+      id,
+      data: Array.from({ length: 375 }, (_, i) => ({
+        x: `W${i + 1}`,
+        y: (i + series * 4) % 8 + 1
+      }))
+    }));
     const chart = createChart({
       data,
       renderer: 'auto',
@@ -142,21 +158,37 @@ describe('Bump WebGL parity', () => {
     const axis = root.querySelector('.mc-axis--x')!;
     expect(axis.querySelectorAll('line').length).toBeLessThan(20);
     expect(axis.textContent).toContain('W1');
-    expect(axis.textContent).toContain('W750');
+    expect(axis.textContent).toContain('W375');
     expect(harness.getCapture(chart)!.getLatestFrameDrawCalls().map(
       ({ programKind, instanceCount }) => [programKind, instanceCount]
     )).toEqual([['scatter', 750]]);
     const focus = root.querySelector<SVGCircleElement>('.mc-bump-point[tabindex="0"]')!;
     expect(root.querySelectorAll('.mc-bump-point')).toHaveLength(500);
+    expect(root.querySelectorAll('.mc-bump-point[data-series-id="Beta"]')).toHaveLength(250);
     expect(focus.getAttribute('fill')).toBe('transparent');
     expect(focus.getAttribute('aria-label')).toContain('W1');
     focus.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(chart.selectedIds).toEqual([model(chart).series[0].points[0].id]);
 
-    const last = model(chart).series[0].points.at(-1)!;
+    const last = model(chart).series[1].points.at(-2)!;
     hit(chart, 'click', last.px, last.py);
     expect(chart.selectedIds).toEqual([last.id]);
     expect(root.querySelector('circle.mc-webgl-selection-outline')).not.toBeNull();
+  });
+
+  it('falls back to usable SVG when WebGL2 is unavailable', () => {
+    const context = vi.mocked(HTMLCanvasElement.prototype.getContext);
+    const implementation = context.getMockImplementation()!;
+    context.mockImplementation(() => null);
+    try {
+      const chart = createChart();
+      expect(chart.activeRenderer).toBe('svg');
+      expect(chart.shadowRoot!.querySelectorAll('.mc-bump-line')).toHaveLength(2);
+      expect(chart.shadowRoot!.querySelectorAll('.mc-bump-point')).toHaveLength(8);
+      expect(chart.shadowRoot!.querySelector('.mc-bump-webgl-hit')).toBeNull();
+    } finally {
+      context.mockImplementation(implementation);
+    }
   });
 
   it('uses SVG marks when the extension needs live built-in elements', () => {

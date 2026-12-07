@@ -82,8 +82,9 @@ function createBumpPicker(
   const points = new Map<number, ComputedBumpPointModel[]>();
   const segments = new Map<number, BumpTrajectorySegment[]>();
   const maxColumn = Math.floor(innerWidth / COLUMN_SIZE);
-  const pointPad = (model.activePointSize + model.pointBorderWidth) / 2;
-  const linePad = model.activeLineWidth / 2;
+  const maxPointSize = Math.max(model.activePointSize, model.inactivePointSize);
+  const pointPad = (maxPointSize + model.pointBorderWidth) / 2;
+  const linePad = Math.max(model.activeLineWidth, model.inactiveLineWidth) / 2;
   for (const item of geometry.series) {
     for (const point of item.points) {
       addToColumns(points, point, point.px - pointPad, point.px + pointPad, maxColumn);
@@ -169,7 +170,11 @@ export function mountBumpWebGLInteraction(
   const points = registerBumpSelection(geometry, ctx);
   const { layerGroup } = ctx;
   if (ctx.ariaConfig.isFocusable) {
-    for (const point of points.slice(0, MAX_WEBGL_FOCUS_POINTS)) {
+    const count = Math.min(points.length, MAX_WEBGL_FOCUS_POINTS);
+    const stride = (points.length - 1) / Math.max(1, count - 1);
+    // Sample the entire point list so dense charts still expose later series.
+    for (let i = 0; i < count; i++) {
+      const point = points[Math.round(i * stride)];
       layerGroup.appendChild(renderBumpPointItem(point, ctx, false, true));
     }
   }
