@@ -304,6 +304,21 @@ describe('<mc-chord-chart> (Issue #210)', () => {
     expect(arcTip.items![1]).toMatchObject({ label: 'Incoming', value: 40 });
   });
 
+  it('uses chart message overrides for outgoing and incoming tooltip rows', () => {
+    const chart = mountChord({
+      i18n: { messages: { chordOutgoing: 'Sortant', chordIncoming: 'Entrant' } }
+    });
+    const tooltips: TooltipPayload[] = [];
+    chart.addEventListener('mc-tooltip-show', (e) => {
+      tooltips.push((e as CustomEvent<TooltipPayload>).detail);
+    });
+
+    chart.shadowRoot!.querySelector('.mc-chord-arc[data-id="Alpha"]')!
+      .dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+
+    expect(tooltips.at(-1)?.items?.map(({ label }) => label)).toEqual(['Sortant', 'Entrant']);
+  });
+
   it('emits unified chordArc and chordRibbon events, supports ARIA labels, selection, and CSV export', () => {
     const arcEvents: ChartEventPayload[] = [];
     const ribbonEvents: ChartEventPayload[] = [];
