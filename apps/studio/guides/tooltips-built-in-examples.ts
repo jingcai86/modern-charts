@@ -361,12 +361,18 @@ function appendTooltipPositionExample(
       { quarter: 'Q3', Cloud: 190, Edge: 118, AI: 132 },
       { quarter: 'Q4', Cloud: 215, Edge: 136, AI: 168 }
     ],
-    tooltip: {
-      position: mode,
-      anchorGap: 10,
-      offsetX: 14,
-      offsetY: 14
-    }
+    tooltip:
+      mode === 'item'
+        ? {
+            position: mode,
+            anchorGap: 10,
+            offsetX: 0
+          }
+        : {
+            position: mode,
+            offsetX: 14,
+            offsetY: 14
+          }
   });
 
   const syncPosButtons = (mode: 'item' | 'follow') => {
@@ -390,7 +396,7 @@ function appendTooltipPositionExample(
   const editor4 = createLiveConfigEditor({
     title: 'Tooltip Positioning Config (Live)',
     initialConfig: initialBar4Cfg,
-    hint: 'Edit tooltip.position ("item" | "follow"), anchorGap, offsetX/offsetY, or enabled: false.',
+    hint: 'Edit tooltip.position ("item" | "follow"), anchorGap, offsetX (shifts horizontally in item mode), offsetY (overrides anchorGap in item mode), or enabled: false.',
     onConfigChange: (nextCfg) => {
       const nextPos = nextCfg.tooltip?.position;
       if (nextPos === 'item' || nextPos === 'follow') {

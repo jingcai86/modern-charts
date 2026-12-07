@@ -14,6 +14,7 @@ import {
   type TooltipTarget
 } from '../src/index';
 import { registerBarChart } from '../src/entries/bar';
+import { renderTooltipsGuide } from '../apps/studio/guides/tooltips';
 
 const viewImport = vi.hoisted(() => ({
   started: vi.fn(),
@@ -485,4 +486,40 @@ describe('tooltip customization', () => {
       expect(tooltip.style.transform).toBe(transform);
     }
   );
+
+  it('keeps Studio Tooltip Guide intro at 18 charts and separates item vs follow offset defaults in Example 4', () => {
+    registerModernCharts({ features: { tooltip: true } });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    try {
+      const charts = renderTooltipsGuide(host, 'dark');
+      expect(host.textContent).toContain('all 18 chart components');
+      expect(host.textContent).not.toContain('all 16 chart components');
+
+      const ex4Chart = charts[3];
+      expect(ex4Chart.config.tooltip).toEqual({
+        position: 'item',
+        anchorGap: 10,
+        offsetX: 0
+      });
+
+      const followBtn = host.querySelector<HTMLButtonElement>('button[data-pos-mode="follow"]')!;
+      followBtn.click();
+      expect(ex4Chart.config.tooltip).toEqual({
+        position: 'follow',
+        offsetX: 14,
+        offsetY: 14
+      });
+
+      const itemBtn = host.querySelector<HTMLButtonElement>('button[data-pos-mode="item"]')!;
+      itemBtn.click();
+      expect(ex4Chart.config.tooltip).toEqual({
+        position: 'item',
+        anchorGap: 10,
+        offsetX: 0
+      });
+    } finally {
+      host.remove();
+    }
+  });
 });
