@@ -78,6 +78,11 @@ export interface CirclePackingModelInput {
   interactiveDrilldown: boolean;
 }
 
+function finiteLeafWeight(value: number | undefined): number {
+  const weight = Number(value);
+  return Number.isFinite(weight) ? Math.max(0, weight) : 0;
+}
+
 function normalizeColorBy(
   rawColorBy: CirclePackingModelInput['colorBy'],
   inheritColorFromParent: boolean
@@ -169,7 +174,7 @@ export function computeCirclePackingChartModel(
     .sum((d) =>
       d.children && d.children.length > 0
         ? 0
-        : Math.max(0, Number(d.value ?? 0))
+        : finiteLeafWeight(d.value)
     )
     .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
 
