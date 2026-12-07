@@ -89,7 +89,7 @@ describe('Universal <mc-aria-layer> / <mc-aria> Item-Level Accessibility', () =>
     expect(slices.length).toBe(5);
     expect(slices[0].getAttribute('role')).toBe('listitem');
     expect(slices[0].getAttribute('aria-label')).toContain(
-      'Slice D3 Scales & Layout accounts for 32.3%'
+      'Slice Scales accounts for 32.3%'
     );
   });
 });

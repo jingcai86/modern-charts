@@ -1,7 +1,14 @@
 import { recordLayerItem } from './chart-layers';
+import { getChartTitleBand, getLegendSideWidthBudget } from './chart-layout';
 import { createChartI18n } from './i18n';
 import { computeLegendLayout } from './legend-layout';
-import type { ChartRenderContext, LegendItem, LegendType, ResolvedLegendConfig } from './types';
+import type {
+  ChartMargin,
+  ChartRenderContext,
+  LegendItem,
+  LegendType,
+  ResolvedLegendConfig
+} from './types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -14,12 +21,45 @@ export function renderLegendItems(
   const i18n = ctx.i18n ?? createChartI18n();
   const isVertical = cfg.position === 'left' || cfg.position === 'right';
   const direction = i18n.direction;
-  const availableWidth = isVertical ? ctx.margin[cfg.position] : ctx.innerWidth;
+  const innerClearance: ChartMargin =
+    (ctx.state?.__legendInnerClearance as ChartMargin | undefined) ?? {
+      top: 4,
+      right: 8,
+      bottom: 6,
+      left: 8
+    };
+
+  let availableWidth = ctx.innerWidth;
+  let effectiveMaxItemWidth = cfg.maxItemWidth;
+  let hasDedicatedSideTrack = true;
+  let sideColBudget = 0;
+
+  if (isVertical) {
+    const defaultColBudget = getLegendSideWidthBudget(cfg) + cfg.padding.left + cfg.padding.right;
+    const dedicatedTrackWidth = ctx.margin[cfg.position] - innerClearance[cfg.position] - 4;
+    hasDedicatedSideTrack = dedicatedTrackWidth >= 40;
+    availableWidth = hasDedicatedSideTrack
+      ? dedicatedTrackWidth
+      : Math.max(40, Math.min(ctx.width - 8, defaultColBudget));
+    sideColBudget = Math.min(availableWidth, defaultColBudget);
+    const maxSwatchWidth = combinedItems.some((item) => item.swatch === 'line')
+      ? Math.max(cfg.swatchSize, 16)
+      : cfg.swatchSize;
+    const maxTextWidth = Math.max(
+      24,
+      sideColBudget - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
+    );
+    effectiveMaxItemWidth =
+      cfg.maxItemWidth !== undefined ? Math.min(cfg.maxItemWidth, maxTextWidth) : maxTextWidth;
+  }
+
+  const layoutCfg =
+    effectiveMaxItemWidth === cfg.maxItemWidth ? cfg : { ...cfg, maxItemWidth: effectiveMaxItemWidth };
   const availableHeight = ctx.innerHeight;
 
   const layout = computeLegendLayout(
     combinedItems,
-    cfg,
+    layoutCfg,
     availableWidth,
     availableHeight,
     (text, opts) => ctx.measureText(text, opts),
@@ -27,30 +67,35 @@ export function renderLegendItems(
     direction
   );
 
-  // Position the legend group relative to rootGroup (which is translated by margin.left, margin.top)
+  if (ctx.state?.__measureLegendOnly) {
+    ctx.state.__measuredLegendLayout = layout;
+    return;
+  }
+
+  // Anchor the legend group to its dedicated margin track independent of its
+  // own wrapped boxHeight/boxWidth; only autoSize margin reflow moves the track.
+  // When margins are frozen (autoSize: false), keep the legend inside SVG bounds
+  // without ever moving the plot.
   let originX = 0;
   let originY = 0;
   if (cfg.position === 'bottom') {
-    originX = 0;
-    const hasBottomAxis = Boolean(ctx.xScale);
-    const hasXTitle = hasBottomAxis && Boolean(ctx.config.xTitle);
-    const slotTop = hasBottomAxis ? (hasXTitle ? 42 : 24) : 6;
-    const bottomOuterGap = 8;
-    const slotBottom = ctx.margin.bottom - bottomOuterGap;
-    const slotHeight = Math.max(0, slotBottom - slotTop);
-    const offsetInSlot = Math.max(0, (slotHeight - layout.boxHeight) / 2);
-    originY = ctx.innerHeight + slotTop + offsetInSlot;
+    const singleRowBoxH =
+      Math.max(16, (cfg.fontSize ?? 11) + 6) + cfg.padding.top + cfg.padding.bottom;
+    const maxBottomOrigin = ctx.innerHeight + ctx.margin.bottom - singleRowBoxH - 4;
+    originY = Math.min(ctx.innerHeight + innerClearance.bottom, maxBottomOrigin);
   } else if (cfg.position === 'top') {
-    originX = 0;
-    const hasTitle = Boolean(ctx.config.title);
-    originY = -Math.max(layout.boxHeight + 4, ctx.margin.top - (hasTitle ? 28 : 4));
+    const hasTitle = Boolean(
+      ctx.config.title || ctx.rootGroup?.querySelector?.('.mc-layer--title')
+    );
+    const slotOuterTop = hasTitle ? getChartTitleBand(ctx.theme).height : 4;
+    originY = -ctx.margin.top + slotOuterTop;
   } else if (cfg.position === 'right') {
-    originX = ctx.innerWidth + 8;
-    originY = 0;
+    originX = hasDedicatedSideTrack
+      ? ctx.innerWidth + innerClearance.right
+      : ctx.innerWidth + ctx.margin.right - sideColBudget - 4;
   } else {
     // 'left'
-    originX = -Math.max(layout.boxWidth + 8, ctx.margin.left - 4);
-    originY = 0;
+    originX = -ctx.margin.left + 4;
   }
 
   const interactive = ctx.isInteractive !== false;
@@ -203,7 +248,7 @@ export function renderLegendItems(
       type: 'legend',
       anchor: 'start',
       baseline: 'middle',
-      maxWidth: cfg.maxItemWidth,
+      maxWidth: effectiveMaxItemWidth,
       enableTooltip: cfg.enableTooltip ? false : undefined,
       fontSize: layout.fontSize,
       color: ctx.theme.textColor,

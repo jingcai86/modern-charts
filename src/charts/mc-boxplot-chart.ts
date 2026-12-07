@@ -77,10 +77,10 @@ export class MCBoxplotChart extends MCBaseChart<
 
   protected getDefaultMargin(): ChartMargin {
     return {
-      top: 44,
-      right: 28,
-      bottom: 72,
-      left: this.layout === 'horizontal' ? 104 : 64
+      top: 20,
+      right: 24,
+      bottom: 20,
+      left: this.layout === 'horizontal' ? 104 : 24
     };
   }
 

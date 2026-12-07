@@ -1,6 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
 import type {
-  ChartMargin,
   ChartRenderContext,
   CirclePackingChartLayerItems,
   CirclePackingColorBy,
@@ -48,10 +47,6 @@ export class MCCirclePackingChart extends MCBaseChart<
 
   protected override get retainedItemLayer(): string {
     return 'circles';
-  }
-
-  protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 24, bottom: 58, left: 24 };
   }
 
   public get focusPath(): string[] {

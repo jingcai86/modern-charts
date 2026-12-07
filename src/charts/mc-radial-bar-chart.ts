@@ -64,7 +64,7 @@ export class MCRadialBarChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 48, bottom: 58, left: 48 };
+    return { top: 20, right: 44, bottom: 20, left: 44 };
   }
 
   get groupMode(): RadialBarGroupMode {

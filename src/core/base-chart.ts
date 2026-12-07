@@ -28,7 +28,18 @@ import {
   resolveChartLayers,
   type ResolvedChartLayer
 } from './chart-layers';
-import { resolveChartDimensions, resolveChartMargin } from './chart-layout';
+import {
+  createFrozenChartLayout,
+  getChartTitleY,
+  resolveChartLayout,
+  resolveChartMargin,
+  resolveFrozenChartLayout,
+  type FrozenChartLayout,
+  type MeasuredLegendBox,
+  type ResolvedChartLayout
+} from './chart-layout';
+import { isHeatmapColorLegend } from './heatmap-legend-layout';
+import type { ComputedLegendLayout } from './legend-layout';
 import { attachChartShadow } from './chart-shadow';
 import {
   getChartSubComponents,
@@ -224,6 +235,8 @@ export abstract class MCBaseChart<
   protected _isConnected = false;
   protected eventEngine = new EventEngine();
   protected _lastMargin: ChartMargin = { top: 0, right: 0, bottom: 0, left: 0 };
+  #measuredLegendSize: MeasuredLegendBox | null = null;
+  #frozenLayout: FrozenChartLayout | null = null;
 
   constructor() {
     super();
@@ -303,7 +316,7 @@ export abstract class MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 32, right: 28, bottom: 76, left: 56 };
+    return { top: 20, right: 24, bottom: 20, left: 24 };
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {
@@ -504,6 +517,13 @@ export abstract class MCBaseChart<
     } else if (name === 'data') {
       this.#parseDataAttribute(newVal);
     } else if (name === 'auto-size') {
+      if (!this.#suppressAttributeRender) {
+        if (newVal === null) {
+          delete this._config.autoSize;
+        } else {
+          this._config.autoSize = newVal !== 'false';
+        }
+      }
       this.#syncAutoSizeObserver();
     } else if (name === 'loading') {
       this._config.loading = newVal !== null && newVal !== 'false';
@@ -1323,6 +1343,9 @@ export abstract class MCBaseChart<
   }
 
   public resize(width?: number, height?: number): void {
+    if (width === undefined && height === undefined) {
+      this.#frozenLayout = null;
+    }
     if (width !== undefined) {
       this._config.width = width;
       this.setAttribute('width', String(width));
@@ -1487,8 +1510,29 @@ export abstract class MCBaseChart<
     return this.getResolvedLayerSequence().map((l) => l.name);
   }
 
+  #resolveCurrentLayout(
+    commitFrozen: boolean,
+    useMeasured = true
+  ): ResolvedChartLayout {
+    if (!this.autoSize && this.#frozenLayout) {
+      const { layout, updatedFrozen } = resolveFrozenChartLayout(
+        this,
+        this._config,
+        this.#frozenLayout
+      );
+      if (commitFrozen) this.#frozenLayout = updatedFrozen;
+      return layout;
+    }
+    return resolveChartLayout(
+      this,
+      this._config,
+      this.labelEngine,
+      useMeasured ? this.#measuredLegendSize : null
+    );
+  }
+
   public resolveDimensions(): ChartDimensions {
-    return resolveChartDimensions(this, this._config, this.labelEngine);
+    return this.#resolveCurrentLayout(false).dimensions;
   }
 
   public resolveMargin(): ChartMargin {
@@ -1677,7 +1721,9 @@ export abstract class MCBaseChart<
 
     if (!svg || !rootGroup || !viewportGroup) return;
 
-    const dims = this.resolveDimensions();
+    let layout = this.#resolveCurrentLayout(true, false);
+    let dims = layout.dimensions;
+    this._chartState.__legendInnerClearance = layout.legendInnerClearance;
     this.#lastRenderedWidth = dims.width;
     this.#lastRenderedHeight = dims.height;
     const isInteractive = this.resolveIsInteractive();
@@ -1784,6 +1830,7 @@ export abstract class MCBaseChart<
     const hasData = this.hasPlottableData(this._data);
 
     if (isLoading || this._data === null || !hasData) {
+      this.#measuredLegendSize = null;
       this.cancelTransitions(this._data === null || !hasData);
       this.hideTooltip();
       this.hideLegendTooltip();
@@ -1985,7 +2032,82 @@ export abstract class MCBaseChart<
       state: this._chartState
     };
 
-    this.prepareContext(ctx);
+    const prepareModelAndMarkers = () => {
+      this.prepareContext(ctx);
+      if (
+        this.supportsMarkers &&
+        ctx.markers.length === 0 &&
+        this.resolveMarkersConfig().length > 0
+      ) {
+        this.setupMarkersAndThresholds(ctx);
+      }
+    };
+
+    prepareModelAndMarkers();
+
+    const layers = this.getResolvedLayerSequence();
+    const builtInLegendsLayer = layers.find(
+      (layerDef) => layerDef.builtIn && layerDef.name === 'legends'
+    );
+    this.#measuredLegendSize = null;
+    if (
+      this.autoSize &&
+      legendConfig.enabled &&
+      builtInLegendsLayer &&
+      !(this.chartType === 'heatmap' && isHeatmapColorLegend(legendConfig))
+    ) {
+      ctx.state.__measureLegendOnly = true;
+      ctx.state.__measuredLegendLayout = null;
+      try {
+        builtInLegendsLayer.render(ctx);
+      } finally {
+        ctx.state.__measureLegendOnly = false;
+      }
+      const measured = ctx.state.__measuredLegendLayout as ComputedLegendLayout | null;
+      if (measured && measured.items.length > 0) {
+        this.#measuredLegendSize = {
+          position: legendConfig.position,
+          wrap: legendConfig.wrap,
+          width: dims.width,
+          height: dims.height,
+          boxWidth: measured.boxWidth,
+          boxHeight: measured.boxHeight
+        };
+        const refined = resolveChartLayout(this, this._config, this.labelEngine, this.#measuredLegendSize);
+        const rm = refined.dimensions.margin;
+        if (
+          rm.top !== dims.margin.top ||
+          rm.right !== dims.margin.right ||
+          rm.bottom !== dims.margin.bottom ||
+          rm.left !== dims.margin.left
+        ) {
+          layout = refined;
+          dims = refined.dimensions;
+          this._lastMargin = dims.margin;
+          this._chartState.__legendInnerClearance = refined.legendInnerClearance;
+          rootGroup.setAttribute('transform', `translate(${dims.margin.left}, ${dims.margin.top})`);
+          ctx.margin = dims.margin;
+          ctx.innerWidth = dims.innerWidth;
+          ctx.innerHeight = dims.innerHeight;
+          const resetThresholds = this.markerEngine.createThresholdContext([]);
+          ctx.markers = [];
+          ctx.thresholds = resetThresholds;
+          ctx.evaluateThresholds = resetThresholds.evaluate;
+          ctx.xScale = undefined;
+          ctx.yScale = undefined;
+          ctx.colorScale = createOrdinalColorScale(theme);
+          prepareModelAndMarkers();
+        }
+      }
+    }
+
+    // Snapshot the final plottable layout so turning autoSize off (or keeping
+    // it off after initial render) freezes outer size, margins, and plot
+    // position across subsequent legend/title/control/container changes.
+    if (this.autoSize || !this.#frozenLayout) {
+      this.#frozenLayout = createFrozenChartLayout(this, this._config, layout);
+    }
+
     let activeRenderer: ActiveChartRenderer = 'svg';
     ctx.state.__webglPending = false;
     const rMode = this.renderer;
@@ -2018,14 +2140,6 @@ export abstract class MCBaseChart<
     svg.setAttribute('data-renderer', activeRenderer);
     containerEl?.setAttribute('data-renderer', activeRenderer);
 
-    if (
-      this.supportsMarkers &&
-      ctx.markers.length === 0 &&
-      this.resolveMarkersConfig().length > 0
-    ) {
-      this.setupMarkersAndThresholds(ctx);
-    }
-
     if (this.chartTitle) {
       const titleG = document.createElementNS(SVG_NS, 'g');
       titleG.setAttribute('class', 'mc-layer mc-layer--title');
@@ -2035,7 +2149,7 @@ export abstract class MCBaseChart<
           id: 'chart-title',
           text: this.chartTitle,
           x: i18n.direction === 'rtl' ? dims.innerWidth : 0,
-          y: -Math.max(12, dims.margin.top * 0.5),
+          y: getChartTitleY(dims.margin.top, theme),
           type: 'title',
           anchor: 'start',
           baseline: 'middle',
@@ -2060,7 +2174,6 @@ export abstract class MCBaseChart<
       rootGroup.appendChild(titleG);
     }
 
-    const layers = this.getResolvedLayerSequence();
     layers.forEach((layerDef, index) => {
       const isNewLayer = !this._renderedLayerSet.has(layerDef.name);
       const retain = layerDef.builtIn && retainedLayers.includes(layerDef.name)

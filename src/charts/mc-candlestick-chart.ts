@@ -7,7 +7,6 @@ import { createDefaultScaleConfig } from '../core/scale-manager';
 import type {
   CandlestickChartLayerItems,
   CandlestickDatum,
-  ChartMargin,
   ChartRenderContext,
   ScaleConfig,
   TooltipPositionMode
@@ -68,10 +67,6 @@ export class MCCandlestickChart extends MCBaseChart<
 
   protected override getDefaultScaleConfig(): ScaleConfig {
     return createDefaultScaleConfig('band', 'linear');
-  }
-
-  protected getDefaultMargin(): ChartMargin {
-    return { top: 44, right: 28, bottom: 72, left: 64 };
   }
 
   get upColor(): string | undefined {

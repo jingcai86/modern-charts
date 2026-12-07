@@ -1,7 +1,6 @@
 import { MCBaseChart } from '../core/base-chart';
 import { loadWebGLRendererChunk } from '../core/webgl-loader';
 import type {
-  ChartMargin,
   ChartRenderContext,
   HierarchyNode,
   SunburstChartLayerItems,
@@ -70,10 +69,6 @@ export class MCSunburstChart extends MCBaseChart<
 
   protected override loadWebGLRenderer(): Promise<void> | undefined {
     return loadWebGLRendererChunk();
-  }
-
-  protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 32, bottom: 58, left: 32 };
   }
 
   public resetDrilldown(): void {

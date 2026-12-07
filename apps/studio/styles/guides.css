@@ -390,6 +390,31 @@
   margin-bottom: 8px;
 }
 
+.auto-size-subheading {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.auto-size-controls input[type="checkbox"] {
+  inline-size: 1rem;
+  block-size: 1rem;
+  accent-color: var(--pill-purple-fg);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ============================================================================
    LAYERS GUIDE — LEFT-RAIL VERTICAL TABS
    ============================================================================ */

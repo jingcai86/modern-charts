@@ -103,10 +103,20 @@
   background: var(--bg-elevated);
 }
 
+.guide-table th code,
 .guide-table td code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
   color: var(--pill-cyan-fg);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.guide-table tbody th[scope="row"] {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.82rem;
+  color: var(--text-main);
 }
 
 .guide-label-attributes-table th[scope="row"] {

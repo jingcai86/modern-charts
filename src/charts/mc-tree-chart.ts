@@ -1,6 +1,5 @@
 import { MCBaseChart } from '../core/base-chart';
 import type {
-  ChartMargin,
   ChartRenderContext,
   TooltipPositionMode,
   TreeChartLayerItems,
@@ -65,10 +64,6 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
 
   protected override getDefaultTooltipPosition(): TooltipPositionMode {
     return 'item';
-  }
-
-  protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 28, bottom: 56, left: 28 };
   }
 
   get layout(): TreeLayout {

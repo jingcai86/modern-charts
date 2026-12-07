@@ -92,7 +92,7 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     shortLabel: 'AutoSize',
     icon: '↔',
     summary:
-      'Resize a live chart and see how container dimensions, margins, and the plot area determine where each chart draws its data.'
+      'Dynamic 4-side margin & Pretext wrapped-legend reflow (autoSize: true) versus complete layout freezing (autoSize: false) across resizes, legends, titles, and all 18 charts.'
   },
   {
     id: 'ssr',

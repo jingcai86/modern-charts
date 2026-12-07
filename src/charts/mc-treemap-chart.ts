@@ -69,7 +69,7 @@ export class MCTreemapChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 20, bottom: 58, left: 20 };
+    return { top: 20, right: 20, bottom: 20, left: 20 };
   }
 
   public resetDrilldown(): void {

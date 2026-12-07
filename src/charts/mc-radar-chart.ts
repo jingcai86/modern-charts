@@ -60,7 +60,7 @@ export class MCRadarChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 44, right: 64, bottom: 58, left: 64 };
+    return { top: 24, right: 56, bottom: 24, left: 56 };
   }
 
   protected getDefaultTooltipPosition(): 'item' {

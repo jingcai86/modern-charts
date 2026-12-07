@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="498" viewBox="0 0 640 498" role="img" aria-labelledby="title desc">
+  <title id="title">Fixed 520 by 300 donut chart with autoSize disabled across legend changes</title>
+  <desc id="desc">With autoSize disabled on a fixed 520 by 300 donut chart, the frozen layout snapshot locks margins at 20/80/74/80, radius at 87 px, and center at (260, 123) across legend unwrap, legend hide, and moving the legend to the right. Toggling wrap keeps the legend anchored at y = 212 without shifting its origin.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, sans-serif; fill: #17243b; }
+    .heading { font-size: 22px; font-weight: 720; fill: #874922; }
+    .sub { font-size: 16px; fill: #485b75; }
+    .mini-title { font-size: 15px; font-weight: 700; fill: #17243b; }
+    .mini-sub { font-size: 13.5px; font-weight: 620; }
+    .off { fill: #fff2e4; stroke: #dbbe9d; stroke-width: 1.5; }
+    .box { fill: #eef1ff; stroke: #586bbe; stroke-width: 1.3; }
+    .plot { fill: #fff; stroke: #b45309; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  </style>
+  <rect width="640" height="498" rx="20" fill="#f5f7ff"/>
+  <rect x="12" y="12" width="616" height="474" rx="16" class="off"/>
+  <text x="30" y="44" class="heading">autoSize: false · Frozen snapshot (nothing moves)</text>
+  <text x="30" y="67" class="sub">Fixed 520 × 300 container · margins 20/80/74/80, R = 87 px &amp; center locked</text>
+
+  <g transform="translate(30 82)">
+    <text x="0" y="16" class="mini-title">1. Snapshot locked: bottom, wrap</text>
+    <text x="0" y="34" class="mini-sub" fill="#874922">R = 87 px · (260, 123) · anchor y=212</text>
+    <g transform="translate(0 42)">
+      <rect width="260" height="150" rx="6" class="box"/>
+      <rect x="40.0" y="10.0" width="180.0" height="103.0" class="plot"/>
+    <path d="M130.6 18.0 A43.5 43.5 0 0 1 169.2 80.3 L151.2 71.6 A23.5 23.5 0 0 0 130.3 38.0 Z" fill="#2563eb"/>
+    <path d="M168.7 81.3 A43.5 43.5 0 0 1 114.1 102.0 L121.4 83.4 A23.5 23.5 0 0 0 150.9 72.2 Z" fill="#10b981"/>
+    <path d="M113.1 101.6 A43.5 43.5 0 0 1 86.5 62.1 L106.5 61.8 A23.5 23.5 0 0 0 120.9 83.1 Z" fill="#f59e0b"/>
+    <path d="M86.5 60.9 A43.5 43.5 0 0 1 102.3 27.9 L115.1 43.4 A23.5 23.5 0 0 0 106.5 61.2 Z" fill="#8b5cf6"/>
+    <path d="M103.2 27.2 A43.5 43.5 0 0 1 129.4 18.0 L129.7 38.0 A23.5 23.5 0 0 0 115.5 43.0 Z" fill="#ef4444"/>
+    <path d="M123.0 61.5h14M130.0 54.5v14" stroke="#b45309" stroke-width="1.3" stroke-dasharray="2 2"/>
+    <rect x="40.0" y="116.0" width="180.0" height="30" rx="3" fill="#fff" stroke="#9aaed7" stroke-width="1"/>
+    <rect x="66.0" y="122.0" width="6" height="6" rx="1" fill="#2563eb"/>
+    <rect x="74.0" y="123.5" width="28" height="3" rx="1.5" fill="#64748b"/>
+    <rect x="116.0" y="122.0" width="6" height="6" rx="1" fill="#10b981"/>
+    <rect x="124.0" y="123.5" width="28" height="3" rx="1.5" fill="#64748b"/>
+    <rect x="162.0" y="122.0" width="6" height="6" rx="1" fill="#f59e0b"/>
+    <rect x="170.0" y="123.5" width="28" height="3" rx="1.5" fill="#64748b"/>
+    <rect x="88.0" y="134.0" width="6" height="6" rx="1" fill="#8b5cf6"/>
+    <rect x="96.0" y="135.5" width="28" height="3" rx="1.5" fill="#64748b"/>
+    <rect x="138.0" y="134.0" width="6" height="6" rx="1" fill="#ef4444"/>
+    <rect x="146.0" y="135.5" width="28" height="3" rx="1.5" fill="#64748b"/>
+    </g>
+  </g>
+  <g transform="translate(336 82)">
+    <text x="0" y="16" class="mini-title">2. Toggle legend.wrap: false</text>
+    <text x="0" y="34" class="mini-sub" fill="#874922">R = 87 px · SAME anchor y=212</text>
+    <g transform="translate(0 42)">
+      <rect width="260" height="150" rx="6" class="box"/>
+      <rect x="40.0" y="10.0" width="180.0" height="103.0" class="plot"/>
+    <path d="M130.6 18.0 A43.5 43.5 0 0 1 169.2 80.3 L151.2 71.6 A23.5 23.5 0 0 0 130.3 38.0 Z" fill="#2563eb"/>
+    <path d="M168.7 81.3 A43.5 43.5 0 0 1 114.1 102.0 L121.4 83.4 A23.5 23.5 0 0 0 150.9 72.2 Z" fill="#10b981"/>
+    <path d="M113.1 101.6 A43.5 43.5 0 0 1 86.5 62.1 L106.5 61.8 A23.5 23.5 0 0 0 120.9 83.1 Z" fill="#f59e0b"/>
+    <path d="M86.5 60.9 A43.5 43.5 0 0 1 102.3 27.9 L115.1 43.4 A23.5 23.5 0 0 0 106.5 61.2 Z" fill="#8b5cf6"/>
+    <path d="M103.2 27.2 A43.5 43.5 0 0 1 129.4 18.0 L129.7 38.0 A23.5 23.5 0 0 0 115.5 43.0 Z" fill="#ef4444"/>
+    <path d="M123.0 61.5h14M130.0 54.5v14" stroke="#b45309" stroke-width="1.3" stroke-dasharray="2 2"/>
+    <rect x="30.0" y="116.0" width="200.0" height="18" rx="3" fill="#fff" stroke="#9aaed7" stroke-width="1"/>
+    <rect x="36.0" y="122.0" width="5.5" height="5.5" rx="1" fill="#2563eb"/>
+    <rect x="43.5" y="123.5" width="24" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="74.0" y="122.0" width="5.5" height="5.5" rx="1" fill="#10b981"/>
+    <rect x="81.5" y="123.5" width="24" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="112.0" y="122.0" width="5.5" height="5.5" rx="1" fill="#f59e0b"/>
+    <rect x="119.5" y="123.5" width="24" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="150.0" y="122.0" width="5.5" height="5.5" rx="1" fill="#8b5cf6"/>
+    <rect x="157.5" y="123.5" width="24" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="188.0" y="122.0" width="5.5" height="5.5" rx="1" fill="#ef4444"/>
+    <rect x="195.5" y="123.5" width="24" height="2.8" rx="1.4" fill="#64748b"/>
+    </g>
+  </g>
+  <g transform="translate(30 282)">
+    <text x="0" y="16" class="mini-title">3. Toggle legend.enabled: false</text>
+    <text x="0" y="34" class="mini-sub" fill="#874922">R = 87 px · (260, 123) · 0 px shift</text>
+    <g transform="translate(0 42)">
+      <rect width="260" height="150" rx="6" class="box"/>
+      <rect x="40.0" y="10.0" width="180.0" height="103.0" class="plot"/>
+    <path d="M130.6 18.0 A43.5 43.5 0 0 1 169.2 80.3 L151.2 71.6 A23.5 23.5 0 0 0 130.3 38.0 Z" fill="#2563eb"/>
+    <path d="M168.7 81.3 A43.5 43.5 0 0 1 114.1 102.0 L121.4 83.4 A23.5 23.5 0 0 0 150.9 72.2 Z" fill="#10b981"/>
+    <path d="M113.1 101.6 A43.5 43.5 0 0 1 86.5 62.1 L106.5 61.8 A23.5 23.5 0 0 0 120.9 83.1 Z" fill="#f59e0b"/>
+    <path d="M86.5 60.9 A43.5 43.5 0 0 1 102.3 27.9 L115.1 43.4 A23.5 23.5 0 0 0 106.5 61.2 Z" fill="#8b5cf6"/>
+    <path d="M103.2 27.2 A43.5 43.5 0 0 1 129.4 18.0 L129.7 38.0 A23.5 23.5 0 0 0 115.5 43.0 Z" fill="#ef4444"/>
+    <path d="M123.0 61.5h14M130.0 54.5v14" stroke="#b45309" stroke-width="1.3" stroke-dasharray="2 2"/>
+    </g>
+  </g>
+  <g transform="translate(336 282)">
+    <text x="0" y="16" class="mini-title">4. Move legend.position: 'right'</text>
+    <text x="0" y="34" class="mini-sub" fill="#874922">R = 87 px · (260, 123) · in-bounds</text>
+    <g transform="translate(0 42)">
+      <rect width="260" height="150" rx="6" class="box"/>
+      <rect x="40.0" y="10.0" width="180.0" height="103.0" class="plot"/>
+    <path d="M130.6 18.0 A43.5 43.5 0 0 1 169.2 80.3 L151.2 71.6 A23.5 23.5 0 0 0 130.3 38.0 Z" fill="#2563eb"/>
+    <path d="M168.7 81.3 A43.5 43.5 0 0 1 114.1 102.0 L121.4 83.4 A23.5 23.5 0 0 0 150.9 72.2 Z" fill="#10b981"/>
+    <path d="M113.1 101.6 A43.5 43.5 0 0 1 86.5 62.1 L106.5 61.8 A23.5 23.5 0 0 0 120.9 83.1 Z" fill="#f59e0b"/>
+    <path d="M86.5 60.9 A43.5 43.5 0 0 1 102.3 27.9 L115.1 43.4 A23.5 23.5 0 0 0 106.5 61.2 Z" fill="#8b5cf6"/>
+    <path d="M103.2 27.2 A43.5 43.5 0 0 1 129.4 18.0 L129.7 38.0 A23.5 23.5 0 0 0 115.5 43.0 Z" fill="#ef4444"/>
+    <path d="M123.0 61.5h14M130.0 54.5v14" stroke="#b45309" stroke-width="1.3" stroke-dasharray="2 2"/>
+    <rect x="194.0" y="24.0" width="62" height="72" rx="3" fill="#fff" fill-opacity="0.94" stroke="#9aaed7" stroke-width="1"/>
+    <rect x="200.0" y="32.0" width="5.5" height="5.5" rx="1" fill="#2563eb"/>
+    <rect x="208.0" y="33.5" width="38" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="200.0" y="44.5" width="5.5" height="5.5" rx="1" fill="#10b981"/>
+    <rect x="208.0" y="46.0" width="38" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="200.0" y="57.0" width="5.5" height="5.5" rx="1" fill="#f59e0b"/>
+    <rect x="208.0" y="58.5" width="38" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="200.0" y="69.5" width="5.5" height="5.5" rx="1" fill="#8b5cf6"/>
+    <rect x="208.0" y="71.0" width="38" height="2.8" rx="1.4" fill="#64748b"/>
+    <rect x="200.0" y="82.0" width="5.5" height="5.5" rx="1" fill="#ef4444"/>
+    <rect x="208.0" y="83.5" width="38" height="2.8" rx="1.4" fill="#64748b"/>
+    </g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-import type { ChartConfig } from '../../../../src/index';
+import type { ChartConfig, ChartMargin } from '../../../../src/index';
 import {
   SVG_ICON_PRESETS,
   type ChartAttributeSpec,
@@ -24,6 +24,7 @@ import {
 export interface AttributePanelHandle {
   element: HTMLElement;
   syncAllControls: () => void;
+  syncMarginControls: () => void;
 }
 
 const heatmapExampleColors = ['#312e81', '#2563eb', '#06b6d4', '#14b8a6', '#facc15'];
@@ -60,6 +61,7 @@ export function createAttributePanel(opts: {
   config: ChartConfig<any>;
   vState: ChartVirtualState;
   allAttributes: ChartAttributeSpec[];
+  getResolvedMargin?: () => ChartMargin | undefined;
   onConfigChanged: () => void;
   onResetDefault: () => void;
   onRandomize?: () => void;
@@ -70,6 +72,7 @@ export function createAttributePanel(opts: {
     config,
     vState,
     allAttributes,
+    getResolvedMargin,
     onConfigChanged,
     onResetDefault,
     onRandomize,
@@ -182,8 +185,6 @@ export function createAttributePanel(opts: {
 
   const controlSyncCallbacks = new Map<string, () => void>();
   const conditionalRows = new Map<HTMLElement, NonNullable<ChartAttributeSpec['visibleWhen']>>();
-  const isHeatmapLegendControl = (spec: ChartAttributeSpec) =>
-    entry.id === 'heatmap' && spec.configPath.startsWith('legend.');
   const isHeatmapColorScheme = (spec: ChartAttributeSpec) =>
     entry.id === 'heatmap' && spec.configPath === 'colorScheme';
 
@@ -194,10 +195,14 @@ export function createAttributePanel(opts: {
     if (spec.configPath.startsWith('__')) {
       return (vState as any)[spec.configPath] ?? spec.defaultValue;
     }
-    if (isHeatmapLegendControl(spec)) {
+    if (spec.configPath.startsWith('legend.')) {
       const legend = config.legend;
       if (spec.configPath === 'legend.enabled' && typeof legend === 'boolean') return legend;
-      if (spec.configPath.startsWith('legend.padding.') && typeof legend === 'object' && typeof legend?.padding === 'number') {
+      if (
+        spec.configPath.startsWith('legend.padding.') &&
+        typeof legend === 'object' &&
+        typeof legend?.padding === 'number'
+      ) {
         return legend.padding;
       }
     }
@@ -220,20 +225,25 @@ export function createAttributePanel(opts: {
       }
       if (config.selectionMode !== undefined) return config.selectionMode;
     }
+    if (spec.configPath.startsWith('margin.')) {
+      const side = spec.configPath.split('.')[1] as keyof ChartMargin;
+      const resolved = getResolvedMargin?.()?.[side];
+      if (resolved !== undefined) return resolved;
+    }
     const val = getByPath(config, spec.configPath);
     return val !== undefined ? val : spec.defaultValue;
   }
 
-  function setHeatmapLegendValue(path: string, value: unknown): void {
+  function setLegendValue(path: string, value: unknown): void {
     const legend = config.legend;
     if (typeof legend === 'boolean') {
       config.legend = { enabled: legend };
     } else if (typeof legend?.padding === 'number' && path.startsWith('legend.padding.')) {
-      const padding = legend.padding;
-      config.legend = { ...legend, padding: { top: padding, right: padding, bottom: padding, left: padding } };
+      const p = legend.padding;
+      config.legend = { ...legend, padding: { top: p, right: p, bottom: p, left: p } };
     }
 
-    if (path.startsWith('legend.tickFormat.') && (value === '' || value === undefined)) {
+    if (entry.id === 'heatmap' && path.startsWith('legend.tickFormat.') && (value === '' || value === undefined)) {
       const format = getByPath(config, 'legend.tickFormat');
       if (!format || typeof format !== 'object') return;
       const options = { ...format };
@@ -242,7 +252,8 @@ export function createAttributePanel(opts: {
       return;
     }
 
-    const clearsLabel = value === '' && (path === 'legend.minLabel' || path === 'legend.maxLabel');
+    const clearsLabel =
+      entry.id === 'heatmap' && value === '' && (path === 'legend.minLabel' || path === 'legend.maxLabel');
     setByPath(config, path, clearsLabel ? undefined : value);
   }
 
@@ -299,13 +310,20 @@ export function createAttributePanel(opts: {
         const key = spec.configPath.split('.')[1] as 'maxWidth' | 'maxChars';
         delete (config.labelOverflow as Record<string, any>)[key];
       }
-    } else if (isHeatmapLegendControl(spec)) {
-      setHeatmapLegendValue(spec.configPath, rawVal);
+    } else if (spec.configPath.startsWith('legend.')) {
+      setLegendValue(spec.configPath, rawVal);
     } else if (spec.configPath.startsWith('selection.')) {
       if (typeof config.selection === 'boolean') {
         config.selection = { enabled: config.selection };
       }
       setByPath(config, spec.configPath, rawVal);
+    } else if (spec.configPath === 'autoSize') {
+      const wasOff = config.autoSize === false;
+      setByPath(config, 'autoSize', rawVal);
+      // Re-enabling autoSize releases stale manual margins so auto-layout recalculates all 4 sides.
+      if (rawVal === true && wasOff && config.margin) {
+        delete config.margin;
+      }
     } else {
       setByPath(config, spec.configPath, rawVal);
     }
@@ -477,11 +495,18 @@ export function createAttributePanel(opts: {
   wireSectionInfoTooltips(attributesSection);
   if (conditionalRows.size) filterAttributes();
 
+  const syncMarginControls = () => {
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      controlSyncCallbacks.get(`margin.${side}`)?.();
+    }
+  };
+
   return {
     element: attributesSection,
     syncAllControls: () => {
       controlSyncCallbacks.forEach((syncFn) => syncFn());
       if (conditionalRows.size) filterAttributes();
-    }
+    },
+    syncMarginControls
   };
 }

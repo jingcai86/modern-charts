@@ -78,10 +78,10 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
       enableLabels && this.getOption('endLabel', 'end-label', true) !== false;
 
     return {
-      top: 38,
-      right: endLabel ? 104 : 36,
-      bottom: 66,
-      left: startLabel ? 104 : 58
+      top: 20,
+      right: endLabel ? 104 : 24,
+      bottom: 20,
+      left: startLabel ? 104 : 24
     };
   }
 

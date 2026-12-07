@@ -1,34 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="416" viewBox="0 0 640 416" role="img" aria-labelledby="title desc">
-  <title id="title">Band width, Pretext legend label width cap, and row packing math</title>
-  <desc id="desc">Each 112-pixel category band fits three 36-pixel bars with two 2-pixel gaps. Each legend label wraps within a 110-pixel text-width cap. With 256 pixels available per legend row, the first two entries use 240 pixels on Row 1 and Asia Pacific wraps to Row 2.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="456" viewBox="0 0 640 456" role="img" aria-labelledby="title desc">
+  <title id="title">Legend row packing, direct track anchoring, and single-pass convergence rules</title>
+  <desc id="desc">Three core layout rules: first, top and bottom legends measure against 260 px usable innerWidth and refine margin.bottom in one exact pass without altering innerWidth; second, legend wrapping changes boxHeight or boxWidth only while the group stays anchored directly to its margin track; third, radial charts compute outerRadius from min(innerWidth, innerHeight).</desc>
   <style>
     text { font-family: system-ui, -apple-system, sans-serif; fill: #17243b; }
-    .label { font-size: 23px; font-weight: 680; }
-    .body { font-size: 20px; }
-    .small { font-size: 19px; }
+    .label { font-size: 20px; font-weight: 700; }
+    .body { font-size: 16.5px; }
+    .small { font-size: 15px; }
     .muted { fill: #485b75; }
-    .measure { fill: none; stroke: #187053; stroke-width: 2; }
-    .annotation { fill: #135c47; }
-    .blue { fill: #2563eb; }
+    .annotation { fill: #135c47; font-weight: 650; }
+    .warn { fill: #874922; font-weight: 650; }
     .callout { fill: #fff; stroke: #b6c8e5; stroke-width: 1.5; }
+    .pill-g { fill: #e9f8f1; stroke: #83b9a0; stroke-width: 1.3; }
+    .pill-o { fill: #fff2e4; stroke: #dbbe9d; stroke-width: 1.3; }
   </style>
-  <rect width="640" height="416" rx="20" fill="#f5f7ff"/>
+  <rect width="640" height="456" rx="20" fill="#f5f7ff"/>
 
-  <rect x="20" y="18" width="600" height="101" rx="14" class="callout"/>
-  <text x="40" y="53" class="label">112 px per category band</text>
-  <text x="40" y="90" class="body">(112 − 2 gaps × 2 px) ÷ 3 bars = 36 px per bar</text>
+  <!-- Card 1: Pretext 1-pass convergence -->
+  <rect x="20" y="18" width="600" height="128" rx="14" class="callout"/>
+  <text x="38" y="49" class="label">1. Pretext row packing &amp; 1-pass convergence</text>
+  <text x="38" y="77" class="body">Usable row width = 284 plot − 12 left − 12 right = 260 px</text>
+  <text x="38" y="103" class="small muted">Row 1: 127 + 14 + 89 = 230 px · Row 2: 112 px → boxHeight = 60 px</text>
+  <text x="38" y="129" class="small annotation">Refining margin.bottom (72 → 94) never changes innerWidth → 1 pass!</text>
 
-  <rect x="20" y="137" width="600" height="133" rx="14" class="callout"/>
-  <text x="40" y="173" class="label">One label from the same legend</text>
-  <rect x="40" y="212" width="17" height="17" rx="3" class="blue"/>
-  <text x="68" y="210" class="body">North America</text>
-  <text x="68" y="238" class="body">Enterprise Sales</text>
-  <path class="measure" d="M264 194h-12m12 47h-12m12-47v47"/>
-  <text x="282" y="210" class="small annotation">110 px text-width cap</text>
-  <text x="282" y="238" class="small muted">Same two lines at both widths</text>
+  <!-- Card 2: Direct track anchoring -->
+  <rect x="20" y="162" width="600" height="132" rx="14" class="callout"/>
+  <text x="38" y="193" class="label">2. Legend never shifts its own anchor on wrap</text>
+  <rect x="38" y="208" width="272" height="68" rx="10" class="pill-g"/>
+  <text x="52" y="232" class="small annotation">autoSize: true</text>
+  <text x="52" y="253" class="small">Margin reflow moves the track</text>
+  <text x="52" y="270" class="small muted">&amp; resizes plot / pie cleanly</text>
 
-  <rect x="20" y="288" width="600" height="110" rx="14" class="callout"/>
-  <text x="40" y="323" class="label">256 px available for legend entries</text>
-  <text x="40" y="358" class="small">280 px plot − 12 px left pad − 12 px right pad</text>
-  <text x="40" y="386" class="small muted">Row 1 uses 240 px. Asia Pacific moves down.</text>
+  <rect x="328" y="208" width="274" height="68" rx="10" class="pill-o"/>
+  <text x="342" y="232" class="small warn">autoSize: false</text>
+  <text x="342" y="253" class="small">Anchor stays fixed at track edge</text>
+  <text x="342" y="270" class="small muted">Wrap only changes legend height</text>
+
+  <!-- Card 3: 4-side clearance & radial bottleneck -->
+  <rect x="20" y="310" width="600" height="128" rx="14" class="callout"/>
+  <text x="38" y="341" class="label">3. All 4 sides &amp; radial min(innerW, innerH)</text>
+  <text x="38" y="369" class="body">Top stacks below title band · Bottom/Left/Right stack outside axes</text>
+  <text x="38" y="396" class="small muted">Landscape pie (innerW &gt; innerH): bottom/top wrap resizes outerRadius.</text>
+  <text x="38" y="421" class="small muted">Portrait pie (innerW &lt; innerH): width caps radius; bottom shifts center Y.</text>
 </svg>

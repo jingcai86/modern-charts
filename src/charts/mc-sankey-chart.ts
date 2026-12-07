@@ -72,7 +72,7 @@ export class MCSankeyChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 36, bottom: 58, left: 36 };
+    return { top: 20, right: 32, bottom: 20, left: 32 };
   }
 
   get layout(): 'horizontal' | 'vertical' {

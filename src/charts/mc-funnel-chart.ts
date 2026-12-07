@@ -53,7 +53,7 @@ export class MCFunnelChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 32, bottom: 56, left: 32 };
+    return { top: 20, right: 28, bottom: 20, left: 28 };
   }
 
   protected override hasPlottableData(data: FunnelDatum[] | null): boolean {

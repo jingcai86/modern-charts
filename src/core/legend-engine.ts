@@ -177,6 +177,7 @@ export function renderUnifiedLegendLayer(
   };
 
   if (effectiveType === 'continuous') {
+    if (ctx.state?.__measureLegendOnly) return;
     const minVal =
       cfg.min !== undefined && Number.isFinite(cfg.min)
         ? cfg.min
