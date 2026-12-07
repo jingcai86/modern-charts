@@ -232,7 +232,10 @@ export function renderAutoSizeGuide(
       Both settings calculate on the first draw. On later CSS resizes, <code>autoSize</code>
       uses <code>ResizeObserver</code> to check the host and its parent. A change in resolved
       width or height repeats the layout. Explicit redraws such as <code>chart.resize()</code>
-      work with either setting.
+      or <code>setConfig()</code> updates (such as toggling <code>legend.enabled</code> or
+      editing <code>margin</code>) still run the layout pipeline with either setting — turning
+      <code>autoSize</code> off only skips container-resize redraws and does not freeze or
+      revert config changes.
     </p>
     <div class="auto-size-compare-grid">
       <figure class="auto-size-figure auto-size-card">
@@ -261,7 +264,7 @@ export function renderAutoSizeGuide(
     <p class="guide-prose">
       Set <code>autoSize: true</code> in the chart config or add the HTML
       <code>auto-size</code> attribute. Give the container a width and a height
-      with CSS. All eleven chart types share these rules.
+      with CSS. All 18 chart types share these rules.
     </p>
     <ul class="guide-prose auto-size-steps">
       <li>Resolve width and height independently. Use the first positive value from

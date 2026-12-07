@@ -2466,5 +2466,7 @@
   "Single-Series": "単一系列",
   "Stacked": "積み上げ",
   "Sweep ending angle in degrees (default 270° leaves room for ring category labels).": "終了角度（度、既定の 270° はカテゴリラベル用の余白を確保）。",
-  "Sweep starting angle in degrees (0° at 12 o’clock).": "開始角度（度、12時方向が 0°）。"
+  "Sweep starting angle in degrees (0° at 12 o’clock).": "開始角度（度、12時方向が 0°）。",
+  "Both settings calculate on the first draw. On later CSS resizes, {{0}} uses {{1}} to check the host and its parent. A change in resolved width or height repeats the layout. Explicit redraws such as {{2}} or {{3}} updates (such as toggling {{4}} or editing {{5}}) still run the layout pipeline with either setting — turning {{6}} off only skips container-resize redraws and does not freeze or revert config changes.": "どちらの設定でも初回描画時にレイアウトを計算します。その後の CSS リサイズ時には、{{0}} が {{1}} を使ってホストと親要素を監視し、解決後の幅または高さが変わるとレイアウトを再計算します。{{2}} や {{3}} による更新（{{4}} の切り替えや {{5}} の編集など）といった明示的な再描画は、どちらの設定でもレイアウトパイプラインを実行します。{{6}} をオフにしてもコンテナサイズ変更時の再描画を省くだけで、設定変更を凍結したり元に戻したりはしません。",
+  "Set {{0}} in the chart config or add the HTML {{1}} attribute. Give the container a width and a height with CSS. All 18 chart types share these rules.": "チャート設定で {{0}} を指定するか、HTML の {{1}} 属性を追加してください。CSS でコンテナに幅と高さを指定します。18 種類すべてのチャートがこのルールに従います。"
 }
