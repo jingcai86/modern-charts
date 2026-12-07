@@ -14,6 +14,11 @@ import {
   type SankeyHoverTarget, type SankeyRibbonProgramHandles
 } from './webgl-sankey';
 
+const DEFAULT_RENDER_OPTIONS: Readonly<WebGLSankeyRenderOptions> = {
+  renderLinks: true,
+  renderNodes: true
+};
+
 function drawSankeyLinks(this: WebGLSurfaceContext, gl: WebGL2RenderingContext): void {
   const handles = this.sankey;
   if (!handles || this.lastLinkCount === 0) return;
@@ -101,7 +106,7 @@ function renderSankeyLayer(
   this: WebGLSurfaceContext,
   model: SankeyChartModel,
   ctx: ChartRenderContext<SankeyData>,
-  options: WebGLSankeyRenderOptions = { renderLinks: true, renderNodes: true }
+  options: Readonly<WebGLSankeyRenderOptions> = DEFAULT_RENDER_OPTIONS
 ): boolean {
   if (!this.isAvailable) return false;
   const gl = this.gl!;
