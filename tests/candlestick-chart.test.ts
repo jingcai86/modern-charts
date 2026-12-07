@@ -235,6 +235,61 @@ describe('<mc-candlestick-chart> OHLC Candlestick chart (Issue #205)', () => {
     expect(first?.hasAttribute('tabindex')).toBe(false);
   });
 
+  it('keeps periods with duplicate or suffixed display labels in separate bands', () => {
+    const chart = createCandlestickChart({
+      data: [
+        { ...OHLC_DATA[0], date: 'Session' },
+        { ...OHLC_DATA[1], date: 'Session' },
+        { ...OHLC_DATA[2], date: 'Session#2' }
+      ]
+    });
+    const items = [...chart.shadowRoot!.querySelectorAll('.mc-candlestick-item')];
+    const ids = items.map((item) => item.getAttribute('data-candle-id'));
+    const positions = items.map((item) =>
+      item.querySelector('.mc-candlestick-wick')?.getAttribute('x1')
+    );
+    expect(new Set(ids).size).toBe(3);
+    expect(new Set(positions).size).toBe(3);
+  });
+
+  it('retains a selected Date candle across locale and time-zone changes', () => {
+    const date = new Date('2026-01-05T01:00:00Z');
+    const chart = createCandlestickChart({
+      data: [{ ...OHLC_DATA[0], date }],
+      i18n: { locale: 'en-US', timeZone: 'UTC' },
+      selectable: true
+    });
+    const candle = () => chart.shadowRoot!.querySelector('.mc-candlestick-item')!;
+    const id = candle().getAttribute('data-candle-id');
+    const firstLabel = candle().getAttribute('data-index-value');
+    candle().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.selectedItems[0]?.id).toBe(id);
+
+    chart.setConfig({
+      ...chart.config,
+      i18n: { locale: 'de-DE', timeZone: 'America/Los_Angeles' }
+    });
+
+    expect(candle().getAttribute('data-index-value')).not.toBe(firstLabel);
+    expect(candle().getAttribute('data-candle-id')).toBe(id);
+    expect(chart.selectedItems[0]?.id).toBe(id);
+  });
+
+  it('fits a valid sub-unit OHLC range inside the automatic log scale', () => {
+    const chart = createCandlestickChart({
+      data: [
+        { date: 'Small', open: 0.02, high: 0.05, low: 0.01, close: 0.04 },
+        { date: 'Large', open: 12, high: 100, low: 8, close: 55 }
+      ],
+      yScale: { type: 'log' }
+    });
+    const wick = chart.shadowRoot!.querySelector('.mc-candlestick-wick')!;
+    const { innerHeight } = chart.resolveDimensions();
+
+    expect(Number(wick.getAttribute('y1'))).toBeGreaterThan(0);
+    expect(Number(wick.getAttribute('y2'))).toBeLessThanOrEqual(innerHeight + 0.01);
+  });
+
   it('mounts cleanly in Studio with OHLC sample data and randomizer', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
