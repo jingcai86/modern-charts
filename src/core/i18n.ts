@@ -76,6 +76,7 @@ export interface ChartMessages {
   markerAnnotation: string;
   underThreshold: string;
   crossesThreshold: string;
+  circlePackingDepth?: string;
   root: string;
 }
 
@@ -176,6 +177,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   markerAnnotation: 'Marker annotation: {{label}}',
   underThreshold: 'Under Threshold',
   crossesThreshold: 'Crosses Threshold',
+  circlePackingDepth: 'Depth {{depth}}',
   root: 'Root'
 });
 

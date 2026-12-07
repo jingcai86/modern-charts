@@ -207,6 +207,19 @@ describe('<mc-tree-chart> Apache ECharts-style Tree chart (Issue #203)', () => {
     expect(radialLinkDs.some((d) => d.includes(' A '))).toBe(true);
   });
 
+  it('formats collapsed child counts for the chart locale', () => {
+    const chart = createTreeChart({ initialTreeDepth: 2 });
+    const displayedLabels = () => Array.from(
+      chart.shadowRoot!.querySelectorAll('.mc-label[data-label-type="node"]'),
+      (label) => label.textContent
+    );
+    expect(displayedLabels()).toContain('Platform (+2)');
+
+    chart.config = { ...chart.config, i18n: { locale: 'ar-EG', direction: 'rtl' } };
+    expect(displayedLabels()).toContain('Platform (+٢)');
+    expect(displayedLabels()).toContain('Engineering');
+  });
+
   it('honors initialTreeDepth and per-node collapsed flags', () => {
     // Default initialTreeDepth = 2 -> Platform (depth 2) is collapsed so Runtime & Storage are hidden
     const chart = createTreeChart({ initialTreeDepth: 2 });
