@@ -122,7 +122,13 @@ export class AriaEngine {
           typeof d.low === 'number' &&
           typeof d.close === 'number'
         ) {
-          return `${label}: Open ${formatItemValue(d.open, i18n)}, High ${formatItemValue(d.high, i18n)}, Low ${formatItemValue(d.low, i18n)}, Close ${formatItemValue(d.close, i18n)}`;
+          return i18n.message('ariaCandlestick', {
+            label,
+            open: formatItemValue(d.open, i18n),
+            high: formatItemValue(d.high, i18n),
+            low: formatItemValue(d.low, i18n),
+            close: formatItemValue(d.close, i18n)
+          });
         }
         return i18n.message('ariaLabelValue', values);
       }
@@ -177,11 +183,20 @@ export class AriaEngine {
           typeof d.q3 === 'number' &&
           typeof d.max === 'number'
         ) {
-          const outlierSuffix =
-            typeof d.outlierCount === 'number' && d.outlierCount > 0
-              ? `, ${formatItemValue(d.outlierCount, i18n)} outliers`
-              : '';
-          return `${label}: Min ${formatItemValue(d.min, i18n)}, Q1 ${formatItemValue(d.q1, i18n)}, Median ${formatItemValue(d.median, i18n)}, Q3 ${formatItemValue(d.q3, i18n)}, Max ${formatItemValue(d.max, i18n)}${outlierSuffix}`;
+          const summary = i18n.message('ariaBoxplotBox', {
+            label,
+            min: formatItemValue(d.min, i18n),
+            q1: formatItemValue(d.q1, i18n),
+            median: formatItemValue(d.median, i18n),
+            q3: formatItemValue(d.q3, i18n),
+            max: formatItemValue(d.max, i18n)
+          });
+          return typeof d.outlierCount === 'number' && d.outlierCount > 0
+            ? i18n.message('ariaBoxplotOutlierCount', {
+              summary,
+              count: formatItemValue(d.outlierCount, i18n)
+            })
+            : summary;
         }
         return i18n.message('ariaLabelValue', values);
       }

@@ -19,7 +19,8 @@ function buildBoxplotTooltip(
   ctx: ChartRenderContext<any>,
   boxRectEl: SVGRectElement
 ): ItemTooltipContent {
-  const fmt = (val: number) => formatGroupedNumber(val, ctx.i18n);
+  const { i18n } = ctx;
+  const fmt = (val: number) => formatGroupedNumber(val, i18n);
   const maxText = fmt(box.max);
   const q3Text = fmt(box.q3);
   const medianText = fmt(box.median);
@@ -46,53 +47,53 @@ function buildBoxplotTooltip(
     value: box.median,
     formattedValue: medianText,
     color: box.borderColor,
-    badge: `IQR ${iqrText}`,
+    badge: i18n.message('boxplotIqrBadge', { value: iqrText }),
     items: [
       {
         id: 'max',
-        label: 'Max (Upper Whisker)',
+        label: i18n.message('boxplotMax'),
         value: box.max,
         formattedValue: maxText,
         color: box.borderColor
       },
       {
         id: 'q3',
-        label: 'Q3 (75%)',
+        label: i18n.message('boxplotQ3', { percent: i18n.formatPercent(0.75) }),
         value: box.q3,
         formattedValue: q3Text,
         color: box.borderColor
       },
       {
         id: 'median',
-        label: 'Median (50%)',
+        label: i18n.message('boxplotMedian', { percent: i18n.formatPercent(0.5) }),
         value: box.median,
         formattedValue: medianText,
         color: box.borderColor
       },
       {
         id: 'q1',
-        label: 'Q1 (25%)',
+        label: i18n.message('boxplotQ1', { percent: i18n.formatPercent(0.25) }),
         value: box.q1,
         formattedValue: q1Text,
         color: box.borderColor
       },
       {
         id: 'min',
-        label: 'Min (Lower Whisker)',
+        label: i18n.message('boxplotMin'),
         value: box.min,
         formattedValue: minText,
         color: box.borderColor
       },
       {
         id: 'iqr',
-        label: 'IQR (Q3 − Q1)',
+        label: i18n.message('boxplotIqr'),
         value: box.iqr,
         formattedValue: iqrText,
         color: box.borderColor
       },
       {
         id: 'outliers',
-        label: 'Outliers',
+        label: i18n.message('boxplotOutliers'),
         value: box.outlierCount,
         formattedValue: outlierCountText,
         color: box.borderColor
@@ -120,18 +121,20 @@ function buildBoxplotTooltip(
 function buildBoxplotOutlierTooltip(
   outlier: ComputedBoxplotOutlierModel,
   ctx: ChartRenderContext<any>,
-  circleEl: SVGCircleElement
+  circleEl: SVGCircleElement,
+  outlierLabel: string
 ): ItemTooltipContent {
-  const fmt = (val: number) => formatGroupedNumber(val, ctx.i18n);
+  const { i18n } = ctx;
+  const fmt = (val: number) => formatGroupedNumber(val, i18n);
   const valueText = fmt(outlier.value);
   const medianText = fmt(outlier.median);
-  const boundLabel = outlier.isBelow ? 'Lower Whisker (Min)' : 'Upper Whisker (Max)';
+  const boundLabel = i18n.message(outlier.isBelow ? 'boxplotLowerWhisker' : 'boxplotUpperWhisker');
   const boundValue = outlier.isBelow ? outlier.min : outlier.max;
   const badge = outlier.isAbove
-    ? 'Above Upper Whisker'
+    ? i18n.message('boxplotAboveUpperWhisker')
     : outlier.isBelow
-      ? 'Below Lower Whisker'
-      : 'Outlier';
+      ? i18n.message('boxplotBelowLowerWhisker')
+      : i18n.message('boxplotOutlier');
 
   const fallbackAnchor = resolveChartPointAnchor(
     ctx,
@@ -142,8 +145,8 @@ function buildBoxplotOutlierTooltip(
   );
 
   return {
-    title: `${outlier.label} — Outlier`,
-    label: `${outlier.label} outlier`,
+    title: i18n.message('boxplotOutlierTitle', { label: outlier.label }),
+    label: outlierLabel,
     category: outlier.label,
     seriesId: outlier.label,
     value: outlier.value,
@@ -153,14 +156,14 @@ function buildBoxplotOutlierTooltip(
     items: [
       {
         id: 'value',
-        label: 'Outlier Value',
+        label: i18n.message('boxplotOutlierValue'),
         value: outlier.value,
         formattedValue: valueText,
         color: outlier.color
       },
       {
         id: 'median',
-        label: 'Category Median',
+        label: i18n.message('boxplotCategoryMedian'),
         value: outlier.median,
         formattedValue: medianText,
         color: outlier.color
@@ -442,12 +445,13 @@ export function renderBoxplotOutlierItem(
     relative: true
   };
 
+  const outlierLabel = ctx.i18n.message('boxplotOutlierLabel', { label: outlier.label });
   ctx.decorateAriaItem(circle, {
     type: 'boxplot-outlier',
     index: outlier.index,
     total: outlier.total,
     id: outlier.id,
-    label: `${outlier.label} outlier`,
+    label: outlierLabel,
     category: outlier.label,
     seriesId: outlier.label,
     value: outlier.value,
@@ -494,7 +498,7 @@ export function renderBoxplotOutlierItem(
       circle.setAttribute('fill', hovered ? outlier.color : ctx.theme.background);
     };
 
-    const getTooltipContent = () => buildBoxplotOutlierTooltip(outlier, ctx, circle);
+    const getTooltipContent = () => buildBoxplotOutlierTooltip(outlier, ctx, circle, outlierLabel);
     bindItemTooltip(circle, getTooltipContent, setHovered, ctx);
   }
 
@@ -506,7 +510,7 @@ export function renderBoxplotOutlierItem(
       id: outlier.id,
       boxId: outlier.boxId,
       category: outlier.category,
-      label: `${outlier.label} outlier`,
+      label: outlierLabel,
       value: outlier.value,
       outlierIndex: outlier.outlierIndex,
       isAbove: outlier.isAbove,

@@ -3,6 +3,7 @@ import {
   renderCartesianAxes,
   renderCartesianGrid
 } from '../core/cartesian-axes';
+import { createChartI18n, type ChartI18n, type ChartMessages } from '../core/i18n';
 import { createDefaultScaleConfig } from '../core/scale-manager';
 import type {
   BoxplotChartLayerItems,
@@ -23,6 +24,26 @@ import {
   renderBoxplotLegendsLayer,
   renderBoxplotOutliersLayer
 } from '../presentation/layers/boxplot.layers';
+
+const defaultMessages = {
+  boxplotMax: 'Max (Upper Whisker)',
+  boxplotQ3: 'Q3 ({{percent}})',
+  boxplotMedian: 'Median ({{percent}})',
+  boxplotQ1: 'Q1 ({{percent}})',
+  boxplotMin: 'Min (Lower Whisker)',
+  boxplotIqr: 'IQR (Q3 − Q1)',
+  boxplotOutliers: 'Outliers',
+  boxplotIqrBadge: 'IQR {{value}}',
+  boxplotLowerWhisker: 'Lower Whisker (Min)',
+  boxplotUpperWhisker: 'Upper Whisker (Max)',
+  boxplotAboveUpperWhisker: 'Above Upper Whisker',
+  boxplotBelowLowerWhisker: 'Below Lower Whisker',
+  boxplotOutlier: 'Outlier',
+  boxplotOutlierTitle: '{{label}} — Outlier',
+  boxplotOutlierLabel: '{{label}} outlier',
+  boxplotOutlierValue: 'Outlier Value',
+  boxplotCategoryMedian: 'Category Median'
+} satisfies Partial<ChartMessages>;
 
 /**
  * `<mc-boxplot-chart>` Orchestrator Web Component.
@@ -57,6 +78,10 @@ export class MCBoxplotChart extends MCBaseChart<
 
   get chartType(): string {
     return 'boxplot';
+  }
+
+  public override resolveI18n(): ChartI18n {
+    return createChartI18n(this._config.i18n, defaultMessages);
   }
 
   get defaultLayers(): string[] {

@@ -63,28 +63,28 @@ function buildCandlestickTooltip(
     items: [
       {
         id: 'open',
-        label: 'Open',
+        label: ctx.i18n.message('candlestickOpen'),
         value: candle.open,
         formattedValue: openText,
         color: candle.borderColor
       },
       {
         id: 'high',
-        label: 'High',
+        label: ctx.i18n.message('candlestickHigh'),
         value: candle.high,
         formattedValue: highText,
         color: candle.borderColor
       },
       {
         id: 'low',
-        label: 'Low',
+        label: ctx.i18n.message('candlestickLow'),
         value: candle.low,
         formattedValue: lowText,
         color: candle.borderColor
       },
       {
         id: 'close',
-        label: 'Close',
+        label: ctx.i18n.message('candlestickClose'),
         value: candle.close,
         formattedValue: closeText,
         color: candle.borderColor
