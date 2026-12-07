@@ -159,6 +159,34 @@
   border-color: var(--border-focus);
 }
 
+.attr-row.is-disabled {
+  border-style: dashed;
+}
+
+.attr-row.is-disabled:hover {
+  border-color: var(--border-subtle);
+}
+
+.attr-row.is-disabled .attr-names,
+.attr-row.is-disabled .attr-control-cell {
+  opacity: 0.56;
+}
+
+.attr-row.is-disabled .toggle-switch,
+.attr-row.is-disabled input:disabled,
+.attr-row.is-disabled select:disabled,
+.attr-row.is-disabled button:disabled,
+.attr-category-actions button:disabled {
+  cursor: not-allowed;
+}
+
+.attr-disabled-reason {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 @media (max-width: 560px) {
   .attr-row {
     grid-template-columns: 1fr;
@@ -322,6 +350,7 @@ button.attr-component-badge:focus-visible {
 }
 .attr-scope-group[hidden],
 .attr-category-accordion[hidden],
-.attr-row[hidden] {
+.attr-row[hidden],
+.attr-disabled-reason[hidden] {
   display: none;
 }

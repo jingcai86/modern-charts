@@ -541,11 +541,16 @@ export function renderChartDetailPage(
     emptyBtn.title = emptyText;
     if (emptyTooltip) emptyTooltip.textContent = emptyText;
 
-    const selectableText = state.selectionEnabled
-      ? (state.selectable ? 'Disable selectable items' : 'Enable selectable items')
-      : 'Enable "Item selection" in Optional Features to toggle selectable items';
-    selectableBtn.disabled = !state.selectionEnabled;
-    selectableBtn.setAttribute('aria-pressed', String(state.selectionEnabled && state.selectable));
+    const interactive = config.isInteractive !== false;
+    const selectableText = !state.selectionEnabled
+      ? 'Enable "Item selection" in Optional Features to toggle selectable items'
+      : !interactive
+      ? 'Disabled when isInteractive is false'
+      : state.selectable
+      ? 'Disable selectable items'
+      : 'Enable selectable items';
+    selectableBtn.disabled = !state.selectionEnabled || !interactive;
+    selectableBtn.setAttribute('aria-pressed', String(state.selectionEnabled && interactive && state.selectable));
     selectableBtn.title = selectableText;
     if (selectableTooltip) selectableTooltip.textContent = selectableText;
 
@@ -602,6 +607,7 @@ export function renderChartDetailPage(
       attrPanel.syncAllControls();
       return;
     }
+    attrPanel.syncDependentStates();
     syncQuickActions();
     memoryInspector.update(chartEl, features);
   }
@@ -622,6 +628,7 @@ export function renderChartDetailPage(
     config,
     vState,
     allAttributes,
+    getFeatures: () => features,
     getResolvedMargin,
     onConfigChanged: () => {
       if (Array.isArray(config.layers) && defaultLayers.includes('legends')) {

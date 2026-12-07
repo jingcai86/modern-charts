@@ -1,6 +1,9 @@
 import type { ChartConfig, ChartMargin } from '../../../../src/index';
 import {
   SVG_ICON_PRESETS,
+  getAttributeDisabledReason,
+  isClearSelectionDisabled,
+  syncRelatedAttributes,
   type ChartAttributeSpec,
   type ChartCatalogEntry
 } from '../../catalog';
@@ -8,6 +11,7 @@ import {
   buildMarkersForVirtualState,
   type ChartVirtualState
 } from '../../state/config-store';
+import type { BootstrapFeatures } from '../../utils/bootstrap-code';
 import { rememberGuideCallbackSource } from '../../guides/callback-source-registry';
 import { formatConfigAsJsObject } from '../../utils/code-sync';
 import { escapeHtml } from '../../utils/html';
@@ -24,6 +28,7 @@ import {
 export interface AttributePanelHandle {
   element: HTMLElement;
   syncAllControls: () => void;
+  syncDependentStates: () => void;
   syncMarginControls: () => void;
 }
 
@@ -61,6 +66,7 @@ export function createAttributePanel(opts: {
   config: ChartConfig<any>;
   vState: ChartVirtualState;
   allAttributes: ChartAttributeSpec[];
+  getFeatures?: () => Partial<BootstrapFeatures>;
   getResolvedMargin?: () => ChartMargin | undefined;
   onConfigChanged: () => void;
   onResetDefault: () => void;
@@ -72,6 +78,7 @@ export function createAttributePanel(opts: {
     config,
     vState,
     allAttributes,
+    getFeatures,
     getResolvedMargin,
     onConfigChanged,
     onResetDefault,
@@ -185,8 +192,51 @@ export function createAttributePanel(opts: {
 
   const controlSyncCallbacks = new Map<string, () => void>();
   const conditionalRows = new Map<HTMLElement, NonNullable<ChartAttributeSpec['visibleWhen']>>();
+  const dependencyRows: Array<{
+    row: HTMLElement;
+    spec: ChartAttributeSpec;
+    controlCell: HTMLElement;
+    reasonEl: HTMLElement;
+  }> = [];
+  let clearSelectionBtn: HTMLButtonElement | undefined;
   const isHeatmapColorScheme = (spec: ChartAttributeSpec) =>
     entry.id === 'heatmap' && spec.configPath === 'colorScheme';
+
+  function syncDependentStates(): void {
+    const ctx = {
+      chartId: entry.id,
+      config,
+      vState,
+      features: getFeatures?.()
+    };
+    for (const item of dependencyRows) {
+      const reason = getAttributeDisabledReason(item.spec, ctx);
+      const disabled = Boolean(reason);
+      item.row.classList.toggle('is-disabled', disabled);
+      if (reason) {
+        item.row.dataset.disabledReason = reason;
+      } else {
+        delete item.row.dataset.disabledReason;
+      }
+      item.reasonEl.textContent = reason ?? '';
+      item.reasonEl.hidden = !disabled;
+      item.controlCell
+        .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(
+          'input, select, button'
+        )
+        .forEach((control) => {
+          control.disabled = disabled;
+          if (reason) {
+            control.title = reason;
+          } else if (control.title) {
+            control.removeAttribute('title');
+          }
+        });
+    }
+    if (clearSelectionBtn) {
+      clearSelectionBtn.disabled = isClearSelectionDisabled(config, ctx.features);
+    }
+  }
 
   function getAttributeValue(spec: ChartAttributeSpec): any {
     if (isHeatmapColorScheme(spec)) {
@@ -337,9 +387,16 @@ export function createAttributePanel(opts: {
       setByPath(config, spec.configPath, rawVal);
     }
 
-    if (entry.id === 'heatmap' && spec.configPath === 'legend.type') {
-      controlSyncCallbacks.get('legend.labelPlacement')?.();
+    const syncedPaths = syncRelatedAttributes(spec, rawVal, {
+      chartId: entry.id,
+      config,
+      vState,
+      features: getFeatures?.()
+    });
+    for (const syncedPath of syncedPaths) {
+      controlSyncCallbacks.get(syncedPath)?.();
     }
+    syncDependentStates();
     if (conditionalRows.size) filterAttributes();
     onConfigChanged();
   }
@@ -413,6 +470,11 @@ export function createAttributePanel(opts: {
         metaDiv.querySelector<HTMLElement>('.attr-html-badge')!.dataset.studioLiteral = '';
       }
 
+      const reasonEl = document.createElement('span');
+      reasonEl.className = 'attr-disabled-reason';
+      reasonEl.hidden = true;
+      metaDiv.appendChild(reasonEl);
+
       const controlCell = createAttributeControl(spec, {
         config,
         isHeatmap: entry.id === 'heatmap',
@@ -421,6 +483,7 @@ export function createAttributePanel(opts: {
         controlSyncCallbacks
       });
 
+      dependencyRows.push({ row, spec, controlCell, reasonEl });
       row.appendChild(metaDiv);
       row.appendChild(controlCell);
       attrList.appendChild(row);
@@ -438,6 +501,7 @@ export function createAttributePanel(opts: {
       clearBtn.addEventListener('click', () => {
         onClearSelection?.();
       });
+      clearSelectionBtn = clearBtn;
       actionsRow.appendChild(clearBtn);
       attrList.appendChild(actionsRow);
     }
@@ -502,6 +566,7 @@ export function createAttributePanel(opts: {
     ?.addEventListener('click', onResetDefault);
 
   wireSectionInfoTooltips(attributesSection);
+  syncDependentStates();
   if (conditionalRows.size) filterAttributes();
 
   const syncMarginControls = () => {
@@ -514,8 +579,10 @@ export function createAttributePanel(opts: {
     element: attributesSection,
     syncAllControls: () => {
       controlSyncCallbacks.forEach((syncFn) => syncFn());
+      syncDependentStates();
       if (conditionalRows.size) filterAttributes();
     },
+    syncDependentStates,
     syncMarginControls
   };
 }
