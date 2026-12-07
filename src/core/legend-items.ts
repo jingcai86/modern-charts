@@ -71,39 +71,23 @@ export function renderLegendItems(
     return;
   }
 
-  // Position the legend group symmetrically inside its reserved margin track
-  // relative to rootGroup (which is translated by margin.left, margin.top).
+  // Anchor the legend group to its dedicated margin track independent of its
+  // own wrapped boxHeight/boxWidth; only autoSize margin reflow moves the track.
   let originX = 0;
   let originY = 0;
   if (cfg.position === 'bottom') {
-    originX = 0;
-    const slotTop = innerClearance.bottom;
-    const bottomOuterGap = 8;
-    const slotBottom = ctx.margin.bottom - bottomOuterGap;
-    const slotHeight = Math.max(0, slotBottom - slotTop);
-    const offsetInSlot = Math.max(0, (slotHeight - layout.boxHeight) / 2);
-    originY = ctx.innerHeight + slotTop + offsetInSlot;
+    originY = ctx.innerHeight + innerClearance.bottom;
   } else if (cfg.position === 'top') {
-    originX = 0;
-    const hasTitle = Boolean(ctx.config.title || ctx.rootGroup?.querySelector?.('.mc-layer--title'));
+    const hasTitle = Boolean(
+      ctx.config.title || ctx.rootGroup?.querySelector?.('.mc-layer--title')
+    );
     const slotOuterTop = hasTitle ? getChartTitleBand(ctx.theme).height : 4;
-    const slotInnerBottom = innerClearance.top;
-    const slotHeight = Math.max(0, ctx.margin.top - slotOuterTop - slotInnerBottom);
-    const offsetInSlot = Math.max(0, (slotHeight - layout.boxHeight) / 2);
-    originY = -ctx.margin.top + slotOuterTop + offsetInSlot;
+    originY = -ctx.margin.top + slotOuterTop;
   } else if (cfg.position === 'right') {
-    const slotInnerLeft = innerClearance.right;
-    const slotWidth = Math.max(0, ctx.margin.right - slotInnerLeft - 4);
-    const offsetInSlot = Math.max(0, (slotWidth - layout.boxWidth) / 2);
-    originX = ctx.innerWidth + slotInnerLeft + offsetInSlot;
-    originY = 0;
+    originX = ctx.innerWidth + innerClearance.right;
   } else {
     // 'left'
-    const slotInnerRight = innerClearance.left;
-    const slotWidth = Math.max(0, ctx.margin.left - slotInnerRight - 4);
-    const offsetInSlot = Math.max(0, (slotWidth - layout.boxWidth) / 2);
-    originX = -ctx.margin.left + 4 + offsetInSlot;
-    originY = 0;
+    originX = -ctx.margin.left + 4;
   }
 
   const interactive = ctx.isInteractive !== false;

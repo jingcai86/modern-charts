@@ -2027,6 +2027,7 @@ export abstract class MCBaseChart<
       (layerDef) => layerDef.builtIn && layerDef.name === 'legends'
     );
     if (
+      this.autoSize &&
       legendConfig.enabled &&
       builtInLegendsLayer &&
       !(this.chartType === 'heatmap' && isHeatmapColorLegend(legendConfig))

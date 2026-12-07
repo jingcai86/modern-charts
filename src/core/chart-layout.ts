@@ -540,6 +540,7 @@ function expandMarginForLegend(
   const maxMargin = Math.max(margin[position], margin[position] + space - 40);
 
   const matchedMeasured =
+    chart.autoSize &&
     measuredLegend &&
     measuredLegend.itemCount > 0 &&
     measuredLegend.width === width &&

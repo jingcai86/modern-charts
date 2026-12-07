@@ -591,4 +591,78 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
       expect(singleDims.innerWidth).toBeGreaterThan(wrappedDims.innerWidth);
     }
   });
+
+  it('keeps pie size, margins, and legend position fixed across legend.wrap toggles on all 4 sides when autoSize is false', () => {
+    const pieEntry = CHART_CATALOG.find((item) => item.id === 'pie')!;
+    const container = document.createElement('div');
+    setBoxSize(container, 620, 420);
+    document.body.appendChild(container);
+
+    const pie = document.createElement('mc-pie-chart') as MCPieChart;
+    setBoxSize(pie, 620, 420);
+    container.appendChild(pie);
+
+    const getPieOuterRadius = (): number => {
+      const model = (pie as unknown as { _chartState?: { model?: { outerRadius?: number } } })
+        ._chartState?.model;
+      return model?.outerRadius ?? 0;
+    };
+
+    const manySlices = Array.from({ length: 10 }, (_, i) => ({
+      id: `Segment ${i + 1}`,
+      value: 20 + i * 5
+    }));
+
+    for (const pos of ALL_LEGEND_POSITIONS) {
+      const isSide = pos === 'left' || pos === 'right';
+      setBoxSize(container, isSide ? 760 : 620, isSide ? 220 : 420);
+      setBoxSize(pie, isSide ? 760 : 620, isSide ? 220 : 420);
+
+      const baseCfg = {
+        ...pieEntry.createDefaultConfig('light'),
+        ...(isSide ? { data: manySlices, title: undefined } : {}),
+        autoSize: false,
+        animate: false
+      };
+
+      pie.setConfig({ ...baseCfg, legend: { enabled: true, position: pos, wrap: true } });
+      const wrappedDims = pie.resolveDimensions();
+      const wrappedRadius = getPieOuterRadius();
+      const wrappedTransform = pie.shadowRoot
+        ?.querySelector('.mc-legend')
+        ?.getAttribute('transform');
+
+      pie.setConfig({ ...baseCfg, legend: { enabled: true, position: pos, wrap: false } });
+      const singleDims = pie.resolveDimensions();
+      const singleRadius = getPieOuterRadius();
+      const singleTransform = pie.shadowRoot
+        ?.querySelector('.mc-legend')
+        ?.getAttribute('transform');
+
+      expect(singleDims.margin).toEqual(wrappedDims.margin);
+      expect(singleDims.innerWidth).toBe(wrappedDims.innerWidth);
+      expect(singleDims.innerHeight).toBe(wrappedDims.innerHeight);
+      expect(singleRadius).toBe(wrappedRadius);
+      expect(singleTransform).toBe(wrappedTransform);
+    }
+
+    // Even with a large explicit custom margin, toggling wrap with autoSize: false keeps legend origin fixed
+    setBoxSize(container, 620, 420);
+    setBoxSize(pie, 620, 420);
+    const customMarginCfg = {
+      ...pieEntry.createDefaultConfig('light'),
+      margin: { top: 64, right: 80, bottom: 112, left: 80 },
+      autoSize: false,
+      animate: false
+    };
+    pie.setConfig({ ...customMarginCfg, legend: { enabled: true, position: 'bottom', wrap: true } });
+    const customWrappedTransform = pie.shadowRoot
+      ?.querySelector('.mc-legend')
+      ?.getAttribute('transform');
+    pie.setConfig({ ...customMarginCfg, legend: { enabled: true, position: 'bottom', wrap: false } });
+    const customSingleTransform = pie.shadowRoot
+      ?.querySelector('.mc-legend')
+      ?.getAttribute('transform');
+    expect(customSingleTransform).toBe(customWrappedTransform);
+  });
 });
