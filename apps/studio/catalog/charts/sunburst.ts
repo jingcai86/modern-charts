@@ -52,7 +52,7 @@ export const SUNBURST_CHART_ENTRY: ChartCatalogEntry = {
     sort: 'desc',
     inheritColorFromParent: true,
     focusMode: 'none',
-    labelOrientation: 'horizontal',
+    labelOrientation: 'curved',
     minArcAngleForLabel: 8,
     enableLabels: true,
     interactiveDrilldown: true,
