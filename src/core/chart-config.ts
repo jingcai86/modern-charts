@@ -70,10 +70,10 @@ type ConfigHost = Pick<HTMLElement, 'getAttribute' | 'hasAttribute' | 'querySele
 type InteractiveConfigHost = ConfigHost & Pick<MCBaseChart, 'resolveIsInteractive'>;
 
 export function resolveChartScaleConfig(
-chart: ConfigHost,
+  chart: ConfigHost,
   chartConfig: ChartConfig,
   defaults: ScaleConfig,
-  getCustomConfig: () => Partial<ScaleConfig> | null
+  customScaleConfig: Partial<ScaleConfig> | null
 ): ScaleConfig {
   let config = defaults;
 
@@ -98,15 +98,9 @@ chart: ConfigHost,
     };
   }
 
-  const scaleLayers = Array.from(
-    chart.querySelectorAll('mc-scale-layer')
-  ) as MCScaleLayer[];
-  for (const layerEl of scaleLayers) {
-    if (typeof layerEl.applyToConfig === 'function') {
-      config = layerEl.applyToConfig(config);
-    }
+  for (const layerEl of Array.from(chart.querySelectorAll('mc-scale-layer')) as MCScaleLayer[]) {
+    config = layerEl.applyToConfig?.(config) ?? config;
   }
-  const customScaleConfig = getCustomConfig();
   if (customScaleConfig) {
     config = {
       ...config,
@@ -119,9 +113,9 @@ chart: ConfigHost,
 }
 
 export function resolveChartViewConfig(
-chart: InteractiveConfigHost,
+  chart: InteractiveConfigHost,
   chartConfig: ChartConfig,
-  getCustomConfig: () => Partial<ViewConfig> | null
+  customViewConfig: Partial<ViewConfig> | null
 ): ViewConfig {
   let config: ViewConfig = {
     enabled: false,
@@ -163,13 +157,8 @@ chart: InteractiveConfigHost,
       ...chartConfig.view
     };
   }
-  const viewLayerEl = chart.querySelector(
-    'mc-view-layer'
-  ) as MCViewLayer | null;
-  if (viewLayerEl && typeof viewLayerEl.getViewConfig === 'function') {
-    config = viewLayerEl.getViewConfig();
-  }
-  const customViewConfig = getCustomConfig();
+  const viewLayerEl = chart.querySelector('mc-view-layer') as MCViewLayer | null;
+  config = viewLayerEl?.getViewConfig?.() ?? config;
   if (customViewConfig) {
     config = { ...config, ...customViewConfig };
   }
@@ -179,16 +168,14 @@ chart: InteractiveConfigHost,
 }
 
 export function resolveChartAnimationConfig(
-chart: ConfigHost,
+  chart: ConfigHost,
   chartConfig: ChartConfig,
-  getCustomConfig: () => Partial<AnimationConfig> | null
+  customAnimationConfig: Partial<AnimationConfig> | null
 ): AnimationConfig {
   const attrAnimate = chart.hasAttribute('animate')
     ? chart.getAttribute('animate') !== 'false'
     : undefined;
-  const attrMotion = chart.getAttribute('motion-config') as
-    | MotionPresetName
-    | null;
+  const attrMotion = chart.getAttribute('motion-config') as MotionPresetName | null;
 
   let config = resolveMotionConfig(
     chartConfig.animate ?? attrAnimate,
@@ -199,10 +186,7 @@ chart: ConfigHost,
   const animLayerEl = chart.querySelector(
     'mc-animation-layer, mc-animation'
   ) as MCAnimationLayer | null;
-  if (animLayerEl && typeof animLayerEl.getAnimationConfig === 'function') {
-    config = animLayerEl.getAnimationConfig();
-  }
-  const customAnimationConfig = getCustomConfig();
+  config = animLayerEl?.getAnimationConfig?.() ?? config;
   if (customAnimationConfig) {
     config = { ...config, ...customAnimationConfig };
   }
@@ -210,18 +194,16 @@ chart: ConfigHost,
 }
 
 export function resolveChartAriaConfig(
-chart: InteractiveConfigHost,
+  chart: InteractiveConfigHost,
   chartConfig: ChartConfig,
-  getCustomConfig: () => Partial<AriaConfig> | null
+  customAriaConfig: Partial<AriaConfig> | null
 ): AriaConfig {
   let config = createDefaultAriaConfig();
 
   if (chartConfig.role) config.role = chartConfig.role;
   if (chartConfig.ariaLabel) config.label = chartConfig.ariaLabel;
-  if (chartConfig.ariaLabelledBy)
-    config.labelledBy = chartConfig.ariaLabelledBy;
-  if (chartConfig.ariaDescribedBy)
-    config.describedBy = chartConfig.ariaDescribedBy;
+  if (chartConfig.ariaLabelledBy) config.labelledBy = chartConfig.ariaLabelledBy;
+  if (chartConfig.ariaDescribedBy) config.describedBy = chartConfig.ariaDescribedBy;
   if (chartConfig.isFocusable !== undefined) {
     config.isFocusable = chartConfig.isFocusable;
   } else if (chart.hasAttribute('is-focusable')) {
@@ -235,11 +217,9 @@ chart: InteractiveConfigHost,
     config = { ...config, ...chartConfig.aria };
   }
 
-  const ariaLayerEl = chart.querySelector(
-    'mc-aria-layer, mc-aria'
-  ) as MCAriaLayer | null;
-  if (ariaLayerEl && typeof ariaLayerEl.getAriaConfig === 'function') {
-    const fromEl = ariaLayerEl.getAriaConfig();
+  const ariaLayerEl = chart.querySelector('mc-aria-layer, mc-aria') as MCAriaLayer | null;
+  const fromEl = ariaLayerEl?.getAriaConfig?.();
+  if (fromEl) {
     config = {
       ...config,
       ...fromEl,
@@ -249,7 +229,6 @@ chart: InteractiveConfigHost,
     };
   }
 
-  const customAriaConfig = getCustomConfig();
   if (customAriaConfig) {
     config = { ...config, ...customAriaConfig };
   }
@@ -263,19 +242,16 @@ chart: InteractiveConfigHost,
 }
 
 export function resolveChartLegendConfig(
-chart: ConfigHost,
+  chart: ConfigHost,
   chartConfig: ChartConfig
 ): ResolvedLegendConfig {
   const raw = chartConfig.legend;
-  const declLegend = chart.querySelector(
-    ':scope > mc-legend'
-  ) as MCLegendElement | null;
-
-  if (!declLegend || typeof declLegend.toLegendConfig !== 'function') {
+  const declLegend = chart.querySelector(':scope > mc-legend') as MCLegendElement | null;
+  const declCfg = declLegend?.toLegendConfig?.();
+  if (!declCfg) {
     return createDefaultLegendConfig(raw);
   }
 
-  const declCfg = declLegend.toLegendConfig();
   const baseObj: LegendConfig =
     typeof raw === 'boolean' ? { enabled: raw } : { ...(raw ?? {}) };
 
@@ -301,7 +277,7 @@ chart: ConfigHost,
 }
 
 export function resolveChartTooltipConfig(
-chart: ConfigHost,
+  chart: ConfigHost,
   chartConfig: ChartConfig,
   getDefaultPosition: () => TooltipPositionMode
 ): TooltipConfig {
@@ -309,22 +285,14 @@ chart: ConfigHost,
   let base: TooltipConfig =
     typeof raw === 'boolean' ? { enabled: raw } : { ...(raw ?? {}) };
 
-  const attrPosition = normalizeTooltipPosition(
-    chart.getAttribute('tooltip-position')
-  );
-  const shorthandPosition = normalizeTooltipPosition(
-    chartConfig.tooltipPosition
-  );
+  const attrPosition = normalizeTooltipPosition(chart.getAttribute('tooltip-position'));
+  const shorthandPosition = normalizeTooltipPosition(chartConfig.tooltipPosition);
   const configPosition = normalizeTooltipPosition(base.position);
 
-  const declTooltip = chart.querySelector(
-    ':scope > mc-tooltip'
-  ) as MCTooltipElement | null;
-  if (declTooltip && typeof declTooltip.toTooltipConfig === 'function') {
-    base = {
-      ...base,
-      ...declTooltip.toTooltipConfig()
-    };
+  const declTooltip = chart.querySelector(':scope > mc-tooltip') as MCTooltipElement | null;
+  const declCfg = declTooltip?.toTooltipConfig?.();
+  if (declCfg) {
+    base = { ...base, ...declCfg };
   }
 
   const declPosition = normalizeTooltipPosition(base.position);

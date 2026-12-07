@@ -34,10 +34,17 @@ type PatternHost = Pick<MCBaseChart,
   | 'resolveTheme'
 >;
 
+function makeGradientConfig(
+  direction: GradientDirection | number = 'auto',
+  extra?: Partial<ChartGradientConfig>
+): ChartGradientConfig {
+  return { enabled: true, direction, reverseOnNegative: true, ...extra };
+}
+
 export function resolveChartTheme(
-chart: ThemeHost,
+  chart: ThemeHost,
   chartConfig: ChartConfig,
-  getCustomTheme: () => Partial<ChartTheme> | null
+  customTheme: Partial<ChartTheme> | null
 ): ChartTheme {
   const modeAttr =
     chartConfig.themeMode ||
@@ -52,26 +59,19 @@ chart: ThemeHost,
   let theme = createDefaultTheme(modeAttr, paletteAttr);
 
   const { themeLayer } = chart.getSubComponents();
-  const lightDomThemeLayer = chart.querySelector(
-    'mc-theme-layer'
-  ) as MCThemeLayer | null;
-
-  if (lightDomThemeLayer && typeof lightDomThemeLayer.getTheme === 'function') {
-    theme = lightDomThemeLayer.getTheme(modeAttr);
-  } else if (themeLayer && typeof themeLayer.getTheme === 'function') {
-    theme = themeLayer.getTheme(modeAttr);
-  }
+  const lightDomThemeLayer = chart.querySelector('mc-theme-layer') as MCThemeLayer | null;
+  theme =
+    lightDomThemeLayer?.getTheme?.(modeAttr) ??
+    themeLayer?.getTheme?.(modeAttr) ??
+    theme;
 
   if (
     (chartConfig.palette || chart.hasAttribute('palette')) &&
     !lightDomThemeLayer?.hasAttribute('palette')
   ) {
-    const p =
-      chartConfig.palette ||
-      (chart.getAttribute('palette') as ChartPaletteName);
-    const pTheme = createDefaultTheme(theme.mode, p);
+    const p = chartConfig.palette || (chart.getAttribute('palette') as ChartPaletteName);
     theme.palette = p;
-    theme.colors = pTheme.colors;
+    theme.colors = createDefaultTheme(theme.mode, p).colors;
   }
 
   if (chartConfig.colors && chartConfig.colors.length > 0) {
@@ -85,17 +85,13 @@ chart: ThemeHost,
         ? [...gradCfg.colors]
         : theme.colors
       : resolvePaletteColors(gradCfg.colors, gradCfg.count);
-  } else if (
-    gradCfg?.count &&
-    !(chartConfig.colors && chartConfig.colors.length > 0)
-  ) {
+  } else if (gradCfg?.count && !(chartConfig.colors && chartConfig.colors.length > 0)) {
     theme.colors = resolvePaletteColors(theme.palette, gradCfg.count);
   }
 
   if (chartConfig.theme) {
     theme = { ...theme, ...chartConfig.theme };
   }
-  const customTheme = getCustomTheme();
   if (customTheme) {
     theme = { ...theme, ...customTheme };
   }
@@ -104,77 +100,51 @@ chart: ThemeHost,
 }
 
 export function resolveChartGradientConfig(
-chart: Pick<HTMLElement, 'getAttribute'>,
+  chart: Pick<HTMLElement, 'getAttribute'>,
   chartConfig: ChartConfig
 ): ChartGradientConfig | null {
   const raw = chartConfig.gradient;
   if (raw === false) return null;
-  if (raw === true) {
-    return { enabled: true, direction: 'auto', reverseOnNegative: true };
-  }
-  if (typeof raw === 'string') {
-    return {
-      enabled: true,
-      direction: raw as GradientDirection,
-      reverseOnNegative: true
-    };
-  }
+  if (raw === true) return makeGradientConfig();
+  if (typeof raw === 'string') return makeGradientConfig(raw as GradientDirection);
   if (raw && typeof raw === 'object') {
-    if (raw.enabled === false) return null;
-    return {
-      enabled: true,
-      direction: 'auto',
-      reverseOnNegative: true,
-      ...raw
-    };
+    return raw.enabled === false ? null : makeGradientConfig('auto', raw);
   }
 
   const attr = chart.getAttribute('gradient');
   if (attr === null || attr === 'false' || attr === '0') return null;
   const trimmed = attr.trim();
   if (trimmed === '' || trimmed === 'true' || trimmed === '1') {
-    return { enabled: true, direction: 'auto', reverseOnNegative: true };
+    return makeGradientConfig();
   }
   const asNum = Number(trimmed);
-  return {
-    enabled: true,
-    direction: Number.isFinite(asNum) ? asNum : (trimmed as GradientDirection),
-    reverseOnNegative: true
-  };
+  return makeGradientConfig(Number.isFinite(asNum) ? asNum : (trimmed as GradientDirection));
 }
 
 export function resolveChartPatternDefsAndRules(
-chart: PatternHost,
+  chart: PatternHost,
   chartConfig: ChartConfig,
   theme?: ChartTheme
 ): { defs: SvgFillDef[]; fill: FillRule[] } {
-  const defs: SvgFillDef[] = Array.isArray(chartConfig.defs)
-    ? [...chartConfig.defs]
-    : [];
-  const fill: FillRule[] = Array.isArray(chartConfig.fill)
-    ? [...chartConfig.fill]
-    : [];
+  const defs: SvgFillDef[] = Array.isArray(chartConfig.defs) ? [...chartConfig.defs] : [];
+  const fill: FillRule[] = Array.isArray(chartConfig.fill) ? [...chartConfig.fill] : [];
 
-  const defEls = Array.from(chart.children).filter(
-    (el) => el.tagName.toLowerCase() === 'mc-def'
-  ) as MCDefElement[];
-
-  for (const el of defEls) {
-    const def = typeof el.toFillDef === 'function' ? el.toFillDef() : null;
+  for (const el of Array.from(chart.children)) {
+    if (el.tagName.toLowerCase() !== 'mc-def') continue;
+    const defEl = el as MCDefElement;
+    const def = defEl.toFillDef?.();
     if (def) defs.push(def);
-    const rule = typeof el.toFillRule === 'function' ? el.toFillRule() : null;
+    const rule = defEl.toFillRule?.();
     if (rule) fill.push(rule);
   }
 
   const gradCfg = chart.resolveGradientConfig();
   if (gradCfg) {
     const layout: 'vertical' | 'horizontal' =
-      chartConfig.layout === 'horizontal' ||
-      chart.getAttribute('layout') === 'horizontal'
+      chartConfig.layout === 'horizontal' || chart.getAttribute('layout') === 'horizontal'
         ? 'horizontal'
         : 'vertical';
-    const activeColors =
-      gradCfg.colors ?? (theme ?? chart.resolveTheme()).colors;
+    const activeColors = gradCfg.colors ?? (theme ?? chart.resolveTheme()).colors;
     const generated = generateGradientPalette(activeColors, {
       ...gradCfg,
       direction: gradCfg.direction ?? 'auto',
@@ -189,36 +159,23 @@ chart: PatternHost,
 }
 
 export function resolveChartMarkersConfig(
-chart: Pick<HTMLElement, 'children' | 'querySelectorAll'>,
+  chart: Pick<HTMLElement, 'children' | 'querySelectorAll'>,
   chartConfig: ChartConfig,
   customMarkers: MarkerConfig[] | null
 ): MarkerConfig[] {
-  const markers: MarkerConfig[] = [];
-
-  if (customMarkers) {
-    markers.push(...customMarkers);
-  } else if (chartConfig.markers) {
-    markers.push(...chartConfig.markers);
-  }
+  const markers: MarkerConfig[] = [...(customMarkers ?? chartConfig.markers ?? [])];
 
   // Collect from <mc-marker-layer> child elements
-  const markerLayers = Array.from(
-    chart.querySelectorAll('mc-marker-layer')
-  ) as MCMarkerLayer[];
-  for (const layerEl of markerLayers) {
-    if (typeof layerEl.getMarkers === 'function') {
-      markers.push(...layerEl.getMarkers());
-    }
+  for (const layerEl of Array.from(chart.querySelectorAll('mc-marker-layer')) as MCMarkerLayer[]) {
+    const layerMarkers = layerEl.getMarkers?.();
+    if (layerMarkers) markers.push(...layerMarkers);
   }
 
   // Also collect any direct <mc-marker> children not nested inside an <mc-marker-layer>
-  const directMarkers = Array.from(chart.children).filter(
-    (el) => el.tagName.toLowerCase() === 'mc-marker'
-  ) as MCMarkerElement[];
-  for (const markerEl of directMarkers) {
-    if (typeof markerEl.toMarkerConfig === 'function') {
-      markers.push(markerEl.toMarkerConfig());
-    }
+  for (const el of Array.from(chart.children)) {
+    if (el.tagName.toLowerCase() !== 'mc-marker') continue;
+    const marker = (el as MCMarkerElement).toMarkerConfig?.();
+    if (marker) markers.push(marker);
   }
 
   return markers;

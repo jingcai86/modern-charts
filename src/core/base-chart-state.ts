@@ -1,0 +1,130 @@
+import type { MCChartStateElement } from '../components/mc-chart-state';
+import { isChartFeatureEnabled } from './features';
+import type { ChartI18n } from './i18n';
+import type { ChartStateKind, ChartTheme, ViewConfig } from './types';
+
+export function emitChartEvent<TDetail>(
+  host: EventTarget,
+  type: string,
+  detail: TDetail,
+  cancelable = false
+): boolean {
+  return host.dispatchEvent(
+    new CustomEvent<TDetail>(type, {
+      bubbles: true,
+      composed: true,
+      cancelable,
+      detail
+    })
+  );
+}
+
+export function syncViewControlButtons(
+  shadowRoot: ShadowRoot | null,
+  viewConfig: ViewConfig,
+  i18n: ChartI18n
+): void {
+  const controlsEl = shadowRoot?.querySelector<HTMLDivElement>('.mc-view-controls');
+  if (!controlsEl) return;
+
+  controlsEl.dataset.position = viewConfig.controlsPosition ?? 'bottom-right';
+  const pad =
+    typeof viewConfig.controlsPadding === 'object' ? viewConfig.controlsPadding : undefined;
+  for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+    const val = pad?.[side];
+    if (val !== undefined) {
+      controlsEl.style.setProperty(`--mc-vc-${side}`, `${val}px`);
+    } else {
+      controlsEl.style.removeProperty(`--mc-vc-${side}`);
+    }
+  }
+
+  const zoomable = Boolean(viewConfig.zoomable);
+  for (const [zoom, key] of [
+    ['in', 'zoomIn'],
+    ['out', 'zoomOut'],
+    ['reset', 'resetZoom']
+  ] as const) {
+    const button = controlsEl.querySelector<HTMLButtonElement>(`[data-zoom="${zoom}"]`);
+    if (!button) continue;
+    button.setAttribute('aria-label', i18n.messages[key]);
+    if (zoom === 'reset') {
+      button.title = i18n.messages.resetZoomLabel;
+    }
+    button.disabled = !zoomable;
+  }
+}
+
+export function bindStateSlotListeners(stateEl: MCChartStateElement | null): void {
+  if (!stateEl || (stateEl as any).__mcStateSlotsBound) return;
+  (stateEl as any).__mcStateSlotsBound = true;
+
+  const slots = stateEl.querySelectorAll('slot[name="loading"], slot[name="empty"]');
+  slots.forEach((slot) => {
+    slot.addEventListener('slotchange', () => {
+      stateEl.sync?.();
+    });
+  });
+}
+
+export function syncAriaBusyAttribute(
+  host: HTMLElement,
+  internals: ElementInternals | null,
+  busy: boolean
+): void {
+  if (busy) {
+    if (host.getAttribute('aria-busy') !== 'true') {
+      host.setAttribute('aria-busy', 'true');
+    }
+  } else if (host.hasAttribute('aria-busy')) {
+    host.removeAttribute('aria-busy');
+  }
+  if (internals) {
+    internals.ariaBusy = busy ? 'true' : 'false';
+  }
+}
+
+export function syncStateOverlayElement(
+  stateEl: MCChartStateElement | null,
+  nextState: ChartStateKind,
+  theme: ChartTheme,
+  loadingText: string,
+  emptyText: string
+): void {
+  if (!stateEl) return;
+  if (nextState === 'ready' || !isChartFeatureEnabled('chartState')) {
+    stateEl.hidden = true;
+    return;
+  }
+
+  const isDark = theme.mode === 'dark';
+  stateEl.style.setProperty(
+    '--_mc-state-bg',
+    isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.84)'
+  );
+  stateEl.style.setProperty(
+    '--_mc-state-color',
+    theme.mutedTextColor || (isDark ? '#cbd5e1' : '#475569')
+  );
+  stateEl.style.setProperty('--_mc-state-spinner-color', theme.colors?.[0] || '#6366f1');
+
+  stateEl.loadingText = loadingText;
+  stateEl.emptyText = emptyText;
+  stateEl.state = nextState;
+  stateEl.hidden = false;
+  stateEl.sync?.();
+}
+
+export function didI18nChange(previous: ChartI18n | undefined, next: ChartI18n): boolean {
+  if (!previous) return false;
+  if (
+    previous.locale !== next.locale ||
+    previous.timeZone !== next.timeZone ||
+    previous.direction !== next.direction
+  ) {
+    return true;
+  }
+  return (Object.keys(next.messages) as Array<keyof typeof next.messages>).some(
+    (key) => previous.messages[key] !== next.messages[key]
+  );
+}

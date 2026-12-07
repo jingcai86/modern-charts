@@ -5,7 +5,7 @@ import type { ChartConfig, ScaleConfig } from './types';
 type ChartSubComponents = ReturnType<MCBaseChart['getSubComponents']>;
 
 export function getChartSubComponents(
-chart: Pick<HTMLElement, 'querySelector' | 'shadowRoot'>
+  chart: Pick<HTMLElement, 'querySelector' | 'shadowRoot'>
 ): ChartSubComponents {
   const internalRoot = chart.shadowRoot?.querySelector(
     '.mc-internal-subcomponents'
@@ -29,26 +29,18 @@ chart: Pick<HTMLElement, 'querySelector' | 'shadowRoot'>
 }
 
 export function syncChartSubComponents(
-subs: ChartSubComponents,
+  subs: ChartSubComponents,
   cfg: ChartConfig,
   getDefaultScaleConfig: () => ScaleConfig
 ): void {
-    if (
-    subs.themeLayer &&
-    typeof subs.themeLayer.applyFromConfig === 'function'
-  ) {
-    subs.themeLayer.applyFromConfig({
-      ...(cfg.theme ?? {}),
-      ...(cfg.themeMode ? { mode: cfg.themeMode } : {}),
-      ...(cfg.palette ? { palette: cfg.palette } : {}),
-      ...(cfg.colors ? { colors: cfg.colors } : {})
-    });
-  }
+  subs.themeLayer?.applyFromConfig?.({
+    ...(cfg.theme ?? {}),
+    ...(cfg.themeMode ? { mode: cfg.themeMode } : {}),
+    ...(cfg.palette ? { palette: cfg.palette } : {}),
+    ...(cfg.colors ? { colors: cfg.colors } : {})
+  });
 
-  if (
-    subs.scaleLayer &&
-    typeof subs.scaleLayer.applyFromConfig === 'function'
-  ) {
+  if (subs.scaleLayer?.applyFromConfig) {
     const isInternal = subs.scaleLayer.hasAttribute('data-internal');
     const def = getDefaultScaleConfig();
     const xExplicit = { ...(cfg.scales?.x ?? {}), ...(cfg.xScale ?? {}) };
@@ -72,56 +64,39 @@ subs: ChartSubComponents,
     }
   }
 
-  if (
-    subs.viewLayer &&
-    cfg.view &&
-    typeof subs.viewLayer.applyFromConfig === 'function'
-  ) {
-    subs.viewLayer.applyFromConfig(cfg.view);
+  if (cfg.view) {
+    subs.viewLayer?.applyFromConfig?.(cfg.view);
   }
 
   if (
-    subs.animationLayer &&
-    typeof subs.animationLayer.applyFromConfig === 'function' &&
-    (cfg.animate !== undefined ||
-      cfg.motionConfig !== undefined ||
-      cfg.animation !== undefined)
+    cfg.animate !== undefined ||
+    cfg.motionConfig !== undefined ||
+    cfg.animation !== undefined
   ) {
-    const resolvedAnim = resolveMotionConfig(
-      cfg.animate,
-      cfg.motionConfig,
-      cfg.animation
+    subs.animationLayer?.applyFromConfig?.(
+      resolveMotionConfig(cfg.animate, cfg.motionConfig, cfg.animation)
     );
-    subs.animationLayer.applyFromConfig(resolvedAnim);
   }
 
   if (
-    subs.ariaLayer &&
-    typeof subs.ariaLayer.applyFromConfig === 'function' &&
-    (cfg.aria !== undefined ||
-      cfg.role !== undefined ||
-      cfg.ariaLabel !== undefined ||
-      cfg.ariaLabelledBy !== undefined ||
-      cfg.ariaDescribedBy !== undefined ||
-      cfg.isFocusable !== undefined)
+    cfg.aria !== undefined ||
+    cfg.role !== undefined ||
+    cfg.ariaLabel !== undefined ||
+    cfg.ariaLabelledBy !== undefined ||
+    cfg.ariaDescribedBy !== undefined ||
+    cfg.isFocusable !== undefined
   ) {
-    subs.ariaLayer.applyFromConfig({
+    subs.ariaLayer?.applyFromConfig?.({
       ...(cfg.aria ?? {}),
       ...(cfg.role ? { role: cfg.role } : {}),
       ...(cfg.ariaLabel ? { label: cfg.ariaLabel } : {}),
       ...(cfg.ariaLabelledBy ? { labelledBy: cfg.ariaLabelledBy } : {}),
       ...(cfg.ariaDescribedBy ? { describedBy: cfg.ariaDescribedBy } : {}),
-      ...(cfg.isFocusable !== undefined
-        ? { isFocusable: cfg.isFocusable }
-        : {})
+      ...(cfg.isFocusable !== undefined ? { isFocusable: cfg.isFocusable } : {})
     });
   }
 
-  if (
-    subs.markerLayer &&
-    typeof subs.markerLayer.applyFromConfig === 'function' &&
-    cfg.markers !== undefined
-  ) {
-    subs.markerLayer.applyFromConfig(cfg.markers);
+  if (cfg.markers !== undefined) {
+    subs.markerLayer?.applyFromConfig?.(cfg.markers);
   }
 }
