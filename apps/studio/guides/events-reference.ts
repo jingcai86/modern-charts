@@ -275,7 +275,7 @@ export function createStandardEventsApiCard(): HTMLElement {
   section.innerHTML = `
     <h2 class="panel-title">Standard Unified Events (13 Event Types)</h2>
     <p class="guide-prose">
-      All 13 standard interaction events work identically across all 11 charts. Subscribe with
+      All 13 standard interaction events work identically across all 16 charts. Subscribe with
       <code>chart.on('&lt;type&gt;', fn)</code>, <code>chart.on('&lt;category&gt;:&lt;type&gt;', fn)</code>,
       <code>chart.on('&lt;target&gt;:&lt;type&gt;', fn)</code>, or <code>chart.on('*', fn)</code>,
       or configure the corresponding camelCase <code>on*</code> callback in <code>chart.config</code> / <code>chart.config.events</code>.
@@ -312,7 +312,7 @@ export function createTargetCategoriesCard(): HTMLElement {
   ).join('');
 
   section.innerHTML = `
-    <h2 class="panel-title">Interactive Targets &amp; Events by Chart (All 11 Charts)</h2>
+    <h2 class="panel-title">Interactive Targets &amp; Events by Chart (All 16 Charts)</h2>
     <p class="guide-prose">
       Every chart exposes its own data item targets (under <code>category: 'item'</code>) alongside structural targets.
       Use any target name directly in <code>chart.on('&lt;target&gt;:&lt;event&gt;', fn)</code> (for example <code>'barItem:click'</code>, <code>'pieSlice:mouseenter'</code>, <code>'sankeyLink:click'</code>, or <code>'sunburstCenter:click'</code>),
@@ -347,7 +347,7 @@ export function createSpecialEventsApiCard(): HTMLElement {
     ([name, targets, payload]) => `
       <tr>
         <th scope="row">${name}</th>
-        <td><strong>All 11 charts</strong>${targets}</td>
+        <td><strong>All 16 charts</strong>${targets}</td>
         <td>${payload}</td>
       </tr>`
   ).join('');

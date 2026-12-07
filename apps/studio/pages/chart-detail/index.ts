@@ -93,8 +93,8 @@ export function renderChartDetailPage(
         <h2 class="panel-title">
           <span>${escapeHtml(entry.title)}</span>
           ${renderChartStatusTag(entry.status)}
-          <span class="comp-pill">&lt;${escapeHtml(entry.tagName)}&gt;</span>
         </h2>
+        <span class="comp-pill">&lt;${escapeHtml(entry.tagName)}&gt;</span>
         ${renderSectionInfoTooltip(
           `detail-stage-info-${entry.id}`,
           `More about ${entry.title}`,

@@ -46,7 +46,7 @@ export function renderPatternsGuide(
     <h2 class="panel-title">SVG Patterns &amp; Gradients (<code>defs</code>, <code>fill</code> &amp; <code>&lt;mc-def&gt;</code>)</h2>
     <p class="guide-prose">
       Define reusable SVG patterns and gradients in <code>chart.config.defs</code> (or declaratively via
-      <code>&lt;mc-def&gt;</code>) and apply them across <strong>all 10 chart types</strong> and matching legend swatches
+      <code>&lt;mc-def&gt;</code>) and apply them across <strong>all 16 chart types</strong> and matching legend swatches
       with rule-based <code>fill</code> matchers. Every <code>&lt;defs&gt;</code> ID is automatically scoped per chart
       instance so multiple charts on the same page never collide, and <code>'inherit'</code> adopts each item's palette color.
     </p>

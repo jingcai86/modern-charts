@@ -131,7 +131,7 @@ export function renderViewZoomGuide(
           <tr>
             <td><strong>View Configuration</strong></td>
             <td><code>config.view</code> / <code>&lt;mc-view-layer&gt;</code></td>
-            <td>Configure <code>zoomable</code>, <code>pannable</code>, <code>showControls</code>, <code>brush</code>, <code>slider</code>, <code>direction</code> (<code>'x' | 'y' | 'xy'</code>), <code>minZoom</code>, and <code>maxZoom</code> across all 10 chart types.</td>
+            <td>Configure <code>zoomable</code>, <code>pannable</code>, <code>showControls</code>, <code>brush</code>, <code>slider</code>, <code>direction</code> (<code>'x' | 'y' | 'xy'</code>), <code>minZoom</code>, and <code>maxZoom</code> across all 16 chart types.</td>
           </tr>
           <tr>
             <td><strong>Lifecycle Events</strong></td>

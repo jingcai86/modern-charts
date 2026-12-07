@@ -35,7 +35,7 @@ export function renderSelectionGuide(
   const intro = document.createElement('section');
   intro.className = 'panel-card guide-section';
   intro.innerHTML = `
-    <h2 class="panel-title">Interactive Item Selection Across All 10 Chart Types</h2>
+    <h2 class="panel-title">Interactive Item Selection Across All 16 Chart Types</h2>
     <p class="guide-prose">
       Every chart component supports opt-in item selection in <strong>single-select</strong> (<code>'single'</code>)
       and <strong>multi-select</strong> (<code>'multiple'</code>) modes via pointer click, keyboard
@@ -215,7 +215,7 @@ export function renderSelectionGuide(
   });
 
   // ============================================================================
-  // Example 2: Selection Across All 10 Chart Types (including Heatmap Cells)
+  // Example 2: Selection Across All 16 Chart Types (including Heatmap Cells)
   // ============================================================================
   const ex2 = document.createElement('section');
   ex2.className = 'panel-card guide-section';
@@ -223,9 +223,9 @@ export function renderSelectionGuide(
   ex2.innerHTML = `
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Example 2: Item Selection Across All 10 Chart Types</h2>
+        <h2 class="panel-title">Example 2: Item Selection Across All 16 Chart Types</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
-          Switch across all 10 chart types to test pointer and keyboard selection. Heatmap selection includes each cell’s <code>row</code>, <code>column</code>, and <code>value</code>.
+          Switch across all 16 chart types to test pointer and keyboard selection. Heatmap selection includes each cell’s <code>row</code>, <code>column</code>, and <code>value</code>.
         </p>
       </div>
       <div class="guide-controls-row" role="group" aria-label="Chart type selection switcher" id="sel-type-buttons"></div>

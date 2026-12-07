@@ -41,7 +41,7 @@ export interface CustomTooltipElement extends HTMLElement {
 
 /**
  * Unified structured payload passed to `<mc-tooltip>`, custom elements in `slot="tooltip"`,
- * and client `tooltip.formatter` / `tooltip.renderer` callbacks across all 10 charts.
+ * and client `tooltip.formatter` / `tooltip.renderer` callbacks across all 16 charts.
  */
 export interface TooltipPayload<TDatum = any> {
   chartType: string;

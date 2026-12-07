@@ -50,6 +50,7 @@
   text-decoration: none;
   flex-direction: column;
   gap: 12px;
+  min-inline-size: 0;
   box-shadow: var(--card-shadow);
   cursor: pointer;
   transition:
@@ -98,21 +99,26 @@
 }
 
 .overview-card-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  min-inline-size: 0;
 }
 
 .overview-card-title {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.3;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
 }
 
 .overview-preview-stage {
   height: 270px;
   width: 100%;
+  margin-block-start: auto;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);

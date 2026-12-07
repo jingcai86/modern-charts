@@ -5,7 +5,7 @@
 ## Quick Rules for AI Code Generation
 
 1. **Prefer per-chart subpath imports** for tree-shaking (41–46% smaller bundle):
-   `import 'modern-charts/bar';` (or `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `gauge`, `core`).
+   `import 'modern-charts/bar';` (or `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `gauge`, plus beta charts `candlestick`, `tree`, `funnel`, `chord`, `circle-packing`, `bump`, or `core`).
    Use `import 'modern-charts';` only when rendering multiple unknown chart types or needing the full `d3` namespace on `ctx.d3`.
 2. **Always give the host element an explicit height** (or `config.height`), e.g. `<mc-bar-chart style="width: 100%; height: 400px;"></mc-bar-chart>`.
 3. **Configure everything via a single `chart.config = { ... }` object** (data, theme, scales, view/zoom, animation, markers, labels, ARIA, layers). Never mutate nested properties in place without reassigning `chart.config` or calling `chart.render()`.
@@ -15,7 +15,7 @@
 7. **Internationalization**: import `configureI18n` from `modern-charts/core` for global defaults, or set `config.i18n = { locale, timeZone, direction, messages }` per chart. Defaults are en-US, runtime local timezone, ltr, and English messages. Custom layers use `ctx.i18n` formatNumber/formatDate/formatPercent/message helpers; numeric data and scales keep their original values. Use `timeZone: 'UTC'` for reproducible date labels.
 8. **Feature flags** default to `{ zoom: false, csvExport: false, selection: false, chartState: true, tooltip: true }`. Set `features.chartState: false` or `features.tooltip: false` at registration to skip the built-in state overlay or built-in `<mc-tooltip>` downloads while keeping events and custom slots (`slot="loading"`, `slot="empty"`, `slot="tooltip"`) active. [Feature Bootstrapping](./architecture.md#feature-bootstrapping)
 
-## Chart Selection Matrix (All 10 Charts)
+## Chart Selection Matrix (All 16 Charts)
 
 | User Intent / Data Shape | Tag | Subpath Import | Data Type | Spec |
 | :--- | :--- | :--- | :--- | :--- |
@@ -29,12 +29,18 @@
 | Correlation, clusters, bubble plots, linear regression trendline | `<mc-scatter-chart>` | `modern-charts/scatter` | `ScatterSeries[]` (`{ id, color?, data: { x, y, size?, label? }[] }[]`) | [charts/scatter.md](./charts/scatter.md) |
 | Space-filling nested hierarchy proportional by area | `<mc-treemap-chart>` | `modern-charts/treemap` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/treemap.md](./charts/treemap.md) |
 | Single KPI progress / radial dial with target & colored bands | `<mc-gauge-chart>` | `modern-charts/gauge` | `GaugeDatum` (`{ value, min?, max?, label?, unit?, target?, bands? }`) | [charts/gauge.md](./charts/gauge.md) |
+| Financial OHLC price movements (open, high, low, close) *(Beta)* | `<mc-candlestick-chart>` | `modern-charts/candlestick` | `CandlestickDatum[]` (`{ date, open, high, low, close, volume? }[]`) | [charts/candlestick.md](./charts/candlestick.md) |
+| Node-link hierarchy (org chart, file tree, dependency graph) with expand/collapse *(Beta)* | `<mc-tree-chart>` | `modern-charts/tree` | `TreeNode` (`{ name, value?, color?, collapsed?, children? }`) | [charts/tree.md](./charts/tree.md) |
+| Ordered conversion pipeline, drop-off & step/overall conversion rates *(Beta)* | `<mc-funnel-chart>` | `modern-charts/funnel` | `FunnelDatum[]` (`{ id, label?, value, color? }[]`) | [charts/funnel.md](./charts/funnel.md) |
+| Circular inter-category relationships & asymmetric transfer matrix *(Beta)* | `<mc-chord-chart>` | `modern-charts/chord` | `ChordData` (`{ keys: string[], matrix: number[][], colors?: string[] }`) | [charts/chord.md](./charts/chord.md) |
+| Nested circle-packed hierarchy with focus zoom-in & zoom-out *(Beta)* | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/circle-packing.md](./charts/circle-packing.md) |
+| Rank trajectories over ordered steps, reversals, ties & gaps *(Beta)* | `<mc-bump-chart>` | `modern-charts/bump` | `BumpSeries[]` (`{ id, color?, data: { x, y: number \| null }[] }[]`) | [charts/bump.md](./charts/bump.md) |
 
 ## Core Documentation & Schemas
 
 - [README.md](./README.md): How AI agents and apps should consume `context/`
 - [architecture.md](./architecture.md): Universal `chart.config`, sub-components, themes, scales, markers/thresholds, `<mc-label>` Pretext engine, custom layers, ARIA, and AI streaming
-- [charts.schema.json](./charts.schema.json): Machine-readable JSON schema catalog of all 10 charts, config fields, attributes, layers, and sample payloads
+- [charts.schema.json](./charts.schema.json): Machine-readable JSON schema catalog of all 16 charts, config fields, attributes, layers, and sample payloads
 - [llms-full.txt](./llms-full.txt): Single-file complete reference for one-shot system prompt injection
 
 ## Per-Chart Specs
@@ -42,13 +48,19 @@
 - [charts/bar.md](./charts/bar.md): Bar, grouped, stacked & horizontal charts
 - [charts/line.md](./charts/line.md): Line, area, curved & slice-hover charts
 - [charts/pie.md](./charts/pie.md): Pie & donut charts with arc & link labels
-- [charts/heatmap.md](./charts/heatmap.md): Matrix heatmaps with sequential color schemes
+- [charts/heatmap.md](./charts/heatmap.md): Matrix heatmaps with continuous gradients and discrete color legends
 - [charts/radar.md](./charts/radar.md): Spider / radar multi-metric comparison charts
 - [charts/sunburst.md](./charts/sunburst.md): Radial partition hierarchy with click drilldown
 - [charts/sankey.md](./charts/sankey.md): Flow diagrams with gradient links
 - [charts/scatter.md](./charts/scatter.md): Scatter, bubble & regression trendline charts
 - [charts/treemap.md](./charts/treemap.md): Squarified hierarchical treemaps
 - [charts/gauge.md](./charts/gauge.md): Radial KPI gauge dials with bands & needle
+- [charts/candlestick.md](./charts/candlestick.md): Financial OHLC candlestick charts with wicks & configurable up/down colors *(Beta)*
+- [charts/tree.md](./charts/tree.md): Collapsible horizontal, vertical & radial node-link tree charts *(Beta)*
+- [charts/funnel.md](./charts/funnel.md): Ordered conversion funnels with vertical/horizontal layouts & zero-stage handling *(Beta)*
+- [charts/chord.md](./charts/chord.md): Circular relationship matrices with asymmetric tapered or directed arrow ribbons *(Beta)*
+- [charts/circle-packing.md](./charts/circle-packing.md): Nested circle packing hierarchy with group focus zoom *(Beta)*
+- [charts/bump.md](./charts/bump.md): Rank trajectory bump charts with smooth curves, ties, gaps & series highlight *(Beta)*
 
 ---
 
@@ -78,11 +90,19 @@ import 'modern-charts/sankey';
 import 'modern-charts/scatter';
 import 'modern-charts/treemap';
 import 'modern-charts/gauge';
+import 'modern-charts/candlestick'; // Beta
+import 'modern-charts/tree'; // Beta
+import 'modern-charts/funnel'; // Beta
+import 'modern-charts/chord'; // Beta
+import 'modern-charts/circle-packing'; // Beta
+import 'modern-charts/bump'; // Beta
 import 'modern-charts/core'; // BaseChart, engines, and shared capability layers only
 
-// Full library import (registers all 10 charts and supplies the complete `d3` namespace on `ctx.d3`)
+// Full library import (registers all 16 charts and supplies the complete `d3` namespace on `ctx.d3`)
 import 'modern-charts';
 ```
+
+The JavaScript entry points can be imported in Node without a DOM. Custom element registration and SVG rendering happen in the browser. In an SSR app, output a sized `<mc-*-chart>` host and assign `chart.config` after the element is defined on the client. Pass serializable chart data across the server/client boundary and create formatter or renderer functions in the client component. See the [SSR guide](https://jingcai86.github.io/modern-charts/#/guide/ssr).
 
 ### Feature Bootstrapping
 
@@ -102,7 +122,7 @@ With `chartState` disabled, `chart.loading`, `chart.chartState`, the `mc-state-c
 
 ---
 
-## 2. Shared `chart.config` Options (All 10 Charts)
+## 2. Shared `chart.config` Options (All 16 Charts)
 
 Every chart accepts a single Nivo-style `chart.config = { ... }` object:
 
@@ -117,6 +137,8 @@ interface SharedChartConfig<TData> {
   loading?: boolean; // default false
   loadingText?: string; // defaults to the localized loading message
   emptyText?: string; // defaults to the localized empty message
+  // Shared Intl formatters and translatable built-in messages; defaults: en-US, local timezone, ltr.
+  // configureI18n(...) sets global defaults; config.i18n overrides them per chart.
   i18n?: { locale?: string; timeZone?: string; direction?: 'ltr' | 'rtl'; messages?: Partial<ChartMessages> };
 
   // Composable Layer Pipeline (built-in names or custom functions/objects)
@@ -124,6 +146,12 @@ interface SharedChartConfig<TData> {
     | string
     | ((ctx: ChartRenderContext<TData>) => SVGElement | string | void)
     | { name: string; render: (ctx: ChartRenderContext<TData>) => SVGElement | string | void }
+  >;
+  // Built-in layer extensions (runs immediately after each named built-in layer renders with typed `ctx.items`)
+  layerExtensions?: Record<
+    string,
+    | ((ctx: BuiltInLayerExtensionContext<TData, any>) => void)
+    | Array<(ctx: BuiltInLayerExtensionContext<TData, any>) => void>
   >;
 
   // Theme (<mc-theme-layer>)
@@ -449,7 +477,7 @@ chart.config = {
     {
       name: 'avg-callout',
       render: (ctx) => {
-        // Available on ctx: innerWidth, innerHeight, xScale, yScale, colorScale,
+        // Available on ctx: i18n (formatNumber/formatDate/formatPercent/message), innerWidth, innerHeight, xScale, yScale, colorScale,
         // theme, data, markers, thresholds, layerGroup, svg, d3, renderLabel,
         // measureText, animateItem, decorateAriaItem, showTooltip, hideTooltip, state
         const y = ctx.yScale(150);
@@ -467,6 +495,31 @@ chart.config = {
     'legends'
   ]
 };
+```
+
+### Extending a Built-in Layer In Place (`layerExtensions` & `chart.extendLayer()`)
+
+Decorate or augment a named built-in layer while preserving its default z-order, keyed data transitions, pointer/keyboard interactions, tooltips, and selection:
+
+```js
+chart.config = {
+  ...baseConfig,
+  layerExtensions: {
+    bars: (ctx) => {
+      // ctx extends ChartRenderContext with `ctx.layerName` and typed `ctx.items`
+      // where each entry is `{ item, mark, group, index }`.
+      for (const { item, mark } of ctx.items) {
+        if (item.value < 75) continue;
+        mark.setAttribute('stroke', ctx.theme.textColor);
+        mark.setAttribute('stroke-width', '2');
+        mark.setAttribute('vector-effect', 'non-scaling-stroke');
+      }
+    }
+  }
+};
+
+// Imperative registration (returns a disposer):
+const dispose = chart.extendLayer('bars', (ctx) => { /* ... */ });
 ```
 
 ---
@@ -512,7 +565,37 @@ The unified legend serves categorical charts and heatmaps. Heatmaps default to a
 
 ## 9. Unified Event System (`config.events`, `.on()` / `.off()`, & `mc-*` CustomEvents)
 
-Every chart region emits consistent `ChartEventPayload` objects across 13 event types (`click`, `dblclick`, `contextmenu`, `focus`, `blur`, `mouseover`, `mouseout`, `mouseenter`, `mouseleave`, `mousemove`, `pointerdown`, `pointerup`, `keydown`) via `config.events` (global + `item`/`axis`/`legend`/`marker`/`title`/`label`/`canvas` scopes), `chart.on()` / `chart.off()`, and composed DOM events (`mc-event`, `mc-<type>`, `mc-<category>-<type>`). Empty chart area interactions emit `target: 'canvas'`, `category: 'canvas'`, and strictly `data: undefined`.
+Every chart region is interactive and emits consistent `ChartEventPayload` objects across 13 event types (`click`, `dblclick`, `contextmenu`, `focus`, `blur`, `mouseover`, `mouseout`, `mouseenter`, `mouseleave`, `mousemove`, `pointerdown`, `pointerup`, `keydown`):
+
+- **Data Items (`category: 'item'`)**: `barItem`, `linePoint`, `lineSeries`, `lineSlice`, `pieSlice`, `sunburstArc`, `sunburstCenter`, `heatmapCell`, `treemapTile`, `radarDot`, `radarPolygon`, `scatterPoint`, `sankeyNode`, `sankeyLink`, `gaugeArc`, `gaugeNeedle`, `funnelStage` — pass full datum, value, index, count, bounds, percentage/stack totals, and threshold state in `event.data`.
+- **Axes (`target: 'axis'`, `category: 'axis'`)**: ticks, axis titles, and domain lines (`axis: 'x' | 'y' | 'radial'`, `part: 'tick' | 'title' | 'line'`, `value`, `label`, `index`, `count`).
+- **Legends (`target: 'legend'`, `category: 'legend'`)**: series & marker legend entries (`id`, `label`, `color`, `index`, `count`, `kind`, `position`, `datum`).
+- **Markers (`target: 'marker'`, `category: 'marker'`)**: outside marker annotations (`id`, `type`, `axis`, `value`/`from`/`to`, `matchedCount`, `matchedItems`).
+- **Title & Labels (`target: 'title' | 'label'`)**: chart title and interactive labels.
+- **Empty Chart Area (`target: 'canvas'`, `category: 'canvas'`)**: returns target and coordinates with `event.data === undefined`.
+
+```js
+// 1. Unified chart.config.events (global + scoped namespaces)
+chart.config = {
+  ...baseConfig,
+  events: {
+    onClick: (e) => console.log(e.target, e.data),
+    item: { onClick: (e) => console.log(e.target, e.data.count, e.data.datum) },
+    axis: { onClick: (e) => console.log(e.data.axis, e.data.value) },
+    legend: { onMouseEnter: (e) => console.log(e.data.label) },
+    canvas: { onClick: (e) => console.log(e.target, e.data) } // data === undefined
+  }
+};
+
+// 2. Programmatic .on() / .off() (returns unsubscribe function)
+const off = chart.on('barItem:click', (e) => console.log(e.data));
+chart.on('axis:click', (e) => console.log(e.data));
+
+// 3. Composed DOM CustomEvents
+chart.addEventListener('mc-axis-click', (e) => console.log(e.detail));
+chart.addEventListener('mc-click', (e) => console.log(e.detail));
+chart.addEventListener('mc-event', (e) => console.log(e.detail));
+```
 
 ---
 
@@ -520,7 +603,8 @@ Every chart region emits consistent `ChartEventPayload` objects across 13 event 
 
 - `chart.render()` — Re-renders immediately.
 - `chart.resize(width?, height?)` — Explicitly updates dimensions (especially when `autoSize: false`).
-- `chart.on(eventName, handler)` / `chart.off(eventName, handler)` — Subscribe/unsubscribe to unified chart events (`'click'`, `'barItem:click'`, `'axis:click'`, `'legend:mouseenter'`, `'canvas:click'`, `'*'`).
+- `chart.on(eventName, handler)` / `chart.off(eventName, handler)` — Subscribe/unsubscribe to unified chart events (`'click'`, `'item:click'`, `'barItem:click'`, `'axis:click'`, `'legend:mouseenter'`, `'canvas:click'`, `'*'`).
+- `chart.extendLayer(layerName, fn)` / `chart.clearLayerExtensions(layerName?)` — Register or clear imperative built-in layer extensions (returns a disposer function).
 - `chart.streamLayers(delayMs?)` — Streams layers progressively, firing `mc-layer-stream` per layer and `mc-stream-complete` on finish.
 - `chart.getTooltipElement()` — Returns the chart's singleton item `<mc-tooltip>` instance.
 - `chart.getLegendTooltipElement()` — Returns the chart's dedicated singleton legend `<mc-tooltip>` instance.
@@ -606,7 +690,7 @@ const data: BarDatum[] = [
 | `groupMode` | `group-mode` | `'grouped' \| 'stacked'` | `'grouped'` | Side-by-side or stacked bars |
 | `layout` | `layout` | `'vertical' \| 'horizontal'` | `'vertical'` | Bar orientation |
 | `borderRadius` | `border-radius` | `number` | `5` | Corner radius (`rx`) in px |
-| `enableLabels` | `enable-labels` | `boolean` | `true` | Render value labels centered inside bars (coexists with `outerLabels`) |
+| `enableLabels` | `enable-labels` | `boolean` | `true` | Centers value labels inside horizontal and vertical bars. Text shrinks to fit, and labels are hidden when there is too little room for readable text. |
 | `outerLabels` | `enable-outer-labels`, `outer-label-scope`, `outer-label-position`, `negative-label-position`, `outer-label-padding` | `boolean \| BarOuterLabelConfig` | `{ enabled: false, scope: 'auto', position: 'auto', negativePosition: 'outside-bottom', padding: 8 }` | Outer / stack-summary labels above positive bars/stacks and below negative bars (`outside-bottom` \| `chart-bottom` \| `above-zero`); customizable via `formatter`, `renderer`, or `<mc-label for="bar-outer">` |
 | `xTitle` | `x-title` | `string` | `undefined` | X-axis title |
 | `yTitle` | `y-title` | `string` | `undefined` | Y-axis title |
@@ -846,7 +930,7 @@ interface HeatmapRow {
 | `chart.config` Key | HTML Attribute | Type | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `colorScheme` | `color-scheme` | `'theme'` or `(count: number) => readonly string[]` | `'theme'` | Use the active palette or return custom colors from a JavaScript callback. |
-| `colorRampAdjust` | `color-ramp-adjust` | `'start'` \| `'end'` \| `'both'` | `'both'` | Choose which ends to trim or pad if the callback returns a different number of colors. |
+| `colorRampAdjust` | `color-ramp-adjust` | `'start' \| 'end' \| 'both'` | `'both'` | Choose which ends to trim or pad when the callback returns a different number of colors. |
 | `cellShape` | `cell-shape` | `'rect' \| 'circle'` | `'rect'` | Cell marker geometry |
 | `cellPadding` | `cell-padding` | `number` (`0`–`0.5`) | `0.1` | Padding ratio between cells |
 | `borderRadius` | `border-radius` | `number` | `6` | Corner radius for `'rect'` cells |
@@ -860,9 +944,9 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | :--- | :--- | :--- |
 | `type` | `type` | `'continuous'` (default) or `'discrete'`. |
 | `enabled` | `enabled` | Show the color legend. Defaults to `true`. |
-| `steps` | `steps` | Requested custom color count and number of discrete blocks (`1`–`100`). Defaults to `10`. |
+| `steps` | `steps` | Requested custom color count and number of discrete color blocks (`1`–`100`). Defaults to `10`. |
 | `min`, `max` | `min`, `max` | Override the shared color domain. Otherwise, the chart bounds or the data bounds apply. |
-| `colorScheme` | `color-scheme` | Set to `'theme'` to override the chart callback for both cells and legend. Omit to inherit the chart ramp. |
+| `colorScheme` | `color-scheme` | Set to `'theme'` to use the active palette for both the cells and the legend. Omit to inherit the chart's ramp. |
 | `position` | `position` | `'bottom'` (default), `'top'`, `'left'`, or `'right'`. |
 | `align` | `align` | `'start'`, `'middle'` (default), or `'end'` along the chosen side. Start and end are left and right on horizontal legends, and top and bottom on vertical legends, regardless of text direction. |
 | `width`, `height` | `width`, `height` | Requested SVG dimensions in pixels, bounded by available space. Omit for position-specific sizing. |
@@ -874,8 +958,6 @@ The heatmap color legend appears centered below the plot by default. Set `chart.
 | `enableTooltip`, `tooltip` | `enable-tooltip`, nested `<mc-tooltip>` | Show a dedicated legend tooltip on hover and keyboard focus. Set `enableTooltip: false` or `tooltip: false` to hide it. |
 
 Each discrete range includes its lower bound and excludes its upper bound. The last range also includes the domain maximum. Values outside the domain take the nearest end color. Set `legend.enabled: false` or remove `'legends'` from `layers` to hide the legend while keeping the cell colors.
-
-The heatmap uses the active palette by default. In Studio, choose **Custom colors** to switch to a custom ramp. In JavaScript, set `colorScheme: () => ['#164e63', '#38bdf8', '#ecfeff']`. The callback receives the requested count from `legend.steps`, which defaults to 10. Heatmap trims surplus colors or repeats endpoint colors according to `colorRampAdjust`. It splits adjustments across both ends by default, with any odd remainder applied at the end. See the [custom Heatmap ramp example](./charts/heatmap.md#custom-colors) for config and fallback behavior.
 
 Each discrete legend tooltip receives the range on `datum.meta`, with numeric `min`, `max`, and boolean `maxInclusive`.
 
@@ -913,6 +995,37 @@ The corresponding declarative legend goes inside `<mc-heatmap-chart>`.
   width="240" height="14" border-radius="3" block-gap="2"
   label-placement="ticks"
   tick-format='{"minimumFractionDigits":1,"maximumFractionDigits":1}'></mc-legend>
+```
+
+## Custom Colors
+
+The heatmap defaults to **Active palette**. Two or more configured `colors` become ramp stops. A single configured color seeds a ramp, and omitting `colors` uses the first theme color.
+
+In Studio, choose **Custom colors** to define a ramp. In JavaScript, set `chart.config.colorScheme` to a function that receives the requested number of colors from `legend.steps`, which defaults to 10. A discrete legend with equal domain endpoints requests one color. Return hex, RGB, or HSL colors ordered from low to high. Heatmap cells and their continuous or discrete color legend share the resulting ramp.
+
+The chart adjusts the callback's array to the requested count. `'start'` trims colors at the beginning or repeats the first color. `'end'` trims colors at the end or repeats the last color. `'both'` splits the adjustment evenly and applies an odd remainder at the end. If the callback returns three colors for five steps, the default repeats the first and last colors once each. If it returns six colors for five steps, the default drops the last color.
+
+An explicit `legend.colorScheme: 'theme'` takes precedence over the chart callback. Omit the override to use the custom ramp for both cells and legend. An empty or invalid return value or a thrown error falls back to the active palette. In HTML, use `color-scheme="theme"`.
+
+```js
+import { registerHeatmapChart } from 'modern-charts/heatmap';
+
+await registerHeatmapChart();
+
+const chart = document.createElement('mc-heatmap-chart');
+chart.style.height = '320px';
+document.body.append(chart);
+
+chart.config = {
+  title: 'API Load by Hour',
+  data: [
+    { id: 'Mon', data: [{ x: '09:00', y: 24 }, { x: '12:00', y: 78 }] },
+    { id: 'Tue', data: [{ x: '09:00', y: 31 }, { x: '12:00', y: 92 }] }
+  ],
+  colorScheme: (count) => ['#18365c', '#207c80', '#f8d477'].slice(0, count),
+  colorRampAdjust: 'both',
+  legend: { type: 'discrete', steps: 5 }
+};
 ```
 
 ## Minimal Working Example
@@ -1385,83 +1498,6 @@ interface GaugeDatum {
 
 ---
 
-# `<mc-tree-chart>` — Tree Hierarchy Chart
-
-- **Tag**: `<mc-tree-chart>`
-- **Subpath Import**: `import 'modern-charts/tree';`
-- **Class / Item Exports**: `MCTreeChart`, `MCTreeNodeItem`, `MCTreeLinkItem`, `computeTreeChartModel`, `registerTreeChart`
-- **Default Layers**: `['links', 'nodes', 'labels', 'legends']`
-- **Supports Markers/Thresholds**: No
-- **Supports Expand/Collapse**: Yes (click or press Enter/Space on any branch node to toggle its subtree, or call `expandNode()`, `collapseNode()`, `toggleNode()`, `expandAll()`, `collapseAll()`, `resetExpansion()`)
-
-## Data Schema (`TreeNode`)
-
-```ts
-interface TreeNode {
-  name: string;
-  value?: number;
-  color?: string;
-  collapsed?: boolean;
-  children?: TreeNode[];
-}
-```
-
-## Chart-Specific Config Options & Attributes
-
-| `chart.config` Key | HTML Attribute | Type | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `layout` | `layout` | `'horizontal' \| 'vertical' \| 'radial'` | `'horizontal'` | Tree geometry (orthogonal horizontal, orthogonal vertical, or polar radial) |
-| `orient` | `orient` | `'LR' \| 'RL' \| 'TB' \| 'BT'` | `'LR'` / `'TB'` | Growth direction for orthogonal layouts |
-| `edgeShape` | `edge-shape` | `'curve' \| 'polyline'` | `'curve'` | Smooth Bezier curves or orthogonal/radial fork polylines |
-| `edgeForkPosition` | `edge-fork-position` | `number` (`0.05`–`0.95`) | `0.5` | Fork bend position along parent-child span in `polyline` mode |
-| `initialTreeDepth` | `initial-tree-depth` | `number` | `2` | Depth expanded initially (`-1` expands all levels; `0` shows root only) |
-| `expandAndCollapse` | `expand-and-collapse` | `boolean` | `true` | Enable interactive branch expand/collapse on click & keyboard activation |
-| `nodeSize` | `node-size` | `number` | `10` | Diameter of node circles in pixels |
-| `linkWidth` | `link-width` | `number` | `1.75` | Stroke width of parent-child links |
-| `linkOpacity` | `link-opacity` | `number` | `0.65` | Stroke opacity of parent-child links |
-| `curveness` | `curveness` | `number` (`0`–`1`) | `0.5` | Curvature tension for curved links |
-| `inheritColorFromParent` | `inherit-color-from-parent` | `boolean` | `true` | Inherit top-level branch colors (`false` colors by depth) |
-| `focusMode` | `focus-mode` | `'none' \| 'ancestor' \| 'descendant'` | `'none'` | Hover/focus highlight scope |
-| `enableLabels` | `enable-labels` | `boolean` | `true` | Render Pretext-clamped node labels |
-
-## Minimal Working Example
-
-```html
-<mc-tree-chart id="tree" style="width: 100%; height: 420px;"></mc-tree-chart>
-<script type="module">
-  import 'modern-charts/tree';
-
-  document.getElementById('tree').config = {
-    data: {
-      name: 'Platform',
-      children: [
-        {
-          name: 'Engineering',
-          children: [
-            { name: 'Runtime', children: [{ name: 'Scheduler', value: 14 }, { name: 'Memory', value: 11 }] },
-            { name: 'Frontend', value: 18 }
-          ]
-        },
-        {
-          name: 'Product',
-          children: [
-            { name: 'Analytics', value: 12 },
-            { name: 'Studio', value: 16 }
-          ]
-        }
-      ]
-    },
-    layout: 'horizontal',
-    initialTreeDepth: 2,
-    expandAndCollapse: true,
-    title: 'Organization Tree',
-    ariaLabel: 'Platform organization hierarchy tree'
-  };
-</script>
-```
-
----
-
 # `<mc-candlestick-chart>` — Candlestick OHLC Chart
 
 - **Tag**: `<mc-candlestick-chart>`
@@ -1533,6 +1569,97 @@ interface CandlestickDatum {
 - Each datum must provide finite numeric `open`, `high`, `low`, and `close` values.
 - The Y scale automatically fits tightly around the `[min(low), max(high)]` range with 6% vertical padding rather than forcing zero; override via `min` / `max` or `yScale`.
 - Tooltips always show all four OHLC values (`Open`, `High`, `Low`, `Close`) along with period change.
+
+---
+
+# `<mc-tree-chart>` — Tree Hierarchy Chart
+
+- **Tag**: `<mc-tree-chart>`
+- **Subpath Import**: `import 'modern-charts/tree';`
+- **Class / Item Exports**: `MCTreeChart`, `MCTreeNodeItem`, `MCTreeLinkItem`, `computeTreeChartModel`, `registerTreeChart`
+- **Default Layers**: `['links', 'nodes', 'labels', 'legends']`
+- **Supports Markers/Thresholds**: No
+- **Supports Expand/Collapse**: Yes (click or press Enter/Space on any branch node to toggle its subtree, or call `expandNode()`, `collapseNode()`, `toggleNode()`, `expandAll()`, `collapseAll()`, `resetExpansion()`)
+
+## Data Schema (`TreeNode`)
+
+Single root node of a nested hierarchy. Values are optional (ideal for org charts, file trees, or dependency graphs). Any branch node may optionally set `collapsed: true` to start collapsed.
+
+```ts
+interface TreeNode {
+  name: string;
+  value?: number;
+  color?: string;
+  collapsed?: boolean;
+  children?: TreeNode[];
+}
+```
+
+## Chart-Specific Config Options & Attributes
+
+| `chart.config` Key | HTML Attribute | Type | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `layout` | `layout` | `'horizontal' \| 'vertical' \| 'radial'` | `'horizontal'` | Tree geometry (orthogonal horizontal, orthogonal vertical, or polar radial) |
+| `orient` | `orient` | `'LR' \| 'RL' \| 'TB' \| 'BT'` | `'LR'` / `'TB'` | Growth direction for orthogonal layouts |
+| `edgeShape` | `edge-shape` | `'curve' \| 'polyline'` | `'curve'` | Smooth Bezier curves or orthogonal/radial fork polylines |
+| `edgeForkPosition` | `edge-fork-position` | `number` (`0.05`–`0.95`) | `0.5` | Fork bend position along parent-child span in `polyline` mode |
+| `initialTreeDepth` | `initial-tree-depth` | `number` | `2` | Depth expanded initially (`-1` expands all levels; `0` shows root only) |
+| `expandAndCollapse` | `expand-and-collapse` | `boolean` | `true` | Enable interactive branch expand/collapse on click & keyboard activation |
+| `nodeSize` | `node-size` | `number` | `10` | Diameter of node circles in pixels |
+| `linkWidth` | `link-width` | `number` | `1.75` | Stroke width of parent-child links |
+| `linkOpacity` | `link-opacity` | `number` | `0.65` | Stroke opacity of parent-child links |
+| `curveness` | `curveness` | `number` (`0`–`1`) | `0.5` | Curvature tension for curved links |
+| `inheritColorFromParent` | `inherit-color-from-parent` | `boolean` | `true` | Inherit top-level branch colors (`false` colors by depth) |
+| `focusMode` | `focus-mode` | `'none' \| 'ancestor' \| 'descendant'` | `'none'` | Hover/focus highlight scope |
+| `enableLabels` | `enable-labels` | `boolean` | `true` | Render Pretext-clamped node labels |
+
+## Minimal Working Example
+
+```html
+<mc-tree-chart id="tree" style="width: 100%; height: 420px;"></mc-tree-chart>
+<script type="module">
+  import 'modern-charts/tree';
+
+  document.getElementById('tree').config = {
+    data: {
+      name: 'Platform',
+      children: [
+        {
+          name: 'Engineering',
+          children: [
+            {
+              name: 'Runtime',
+              children: [
+                { name: 'Scheduler', value: 14 },
+                { name: 'Memory', value: 11 }
+              ]
+            },
+            { name: 'Frontend', value: 18 }
+          ]
+        },
+        {
+          name: 'Product',
+          children: [
+            { name: 'Analytics', value: 12 },
+            { name: 'Studio', value: 16 }
+          ]
+        }
+      ]
+    },
+    layout: 'horizontal',
+    initialTreeDepth: 2,
+    expandAndCollapse: true,
+    title: 'Organization Tree',
+    ariaLabel: 'Platform organization hierarchy tree'
+  };
+</script>
+```
+
+## Common Pitfalls
+
+- `data` is a **single `TreeNode` object** (NOT an array).
+- Collapsed branches are filled solid in their branch color and expose `aria-expanded="false"`, while expanded branches use a hollow fill with `aria-expanded="true"`.
+- Set `initialTreeDepth: -1` to start with every branch expanded.
 
 ---
 

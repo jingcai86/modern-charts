@@ -193,7 +193,7 @@ export function createMessagesReferenceCard(): HTMLElement {
       </div>
     </div>
 
-    <h3 style="margin:0 0 8px;font-size:0.95rem;">Shared Keys (All 11 Charts)</h3>
+    <h3 style="margin:0 0 8px;font-size:0.95rem;">Shared Keys (All 16 Charts)</h3>
     <div class="guide-table-wrap" style="margin-bottom:18px;">
       <table class="guide-table">
         <thead>

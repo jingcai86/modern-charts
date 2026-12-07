@@ -24,9 +24,15 @@ import 'modern-charts/sankey';
 import 'modern-charts/scatter';
 import 'modern-charts/treemap';
 import 'modern-charts/gauge';
+import 'modern-charts/candlestick'; // Beta
+import 'modern-charts/tree'; // Beta
+import 'modern-charts/funnel'; // Beta
+import 'modern-charts/chord'; // Beta
+import 'modern-charts/circle-packing'; // Beta
+import 'modern-charts/bump'; // Beta
 import 'modern-charts/core'; // BaseChart, engines, and shared capability layers only
 
-// Full library import (registers all 10 charts and supplies the complete `d3` namespace on `ctx.d3`)
+// Full library import (registers all 16 charts and supplies the complete `d3` namespace on `ctx.d3`)
 import 'modern-charts';
 ```
 
@@ -50,7 +56,7 @@ With `chartState` disabled, `chart.loading`, `chart.chartState`, the `mc-state-c
 
 ---
 
-## 2. Shared `chart.config` Options (All 10 Charts)
+## 2. Shared `chart.config` Options (All 16 Charts)
 
 Every chart accepts a single Nivo-style `chart.config = { ... }` object:
 

@@ -53,6 +53,11 @@ describe('Studio chart maturity status tags (Stable vs Beta)', () => {
 
     expect(stableIds).toEqual([...EXPECTED_STABLE_IDS].sort());
     expect(betaIds).toEqual([...EXPECTED_BETA_IDS].sort());
+
+    const firstBetaIndex = CHART_CATALOG.findIndex((entry) => entry.status === 'beta');
+    expect(firstBetaIndex).toBe(EXPECTED_STABLE_IDS.length);
+    expect(CHART_CATALOG.slice(0, firstBetaIndex).every((entry) => entry.status === 'stable')).toBe(true);
+    expect(CHART_CATALOG.slice(firstBetaIndex).every((entry) => entry.status === 'beta')).toBe(true);
   });
 
   it('renders Stable and Beta tags on every overview card and wires aria-labelledby', () => {
