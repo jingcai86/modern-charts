@@ -652,11 +652,12 @@ export function renderChartDetailPage(
     }
   });
 
+  let syncTreeLayoutButtons: (() => void) | undefined;
   if (isTree) {
     const layoutButtons = Array.from(
       chartCard.querySelectorAll<HTMLButtonElement>('[data-tree-layout]')
     );
-    const syncTreeLayoutButtons = () => {
+    syncTreeLayoutButtons = () => {
       const activeLayout =
         config.layout === 'vertical' || config.layout === 'radial'
           ? config.layout
@@ -676,7 +677,6 @@ export function renderChartDetailPage(
         config.layout = nextLayout;
         applyConfigUpdate(config, 'controls');
         attrPanel.syncAllControls();
-        syncTreeLayoutButtons();
       });
     }
 
@@ -952,6 +952,7 @@ export function renderChartDetailPage(
     }
     syncQuickActions();
     syncDatasetToolbar();
+    syncTreeLayoutButtons?.();
     syncBoxplotLayoutButtons?.();
     syncRadialBarPresetButtons();
     funnelConversionEditor?.sync(nextCfg);
