@@ -2,8 +2,7 @@ import type { MCBaseChart } from './base-chart';
 import { isChartFeatureEnabled } from './features';
 import {
   getHeatmapLegendAxisClearance,
-  getHeatmapLegendMetrics,
-  isHeatmapColorLegend
+  getHeatmapLegendMetrics
 } from './heatmap-legend-layout';
 import type { LabelEngine } from './label-engine';
 import { resolveMarkerAnnotation } from './marker-engine';
@@ -496,10 +495,17 @@ function expandMarginForLegend(
   measuredLegend?: MeasuredLegendBox | null
 ): void {
   const legend = chart.resolveLegendConfig();
-  if (!legend.enabled) return;
-  if (!layers.includes('legends')) return;
+  const legendActive = legend.enabled && layers.includes('legends');
+  // Only release legend space when autoSize is enabled; when autoSize is off,
+  // toggling legend visibility or removing the legends layer hides the legend
+  // in place without resizing the plot area.
+  if (chart.autoSize && !legendActive) return;
 
-  if (chart.chartType === 'heatmap' && isHeatmapColorLegend(legend)) {
+  const isHeatmapColor =
+    chart.chartType === 'heatmap' &&
+    legend.type !== 'piecewise' &&
+    legend.type !== 'categorical';
+  if (isHeatmapColor) {
     expandMarginForHeatmapColorLegend(
       chart,
       config,
@@ -513,7 +519,7 @@ function expandMarginForLegend(
   }
 
   const hasCustomLegend =
-    config.legend !== undefined ||
+    (config.legend !== undefined && config.legend !== false) ||
     chart.querySelector(':scope > mc-legend') !== null;
   const isMultiSeriesGauge =
     chart.chartType === 'gauge' &&
