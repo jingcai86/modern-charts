@@ -4,7 +4,7 @@
 
 # modern-charts
 
-Composable, framework-agnostic Web Component charts built with **D3** and **Pretext**.
+Modular, Composable Web Component Charting Library powered by **D3** & **Pretext** · **Agentic AI Ready**
 
 <p align="center">
   <a href="https://www.npmjs.com/package/modern-charts"><img src="https://img.shields.io/npm/v/modern-charts?color=cb3837&label=npm" alt="npm version" /></a>
