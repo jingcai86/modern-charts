@@ -378,6 +378,56 @@ describe('<mc-circle-packing-chart> (Issue #211)', () => {
     expect(chart.focusPath).toEqual([]);
   });
 
+  it('drills into the exact same-named group and keeps its identity after reordering by value', () => {
+    const chart = document.createElement('mc-circle-packing-chart') as MCCirclePackingChart;
+    const data: HierarchyNode = {
+      name: 'Root',
+      children: [
+        { name: 'Team', children: [{ name: 'Design', value: 60 }] },
+        {
+          name: 'Team',
+          children: [{ name: 'Platform', children: [{ name: 'Runtime', value: 40 }] }]
+        },
+        { name: 'Team#2', children: [{ name: 'Named suffix', value: 20 }] },
+        { name: 'Team/Platform', children: [{ name: 'Named slash', value: 15 }] }
+      ]
+    };
+    chart.config = { data, width: 640, height: 480, animate: false };
+    document.body.appendChild(chart);
+
+    const root = chart.shadowRoot!;
+    const marks = root.querySelectorAll('.mc-circle-packing-node');
+    expect(new Set([...marks].map(mark => mark.getAttribute('data-aria-id'))).size).toBe(marks.length);
+
+    const teams = root.querySelectorAll('.mc-circle-packing-group[data-name="Team"]');
+    const selectedKey = teams[1].getAttribute('data-path');
+    teams[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.focusPath).toEqual(['Team']);
+    expect(root.querySelector('[data-focused="true"]')?.getAttribute('data-path')).toBe(selectedKey);
+    expect(root.querySelector('.mc-circle-packing-node[data-name="Runtime"]')).not.toBeNull();
+    expect(root.querySelector('.mc-circle-packing-node[data-name="Design"]')).toBeNull();
+
+    root.querySelector('.mc-circle-packing-group[data-name="Platform"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(chart.focusPath).toEqual(['Team', 'Platform']);
+    chart.zoomOut();
+    expect(root.querySelector('[data-focused="true"]')?.getAttribute('data-path')).toBe(selectedKey);
+
+    const [design, platform, ...otherTeams] = data.children!;
+    chart.config = {
+      ...chart.config,
+      data: {
+        ...data,
+        children: [{ ...design, children: [{ name: 'Design', value: 5 }] }, platform, ...otherTeams]
+      }
+    };
+    expect(root.querySelector('[data-focused="true"]')?.getAttribute('data-path')).toBe(selectedKey);
+    expect(root.querySelector('.mc-circle-packing-node[data-name="Runtime"]')).not.toBeNull();
+    chart.resetDrilldown();
+    expect(chart.focusPath).toEqual([]);
+    expect(root.querySelector('[data-focused="true"]')).toBeNull();
+  });
+
   it('shows node path, depth, value, and percentage in tooltips and emits unified circlePackingNode events', () => {
     const chart = document.createElement(
       'mc-circle-packing-chart'
