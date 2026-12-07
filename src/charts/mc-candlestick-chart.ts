@@ -3,6 +3,7 @@ import {
   renderCartesianAxes,
   renderCartesianGrid
 } from '../core/cartesian-axes';
+import { createChartI18n, type ChartI18n, type ChartMessages } from '../core/i18n';
 import { createDefaultScaleConfig } from '../core/scale-manager';
 import type {
   CandlestickChartLayerItems,
@@ -19,6 +20,15 @@ import {
   renderCandlestickCandlesLayer,
   renderCandlestickLegendsLayer
 } from '../presentation/layers/candlestick.layers';
+
+const defaultMessages = {
+  candlestickOpen: 'Open',
+  candlestickHigh: 'High',
+  candlestickLow: 'Low',
+  candlestickClose: 'Close',
+  candlestickUp: 'Up (Close ≥ Open)',
+  candlestickDown: 'Down (Close < Open)'
+} satisfies Partial<ChartMessages>;
 
 /**
  * `<mc-candlestick-chart>` Orchestrator Web Component.
@@ -51,6 +61,10 @@ export class MCCandlestickChart extends MCBaseChart<
 
   get chartType(): string {
     return 'candlestick';
+  }
+
+  public override resolveI18n(): ChartI18n {
+    return createChartI18n(this._config.i18n, defaultMessages);
   }
 
   get defaultLayers(): string[] {

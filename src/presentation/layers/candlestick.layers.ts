@@ -160,8 +160,8 @@ export function renderCandlestickLegendsLayer(
   renderLegendLayer(
     ctx,
     [
-      { id: 'up', label: 'Up (Close ≥ Open)', color: model.upColor },
-      { id: 'down', label: 'Down (Close < Open)', color: model.downColor }
+      { id: 'up', label: ctx.i18n.message('candlestickUp'), color: model.upColor },
+      { id: 'down', label: ctx.i18n.message('candlestickDown'), color: model.downColor }
     ],
     'bottom'
   );

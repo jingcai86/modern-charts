@@ -40,6 +40,13 @@ export interface ChartMessages {
   ariaSankeyLink: string;
   ariaRoleBar: string;
   ariaRoleCandlestick: string;
+  candlestickOpen?: string;
+  candlestickHigh?: string;
+  candlestickLow?: string;
+  candlestickClose?: string;
+  candlestickUp?: string;
+  candlestickDown?: string;
+  ariaCandlestick?: string;
   ariaRolePoint: string;
   ariaRoleSeries: string;
   ariaRoleArc: string;
@@ -60,6 +67,25 @@ export interface ChartMessages {
   ariaRoleBumpPoint: string;
   ariaRoleBoxplotBox: string;
   ariaRoleBoxplotOutlier: string;
+  boxplotMax?: string;
+  boxplotQ3?: string;
+  boxplotMedian?: string;
+  boxplotQ1?: string;
+  boxplotMin?: string;
+  boxplotIqr?: string;
+  boxplotOutliers?: string;
+  boxplotIqrBadge?: string;
+  boxplotLowerWhisker?: string;
+  boxplotUpperWhisker?: string;
+  boxplotAboveUpperWhisker?: string;
+  boxplotBelowLowerWhisker?: string;
+  boxplotOutlier?: string;
+  boxplotOutlierTitle?: string;
+  boxplotOutlierLabel?: string;
+  boxplotOutlierValue?: string;
+  boxplotCategoryMedian?: string;
+  ariaBoxplotBox?: string;
+  ariaBoxplotOutlierCount?: string;
   ariaRoleRadialBarArc: string;
   ariaRoleItem: string;
   legend: string;
@@ -135,6 +161,7 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaSankeyLink: '{{source}} to {{target}}: flow {{value}}',
   ariaRoleBar: 'bar',
   ariaRoleCandlestick: 'candlestick',
+  ariaCandlestick: '{{label}}: Open {{open}}, High {{high}}, Low {{low}}, Close {{close}}',
   ariaRolePoint: 'data point',
   ariaRoleSeries: 'data series',
   ariaRoleArc: 'pie slice',
@@ -155,6 +182,8 @@ export const DEFAULT_CHART_MESSAGES: Readonly<ChartMessages> = Object.freeze({
   ariaRoleBumpPoint: 'rank point',
   ariaRoleBoxplotBox: 'box plot',
   ariaRoleBoxplotOutlier: 'box plot outlier',
+  ariaBoxplotBox: '{{label}}: Min {{min}}, Q1 {{q1}}, Median {{median}}, Q3 {{q3}}, Max {{max}}',
+  ariaBoxplotOutlierCount: '{{summary}}, {{count}} outliers',
   ariaRoleRadialBarArc: 'radial bar',
   ariaRoleItem: 'chart item',
   legend: 'Chart legend',
@@ -208,25 +237,32 @@ function cachedFormatter<T>(cache: Map<string, T>, key: string, create: () => T)
   return value;
 }
 
-/** Resolves English defaults, global overrides, then per-chart overrides. */
-export function createChartI18n(config: ChartI18nConfig = {}): ChartI18n {
-  return resolveChartI18n(config, globalConfig);
+/** Resolves shared and chart-specific English defaults, global overrides, then per-chart overrides. */
+export function createChartI18n(
+  config: ChartI18nConfig = {},
+  chartDefaults?: Partial<ChartMessages>
+): ChartI18n {
+  return resolveChartI18n(config, globalConfig, chartDefaults);
 }
 
-function resolveChartI18n(config: ChartI18nConfig, global: ChartI18nConfig): ChartI18n {
+function resolveChartI18n(
+  config: ChartI18nConfig,
+  global: ChartI18nConfig,
+  chartDefaults?: Partial<ChartMessages>
+): ChartI18n {
   const locale = config.locale ?? global.locale ?? 'en-US';
   let timeZone = config.timeZone ?? global.timeZone;
   const direction = config.direction ?? global.direction ?? 'ltr';
   if (direction !== 'ltr' && direction !== 'rtl') throw new RangeError('Chart direction must be ltr or rtl.');
-  const mergedMessages = { ...DEFAULT_CHART_MESSAGES };
+  const mergedMessages = { ...DEFAULT_CHART_MESSAGES, ...chartDefaults };
   for (const overrides of [global.messages, config.messages]) {
     for (const [key, value] of Object.entries(overrides ?? {})) {
-      if (typeof value === 'string' && key in DEFAULT_CHART_MESSAGES) {
+      if (typeof value === 'string' && Object.hasOwn(mergedMessages, key)) {
         mergedMessages[key as keyof ChartMessages] = value;
       }
     }
   }
-  const messages: Readonly<ChartMessages> = Object.freeze(mergedMessages);
+  const messages = Object.freeze(mergedMessages);
   const dateFormatters = new Map<string, Intl.DateTimeFormat>();
   // Validate explicit overrides immediately and resolve the runtime zone only when a date needs it.
   if (timeZone !== undefined) {
@@ -260,7 +296,7 @@ function resolveChartI18n(config: ChartI18nConfig, global: ChartI18nConfig): Cha
       return formatNumber(value, { style: 'percent', ...options });
     },
     message(key, values = {}) {
-      return replaceTemplatePlaceholders(messages[key], (name) => String(values[name] ?? ''));
+      return replaceTemplatePlaceholders(messages[key] ?? '', (name) => String(values[name] ?? ''));
     }
   };
 }

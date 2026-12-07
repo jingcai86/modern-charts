@@ -167,7 +167,7 @@
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [brotli]",
     "path": "dist/funnel.js",
-    "limit": "108.5 kB"
+    "limit": "108.6 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [gzip]",
@@ -200,7 +200,7 @@
   {
     "name": "Standalone Box Plot chart (modern-charts/boxplot) [brotli]",
     "path": "dist/boxplot.js",
-    "limit": "113 kB"
+    "limit": "113.1 kB"
   },
   {
     "name": "Standalone Box Plot chart (modern-charts/boxplot) [gzip]",

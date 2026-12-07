@@ -241,7 +241,7 @@ export function createMessagesReferenceCard(): HTMLElement {
           </tr>
           <tr>
             <td><strong>Candlestick</strong> (<code>&lt;mc-candlestick-chart&gt;</code>)</td>
-            <td translate="no"><code>ariaRoleCandlestick</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
+            <td translate="no"><code>ariaCandlestick</code>, <code>candlestickOpen</code>, <code>candlestickHigh</code>, <code>candlestickLow</code>, <code>candlestickClose</code>, <code>candlestickUp</code>, <code>candlestickDown</code>, <code>ariaRoleCandlestick</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
             <td>OHLC candlestick screen-reader summary, <code>candlestick</code> role description, and threshold badges.</td>
           </tr>
           <tr>
@@ -316,7 +316,7 @@ export function createMessagesReferenceCard(): HTMLElement {
           </tr>
           <tr>
             <td><strong>Box Plot</strong> (<code>&lt;mc-boxplot-chart&gt;</code>)</td>
-            <td translate="no"><code>ariaRoleBoxplotBox</code>, <code>ariaRoleBoxplotOutlier</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
+            <td translate="no"><code>ariaBoxplotBox</code>, <code>ariaBoxplotOutlierCount</code>, <code>boxplotMin</code>, <code>boxplotQ1</code>, <code>boxplotMedian</code>, <code>boxplotQ3</code>, <code>boxplotMax</code>, <code>boxplotIqr</code>, <code>boxplotIqrBadge</code>, <code>boxplotOutliers</code>, <code>boxplotOutlier</code>, <code>boxplotOutlierTitle</code>, <code>boxplotOutlierLabel</code>, <code>boxplotOutlierValue</code>, <code>boxplotCategoryMedian</code>, <code>boxplotLowerWhisker</code>, <code>boxplotUpperWhisker</code>, <code>boxplotBelowLowerWhisker</code>, <code>boxplotAboveUpperWhisker</code>, <code>ariaRoleBoxplotBox</code>, <code>ariaRoleBoxplotOutlier</code>, <code>underThreshold</code>, <code>crossesThreshold</code></td>
             <td>Five-number distribution summary, <code>box plot</code> and <code>box plot outlier</code> role descriptions, and threshold badges.</td>
           </tr>
           <tr>
