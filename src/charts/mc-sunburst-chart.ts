@@ -73,7 +73,7 @@ export class MCSunburstChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 32, bottom: 58, left: 32 };
+    return { top: 36, right: 32, bottom: 18, left: 32 };
   }
 
   public resetDrilldown(): void {

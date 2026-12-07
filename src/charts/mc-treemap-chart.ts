@@ -69,7 +69,11 @@ export class MCTreemapChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 36, right: 20, bottom: 58, left: 20 };
+    const view = this.resolveViewConfig();
+    const hasBottomControls = Boolean(
+      view.showControls && (view.zoomable || view.pannable)
+    );
+    return { top: 36, right: 20, bottom: hasBottomControls ? 38 : 18, left: 20 };
   }
 
   public resetDrilldown(): void {

@@ -248,7 +248,10 @@ function expandMarginForLegend(
     chart.querySelector(':scope > mc-legend') !== null;
   const hasExplicitMargin =
     config.margin !== undefined || chart.getAttribute('margin') !== null;
-  const hasAxes = chart.defaultLayers.includes('axes') && layers.includes('axes');
+  const hasAxes =
+    chart.defaultLayers.includes('axes') &&
+    layers.includes('axes') &&
+    chart.chartType !== 'radar';
   const hasXTitle =
     hasAxes && Boolean(config.xTitle || chart.getAttribute('x-title'));
   const usesCategoricalLegend =

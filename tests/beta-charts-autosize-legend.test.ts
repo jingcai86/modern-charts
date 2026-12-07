@@ -6,7 +6,7 @@ import {
 } from '../src/index';
 import { CHART_CATALOG } from '../apps/studio/catalog';
 
-const BETA_CHART_IDS = [
+const DYNAMIC_LEGEND_MARGIN_CHART_IDS = [
   'candlestick',
   'tree',
   'funnel',
@@ -14,7 +14,12 @@ const BETA_CHART_IDS = [
   'circle-packing',
   'bump',
   'boxplot',
-  'radial-bar'
+  'radial-bar',
+  'pie',
+  'radar',
+  'sunburst',
+  'sankey',
+  'treemap'
 ] as const;
 
 class FakeResizeObserver {
@@ -77,8 +82,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Beta charts autoSize & legend layout reflow', () => {
-  it.each(BETA_CHART_IDS)(
+describe('Charts autoSize & legend layout reflow', () => {
+  it.each(DYNAMIC_LEGEND_MARGIN_CHART_IDS)(
     '%s reclaims plot height when legend is disabled and keeps consistent margins when toggled back on',
     (chartId) => {
       const entry = CHART_CATALOG.find((item) => item.id === chartId)!;
@@ -145,7 +150,7 @@ describe('Beta charts autoSize & legend layout reflow', () => {
     }
   );
 
-  it.each(BETA_CHART_IDS)(
+  it.each(DYNAMIC_LEGEND_MARGIN_CHART_IDS)(
     '%s auto-resizes with ResizeObserver when legend is disabled and honors auto-size="false" attribute',
     (chartId) => {
       vi.stubGlobal('ResizeObserver', FakeResizeObserver);

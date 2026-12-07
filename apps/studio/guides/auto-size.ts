@@ -275,8 +275,10 @@ export function renderAutoSizeGuide(
         160 × 140. The host has a separate 240 px CSS minimum height by default.</li>
       <li>Merge default margins with <code>config.margin</code>, then apply the HTML
         <code>margin</code> attribute. Top or right axes, outside marker annotations,
-        and legends can reserve extra space. Plot width and height each have a
-        40-unit minimum.</li>
+        and legends can reserve extra space. When width is under 420 px and no explicit
+        <code>config.margin</code> is set, left and right margins are compacted to at most
+        44% of the width so narrow containers keep a usable plot area. Plot width and
+        height each have a 40-unit minimum.</li>
     </ul>
   `;
 
