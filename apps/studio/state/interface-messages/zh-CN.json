@@ -1,4 +1,12 @@
 {
+  "Disabled when {{0}} is false": "{{0}} 为 false 时禁用",
+  "Edit each series in Web Component HTML Markup": "请在 Web 组件 HTML 标记中编辑各个系列",
+  "Only applies in stacked mode": "仅适用于堆叠模式",
+  "Only applies to polyline edges": "仅适用于折线连接",
+  "Overridden by {{0}}": "此设置被 {{0}} 覆盖",
+  "Set view.enabled to true or show the zoom controls": "将 view.enabled 设为 true，或显示缩放控件",
+  "Ticks are available with a discrete legend": "离散图例支持刻度",
+  "{{0}} are available in the {{1}} layout": "{{0}} 可在 {{1}} 布局中使用",
   "Centered marker labels ignore edge padding": "居中的标记标签不使用边缘留白",
   "Disabled when animate is false": "animate 为 false 时不可用",
   "Disabled when animation.enabled is false": "animation.enabled 为 false 时不可用",

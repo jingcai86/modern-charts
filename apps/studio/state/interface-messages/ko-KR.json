@@ -1,4 +1,12 @@
 {
+  "Disabled when {{0}} is false": "{{0}}가 false이면 비활성화됩니다",
+  "Edit each series in Web Component HTML Markup": "웹 컴포넌트 HTML 마크업에서 각 시리즈를 편집하세요",
+  "Only applies in stacked mode": "누적 모드에서만 적용됩니다",
+  "Only applies to polyline edges": "폴리라인 링크에만 적용됩니다",
+  "Overridden by {{0}}": "{{0}} 설정이 우선 적용됩니다",
+  "Set view.enabled to true or show the zoom controls": "view.enabled를 true로 설정하거나 확대/축소 컨트롤을 표시하세요",
+  "Ticks are available with a discrete legend": "눈금은 이산형 범례에서 사용할 수 있습니다",
+  "{{0}} are available in the {{1}} layout": "{{0}}는 {{1}} 레이아웃에서 사용할 수 있습니다",
   "Centered marker labels ignore edge padding": "가운데 정렬된 마커 라벨에는 가장자리 여백이 적용되지 않습니다",
   "Disabled when animate is false": "animate 설정이 false이면 사용할 수 없습니다",
   "Disabled when animation.enabled is false": "animation.enabled 설정이 false이면 사용할 수 없습니다",

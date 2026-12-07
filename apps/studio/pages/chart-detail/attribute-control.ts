@@ -1,19 +1,15 @@
-import type { ChartConfig } from '../../../../src/index';
 import type { ChartAttributeSpec } from '../../catalog';
 import { studioInterfaceText } from '../../state/interface-language';
-import { getByPath } from '../../utils/object-path';
 
 export function createAttributeControl(
   spec: ChartAttributeSpec,
   options: {
-    config: ChartConfig<any>;
-    isHeatmap: boolean;
     getAttributeValue: (spec: ChartAttributeSpec) => any;
     setAttributeValue: (spec: ChartAttributeSpec, value: any) => void;
     controlSyncCallbacks: Map<string, () => void>;
   }
 ): HTMLElement {
-  const { config, isHeatmap, getAttributeValue, setAttributeValue, controlSyncCallbacks } = options;
+  const { getAttributeValue, setAttributeValue, controlSyncCallbacks } = options;
   const controlCell = document.createElement('div');
   controlCell.className = 'attr-control-cell';
   const currentVal = getAttributeValue(spec);
@@ -126,19 +122,13 @@ export function createAttributeControl(
       select.appendChild(optionEl);
     });
 
-    const discreteTicks = isHeatmap && spec.configPath === 'legend.labelPlacement'
-      ? select.querySelector<HTMLOptionElement>('option[value="ticks"]')
-      : null;
     const syncSelection = () => {
-      const v = String(getAttributeValue(spec));
-      if (discreteTicks) discreteTicks.disabled = getByPath(config, 'legend.type') !== 'discrete';
-      select.value = discreteTicks?.disabled && v === 'ticks' ? String(spec.defaultValue) : v;
+      select.value = String(getAttributeValue(spec));
     };
     select.addEventListener('change', () => {
       setAttributeValue(spec, select.value);
     });
     controlSyncCallbacks.set(spec.configPath, syncSelection);
-    if (discreteTicks) syncSelection();
 
     controlCell.appendChild(select);
   } else if (spec.control === 'color') {

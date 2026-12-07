@@ -1,7 +1,9 @@
+import { normalizeTooltipPosition } from '../../../../src/components/mc-tooltip';
 import type { ChartConfig, ChartMargin } from '../../../../src/index';
 import {
   SVG_ICON_PRESETS,
   getAttributeDisabledReason,
+  getAttributeOptionDependency,
   isClearSelectionDisabled,
   syncRelatedAttributes,
   type ChartAttributeSpec,
@@ -213,13 +215,24 @@ export function createAttributePanel(opts: {
       activeLayers: getActiveLayers?.()
     };
     for (const item of dependencyRows) {
-      const reason = getAttributeDisabledReason(item.spec, ctx);
+      const disabledReason = getAttributeDisabledReason(item.spec, ctx);
+      const choice = getAttributeOptionDependency(item.spec, ctx);
+      if (choice) {
+        const select = item.controlCell.querySelector('select');
+        if (select) {
+          for (const option of select.options) {
+            option.disabled = choice.disabledValues.includes(option.value);
+          }
+          if (choice.disabledValues.includes(select.value)) select.value = choice.fallbackValue;
+        }
+      }
+      const reason = disabledReason ?? choice?.reason;
       const reasonKey = reason?.values
         ? [reason.message, ...reason.values].join(' ')
         : reason?.message;
       if (item.row.dataset.disabledReason === reasonKey) continue;
 
-      const disabled = Boolean(reason);
+      const disabled = Boolean(disabledReason);
       item.row.classList.toggle('is-disabled', disabled);
       if (reasonKey) item.row.dataset.disabledReason = reasonKey;
       else delete item.row.dataset.disabledReason;
@@ -228,7 +241,7 @@ export function createAttributePanel(opts: {
       } else {
         item.reasonEl.textContent = reason?.message ?? '';
       }
-      item.reasonEl.hidden = !disabled;
+      item.reasonEl.hidden = !reason;
       item.controlCell
         .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(
           'input, select, button'
@@ -253,6 +266,15 @@ export function createAttributePanel(opts: {
     }
     if (spec.configPath.startsWith('__')) {
       return (vState as any)[spec.configPath] ?? spec.defaultValue;
+    }
+    if (spec.configPath === 'tooltip.position') {
+      const tooltip = typeof config.tooltip === 'object' ? config.tooltip : undefined;
+      return normalizeTooltipPosition(tooltip?.position) ??
+        normalizeTooltipPosition(config.tooltipPosition) ??
+        spec.defaultValue;
+    }
+    if (spec.configPath === 'labelOverflow.strategy' && typeof config.labelOverflow === 'string') {
+      return config.labelOverflow;
     }
     if (spec.configPath === 'tooltip.enabled' && typeof config.tooltip === 'boolean') {
       return config.tooltip;
@@ -329,6 +351,10 @@ export function createAttributePanel(opts: {
   }
 
   function setAttributeValue(spec: ChartAttributeSpec, rawVal: any): void {
+    if (spec.configPath.startsWith('labelOverflow.') && typeof config.labelOverflow === 'string') {
+      config.labelOverflow = { strategy: config.labelOverflow };
+    }
+
     if (isHeatmapColorScheme(spec)) {
       setByPath(config, 'colorScheme', rawVal === 'custom' ? heatmapExampleRamp : 'theme');
     } else if (spec.configPath.startsWith('__')) {
@@ -369,6 +395,7 @@ export function createAttributePanel(opts: {
         }
       }
     } else if (spec.configPath === 'tooltip.position' && rawVal === '') {
+      delete config.tooltipPosition;
       if (config.tooltip && typeof config.tooltip === 'object') {
         delete config.tooltip.position;
       }
@@ -493,8 +520,6 @@ export function createAttributePanel(opts: {
       metaDiv.appendChild(reasonEl);
 
       const controlCell = createAttributeControl(spec, {
-        config,
-        isHeatmap: entry.id === 'heatmap',
         getAttributeValue,
         setAttributeValue,
         controlSyncCallbacks

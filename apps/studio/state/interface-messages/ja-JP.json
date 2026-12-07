@@ -1,4 +1,12 @@
 {
+  "Disabled when {{0}} is false": "{{0}} が false の場合は無効です",
+  "Edit each series in Web Component HTML Markup": "Web コンポーネントの HTML マークアップで各系列を編集してください",
+  "Only applies in stacked mode": "積み上げモードでのみ適用されます",
+  "Only applies to polyline edges": "折れ線のリンクにのみ適用されます",
+  "Overridden by {{0}}": "{{0}} が優先されます",
+  "Set view.enabled to true or show the zoom controls": "view.enabled を true にするか、ズームコントロールを表示してください",
+  "Ticks are available with a discrete legend": "目盛りは離散凡例で使用できます",
+  "{{0}} are available in the {{1}} layout": "{{0}} は {{1}} レイアウトで使用できます",
   "Centered marker labels ignore edge padding": "中央配置のマーカーラベルには端の余白が適用されません",
   "Disabled when animate is false": "animate が false の場合は使用できません",
   "Disabled when animation.enabled is false": "animation.enabled が false の場合は使用できません",

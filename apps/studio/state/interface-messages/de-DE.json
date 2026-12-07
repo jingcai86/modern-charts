@@ -1,4 +1,12 @@
 {
+  "Disabled when {{0}} is false": "Deaktiviert, wenn {{0}} auf false steht",
+  "Edit each series in Web Component HTML Markup": "Jede Reihe im Web-Component-HTML-Markup bearbeiten",
+  "Only applies in stacked mode": "Gilt nur im gestapelten Modus",
+  "Only applies to polyline edges": "Gilt nur für Polylinien",
+  "Overridden by {{0}}": "Wird durch {{0}} überschrieben",
+  "Set view.enabled to true or show the zoom controls": "Setze view.enabled auf true oder zeige die Zoom-Steuerung an",
+  "Ticks are available with a discrete legend": "Teilstriche sind bei einer diskreten Legende verfügbar",
+  "{{0}} are available in the {{1}} layout": "{{0}} sind im Layout {{1}} verfügbar",
   "Regular HTML + JS": "HTML und JavaScript",
   "Server Component renders HTML table & passes data": "Die Serverkomponente rendert die HTML-Tabelle und übergibt die Daten",
   "Client Component lazy-loads chart & assigns config": "Die Clientkomponente lädt das Diagramm bei Bedarf und setzt die Konfiguration",

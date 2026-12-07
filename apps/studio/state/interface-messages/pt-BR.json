@@ -1,4 +1,12 @@
 {
+  "Disabled when {{0}} is false": "Desativado quando {{0}} é false",
+  "Edit each series in Web Component HTML Markup": "Edite cada série na marcação HTML do componente web",
+  "Only applies in stacked mode": "Aplica-se apenas no modo empilhado",
+  "Only applies to polyline edges": "Aplica-se apenas aos links em polilinha",
+  "Overridden by {{0}}": "{{0}} tem precedência",
+  "Set view.enabled to true or show the zoom controls": "Defina view.enabled como true ou mostre os controles de zoom",
+  "Ticks are available with a discrete legend": "As marcas de escala estão disponíveis com uma legenda discreta",
+  "{{0}} are available in the {{1}} layout": "{{0}} estão disponíveis no layout {{1}}",
   "Centered marker labels ignore edge padding": "Rótulos de marcador centralizados ignoram o espaçamento da borda",
   "Disabled when animate is false": "Desativado quando animate é false",
   "Disabled when animation.enabled is false": "Desativado quando animation.enabled é false",

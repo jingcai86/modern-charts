@@ -1,4 +1,12 @@
 {
+  "Disabled when {{0}} is false": "معطّل عندما تكون قيمة {{0}} هي false",
+  "Edit each series in Web Component HTML Markup": "حرّر كل سلسلة في ترميز HTML لمكوّن الويب",
+  "Only applies in stacked mode": "ينطبق فقط في الوضع المكدّس",
+  "Only applies to polyline edges": "ينطبق فقط على الوصلات متعددة المقاطع",
+  "Overridden by {{0}}": "يحظى {{0}} بالأولوية على هذا الإعداد",
+  "Set view.enabled to true or show the zoom controls": "اضبط view.enabled على true أو أظهر عناصر التحكم في التكبير",
+  "Ticks are available with a discrete legend": "تتوفر علامات التدريج مع وسيلة إيضاح متقطعة",
+  "{{0}} are available in the {{1}} layout": "يتوفر {{0}} في التخطيط {{1}}",
   "Regular HTML + JS": "HTML وJavaScript عاديان",
   "Server Component renders HTML table & passes data": "يعرض مكوّن الخادم جدول HTML ويمرر البيانات",
   "Client Component lazy-loads chart & assigns config": "يحمّل مكوّن العميل المخطط عند الحاجة ويعيّن إعداداته",

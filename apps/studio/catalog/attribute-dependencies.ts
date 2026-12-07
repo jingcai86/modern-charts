@@ -3,6 +3,7 @@ import type { ChartConfig, ViewControlsPosition } from '../../../src/index';
 import type { ChartVirtualState } from '../state/config-store';
 import type { BootstrapFeatures } from '../utils/bootstrap-code';
 import { getByPath, setByPath } from '../utils/object-path';
+import type { AttributeDisabledReason } from './attribute-dependency-reason';
 import { getCartesianDisabledReason, getCartesianRequiredLayers } from './cartesian-dependency-rules';
 import { getLayoutDisabledReason, getLayoutRequiredLayers } from './layout-dependency-rules';
 import { getSharedDisabledReason, isInteractive, isSelectionEnabled } from './shared-dependency-rules';
@@ -14,11 +15,6 @@ export interface AttributeDependencyContext {
   readonly vState: ChartVirtualState;
   readonly features?: Partial<BootstrapFeatures>;
   readonly activeLayers?: readonly string[];
-}
-
-export interface AttributeDisabledReason {
-  readonly message: string;
-  readonly values?: readonly string[];
 }
 
 const PADDING_PATH = 'view.controlsPadding.';
@@ -50,7 +46,11 @@ function getViewDisabledReason(
   if (path.startsWith('view.controls') && !showControls) {
     return { message: 'Enable view.showControls first' };
   }
-  if (path === 'view.maxZoom' && view?.zoomable === false) {
+  if (!showControls && view?.enabled === false &&
+      (path === 'view.zoomable' || path === 'view.pannable' || path === 'view.maxZoom')) {
+    return { message: 'Set view.enabled to true or show the zoom controls' };
+  }
+  if (path === 'view.maxZoom' && view?.zoomable === false && !view.brush && !view.slider) {
     return { message: 'Disabled when view.zoomable is false' };
   }
   if (path.startsWith(PADDING_PATH)) {
@@ -68,7 +68,7 @@ function getLayerDisabledReason(
   { chartId, config, activeLayers }: AttributeDependencyContext
 ): AttributeDisabledReason | undefined {
   if (!activeLayers) return undefined;
-  const required = getCartesianRequiredLayers(chartId, path, config) ?? getLayoutRequiredLayers(chartId, path);
+  const required = getCartesianRequiredLayers(chartId, path, config) ?? getLayoutRequiredLayers(chartId, path, config);
   if (!required?.length || required.some((layer) => activeLayers.includes(layer))) return undefined;
 
   return {
@@ -96,7 +96,35 @@ export function getAttributeDisabledReason(
   const message = getSharedDisabledReason(path, ctx) ??
     getCartesianDisabledReason(path, ctx) ??
     getLayoutDisabledReason(path, ctx);
-  return message ? { message } : getLayerDisabledReason(path, ctx);
+  if (message) return typeof message === 'string' ? { message } : message;
+  return getLayerDisabledReason(path, ctx);
+}
+
+export function getAttributeOptionDependency(
+  spec: ChartAttributeSpec,
+  { chartId, config }: AttributeDependencyContext
+): { disabledValues: readonly string[]; fallbackValue: string; reason?: AttributeDisabledReason } | undefined {
+  if (chartId === 'heatmap' && spec.configPath === 'legend.labelPlacement') {
+    const hasTicks = getByPath(config, 'legend.type') === 'discrete';
+    return {
+      disabledValues: hasTicks ? [] : ['ticks'],
+      fallbackValue: 'ends',
+      reason: hasTicks ? undefined : { message: 'Ticks are available with a discrete legend' }
+    };
+  }
+  if (chartId === 'tree' && spec.configPath === 'orient' && config.layout !== 'radial') {
+    const vertical = config.layout === 'vertical';
+    const disabledValues = vertical ? ['LR', 'RL'] : ['TB', 'BT'];
+    return {
+      disabledValues,
+      fallbackValue: vertical ? 'TB' : 'LR',
+      reason: {
+        message: '{{0}} are available in the {{1}} layout',
+        values: [disabledValues.join(' / '), vertical ? 'horizontal' : 'vertical']
+      }
+    };
+  }
+  return undefined;
 }
 
 /**
@@ -121,6 +149,8 @@ export function syncRelatedAttributes(
       synced.push('stacked');
     }
   }
+
+  if (chartId === 'tree' && spec.configPath === 'layout') synced.push('orient');
 
   // Heatmap: switching away from discrete legend resets labelPlacement='ticks' back to default.
   if (chartId === 'heatmap' && spec.configPath === 'legend.type') {
