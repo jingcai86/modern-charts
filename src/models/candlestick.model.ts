@@ -147,7 +147,8 @@ export function computeCandlestickChartModel(
     : 0.32;
 
   const rawList = Array.isArray(ctx.data) ? ctx.data : [];
-  const labelCounts = new Map<string, number>();
+  const periodCounts = new Map<string, number>();
+  const usedIds = new Set<string>();
 
   const normalized: Array<{
     id: string;
@@ -178,9 +179,15 @@ export function computeCandlestickChartModel(
 
     const rawDate = (row as Record<string, unknown>)[indexBy] ?? row.date ?? row.x ?? i + 1;
     const label = formatPeriodLabel(rawDate, i, ctx);
-    const seen = (labelCounts.get(label) ?? 0) + 1;
-    labelCounts.set(label, seen);
-    const id = seen === 1 ? label : `${label}#${seen}`;
+    // Localized dates are display labels. Use the timestamp for selection and data joins.
+    const period = rawDate instanceof Date && Number.isFinite(rawDate.getTime())
+      ? rawDate.toISOString()
+      : label;
+    let occurrence = (periodCounts.get(period) ?? 0) + 1;
+    let id = occurrence === 1 ? period : `${period}#${occurrence}`;
+    while (usedIds.has(id)) id = `${period}#${++occurrence}`;
+    periodCounts.set(period, occurrence);
+    usedIds.add(id);
 
     normalized.push({
       id,
@@ -213,7 +220,9 @@ export function computeCandlestickChartModel(
 
   const span = maxVal - minVal;
   const padAmount = span > 0 ? span * 0.06 : Math.max(1, Math.abs(maxVal) * 0.05);
-  const computedMin = minVal - padAmount;
+  const valueScaleType = ctx.scaleConfig.y.type === 'log' ? 'log' : 'linear';
+  // Additive padding can push a positive logarithmic domain below zero.
+  const computedMin = valueScaleType === 'log' ? minVal : minVal - padAmount;
   const computedMax = maxVal + padAmount;
 
   const explicitMin =
@@ -242,7 +251,7 @@ export function computeCandlestickChartModel(
   ctx.yScale = buildAxisScale(
     {
       ...ctx.scaleConfig.y,
-      type: ctx.scaleConfig.y.type === 'log' ? 'log' : 'linear',
+      type: valueScaleType,
       min: explicitMin,
       max: explicitMax,
       nice: ctx.scaleConfig.y.nice ?? true

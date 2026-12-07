@@ -42,6 +42,10 @@ describe('Financial chart keyboard tooltips', () => {
     });
     const item = chart.shadowRoot!.querySelector<SVGElement>(selector)!;
     item.dispatchEvent(new MouseEvent('mouseenter'));
+    const tooltip = chart.getTooltipElement()!;
+    expect(tooltip.hidden).toBe(false);
+    item.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(tooltip.hidden).toBe(true);
     item.dispatchEvent(new FocusEvent('focus'));
 
     expect(payloads).toHaveLength(2);
@@ -55,7 +59,6 @@ describe('Financial chart keyboard tooltips', () => {
       datum: payloads[0].datum
     });
 
-    const tooltip = chart.getTooltipElement()!;
     expect(tooltip.getAttribute('data-trigger-source')).toBe('keyboard');
     item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(tooltip.hidden).toBe(true);

@@ -1,7 +1,7 @@
 import { HTMLElementBase } from '../../core/dom';
 import { formatGroupedNumber } from '../../core/format';
 import {
-  registerItemTooltipContent,
+  bindItemTooltip,
   type ItemTooltipContent
 } from '../../core/item-tooltip-content';
 import {
@@ -381,17 +381,7 @@ export function renderBoxplotBoxItem(
     };
 
     const getTooltipContent = () => buildBoxplotTooltip(box, ctx, boxRect);
-    registerItemTooltipContent(group, getTooltipContent);
-    group.addEventListener('mouseenter', (e) => {
-      setHovered(true);
-      ctx.showTooltip(getTooltipContent(), e.clientX, e.clientY);
-    });
-    group.addEventListener('mouseleave', () => {
-      setHovered(false);
-      ctx.hideTooltip();
-    });
-    group.addEventListener('focus', () => setHovered(true));
-    group.addEventListener('blur', () => setHovered(false));
+    bindItemTooltip(group, getTooltipContent, setHovered, ctx);
   }
 
   ctx.registerEventTarget(group, {
@@ -511,17 +501,7 @@ export function renderBoxplotOutlierItem(
     };
 
     const getTooltipContent = () => buildBoxplotOutlierTooltip(outlier, ctx, circle, outlierLabel);
-    registerItemTooltipContent(circle, getTooltipContent);
-    circle.addEventListener('mouseenter', (e) => {
-      setHovered(true);
-      ctx.showTooltip(getTooltipContent(), e.clientX, e.clientY);
-    });
-    circle.addEventListener('mouseleave', () => {
-      setHovered(false);
-      ctx.hideTooltip();
-    });
-    circle.addEventListener('focus', () => setHovered(true));
-    circle.addEventListener('blur', () => setHovered(false));
+    bindItemTooltip(circle, getTooltipContent, setHovered, ctx);
   }
 
   ctx.registerEventTarget(circle, {
