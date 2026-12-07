@@ -100,7 +100,7 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     shortLabel: 'Server-Side Rendering',
     icon: '🖥️',
     summary:
-      'Render a chart host and data table on the server, then load the chart in the browser. Includes plain HTML and a Next.js lazy-loading example.'
+      'Compare SSR progressive hydration against client-only rendering (CLS, FCP, crawlers), with side-by-side Next.js App Router and regular HTML + JS implementations.'
   },
   {
     id: 'i18n',

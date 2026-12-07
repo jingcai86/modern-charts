@@ -72,7 +72,7 @@ const guides: Record<GuideId, GuideDefinition> = {
   },
   ssr: {
     load: () => import('./ssr').then(module => module.renderSsrGuide),
-    charts: ['bar']
+    charts: []
   },
   i18n: {
     load: () => import('./i18n').then(module => module.renderI18nGuide),
