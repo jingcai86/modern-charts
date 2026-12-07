@@ -2356,6 +2356,8 @@
   "Zero-Stage Case": "Caso de etapa zero",
   "Horizontal Layout": "Layout horizontal",
   "Vertical Layout": "Layout vertical",
+  "1st: {{0}}": "Primeira: {{0}}",
+  "Prev: {{0}}": "Anterior: {{0}}",
   "Conversion from first stage": "Conversão a partir da primeira etapa",
   "Conversion from previous stage": "Conversão a partir da etapa anterior",
   "Fill and wick color for bullish periods where close >= open.": "Cor de preenchimento e pavio para períodos de alta onde fechamento >= abertura.",

@@ -2356,6 +2356,8 @@
   "Zero-Stage Case": "ゼロ値ステージ例",
   "Horizontal Layout": "水平レイアウト",
   "Vertical Layout": "垂直レイアウト",
+  "1st: {{0}}": "最初: {{0}}",
+  "Prev: {{0}}": "直前: {{0}}",
   "Conversion from first stage": "最初のステージからの変換率",
   "Conversion from previous stage": "前のステージからの変換率",
   "Fill and wick color for bullish periods where close >= open.": "終値 >= 始値となる陽線の塗りつぶしとヒゲの色。",
