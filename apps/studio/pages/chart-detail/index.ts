@@ -5,7 +5,6 @@ import type {
   MCBaseChart,
   MCTreeChart,
   SelectionChangeDetail,
-  TreeLayout,
   TreeToggleDetail
 } from '../../../../src/index';
 import { configureChartFeatures } from '../../../../src/core/features';
@@ -187,11 +186,6 @@ export function renderChartDetailPage(
       ` : ''}
       ${isTree ? `
         <div class="heatmap-dataset-toolbar">
-          <div class="heatmap-dataset-switch" role="group" aria-label="Tree layout">
-            <button type="button" data-tree-layout="horizontal" aria-controls="detail-chart-stage" aria-pressed="true">Horizontal</button>
-            <button type="button" data-tree-layout="vertical" aria-controls="detail-chart-stage" aria-pressed="false">Vertical</button>
-            <button type="button" data-tree-layout="radial" aria-controls="detail-chart-stage" aria-pressed="false">Radial</button>
-          </div>
           <div class="heatmap-dataset-switch" role="group" aria-label="Tree branches">
             <button type="button" id="btn-tree-expand-branch" aria-controls="detail-chart-stage">Expand branch</button>
             <button type="button" id="btn-tree-expand-all" aria-controls="detail-chart-stage">Expand all</button>
@@ -668,37 +662,10 @@ export function renderChartDetailPage(
     }
   });
 
-  let syncTreeLayoutButtons: (() => void) | undefined;
   let syncTreeBranchButtons: (() => void) | undefined;
   let treeHasOverrides = false;
   let lastTreeInitialDepth = isTree ? (chartEl as unknown as MCTreeChart).initialTreeDepth : undefined;
   if (isTree) {
-    const layoutButtons = Array.from(
-      chartCard.querySelectorAll<HTMLButtonElement>('[data-tree-layout]')
-    );
-    syncTreeLayoutButtons = () => {
-      const activeLayout =
-        config.layout === 'vertical' || config.layout === 'radial'
-          ? config.layout
-          : 'horizontal';
-      for (const btn of layoutButtons) {
-        btn.setAttribute(
-          'aria-pressed',
-          String(btn.dataset.treeLayout === activeLayout)
-        );
-      }
-    };
-    syncTreeLayoutButtons();
-
-    for (const btn of layoutButtons) {
-      btn.addEventListener('click', () => {
-        const nextLayout = btn.dataset.treeLayout as TreeLayout;
-        config.layout = nextLayout;
-        applyConfigUpdate(config, 'controls');
-        attrPanel.syncAllControls();
-      });
-    }
-
     const expandBranchBtn = chartCard.querySelector<HTMLButtonElement>('#btn-tree-expand-branch');
     const expandAllBtn = chartCard.querySelector<HTMLButtonElement>('#btn-tree-expand-all');
     const collapseAllBtn = chartCard.querySelector<HTMLButtonElement>('#btn-tree-collapse-all');
@@ -1032,7 +999,6 @@ export function renderChartDetailPage(
       }
       lastTreeInitialDepth = nextDepth;
     }
-    syncTreeLayoutButtons?.();
     syncTreeBranchButtons?.();
     syncBoxplotLayoutButtons?.();
     syncRadialBarPresetButtons();
