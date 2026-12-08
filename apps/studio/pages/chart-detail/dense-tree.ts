@@ -3,7 +3,7 @@ import { generateTreeDataset } from '../../tree-dataset';
 import generatorSource from '../../tree-dataset.ts?raw';
 
 const parameters = new WeakMap<object, { count: number; phase: number }>();
-const DEFAULT_NODE_COUNT = 2500;
+const DEFAULT_NODE_COUNT = 10000;
 
 export function createLargeTreeData(phase = 0, count = DEFAULT_NODE_COUNT): HierarchyNode {
   const data = generateTreeDataset(count, phase);

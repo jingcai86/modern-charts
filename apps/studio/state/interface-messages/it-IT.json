@@ -2367,6 +2367,7 @@
   "Tree branches": "Rami dell’albero",
   "Expand branch": "Espandi ramo",
   "Expand all": "Espandi tutto",
+  "Collapse all": "Comprimi tutto",
   "Reset depth": "Reimposta profondità",
   "Editable Funnel Conversion Stages": "Fasi di conversione imbuto modificabili",
   "Editable Conversion Stages": "Fasi di conversione modificabili",
@@ -2494,7 +2495,7 @@
   "Tree dataset": "Set di dati dell’albero",
   "{{0}} nodes": "{{0}} nodi",
   "WebGL2 for a Large Tree": "WebGL2 per un albero di grandi dimensioni",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Apri il grafico ad albero e scegli il set di dati grande per visualizzare 2.500 nodi. Ingrandisci un ramo, poi passa da WebGL2 a SVG con i controlli di rendering.",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Apri il grafico ad albero e scegli il set di dati grande per visualizzare 10.000 nodi. Ingrandisci un ramo, poi passa da WebGL2 a SVG con i controlli di rendering.",
   "Tree chart with automatic WebGL2": "Grafico ad albero con WebGL2 automatico",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "Nodi e collegamenti istanziati con espansione dei rami, selezione e descrizioni al passaggio del puntatore",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "Corpi e ombre delle candele istanziati con descrizioni OHLC complete e selezione",
@@ -2558,5 +2559,12 @@
   "Requires innerRadius > 0 (donut mode)": "Richiede innerRadius > 0 (grafico ad anello)",
   "Requires splitNumber > 0": "Richiede splitNumber > 0",
   "This padding has no effect at {{0}}": "Questa spaziatura non ha effetto in posizione {{0}}",
-  "Wrap keeps full text": "Con wrap il testo rimane completo"
+  "Wrap keeps full text": "Con wrap il testo rimane completo",
+  "Expand the next collapsed branch": "Espandi il prossimo ramo compresso",
+  "All branches are already expanded": "Tutti i rami sono già espansi",
+  "Expand all branches": "Espandi tutti i rami",
+  "Collapse branches below the root": "Comprimi i rami sotto la radice",
+  "All branches are already collapsed": "Tutti i rami sono già compressi",
+  "Restore initialTreeDepth": "Ripristina initialTreeDepth",
+  "Already at initial depth": "Già alla profondità iniziale"
 }

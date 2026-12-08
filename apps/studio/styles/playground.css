@@ -759,8 +759,13 @@
   cursor: pointer;
 }
 
-.heatmap-dataset-switch button:hover {
+.heatmap-dataset-switch button:hover:not(:disabled) {
   color: var(--text-main);
+}
+
+.heatmap-dataset-switch button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .heatmap-dataset-switch button[aria-pressed='true'] {

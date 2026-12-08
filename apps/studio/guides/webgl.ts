@@ -452,7 +452,7 @@ export function renderWebGLGuide(
   treeExampleCard.innerHTML = `
     <h2 class="panel-title">WebGL2 for a Large Tree</h2>
     <p class="guide-prose">
-      Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.
+      Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.
     </p>
     <p class="guide-prose"><a href="#/chart/tree">Tree Hierarchy Chart</a></p>
   `;

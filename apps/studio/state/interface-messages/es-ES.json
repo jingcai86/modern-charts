@@ -2427,6 +2427,7 @@
   "Tree branches": "Ramas del árbol",
   "Expand branch": "Expandir rama",
   "Expand all": "Expandir todo",
+  "Collapse all": "Contraer todo",
   "Reset depth": "Restablecer profundidad",
   "Editable Funnel Conversion Stages": "Etapas editables de conversión del embudo",
   "Editable Conversion Stages": "Etapas de conversión editables",
@@ -2554,9 +2555,16 @@
   "Tree dataset": "Conjunto de datos del árbol",
   "{{0}} nodes": "{{0}} nodos",
   "WebGL2 for a Large Tree": "WebGL2 para un árbol grande",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Abra el gráfico de árbol y elija «Conjunto de datos grande» para dibujar 2500 nodos. Amplíe una rama y alterne entre WebGL2 y SVG con los controles de renderizado.",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Abra el gráfico de árbol y elija «Conjunto de datos grande» para dibujar 10 000 nodos. Amplíe una rama y alterne entre WebGL2 y SVG con los controles de renderizado.",
   "Tree chart with automatic WebGL2": "Gráfico de árbol con WebGL2 automático",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "Nodos y enlaces instanciados con expansión de ramas, selección e información al pasar el cursor",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "Cuerpos y mechas de velas instanciados con datos OHLC completos al pasar el cursor y selección",
-  "Instanced rank lines and points with gaps, hover tooltips, and selection": "Líneas y puntos de clasificación instanciados con huecos, información al pasar el cursor y selección"
+  "Instanced rank lines and points with gaps, hover tooltips, and selection": "Líneas y puntos de clasificación instanciados con huecos, información al pasar el cursor y selección",
+  "Expand the next collapsed branch": "Expandir la siguiente rama contraída",
+  "All branches are already expanded": "Todas las ramas ya están expandidas",
+  "Expand all branches": "Expandir todas las ramas",
+  "Collapse branches below the root": "Contraer ramas debajo de la raíz",
+  "All branches are already collapsed": "Todas las ramas ya están contraídas",
+  "Restore initialTreeDepth": "Restaurar initialTreeDepth",
+  "Already at initial depth": "Ya está en la profundidad inicial"
 }

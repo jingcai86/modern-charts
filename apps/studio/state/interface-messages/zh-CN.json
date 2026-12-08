@@ -2427,6 +2427,7 @@
   "Tree branches": "树图分支",
   "Expand branch": "展开分支",
   "Expand all": "全部展开",
+  "Collapse all": "全部折叠",
   "Reset depth": "重置深度",
   "Editable Funnel Conversion Stages": "可编辑漏斗转化阶段",
   "Editable Conversion Stages": "可编辑转化阶段",
@@ -2554,9 +2555,16 @@
   "Tree dataset": "树形图数据集",
   "{{0}} nodes": "{{0}} 个节点",
   "WebGL2 for a Large Tree": "大型树形图的 WebGL2 渲染",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "打开树形图页面并选择“大型数据集”以绘制 2,500 个节点。放大查看分支，然后使用渲染器控件在 WebGL2 和 SVG 之间切换。",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "打开树形图页面并选择“大型数据集”以绘制 10,000 个节点。放大查看分支，然后使用渲染器控件在 WebGL2 和 SVG 之间切换。",
   "Tree chart with automatic WebGL2": "自动启用 WebGL2 的树形图",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "实例化绘制节点和连线，支持展开分支、选择和悬停提示",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "实例化绘制蜡烛图实体和影线，支持完整的 OHLC 提示和选择",
-  "Instanced rank lines and points with gaps, hover tooltips, and selection": "实例化绘制排名折线和数据点，支持数据断点、悬停提示和选择"
+  "Instanced rank lines and points with gaps, hover tooltips, and selection": "实例化绘制排名折线和数据点，支持数据断点、悬停提示和选择",
+  "Expand the next collapsed branch": "展开下一个已折叠的分支",
+  "All branches are already expanded": "所有分支均已展开",
+  "Expand all branches": "展开所有分支",
+  "Collapse branches below the root": "折叠根节点下的所有分支",
+  "All branches are already collapsed": "所有分支均已折叠",
+  "Restore initialTreeDepth": "恢复 initialTreeDepth",
+  "Already at initial depth": "已处于初始深度"
 }

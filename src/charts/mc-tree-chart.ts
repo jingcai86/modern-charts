@@ -318,16 +318,21 @@ export class MCTreeChart extends MCBaseChart<TreeNode, TreeChartLayerItems> {
       return true;
     }
     if (ctx.renderer === 'webgl' && ctx.state.treeWebglResult === undefined) {
-      if (!treeWebGLRenderer && !this.#waitingForWebGLLayer) {
-        this.#waitingForWebGLLayer = true;
-        void loadTreeWebGLLayer().then(() => {
-          this.#waitingForWebGLLayer = false;
-          if (this.isConnected) this.render();
-        });
+      if (!treeWebGLRenderer) {
+        if (!this.#waitingForWebGLLayer) {
+          this.#waitingForWebGLLayer = true;
+          void loadTreeWebGLLayer().then(() => {
+            this.#waitingForWebGLLayer = false;
+            if (this.isConnected) this.render();
+          });
+        }
+        ctx.layerGroup.replaceChildren();
+        ctx.state.treeWebglResult = true;
+        return true;
       }
       const model = ctx.state.model as TreeChartModel;
       const options = ctx.state.treeWebgl as WebGLTreeRenderOptions;
-      ctx.state.treeWebglResult = treeWebGLRenderer?.renderTreeWebGL(model, ctx, options) ?? false;
+      ctx.state.treeWebglResult = treeWebGLRenderer.renderTreeWebGL(model, ctx, options);
       if (ctx.state.treeWebglResult) return true;
     }
     ctx.layerGroup.querySelectorAll('.mc-tree-webgl-hit, .mc-tree-webgl-focus').forEach(element => element.remove());
