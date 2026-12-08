@@ -5,7 +5,6 @@ import type {
   MCBaseChart,
   MCTreeChart,
   SelectionChangeDetail,
-  TreeLayout,
   TreeToggleDetail
 } from '../../../../src/index';
 import { configureChartFeatures } from '../../../../src/core/features';
@@ -187,14 +186,10 @@ export function renderChartDetailPage(
       ` : ''}
       ${isTree ? `
         <div class="heatmap-dataset-toolbar">
-          <div class="heatmap-dataset-switch" role="group" aria-label="Tree layout">
-            <button type="button" data-tree-layout="horizontal" aria-controls="detail-chart-stage" aria-pressed="true">Horizontal</button>
-            <button type="button" data-tree-layout="vertical" aria-controls="detail-chart-stage" aria-pressed="false">Vertical</button>
-            <button type="button" data-tree-layout="radial" aria-controls="detail-chart-stage" aria-pressed="false">Radial</button>
-          </div>
           <div class="heatmap-dataset-switch" role="group" aria-label="Tree branches">
             <button type="button" id="btn-tree-expand-branch" aria-controls="detail-chart-stage">Expand branch</button>
             <button type="button" id="btn-tree-expand-all" aria-controls="detail-chart-stage">Expand all</button>
+            <button type="button" id="btn-tree-collapse-all" aria-controls="detail-chart-stage">Collapse all</button>
             <button type="button" id="btn-tree-reset-depth" aria-controls="detail-chart-stage">Reset depth</button>
           </div>
         </div>
@@ -435,6 +430,11 @@ export function renderChartDetailPage(
         recordInspectorEvent(
           `mc-tree-toggle → "${detail.name}" ${detail.collapsed ? 'collapsed' : 'expanded'} (depth=${detail.depth}, children=${detail.childCount})`
         );
+        treeHasOverrides = true;
+        queueMicrotask(() => {
+          syncTreeBranchButtons?.();
+          memoryInspector.update(chartEl, features);
+        });
       });
     }
   }
@@ -662,57 +662,88 @@ export function renderChartDetailPage(
     }
   });
 
-  let syncTreeLayoutButtons: (() => void) | undefined;
+  let syncTreeBranchButtons: (() => void) | undefined;
+  let treeHasOverrides = false;
+  let lastTreeInitialDepth = isTree ? (chartEl as unknown as MCTreeChart).initialTreeDepth : undefined;
   if (isTree) {
-    const layoutButtons = Array.from(
-      chartCard.querySelectorAll<HTMLButtonElement>('[data-tree-layout]')
-    );
-    syncTreeLayoutButtons = () => {
-      const activeLayout =
-        config.layout === 'vertical' || config.layout === 'radial'
-          ? config.layout
-          : 'horizontal';
-      for (const btn of layoutButtons) {
-        btn.setAttribute(
-          'aria-pressed',
-          String(btn.dataset.treeLayout === activeLayout)
-        );
+    const expandBranchBtn = chartCard.querySelector<HTMLButtonElement>('#btn-tree-expand-branch');
+    const expandAllBtn = chartCard.querySelector<HTMLButtonElement>('#btn-tree-expand-all');
+    const collapseAllBtn = chartCard.querySelector<HTMLButtonElement>('#btn-tree-collapse-all');
+    const resetDepthBtn = chartCard.querySelector<HTMLButtonElement>('#btn-tree-reset-depth');
+
+    syncTreeBranchButtons = () => {
+      const tree = chartEl as unknown as MCTreeChart;
+      const collapsed = tree.getCollapsedPaths();
+      const expanded = tree.getExpandedPaths();
+      const hasCollapsed = collapsed.length > 0;
+      const canCollapse = expanded.length > 1;
+      const canReset =
+        treeHasOverrides &&
+        !(tree.initialTreeDepth < 0 && !hasCollapsed);
+
+      if (expandBranchBtn) {
+        expandBranchBtn.disabled = !hasCollapsed;
+        expandBranchBtn.title = hasCollapsed
+          ? 'Expand the next collapsed branch'
+          : 'All branches are already expanded';
+      }
+      if (expandAllBtn) {
+        expandAllBtn.disabled = !hasCollapsed;
+        expandAllBtn.title = hasCollapsed
+          ? 'Expand all branches'
+          : 'All branches are already expanded';
+      }
+      if (collapseAllBtn) {
+        collapseAllBtn.disabled = !canCollapse;
+        collapseAllBtn.title = canCollapse
+          ? 'Collapse branches below the root'
+          : 'All branches are already collapsed';
+      }
+      if (resetDepthBtn) {
+        resetDepthBtn.disabled = !canReset;
+        resetDepthBtn.title = canReset
+          ? 'Restore initialTreeDepth'
+          : 'Already at initial depth';
       }
     };
-    syncTreeLayoutButtons();
+    syncTreeBranchButtons();
 
-    for (const btn of layoutButtons) {
-      btn.addEventListener('click', () => {
-        const nextLayout = btn.dataset.treeLayout as TreeLayout;
-        config.layout = nextLayout;
-        applyConfigUpdate(config, 'controls');
-        attrPanel.syncAllControls();
-      });
-    }
+    const runTreeBranchAction = (
+      action: (tree: MCTreeChart) => void,
+      overridesActive: boolean
+    ) => {
+      const tree = chartEl as unknown as MCTreeChart;
+      const t0 = performance.now();
+      action(tree);
+      const renderMs = performance.now() - t0;
+      treeHasOverrides = overridesActive;
+      syncTreeBranchButtons?.();
+      memoryInspector.update(chartEl, features, renderMs);
+    };
 
-    chartCard
-      .querySelector('#btn-tree-expand-branch')
-      ?.addEventListener('click', () => {
-        const treeChart = chartEl as unknown as MCTreeChart;
-        const collapsed = treeChart.getCollapsedPaths();
-        if (collapsed.length > 0) {
-          treeChart.expandNode(collapsed[0]);
-        } else {
-          treeChart.resetExpansion();
-        }
-      });
+    expandBranchBtn?.addEventListener('click', () => {
+      runTreeBranchAction((tree) => {
+        const collapsed = tree.getCollapsedPaths();
+        if (collapsed.length === 0) return;
+        const nextBranch = collapsed.reduce(
+          (best, key) => (key.split('/').length < best.split('/').length ? key : best),
+          collapsed[0]
+        );
+        tree.expandNode(nextBranch);
+      }, true);
+    });
 
-    chartCard
-      .querySelector('#btn-tree-expand-all')
-      ?.addEventListener('click', () => {
-        (chartEl as unknown as MCTreeChart).expandAll();
-      });
+    expandAllBtn?.addEventListener('click', () => {
+      runTreeBranchAction((tree) => tree.expandAll(), true);
+    });
 
-    chartCard
-      .querySelector('#btn-tree-reset-depth')
-      ?.addEventListener('click', () => {
-        (chartEl as unknown as MCTreeChart).resetExpansion();
-      });
+    collapseAllBtn?.addEventListener('click', () => {
+      runTreeBranchAction((tree) => tree.collapseAll(), true);
+    });
+
+    resetDepthBtn?.addEventListener('click', () => {
+      runTreeBranchAction((tree) => tree.resetExpansion(), false);
+    });
   }
 
   let syncBoxplotLayoutButtons: (() => void) | undefined;
@@ -961,7 +992,14 @@ export function renderChartDetailPage(
     }
     syncQuickActions();
     syncDatasetToolbar();
-    syncTreeLayoutButtons?.();
+    if (isTree) {
+      const nextDepth = (chartEl as unknown as MCTreeChart).initialTreeDepth;
+      if (source === 'reset' || nextDepth !== lastTreeInitialDepth) {
+        treeHasOverrides = false;
+      }
+      lastTreeInitialDepth = nextDepth;
+    }
+    syncTreeBranchButtons?.();
     syncBoxplotLayoutButtons?.();
     syncRadialBarPresetButtons();
     funnelConversionEditor?.sync(nextCfg);

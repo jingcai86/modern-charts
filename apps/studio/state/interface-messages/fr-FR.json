@@ -2427,6 +2427,7 @@
   "Tree branches": "Branches de l’arbre",
   "Expand branch": "Déplier la branche",
   "Expand all": "Tout déplier",
+  "Collapse all": "Tout replier",
   "Reset depth": "Réinitialiser la profondeur",
   "Editable Funnel Conversion Stages": "Étapes de conversion d’entonnoir modifiables",
   "Editable Conversion Stages": "Étapes de conversion modifiables",
@@ -2554,9 +2555,16 @@
   "Tree dataset": "Jeu de données de l’arbre",
   "{{0}} nodes": "{{0}} nœuds",
   "WebGL2 for a Large Tree": "WebGL2 pour un grand arbre",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Ouvrez le graphique en arbre et choisissez « Jeu de données volumineux » pour afficher 2 500 nœuds. Zoomez sur une branche, puis basculez entre WebGL2 et SVG dans les commandes de rendu.",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Ouvrez le graphique en arbre et choisissez « Jeu de données volumineux » pour afficher 10 000 nœuds. Zoomez sur une branche, puis basculez entre WebGL2 et SVG dans les commandes de rendu.",
   "Tree chart with automatic WebGL2": "Graphique en arbre avec WebGL2 automatique",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "Nœuds et liens instanciés avec déploiement des branches, sélection et infobulles au survol",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "Corps et mèches de chandeliers instanciés avec infobulles OHLC complètes et sélection",
-  "Instanced rank lines and points with gaps, hover tooltips, and selection": "Lignes et points de classement instanciés avec interruptions, infobulles au survol et sélection"
+  "Instanced rank lines and points with gaps, hover tooltips, and selection": "Lignes et points de classement instanciés avec interruptions, infobulles au survol et sélection",
+  "Expand the next collapsed branch": "Déplier la prochaine branche repliée",
+  "All branches are already expanded": "Toutes les branches sont déjà dépliées",
+  "Expand all branches": "Déplier toutes les branches",
+  "Collapse branches below the root": "Replier les branches sous la racine",
+  "All branches are already collapsed": "Toutes les branches sont déjà repliées",
+  "Restore initialTreeDepth": "Restaurer initialTreeDepth",
+  "Already at initial depth": "Déjà à la profondeur initiale"
 }

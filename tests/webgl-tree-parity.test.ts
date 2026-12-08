@@ -198,4 +198,58 @@ describe('Tree WebGL rendering and interactions', () => {
       getContext.mockRestore();
     }
   });
+
+  it('supports collapseAll, shallowest branch expand, expandAll, and resetExpansion on a 10,000-node WebGL tree', () => {
+    const nodes: TreeNode[] = Array.from({ length: 10000 }, (_, i) => ({
+      name: i === 0 ? 'Organization' : i <= 5 ? `Division ${i}` : `Node ${i}`,
+      value: 10 + (i % 50),
+      children: []
+    }));
+    for (let i = 1; i < nodes.length; i++) {
+      nodes[Math.floor((i - 1) / 5)].children!.push(nodes[i]);
+    }
+
+    chart.config = {
+      ...chart.config,
+      data: nodes[0],
+      layout: 'radial',
+      initialTreeDepth: -1,
+      nodeSize: 4,
+      linkWidth: 0.6,
+      enableLabels: false,
+      animate: false,
+      renderer: 'webgl'
+    };
+
+    expect(chart.activeRenderer).toBe('webgl');
+    expect(chart.getCollapsedPaths()).toEqual([]);
+    expect(model().nodes).toHaveLength(10000);
+    expect(chart.shadowRoot!.querySelectorAll('.mc-tree-node, .mc-tree-link')).toHaveLength(0);
+
+    // Collapse all branches below root -> 6 visible nodes (root + 5 divisions)
+    chart.collapseAll();
+    expect(model().nodes).toHaveLength(6);
+    const collapsed = chart.getCollapsedPaths();
+    expect(collapsed.length).toBeGreaterThan(0);
+
+    // Expanding shallowest collapsed branch reveals Division 1's 5 children (11 visible nodes)
+    const nextBranch = collapsed.reduce(
+      (best, key) => (key.split('/').length < best.split('/').length ? key : best),
+      collapsed[0]
+    );
+    expect(nextBranch).toBe('Organization/Division 1');
+    chart.expandNode(nextBranch);
+    expect(model().nodes).toHaveLength(11);
+
+    // Expand all restores all 10,000 nodes
+    chart.expandAll();
+    expect(chart.getCollapsedPaths()).toEqual([]);
+    expect(model().nodes).toHaveLength(10000);
+
+    // Collapse again, then resetExpansion restores initialTreeDepth (-1)
+    chart.collapseAll();
+    expect(model().nodes).toHaveLength(6);
+    chart.resetExpansion();
+    expect(model().nodes).toHaveLength(10000);
+  });
 });

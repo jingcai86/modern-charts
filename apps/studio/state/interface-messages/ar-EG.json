@@ -2367,6 +2367,7 @@
   "Tree branches": "فروع الشجرة",
   "Expand branch": "توسيع الفرع",
   "Expand all": "توسيع الكل",
+  "Collapse all": "طي الكل",
   "Reset depth": "إعادة ضبط العمق",
   "Editable Funnel Conversion Stages": "مراحل تحويل القمع القابلة للتعديل",
   "Editable Conversion Stages": "مراحل التحويل القابلة للتعديل",
@@ -2494,7 +2495,7 @@
   "Tree dataset": "مجموعة بيانات الشجرة",
   "{{0}} nodes": "{{0}} عقدة",
   "WebGL2 for a Large Tree": "WebGL2 لشجرة كبيرة",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "افتح صفحة مخطط الشجرة واختر مجموعة بيانات كبيرة لرسم 2500 عقدة. كبّر العرض لفحص أحد الفروع، ثم بدّل بين WebGL2 وSVG من عناصر التحكم في العرض.",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "افتح صفحة مخطط الشجرة واختر مجموعة بيانات كبيرة لرسم 10,000 عقدة. كبّر العرض لفحص أحد الفروع، ثم بدّل بين WebGL2 وSVG من عناصر التحكم في العرض.",
   "Tree chart with automatic WebGL2": "مخطط شجري يستخدم WebGL2 تلقائيًا",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "رسم العقد والوصلات بالتكرار مع توسيع الفروع والتحديد والتلميحات عند التحويم",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "رسم أجسام الشموع وفتائلها بالتكرار مع تلميحات OHLC كاملة وإمكانية التحديد",
@@ -2558,5 +2559,12 @@
   "Requires innerRadius > 0 (donut mode)": "يتطلب innerRadius > 0 (المخطط الحلقي)",
   "Requires splitNumber > 0": "يتطلب splitNumber > 0",
   "This padding has no effect at {{0}}": "لا تؤثر هذه المسافة عند الموضع {{0}}",
-  "Wrap keeps full text": "يحافظ وضع wrap على النص كاملًا"
+  "Wrap keeps full text": "يحافظ وضع wrap على النص كاملًا",
+  "Expand the next collapsed branch": "توسيع الفرع المطوي التالي",
+  "All branches are already expanded": "تم توسيع جميع الفروع بالفعل",
+  "Expand all branches": "توسيع جميع الفروع",
+  "Collapse branches below the root": "طي الفروع أسفل الجذر",
+  "All branches are already collapsed": "تم طي جميع الفروع بالفعل",
+  "Restore initialTreeDepth": "استعادة initialTreeDepth",
+  "Already at initial depth": "بالفعل عند العمق الأولي"
 }

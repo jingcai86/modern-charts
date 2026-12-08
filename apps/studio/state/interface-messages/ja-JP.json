@@ -2427,6 +2427,7 @@
   "Tree branches": "ツリーのブランチ",
   "Expand branch": "ブランチを展開",
   "Expand all": "すべて展開",
+  "Collapse all": "すべて折りたたむ",
   "Reset depth": "深度をリセット",
   "Editable Funnel Conversion Stages": "編集可能なファネル変換ステージ",
   "Editable Conversion Stages": "編集可能な変換ステージ",
@@ -2554,9 +2555,16 @@
   "Tree dataset": "ツリーのデータセット",
   "{{0}} nodes": "{{0}} ノード",
   "WebGL2 for a Large Tree": "大規模ツリーの WebGL2",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "ツリーチャートの画面で大規模データセットを選び、2,500 個のノードを描画します。拡大して枝を確認し、描画コントロールで WebGL2 と SVG を切り替えます。",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "ツリーチャートの画面で大規模データセットを選び、10,000 個のノードを描画します。拡大して枝を確認し、描画コントロールで WebGL2 と SVG を切り替えます。",
   "Tree chart with automatic WebGL2": "WebGL2 が自動で有効になるツリーチャート",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "ノードとリンクをインスタンス描画し、枝の展開、選択、ホバー時のツールチップに対応",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "ローソク足の実体とヒゲをインスタンス描画し、OHLC の詳細ツールチップと選択に対応",
-  "Instanced rank lines and points with gaps, hover tooltips, and selection": "順位の線と点をインスタンス描画し、欠損による途切れ、ホバー時のツールチップ、選択に対応"
+  "Instanced rank lines and points with gaps, hover tooltips, and selection": "順位の線と点をインスタンス描画し、欠損による途切れ、ホバー時のツールチップ、選択に対応",
+  "Expand the next collapsed branch": "次の折りたたまれたブランチを展開",
+  "All branches are already expanded": "すべてのブランチはすでに展開されています",
+  "Expand all branches": "すべてのブランチを展開",
+  "Collapse branches below the root": "ルート以下のブランチを折りたたむ",
+  "All branches are already collapsed": "すべてのブランチはすでに折りたたまれています",
+  "Restore initialTreeDepth": "initialTreeDepth を復元",
+  "Already at initial depth": "すでに初期深度です"
 }

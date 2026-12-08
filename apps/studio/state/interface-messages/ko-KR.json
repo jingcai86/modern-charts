@@ -2427,6 +2427,7 @@
   "Tree branches": "트리 분기",
   "Expand branch": "분기 펼치기",
   "Expand all": "모두 펼치기",
+  "Collapse all": "모두 접기",
   "Reset depth": "깊이 초기화",
   "Editable Funnel Conversion Stages": "편집 가능한 퍼널 전환 단계",
   "Editable Conversion Stages": "편집 가능한 전환 단계",
@@ -2554,9 +2555,16 @@
   "Tree dataset": "트리 데이터세트",
   "{{0}} nodes": "노드 {{0}}개",
   "WebGL2 for a Large Tree": "대규모 트리의 WebGL2",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "트리 차트에서 대규모 데이터세트를 선택해 노드 2,500개를 표시하세요. 확대해 가지를 확인한 다음 렌더러 제어에서 WebGL2와 SVG를 전환하세요.",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "트리 차트에서 대규모 데이터세트를 선택해 노드 10,000개를 표시하세요. 확대해 가지를 확인한 다음 렌더러 제어에서 WebGL2와 SVG를 전환하세요.",
   "Tree chart with automatic WebGL2": "자동으로 WebGL2를 사용하는 트리 차트",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "인스턴스 렌더링을 적용한 노드와 연결선, 가지 펼치기, 선택, 마우스 오버 도구 설명",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "인스턴스 렌더링을 적용한 캔들 몸통과 꼬리, 전체 OHLC 도구 설명, 선택",
-  "Instanced rank lines and points with gaps, hover tooltips, and selection": "인스턴스 렌더링을 적용한 순위 선과 점, 결측 구간, 마우스 오버 도구 설명, 선택"
+  "Instanced rank lines and points with gaps, hover tooltips, and selection": "인스턴스 렌더링을 적용한 순위 선과 점, 결측 구간, 마우스 오버 도구 설명, 선택",
+  "Expand the next collapsed branch": "다음 접힌 분기 펼치기",
+  "All branches are already expanded": "모든 분기가 이미 펼쳐져 있습니다",
+  "Expand all branches": "모든 분기 펼치기",
+  "Collapse branches below the root": "루트 아래의 모든 분기 접기",
+  "All branches are already collapsed": "모든 분기가 이미 접혀 있습니다",
+  "Restore initialTreeDepth": "initialTreeDepth 복원",
+  "Already at initial depth": "이미 초기 깊이입니다"
 }

@@ -95,7 +95,7 @@ export const TREE_CHART_ENTRY: ChartCatalogEntry = {
       category: 'Chart-Specific',
       control: 'range',
       min: -1,
-      max: 4,
+      max: 6,
       step: 1,
       description:
         'Initial expansion depth (-1 expands all levels; 0 shows root only; 2 expands two levels).',
@@ -115,7 +115,7 @@ export const TREE_CHART_ENTRY: ChartCatalogEntry = {
       attrName: 'node-size',
       category: 'Chart-Specific',
       control: 'range',
-      min: 6,
+      min: 4,
       max: 22,
       step: 1,
       description: 'Diameter of each tree node circle in pixels.',

@@ -2367,6 +2367,7 @@
   "Tree branches": "Baumzweige",
   "Expand branch": "Zweig erweitern",
   "Expand all": "Alle erweitern",
+  "Collapse all": "Alle einklappen",
   "Reset depth": "Tiefe zurücksetzen",
   "Editable Funnel Conversion Stages": "Bearbeitbare Trichter-Konversionsstufen",
   "Editable Conversion Stages": "Bearbeitbare Konversionsstufen",
@@ -2494,7 +2495,7 @@
   "Tree dataset": "Baumdatensatz",
   "{{0}} nodes": "{{0}} Knoten",
   "WebGL2 for a Large Tree": "WebGL2 für einen großen Baum",
-  "Open the Tree playground and choose Large dataset to render 2,500 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Öffnen Sie das Baumdiagramm und wählen Sie „Großer Datensatz“, um 2.500 Knoten zu zeichnen. Zoomen Sie in einen Zweig und wechseln Sie über die Renderer-Steuerung zwischen WebGL2 und SVG.",
+  "Open the Tree playground and choose Large dataset to render 10,000 nodes. Zoom in to inspect a branch, then switch between WebGL2 and SVG in the renderer controls.": "Öffnen Sie das Baumdiagramm und wählen Sie „Großer Datensatz“, um 10.000 Knoten zu zeichnen. Zoomen Sie in einen Zweig und wechseln Sie über die Renderer-Steuerung zwischen WebGL2 und SVG.",
   "Tree chart with automatic WebGL2": "Baumdiagramm mit automatischem WebGL2",
   "Instanced nodes and links with branch expansion, selection, and hover tooltips": "Instanzierte Knoten und Verbindungen mit aufklappbaren Zweigen, Auswahl und Tooltips beim Überfahren",
   "Instanced candle bodies and wicks with full OHLC tooltips and selection": "Instanzierte Kerzenkörper und Dochte mit vollständigen OHLC-Tooltips und Auswahl",
@@ -2558,5 +2559,12 @@
   "Requires innerRadius > 0 (donut mode)": "Erfordert innerRadius > 0 (Ringdiagramm)",
   "Requires splitNumber > 0": "Erfordert splitNumber > 0",
   "This padding has no effect at {{0}}": "Dieser Abstand hat bei {{0}} keine Wirkung",
-  "Wrap keeps full text": "Mit wrap bleibt der gesamte Text erhalten"
+  "Wrap keeps full text": "Mit wrap bleibt der gesamte Text erhalten",
+  "Expand the next collapsed branch": "Nächsten eingeklappten Zweig erweitern",
+  "All branches are already expanded": "Alle Zweige sind bereits erweitert",
+  "Expand all branches": "Alle Zweige erweitern",
+  "Collapse branches below the root": "Zweige unterhalb der Wurzel einklappen",
+  "All branches are already collapsed": "Alle Zweige sind bereits eingeklappt",
+  "Restore initialTreeDepth": "initialTreeDepth wiederherstellen",
+  "Already at initial depth": "Bereits auf Anfangstiefe"
 }
