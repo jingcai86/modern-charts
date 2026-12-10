@@ -4,7 +4,6 @@
   "description": "Composable, framework-agnostic Web Component charting library inspired by Nivo and Apache ECharts, powered solely by D3 and @chenglou/pretext.",
   "type": "module",
   "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -91,6 +90,7 @@
       "types": "./dist/entries/webgl.d.ts",
       "import": "./dist/webgl.js"
     },
+    "./package.json": "./package.json",
     "./context/schema": "./dist/context/charts.schema.json",
     "./context/*": "./dist/context/*"
   },
