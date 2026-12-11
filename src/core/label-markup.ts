@@ -228,6 +228,9 @@ function renderForeignObjectLabel(
     : undefined;
 
   // Support raw <foreignObject> inside <template> directly!
+  // Trust boundary: descriptor.templateHtml is authored by the chart developer
+  // through configuration, never from chart data, so the injected markup below
+  // must be trusted.
   if (
     htmlContent &&
     htmlContent.trim().toLowerCase().startsWith('<foreignobject')

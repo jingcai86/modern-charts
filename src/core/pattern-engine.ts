@@ -136,6 +136,9 @@ function buildPatternElement(
       }
       return customEl;
     }
+    // Trust boundary: def.svg and baseColor come from developer-supplied chart
+    // configuration, never from chart data. They are injected into SVG markup
+    // as-is, so callers must not pass untrusted content here.
     const raw = (def.svg ?? '').trim();
     if (
       raw.startsWith('<pattern') ||

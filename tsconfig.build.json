@@ -3,7 +3,7 @@
   "compilerOptions": {
     "rootDir": "./src",
     "declaration": true,
-    "declarationMap": false,
+    "declarationMap": true,
     "emitDeclarationOnly": true,
     "declarationDir": "./dist",
     "outDir": "./dist"
