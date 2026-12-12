@@ -1,8 +1,8 @@
 # Plain HTML demo (zero build step)
 
 A single static page showing how to use [modern-charts](../../README.md) from vanilla HTML:
-standard custom elements, declarative `config` / `data` attributes, and live updates through the
-property API (`chart.data = …`, `chart.config = …`).
+standard custom elements plus a **live config editor** — the chart&rsquo;s config is exposed as
+editable JSON on one side of the page and the chart re-renders as you type (`chart.config = …`).
 
 ## Run it
 
@@ -42,8 +42,10 @@ range slider, CSV export, …) are bootstrapped separately — the demo calls
 
 ## What the demo shows
 
-| Section | Pattern |
-| --- | --- |
-| Bar chart | Declarative `config` + `data` attributes; button swaps `chart.data` (keyed morph transition) |
-| Line chart | Property-API `chart.config` assignment; `view` enables zoom, pan, floating controls, and the range slider |
-| Donut chart | Declarative markup; button reassigns `chart.config` to swap palettes |
+A split layout: the **scatter chart** on the left, its **config as live-editable JSON** on the
+right. Every keystroke (debounced 250 ms) re-parses the JSON and assigns `chart.config`, so
+titles, series, point sizes, and data all update the chart in place; invalid JSON shows a
+parse-error status line instead of breaking the chart.
+
+Companion demos in `examples/` use different chart types with the same live-config pattern:
+`examples/angular` (treemap) and `examples/nextjs-react` (sankey).
