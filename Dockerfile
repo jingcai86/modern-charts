@@ -27,8 +27,8 @@ COPY . .
 # with --base-href /angular/ and the Next.js demo as a static export with
 # basePath /next so all four sites work under one origin (see deploy/nginx.conf).
 RUN npm run build:apps \
- && cd apps/examples/angular && npm ci --ignore-scripts && npx ng build --base-href /angular/ \
- && cd ../nextjs-react && npm ci --ignore-scripts && npx next build
+ && cd apps/examples/angular && npm ci --ignore-scripts && ./node_modules/.bin/ng build --base-href /angular/ \
+ && cd ../nextjs-react && npm ci --ignore-scripts && ./node_modules/.bin/next build
 
 # ==============================================================================
 # Stage 4: Production Static Site Server (Nginx on Port 8080)

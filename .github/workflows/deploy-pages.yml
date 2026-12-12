@@ -50,8 +50,8 @@ jobs:
 
       - name: Build demo apps
         run: |
-          cd apps/examples/angular && npx ng build --base-href /angular/
-          cd ../nextjs-react && npx next build
+          cd apps/examples/angular && ./node_modules/.bin/ng build --base-href /angular/
+          cd ../nextjs-react && ./node_modules/.bin/next build
 
       - name: Assemble Pages site
         run: |
