@@ -12,7 +12,7 @@ logic at all.
 - A side-effect `import 'modern-charts'` registers the custom elements; the template's host
   upgrades from its `config` attribute on first render
 - Companion demos in `apps/examples/` show different chart types with equally minimal configs:
-  `apps/examples/plain-html` (scatter) and `apps/examples/nextjs-react` (sankey)
+  `apps/examples/html` (scatter) and `apps/examples/nextjs-react` (sankey)
 
 ## Run it
 
