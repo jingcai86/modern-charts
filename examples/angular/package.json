@@ -1,0 +1,25 @@
+{
+  "name": "modern-charts-angular-demo",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@angular/common": "20.3.36",
+    "@angular/compiler": "20.3.36",
+    "@angular/core": "20.3.36",
+    "@angular/platform-browser": "20.3.36",
+    "@angular/platform-browser-dynamic": "20.3.36",
+    "modern-charts": "^0.6.0",
+    "rxjs": "~7.8.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "20.3.36",
+    "@angular/cli": "20.3.36",
+    "@angular/compiler-cli": "20.3.36",
+    "typescript": "~5.8.0"
+  }
+}
