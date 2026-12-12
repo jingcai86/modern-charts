@@ -7,7 +7,10 @@ declare module 'react' {
       'mc-sankey-chart': React.DetailedHTMLProps<
         React.HTMLAttributes<HTMLElement>,
         HTMLElement
-      >;
+      > & {
+        config?: string;
+        data?: string;
+      };
     }
   }
 }

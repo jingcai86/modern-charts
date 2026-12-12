@@ -5,12 +5,16 @@ Minimal Next.js App Router app showing how to embed
 
 ## What it shows
 
-- **SSR-safe loading**: `modern-charts` is dynamically imported inside `useEffect`, so the
-  server render never executes DOM code; the chart upgrades after hydration
-- A split layout: a **sankey chart** on the left and its **config as live-editable JSON** on the
-  right — typing re-parses the JSON (debounced 250 ms) and assigns `chart.config` through the
-  ref, so nodes, links, and styling update the sankey in place; invalid JSON shows a
-  parse-error status line
+- **Server-side rendering of the chart host**: the page is a server component — the
+  `<mc-sankey-chart>` tag **with its declarative `config` attribute** is emitted into the
+  initial HTML (the route prerenders statically, so it is in the shipped HTML itself).
+  View source on the served page to see the host markup
+- **Client hydration**: a client component dynamically imports `modern-charts` inside
+  `useEffect` (so the server render never executes DOM code); once registered, the
+  server-rendered host upgrades itself from its `config` attribute
+- **Live config panel**: the right-hand JSON editor re-parses on keystrokes (debounced
+  250 ms) and assigns `chart.config`, overriding the server-provided config; invalid JSON
+  shows a parse-error status line
 - `types/custom-elements.d.ts`: TypeScript JSX declarations for the custom elements
 - Companion demos in `apps/` use different chart types with the same live-config pattern:
   `apps/plain-html` (scatter) and `apps/angular` (treemap)
