@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>modern-charts — plain HTML demo</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; background: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a; }
+    header { padding: 28px 24px 8px; max-width: 1080px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    header p { margin: 0; color: #475569; font-size: 14px; }
+    main { max-width: 1080px; margin: 0 auto; padding: 16px 24px 48px; display: grid; gap: 20px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; }
+    .card h2 { font-size: 15px; margin: 0 0 4px; }
+    .card p { font-size: 13px; color: #64748b; margin: 0 0 12px; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+    button:hover { background: #f8fafc; }
+    .chart-box { position: relative; height: 320px; }
+    mc-bar-chart, mc-line-chart, mc-pie-chart { display: block; width: 100%; height: 100%; }
+    footer { max-width: 1080px; margin: 0 auto; padding: 0 24px 32px; font-size: 12px; color: #94a3b8; }
+    code { background: #e2e8f0; border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>modern-charts · plain HTML demo</h1>
+    <p>
+      Zero build step: the charts are standard custom elements. One ESM import from the CDN
+      registers all 18 chart types; markup below is declarative, and two buttons show live updates
+      through the property API.
+    </p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Bar chart — declarative config, live data update</h2>
+      <p>Config comes from the <code>config</code> attribute; “Randomize data” swaps <code>chart.data</code> with a keyed transition.</p>
+      <div class="row"><button id="randomize" type="button">Randomize data</button></div>
+      <div class="chart-box">
+        <mc-bar-chart id="bar"
+          config='{"title":"Quarterly cloud vs edge revenue","indexBy":"quarter","keys":["Cloud","Edge"],"legend":true,"barMaxWidth":34}'
+          data='[{"quarter":"Q1","Cloud":132,"Edge":101},{"quarter":"Q2","Cloud":168,"Edge":118},{"quarter":"Q3","Cloud":184,"Edge":126},{"quarter":"Q4","Cloud":151,"Edge":140}]'>
+        </mc-bar-chart>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Line chart — zoom controls + range slider (property API)</h2>
+      <p>Config is assigned via <code>chart.config</code> after import; <code>view</code> enables wheel zoom, pan, floating controls, and the range slider.</p>
+      <div class="chart-box">
+        <mc-line-chart id="line"></mc-line-chart>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Donut chart — declarative config + live palette swap</h2>
+      <p>“Toggle palette” reassigns <code>chart.config</code>; the arcs morph in place.</p>
+      <div class="row"><button id="palette" type="button">Toggle palette</button></div>
+      <div class="chart-box">
+        <mc-pie-chart id="pie"
+          config='{"title":"Traffic sources","innerRadius":0.55,"legend":true}'
+          data='[{"id":"Organic","value":44},{"id":"Paid","value":27},{"id":"Referral","value":18},{"id":"Social","value":11}]'>
+        </mc-pie-chart>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Served statically from <code>examples/plain-html/</code> — see <code>README.md</code> for run instructions and CDN alternatives.
+  </footer>
+
+  <!-- One ESM import registers all 18 chart types; registerModernCharts also
+       boots opt-in features (here: zoom controls + range slider). -->
+  <script type="module">
+    import { registerModernCharts } from 'https://esm.sh/modern-charts@0.6.0';
+    await registerModernCharts({ features: { zoom: true } });
+
+    const months = (fn) => Array.from({ length: 24 }, (_, i) => ({ x: 'm' + i, y: fn(i) }));
+    document.getElementById('line').config = {
+      title: 'Monthly revenue vs costs',
+      legend: true,
+      animate: false,
+      view: { enabled: true, zoomable: true, pannable: true, slider: true, showControls: true, start: 20, end: 80 },
+      data: [
+        { id: 'revenue', data: months((i) => Math.round(124 + 11 * i + 20 * Math.sin(i / 2))) },
+        { id: 'costs', data: months((i) => Math.round(96 + 4 * i + 8 * Math.cos(i / 3))) }
+      ]
+    };
+
+    const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+    document.getElementById('randomize').addEventListener('click', () => {
+      document.getElementById('bar').data = quarters.map((quarter) => ({
+        quarter,
+        Cloud: Math.round(100 + Math.random() * 120),
+        Edge: Math.round(80 + Math.random() * 90)
+      }));
+    });
+
+    let paletteIndex = 0;
+    const palettes = [
+      null,
+      ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444'],
+      ['#6366f1', '#8b5cf6', '#d946ef', '#f472b6']
+    ];
+    document.getElementById('palette').addEventListener('click', () => {
+      paletteIndex = (paletteIndex + 1) % palettes.length;
+      const pie = document.getElementById('pie');
+      const cfg = { ...pie.config };
+      if (palettes[paletteIndex]) cfg.colors = palettes[paletteIndex];
+      else delete cfg.colors;
+      pie.config = cfg;
+    });
+  </script>
+</body>
+</html>
+
