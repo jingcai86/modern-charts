@@ -5,14 +5,13 @@ Minimal standalone-component Angular app showing how to embed
 
 ## What it shows
 
-A split layout: a **treemap chart** on the left and its **config as live-editable JSON** on the
-right — typing re-parses the JSON (debounced 250 ms) and assigns `chart.config` through the
-`@ViewChild` ref, so hierarchy, values, and styling update the treemap in place; invalid JSON
-shows a parse-error status line.
+A single **treemap chart** configured through one declarative `config` attribute — no component
+logic at all.
 
 - `CUSTOM_ELEMENTS_SCHEMA` so Angular accepts the unknown `<mc-*-chart>` tags
-- Property API through `@ViewChild` + `ngOnInit` (`registerModernCharts()` registers the elements)
-- Companion demos in `apps/examples/` use different chart types with the same live-config pattern:
+- A side-effect `import 'modern-charts'` registers the custom elements; the template's host
+  upgrades from its `config` attribute on first render
+- Companion demos in `apps/examples/` show different chart types with equally minimal configs:
   `apps/examples/plain-html` (scatter) and `apps/examples/nextjs-react` (sankey)
 
 ## Run it
