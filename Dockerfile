@@ -18,11 +18,14 @@ EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
 
 # ==============================================================================
-# Stage 3: Builder (Builds Library + Demo Site)
+# Stage 3: Builder (Builds Demo Site)
 # ==============================================================================
 FROM base AS builder
 COPY . .
-RUN npm run build && npm run build:apps
+# The prod stage only serves dist-examples, and vite.apps.config.ts aliases
+# "modern-charts" to src/index.ts, so the library build (tsc + declaration
+# emit) is not needed here.
+RUN npm run build:apps
 
 # ==============================================================================
 # Stage 4: Production Static Demo Server (Nginx on Port 8080)

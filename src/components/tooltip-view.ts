@@ -310,6 +310,11 @@ export function createTooltipView(
         return container;
       };
 
+      // Trust boundary: customRenderer / customFormatter / templateHtml outputs
+      // are injected as raw HTML below. They are authored by the consuming
+      // application through chart configuration, never from chart data, so they
+      // must be trusted. Chart-data values interpolated through
+      // interpolateTooltipTemplate are HTML-escaped in tooltip-view-content.ts.
       const customRenderer = config.renderer ?? hostRenderer;
       const customFormatter = config.formatter ?? hostFormatter;
 
