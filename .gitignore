@@ -3,6 +3,9 @@ dist/
 dist-examples/
 dist-testbed/
 coverage/
+.angular/
+.next/
+next-env.d.ts
 .lighthouseci/
 mwg-report.json
 ai-context-report.json
