@@ -16,5 +16,13 @@
     "isolatedModules": true
   },
   "include": ["src/**/*", "tests/**/*", "apps/**/*"],
-  "exclude": ["node_modules", "dist", "dist-examples", "dist-testbed"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "dist-examples",
+    "dist-testbed",
+    "apps/plain-html",
+    "apps/angular",
+    "apps/nextjs-react"
+  ]
 }
