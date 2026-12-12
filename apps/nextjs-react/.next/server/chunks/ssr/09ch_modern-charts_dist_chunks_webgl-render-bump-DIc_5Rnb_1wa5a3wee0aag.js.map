@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../../../apps/nextjs-react/node_modules/modern-charts/src/core/webgl-render-bump.ts"],"sourcesContent":["import { createWebGLSurfaceFactory } from './webgl-surface';\nimport { installLinePrimitives } from './webgl-surface-lines';\nimport { installPointRenderer } from './webgl-surface-points';\n\nexport const createWebGL2ChartSurface = createWebGLSurfaceFactory(\n  installPointRenderer,\n  installLinePrimitives\n);\n"],"names":["createWebGLSurfaceFactory","installLinePrimitives","installPointRenderer","createWebGL2ChartSurface"],"mappings":"A,I,E,E,C,C,M,E,E,C,C,O,E,E,C,C,OAIaG,EAAAA,CAAAA,EAA2BH,EAAAA,CAAAA,EACtCE,EAAAA,CAAAA,CACAD,EAAAA,CACF,E"}},
-    {"offset": {"line": 0, "column": 138}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}

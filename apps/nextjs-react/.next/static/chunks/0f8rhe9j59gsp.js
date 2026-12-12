@@ -1,1 +1,0 @@
-(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,46418,a=>{"use strict";var b=a.i(73662),c=a.i(18882),d=a.i(44581),e=(0,b.i)(d.r,c.r);a.s(["createWebGL2ChartSurface",0,e])}]);

@@ -1,3 +1,0 @@
-module.exports=[61344,a=>{"use strict";var b=a.i(51535);a.n(b)},27537,(a,b,c)=>{"use strict";b.exports=a.r(86902).vendored["react-rsc"].ReactServerDOMTurbopackServer},51535,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(27537);a.n(d("[project]/apps/nextjs-react/node_modules/next/dist/client/components/builtin/global-error.js"))},10675,function(a){a.n(a.i(61344))}];
-
-//# sourceMappingURL=09ch_next_dist_0g08culz_7pqt._.js.map

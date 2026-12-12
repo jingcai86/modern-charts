@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../../../apps/nextjs-react/node_modules/modern-charts/src/core/webgl-render-candlestick.ts"],"sourcesContent":["import { createWebGLSurfaceFactory } from './webgl-surface';\nimport { installRectRenderer } from './webgl-surface-rects';\n\nexport const createWebGL2ChartSurface = createWebGLSurfaceFactory(\n  installRectRenderer\n);\n"],"names":["createWebGLSurfaceFactory","installRectRenderer","createWebGL2ChartSurface"],"mappings":"A,I,E,E,C,C,M,E,E,C,C,MAGaE,EAAAA,CAAAA,EAA2BF,EAAAA,CAAAA,EACtCC,EAAAA,CACF,E"}},
-    {"offset": {"line": 0, "column": 120}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}
