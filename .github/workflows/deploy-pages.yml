@@ -43,6 +43,25 @@ jobs:
       - name: Build demo site
         run: npm run build:apps
 
+      - name: Install demo dependencies
+        run: |
+          cd apps/examples/angular && npm ci --ignore-scripts
+          cd ../nextjs-react && npm ci --ignore-scripts
+
+      - name: Build demo apps
+        run: |
+          cd apps/examples/angular && npx ng build --base-href /angular/
+          cd ../nextjs-react && npx next build
+
+      - name: Assemble Pages site
+        run: |
+          rm -rf site
+          mkdir -p site/angular site/next site/html
+          cp -r dist-examples/. site/
+          cp -r apps/examples/angular/dist/demo-angular/browser/. site/angular/
+          cp -r apps/examples/nextjs-react/out/. site/next/
+          cp -r apps/examples/html/. site/html/
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
         with:
@@ -51,7 +70,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: './dist-examples'
+          path: './site'
 
       - name: Wait for Pages artifact metadata
         run: sleep 10

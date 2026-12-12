@@ -216,6 +216,13 @@ minimal declarative config:
 Each demo consumes the published `modern-charts` package; their READMEs explain how to link a
 local checkout instead.
 
+The demos are deployed alongside the Studio at
+[jingcai86.github.io/modern-charts](https://jingcai86.github.io/modern-charts/) under `/html`,
+`/angular`, and `/next`. Locally, `npm run demo:serve` (Docker Compose + nginx) serves all four
+sites from one origin on port 8080 — Studio at `/`, demos at `/html`, `/angular`, `/next` — and
+`npm run demo:build` rebuilds the deployable demo bundles (`demo:dev:html`, `demo:dev:angular`,
+`demo:dev:next` start individual dev servers).
+
 ## Build & Develop Locally
 
 Requires **Node.js 22.12+** and npm.
