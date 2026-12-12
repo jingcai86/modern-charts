@@ -18,11 +18,9 @@ const mwgReport = readJsonSafe('mwg-report.json', {
   totalFindings: 0,
   filesScanned: 0
 });
-const aiReport = readJsonSafe('ai-context-report.json', {
-  totalCharts: 10,
-  updatedCharts: 0,
-  inSync: true
-});
+// No fabricated fallback counts: when the report is missing the comment
+// renders an explicit N/A row instead of a stale hard-coded chart total.
+const aiReport = readJsonSafe('ai-context-report.json', null);
 
 const totalCov = covSummary?.total ?? null;
 const fmtCov = (metric) =>
@@ -46,7 +44,9 @@ const lines = [
   '| Check | Status | Details |',
   '| :--- | :--- | :--- |',
   `| **Modern Web Guidance Scan** | ${mwgReport.totalFindings === 0 ? '✅ Passed' : '❌ Failed'} | \`${mwgReport.totalFindings}\` legacy findings across \`${mwgReport.filesScanned || 'all'}\` scanned files |`,
-  `| **AI Context Schema Sync** | ${aiReport.inSync ? '✅ In Sync' : '⚠️ Drift Detected'} | \`${aiReport.totalCharts}/10\` chart specs synchronized with \`apps/context/charts.schema.json\`${aiReport.updatedCharts > 0 ? ` (auto-synced ${aiReport.updatedCharts})` : ''} |`
+  aiReport
+    ? `| **AI Context Schema Sync** | ${aiReport.inSync ? '✅ In Sync' : '⚠️ Drift Detected'} | \`${aiReport.totalCharts}/${aiReport.totalCharts}\` chart specs synchronized with \`apps/context/charts.schema.json\`${aiReport.updatedCharts > 0 ? ` (auto-synced ${aiReport.updatedCharts})` : ''} |`
+    : '| **AI Context Schema Sync** | ⚠️ Missing report | N/A (`ai-context-report.json` not found) |'
 ];
 
 const body = lines.join('\n');
