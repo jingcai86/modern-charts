@@ -201,6 +201,20 @@ Machine-readable documentation and schemas ship inside [`apps/context/`](https:/
 
 ---
 
+## Demo Apps
+
+Standalone demo apps under [`apps/examples/`](apps/examples) — each shows one chart type with a
+minimal declarative config:
+
+| Demo | Chart | Run it |
+| --- | --- | --- |
+| [HTML](apps/examples/html) | Scatter | `cd apps/examples/html` then `npx serve .` (zero build) |
+| [Angular](apps/examples/angular) | Treemap | `cd apps/examples/angular && npm install && npm start` |
+| [Next.js (React)](apps/examples/nextjs-react) | Sankey (SSR) | `cd apps/examples/nextjs-react && npm install && npm run dev` |
+
+Each demo consumes the published `modern-charts` package; their READMEs explain how to link a
+local checkout instead.
+
 ## Build & Develop Locally
 
 Requires **Node.js 22.12+** and npm.
