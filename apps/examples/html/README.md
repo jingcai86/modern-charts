@@ -9,7 +9,7 @@ editable JSON on one side of the page and the chart re-renders as you type (`cha
 Any static file server works (ES modules require `http://`, not `file://`):
 
 ```bash
-cd apps/examples/plain-html
+cd apps/examples/html
 npx serve .          # or: python3 -m http.server 8080
 ```
 
