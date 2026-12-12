@@ -1,0 +1,48 @@
+body {
+  margin: 0;
+  background: #f1f5f9;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #0f172a;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+h1 {
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+
+.ssr-note {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 14px;
+}
+
+.ssr-note code {
+  background: #e2e8f0;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+
+.chart-box {
+  position: relative;
+  height: 420px;
+}
+
+mc-sankey-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
