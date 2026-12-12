@@ -12,13 +12,13 @@ shows a parse-error status line.
 
 - `CUSTOM_ELEMENTS_SCHEMA` so Angular accepts the unknown `<mc-*-chart>` tags
 - Property API through `@ViewChild` + `ngOnInit` (`registerModernCharts()` registers the elements)
-- Companion demos in `apps/` use different chart types with the same live-config pattern:
-  `apps/plain-html` (scatter) and `apps/nextjs-react` (sankey)
+- Companion demos in `apps/examples/` use different chart types with the same live-config pattern:
+  `apps/examples/plain-html` (scatter) and `apps/examples/nextjs-react` (sankey)
 
 ## Run it
 
 ```bash
-cd apps/angular
+cd apps/examples/angular
 npm install
 npm start          # ng serve → http://localhost:4200
 ```
@@ -31,9 +31,9 @@ Instead of the published npm package, link the monorepo build:
 
 ```bash
 # from the repo root, after `npm run build`
-cd apps/angular
-npm install ../../            # installs modern-charts from the local package folder
+cd apps/examples/angular
+npm install ../../../            # installs modern-charts from the local package folder
 ```
 
-(`npm install ../../` works because the repo root `package.json` declares the
+(`npm install ../../../` works because the repo root `package.json` declares the
 `modern-charts` package; adjust the path to your checkout.)

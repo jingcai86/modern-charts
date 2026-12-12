@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[64898,a=>{var b=a.i(56806);a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"en",children:(0,b.jsx)("body",{children:a})})},"metadata",0,{title:"Modern Charts — Next.js React demo",description:"Embedding modern-charts Web Components in a Next.js App Router app"}])},86902,(a,b,c)=>{b.exports=a.r(18622)},56806,(a,b,c)=>{b.exports=a.r(86902).vendored["react-rsc"].ReactJsxRuntime}]})(),18622,(a,b,c)=>{b.exports=a.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",()=>require("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"))},56260,function(a){a.n(a.i(64898))}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__0iy6hhga8n3nn._.js.map
