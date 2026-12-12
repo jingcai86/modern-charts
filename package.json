@@ -162,7 +162,6 @@
     "demo:dev:angular": "cd apps/examples/angular && npm start",
     "demo:dev:next": "cd apps/examples/nextjs-react && npm run dev",
     "docker:up": "docker compose up --build",
-    "docker:dev": "docker compose --profile dev up --build",
     "docker:down": "docker compose down"
   },
   "keywords": [

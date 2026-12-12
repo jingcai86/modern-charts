@@ -8,17 +8,7 @@ COPY package.json package-lock.json* ./
 RUN npm ci --ignore-scripts
 
 # ==============================================================================
-# Stage 2: Development Server (Hot Reload on Port 5173)
-# Usage: docker compose --profile dev up
-#    or: docker build --target dev -t modern-charts:dev . && docker run -p 5173:5173 modern-charts:dev
-# ==============================================================================
-FROM base AS dev
-COPY . .
-EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
-
-# ==============================================================================
-# Stage 3: Builder (Builds Studio + all demo apps)
+# Stage 2: Builder (Builds Studio + all demo apps)
 # ==============================================================================
 FROM base AS builder
 COPY . .
@@ -31,7 +21,7 @@ RUN npm run build:apps \
  && cd ../nextjs-react && npm ci --ignore-scripts && ./node_modules/.bin/next build
 
 # ==============================================================================
-# Stage 4: Production Static Site Server (Nginx on Port 8080)
+# Stage 3: Production Static Site Server (Nginx on Port 8080)
 # Serves Studio at /, demos at /html/, /angular/, /next/ (hosting/nginx.conf).
 # Usage: docker compose up --build  (or: npm run demo:serve)
 #    or: docker build -t modern-charts . && docker run -p 8080:8080 modern-charts
@@ -47,7 +37,7 @@ EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
 
 # ==============================================================================
-# Stage 5: Studio-Only Server (Nginx on Port 8080)
+# Stage 4: Studio-Only Server (Nginx on Port 8080)
 # Optional companion target: serves only the Studio at / (image default conf).
 # Usage: docker compose --profile studio up  (or: npm run studio:serve)
 # ==============================================================================
