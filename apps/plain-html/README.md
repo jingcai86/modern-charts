@@ -9,7 +9,7 @@ editable JSON on one side of the page and the chart re-renders as you type (`cha
 Any static file server works (ES modules require `http://`, not `file://`):
 
 ```bash
-cd examples/plain-html
+cd apps/plain-html
 npx serve .          # or: python3 -m http.server 8080
 ```
 
@@ -47,5 +47,5 @@ right. Every keystroke (debounced 250 ms) re-parses the JSON and assigns `chart.
 titles, series, point sizes, and data all update the chart in place; invalid JSON shows a
 parse-error status line instead of breaking the chart.
 
-Companion demos in `examples/` use different chart types with the same live-config pattern:
-`examples/angular` (treemap) and `examples/nextjs-react` (sankey).
+Companion demos in `apps/` use different chart types with the same live-config pattern:
+`apps/angular` (treemap) and `apps/nextjs-react` (sankey).
