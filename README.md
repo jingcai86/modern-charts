@@ -38,6 +38,7 @@ Modular, Composable Web Component Charting Library powered by **D3** & **Pretext
 - **Composable Layers & Built-In Layer Extensions** — Reorder, replace, or extend any built-in layer (`chart.extendLayer()`, `config.layerExtensions`), stream layers progressively (`streamLayers()`), or compose declarative `<mc-chart-layer>` elements.
 - **Keyed Data Transitions Across All 18 Charts** — Reassigning `chart.data` or `chart.config` smoothly morphs bars, candlesticks, box plots & outliers, funnel stages, lines, bump curves, radial bars, arcs, cells, tiles, packed circles, tree nodes and links, radar polygons, scatter nodes, Sankey ribbons, Chord ribbons, and gauge pointers—automatically respecting `prefers-reduced-motion`.
 - **On-Demand Feature Bootstrapping** — Opt-in async chunks for viewport zoom (`features.zoom`), RFC 4180 CSV export (`features.csvExport`), and item selection (`features.selection`); opt-out defaults for built-in tooltips (`features.tooltip` + `slot="tooltip"`) and loading/empty overlays (`features.chartState`).
+- **Customizable View, Legend & Tooltip Surfaces** — viewport zoom controls across 8 perimeter positions with per-side padding, legend entries across 12 perimeter positions, and tooltips with `item`/`follow` modes, `offsetX`/`offsetY`, custom formatters and renderers.
 - **Accessibility & Internationalization First** — W3C ARIA roles, `Tab` / Arrow / `Home` / `End` keyboard navigation, polite live announcements, hidden semantic `<table>` fallback, `isInteractive` static mode, plus shared `Intl` formatting (`locale`, `timeZone`, `direction: 'rtl'`, and `messages`).
 
 ---
@@ -201,6 +202,20 @@ Machine-readable documentation and schemas ship inside [`apps/context/`](https:/
 
 ---
 
+## Demo Apps
+
+Standalone demo apps under [`apps/examples/`](apps/examples) — each shows one chart type with a
+minimal declarative config:
+
+| Demo | Chart | Run it |
+| --- | --- | --- |
+| [HTML](apps/examples/html) | Scatter | `cd apps/examples/html` then `npx serve .` (zero build) |
+| [Angular](apps/examples/angular) | Treemap | `cd apps/examples/angular && npm install && npm start` |
+| [Next.js (React)](apps/examples/nextjs-react) | Sankey (SSR) | `cd apps/examples/nextjs-react && npm install && npm run dev` |
+
+Each demo consumes the published `modern-charts` package; their READMEs explain how to link a
+local checkout instead.
+
 ## Build & Develop Locally
 
 Requires **Node.js 22.12+** and npm.
@@ -254,4 +269,13 @@ Review and include any generated context changes when updating chart defaults. C
 
 ---
 
-Made with Gemini Argon and GPT 6.1. Licensed under [MIT](https://github.com/jingcai86/modern-charts/blob/main/LICENSE).
+## AI Assistance
+
+This project was developed with the help of AI models from different vendors, including:
+
+- GPT 6.1
+- Gemini Argon
+- Neon
+- Qwen 4
+
+Licensed under [MIT](https://github.com/jingcai86/modern-charts/blob/main/LICENSE).
