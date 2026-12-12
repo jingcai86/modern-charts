@@ -216,6 +216,16 @@ minimal declarative config:
 Each demo consumes the published `modern-charts` package; their READMEs explain how to link a
 local checkout instead.
 
+The demos are deployed alongside the Studio at
+[jingcai86.github.io/modern-charts](https://jingcai86.github.io/modern-charts/) under `/html`,
+`/angular`, and `/next`. Locally, the default `docker compose up --build` (or `npm run demo:serve`)
+serves the **full site** from one origin on port 8080 — Studio at `/`, demos at `/html`,
+`/angular`, `/next` (nginx conf in `hosting/nginx.conf`); the optional `npm run studio:serve`
+(brings up the profile-gated `modern-charts-studio` service alone) runs **Studio only** on port
+8081. `npm run demo:build`
+rebuilds the deployable demo bundles (`demo:dev:html`, `demo:dev:angular`, `demo:dev:next` start
+individual dev servers).
+
 ## Build & Develop Locally
 
 Requires **Node.js 22.12+** and npm.
@@ -235,12 +245,29 @@ npm run build:apps    # Studio and documentation assets → dist-examples/
 npm run preview:apps  # Preview the built Studio
 ```
 
+Or run the demo apps with npm (no docker; each demo installs its own
+dependencies on first run):
+
+```bash
+npm run demo:install      # Install dependencies for every demo app
+npm run demo:dev:html     # HTML demo (scatter) at http://localhost:4300
+npm run demo:dev:angular  # Angular demo (treemap) at http://localhost:4200
+npm run demo:dev:next     # Next.js demo (sankey) at http://localhost:3000/next
+npm run demo:build        # Build deployable demo bundles (angular + next)
+```
+
+(The HTML demo needs no install of its own — it runs off the root toolchain.
+`demo:dev:*` and `demo:build:*` install on demand if dependencies are missing.)
+
 Or run with Docker:
 
 ```bash
-docker compose up --build                                      # Studio at http://localhost:8080
-docker compose --profile dev up --build modern-charts-dev      # Hot reload at http://localhost:5173
+docker compose up --build                                 # Full site on http://localhost:8080:
+                                                          # Studio at /, demos at /html, /angular, /next
+docker compose up --build modern-charts-studio           # Studio only on http://localhost:8081
 ```
+
+For hot-reload development use `npm run dev` (Studio dev server at http://localhost:5173).
 
 ---
 

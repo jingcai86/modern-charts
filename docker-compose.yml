@@ -1,5 +1,7 @@
 services:
-  # Production demo site served via Nginx at http://localhost:8080
+  # Default: the full site via Nginx at http://localhost:8080 —
+  # Studio at /, demos at /html/, /angular/, /next/ (hosting/nginx.conf).
+  # Run with: docker compose up --build  (or: npm run demo:serve)
   modern-charts:
     build:
       context: .
@@ -7,23 +9,23 @@ services:
       target: prod
     container_name: modern-charts-demo
     ports:
-      - "8080:80"
+      - "8080:8080"
     restart: unless-stopped
 
-  # Live development server with hot-reload at http://localhost:5173
-  # Run with: docker compose --profile dev up --build
-  modern-charts-dev:
+  # Optional: Studio only at http://localhost:8081 (no demo routes). The
+  # profile keeps it out of the default `docker compose up`; name the service
+  # explicitly to run it alone: docker compose up --build modern-charts-studio
+  # (or: npm run studio:serve)
+  modern-charts-studio:
     build:
       context: .
       dockerfile: Dockerfile
-      target: dev
-    container_name: modern-charts-dev
+      target: studio
+    container_name: modern-charts-studio
     profiles:
-      - dev
+      - studio
     ports:
-      - "5173:5173"
-    volumes:
-      - .:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
+      - "8081:8080"
+    restart: unless-stopped
+
+
