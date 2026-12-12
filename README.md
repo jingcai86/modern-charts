@@ -248,8 +248,10 @@ npm run preview:apps  # Preview the built Studio
 Or run with Docker:
 
 ```bash
-docker compose up --build                                      # Studio at http://localhost:8080
-docker compose --profile dev up --build modern-charts-dev      # Hot reload at http://localhost:5173
+docker compose up --build                                 # Full site on http://localhost:8080:
+                                                          # Studio at /, demos at /html, /angular, /next
+docker compose up --build modern-charts-studio           # Studio only on http://localhost:8081
+docker compose --profile dev up --build modern-charts-dev # Hot reload at http://localhost:5173
 ```
 
 ---
