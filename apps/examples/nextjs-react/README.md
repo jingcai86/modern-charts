@@ -12,11 +12,10 @@ Minimal Next.js App Router app showing how to embed
 - **Client hydration**: a client component dynamically imports `modern-charts` inside
   `useEffect` (so the server render never executes DOM code); once registered, the
   server-rendered host upgrades itself from its `config` attribute
-- **Live config panel**: the right-hand JSON editor re-parses on keystrokes (debounced
-  250 ms) and assigns `chart.config`, overriding the server-provided config; invalid JSON
-  shows a parse-error status line
+- **Minimal config**: the chart is configured through one declarative `config` attribute — no
+  app logic beyond the bootstrap
 - `types/custom-elements.d.ts`: TypeScript JSX declarations for the custom elements
-- Companion demos in `apps/examples/` use different chart types with the same live-config pattern:
+- Companion demos in `apps/examples/` show different chart types with equally minimal configs:
   `apps/examples/plain-html` (scatter) and `apps/examples/angular` (treemap)
 
 ## Run it
