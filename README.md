@@ -208,7 +208,7 @@ live-editable config panel:
 
 | Demo | Chart | Run it |
 | --- | --- | --- |
-| [Plain HTML](apps/examples/plain-html) | Scatter | `cd apps/examples/plain-html` then `npx serve .` (zero build) |
+| [HTML](apps/examples/html) | Scatter | `cd apps/examples/html` then `npx serve .` (zero build) |
 | [Angular](apps/examples/angular) | Treemap | `cd apps/examples/angular && npm install && npm start` |
 | [Next.js (React)](apps/examples/nextjs-react) | Sankey (SSR) | `cd apps/examples/nextjs-react && npm install && npm run dev` |
 

@@ -16,7 +16,7 @@ Minimal Next.js App Router app showing how to embed
   app logic beyond the bootstrap
 - `types/custom-elements.d.ts`: TypeScript JSX declarations for the custom elements
 - Companion demos in `apps/examples/` show different chart types with equally minimal configs:
-  `apps/examples/plain-html` (scatter) and `apps/examples/angular` (treemap)
+  `apps/examples/html` (scatter) and `apps/examples/angular` (treemap)
 
 ## Run it
 
