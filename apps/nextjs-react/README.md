@@ -12,13 +12,13 @@ Minimal Next.js App Router app showing how to embed
   ref, so nodes, links, and styling update the sankey in place; invalid JSON shows a
   parse-error status line
 - `types/custom-elements.d.ts`: TypeScript JSX declarations for the custom elements
-- Companion demos in `examples/` use different chart types with the same live-config pattern:
-  `examples/plain-html` (scatter) and `examples/angular` (treemap)
+- Companion demos in `apps/` use different chart types with the same live-config pattern:
+  `apps/plain-html` (scatter) and `apps/angular` (treemap)
 
 ## Run it
 
 ```bash
-cd examples/nextjs-react
+cd apps/nextjs-react
 npm install
 npm run dev        # → http://localhost:3000
 ```
