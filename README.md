@@ -203,8 +203,8 @@ Machine-readable documentation and schemas ship inside [`apps/context/`](https:/
 
 ## Demo Apps
 
-Standalone demo apps under [`apps/examples/`](apps/examples) — each pairs one chart type with a
-live-editable config panel:
+Standalone demo apps under [`apps/examples/`](apps/examples) — each shows one chart type with a
+minimal declarative config:
 
 | Demo | Chart | Run it |
 | --- | --- | --- |

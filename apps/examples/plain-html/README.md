@@ -42,10 +42,8 @@ range slider, CSV export, …) are bootstrapped separately — the demo calls
 
 ## What the demo shows
 
-A split layout: the **scatter chart** on the left, its **config as live-editable JSON** on the
-right. Every keystroke (debounced 250 ms) re-parses the JSON and assigns `chart.config`, so
-titles, series, point sizes, and data all update the chart in place; invalid JSON shows a
-parse-error status line instead of breaking the chart.
+A single **scatter chart** configured through one minimal `config` attribute — no build step and
+no app code beyond the CDN import.
 
-Companion demos in `apps/examples/` use different chart types with the same live-config pattern:
+Companion demos in `apps/examples/` show different chart types with equally minimal configs:
 `apps/examples/angular` (treemap) and `apps/examples/nextjs-react` (sankey).

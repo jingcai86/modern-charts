@@ -3,88 +3,37 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>modern-charts — plain HTML live-config demo</title>
+  <title>modern-charts — plain HTML demo</title>
   <style>
     body { margin: 0; background: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a; }
-    header { max-width: 1200px; margin: 0 auto; padding: 24px 24px 4px; }
-    h1 { font-size: 20px; margin: 0 0 6px; }
-    header p { margin: 0; color: #475569; font-size: 13px; }
-    main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
-    .stage, .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; }
-    .stage h2, .panel h2, .panel label { font-size: 14px; margin: 0 0 10px; display: block; font-weight: 700; }
-    .chart-box { position: relative; height: 460px; }
+    main { max-width: 900px; margin: 0 auto; padding: 24px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; }
+    h1 { font-size: 18px; margin: 0 0 6px; }
+    .card p { font-size: 13px; color: #64748b; margin: 0 0 14px; }
+    .chart-box { position: relative; height: 420px; }
     mc-scatter-chart { display: block; width: 100%; height: 100%; }
-    textarea { width: 100%; height: 400px; box-sizing: border-box; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; resize: vertical; }
-    .status { font-size: 12px; margin: 8px 0 0; color: #16a34a; }
-    .status.error { color: #dc2626; }
     code { background: #e2e8f0; border-radius: 4px; padding: 1px 5px; font-size: 12px; }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1>modern-charts · plain HTML demo — scatter chart with live config</h1>
-    <p>
-      Zero build step. One ESM CDN import registers the chart types; the right panel is the
-      chart&rsquo;s config as JSON — edit it and the scatter chart updates live.
-    </p>
-  </header>
-
   <main>
-    <section class="stage">
-      <h2>Scatter chart</h2>
-      <div class="chart-box"><mc-scatter-chart id="chart"></mc-scatter-chart></div>
+    <section class="card">
+      <h1>modern-charts · plain HTML demo</h1>
+      <p>
+        Zero build step: one ESM CDN import registers the chart types, and the scatter chart is
+        configured with a single <code>config</code> attribute.
+      </p>
+      <div class="chart-box">
+        <mc-scatter-chart
+          config='{"title":"Release cadence vs open issues","data":[{"id":"modern-charts","data":[{"x":1,"y":12},{"x":2,"y":28},{"x":3,"y":22},{"x":4,"y":41},{"x":5,"y":35},{"x":6,"y":52}]},{"id":"traditional-lib","data":[{"x":1,"y":55},{"x":2,"y":61},{"x":3,"y":70},{"x":4,"y":66},{"x":5,"y":78},{"x":6,"y":84}]}]}'
+        ></mc-scatter-chart>
+      </div>
     </section>
-
-    <aside class="panel">
-      <label for="config">Live config (JSON)</label>
-      <textarea id="config" spellcheck="false">{
-  "title": "Release cadence vs open issues",
-  "legend": true,
-  "symbol": "circle",
-  "pointSize": 7,
-  "xTitle": "weeks since release",
-  "yTitle": "open issues",
-  "data": [
-    { "id": "modern-charts", "data": [
-      { "x": 1, "y": 12 }, { "x": 2, "y": 28 }, { "x": 3, "y": 22 },
-      { "x": 4, "y": 41 }, { "x": 5, "y": 35 }, { "x": 6, "y": 52 },
-      { "x": 7, "y": 47 }, { "x": 8, "y": 63 } ] },
-    { "id": "traditional-lib", "data": [
-      { "x": 1, "y": 55 }, { "x": 2, "y": 61 }, { "x": 3, "y": 70 },
-      { "x": 4, "y": 66 }, { "x": 5, "y": 78 }, { "x": 6, "y": 84 },
-      { "x": 7, "y": 80 }, { "x": 8, "y": 92 } ] }
-  ]
-}</textarea>
-      <p class="status" id="status"></p>
-    </aside>
   </main>
 
   <!-- One ESM import registers all 18 chart types (root entry has registration side effects). -->
   <script type="module">
     import 'https://esm.sh/modern-charts@0.6.0';
-
-    const chart = document.getElementById('chart');
-    const editor = document.getElementById('config');
-    const status = document.getElementById('status');
-    let timer;
-
-    function apply() {
-      try {
-        chart.config = JSON.parse(editor.value);
-        status.textContent = 'Live — the chart updates as you type.';
-        status.className = 'status';
-      } catch (err) {
-        status.textContent = 'Config error: ' + err.message;
-        status.className = 'status error';
-      }
-    }
-
-    editor.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(apply, 250);
-    });
-    apply();
   </script>
 </body>
 </html>
