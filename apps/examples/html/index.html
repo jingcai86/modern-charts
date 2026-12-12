@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>modern-charts — plain HTML demo</title>
+  <title>modern-charts — HTML demo</title>
   <style>
     body { margin: 0; background: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a; }
     main { max-width: 900px; margin: 0 auto; padding: 24px; }
@@ -18,22 +18,49 @@
 <body>
   <main>
     <section class="card">
-      <h1>modern-charts · plain HTML demo</h1>
+      <h1>modern-charts · HTML demo</h1>
       <p>
-        Zero build step: one ESM CDN import registers the chart types, and the scatter chart is
-        configured with a single <code>config</code> attribute.
+        Zero build step: the module script below imports the chart types from a CDN and passes a
+        plain JavaScript config object to the scatter chart.
       </p>
       <div class="chart-box">
-        <mc-scatter-chart
-          config='{"title":"Release cadence vs open issues","data":[{"id":"modern-charts","data":[{"x":1,"y":12},{"x":2,"y":28},{"x":3,"y":22},{"x":4,"y":41},{"x":5,"y":35},{"x":6,"y":52}]},{"id":"traditional-lib","data":[{"x":1,"y":55},{"x":2,"y":61},{"x":3,"y":70},{"x":4,"y":66},{"x":5,"y":78},{"x":6,"y":84}]}]}'
-        ></mc-scatter-chart>
+        <mc-scatter-chart id="chart"></mc-scatter-chart>
       </div>
     </section>
   </main>
 
-  <!-- One ESM import registers all 18 chart types (root entry has registration side effects). -->
   <script type="module">
+    // One ESM import registers all 18 chart types (root entry has registration side effects).
     import 'https://esm.sh/modern-charts@0.6.0';
+
+    // The chart config as a readable JS object, assigned through the property API.
+    document.getElementById('chart').config = {
+      title: 'Release cadence vs open issues',
+      data: [
+        {
+          id: 'modern-charts',
+          data: [
+            { x: 1, y: 12 },
+            { x: 2, y: 28 },
+            { x: 3, y: 22 },
+            { x: 4, y: 41 },
+            { x: 5, y: 35 },
+            { x: 6, y: 52 }
+          ]
+        },
+        {
+          id: 'traditional-lib',
+          data: [
+            { x: 1, y: 55 },
+            { x: 2, y: 61 },
+            { x: 3, y: 70 },
+            { x: 4, y: 66 },
+            { x: 5, y: 78 },
+            { x: 6, y: 84 }
+          ]
+        }
+      ]
+    };
   </script>
 </body>
 </html>

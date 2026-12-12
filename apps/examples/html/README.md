@@ -42,8 +42,8 @@ range slider, CSV export, …) are bootstrapped separately — the demo calls
 
 ## What the demo shows
 
-A single **scatter chart** configured through one minimal `config` attribute — no build step and
-no app code beyond the CDN import.
+A single **scatter chart** whose config is a readable JavaScript object inside the page's module
+script (assigned through the property API) — no build step and no app code beyond the CDN import.
 
 Companion demos in `apps/examples/` show different chart types with equally minimal configs:
 `apps/examples/angular` (treemap) and `apps/examples/nextjs-react` (sankey).
