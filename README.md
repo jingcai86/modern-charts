@@ -249,11 +249,15 @@ Or run the demo apps with npm (no docker; each demo installs its own
 dependencies on first run):
 
 ```bash
+npm run demo:install      # Install dependencies for every demo app
 npm run demo:dev:html     # HTML demo (scatter) at http://localhost:4300
 npm run demo:dev:angular  # Angular demo (treemap) at http://localhost:4200
 npm run demo:dev:next     # Next.js demo (sankey) at http://localhost:3000/next
 npm run demo:build        # Build deployable demo bundles (angular + next)
 ```
+
+(The HTML demo needs no install of its own — it runs off the root toolchain.
+`demo:dev:*` and `demo:build:*` install on demand if dependencies are missing.)
 
 Or run with Docker:
 
