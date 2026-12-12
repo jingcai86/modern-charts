@@ -7,7 +7,7 @@ services:
       target: prod
     container_name: modern-charts-demo
     ports:
-      - "8080:80"
+      - "8080:8080"
     restart: unless-stopped
 
   # Live development server with hot-reload at http://localhost:5173

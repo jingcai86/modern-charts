@@ -18,24 +18,30 @@ EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
 
 # ==============================================================================
-# Stage 3: Builder (Builds Demo Site)
+# Stage 3: Builder (Builds Studio + all demo apps)
 # ==============================================================================
 FROM base AS builder
 COPY . .
-# The prod stage only serves dist-examples, and vite.apps.config.ts aliases
-# "modern-charts" to src/index.ts, so the library build (tsc + declaration
-# emit) is not needed here.
-RUN npm run build:apps
+# vite.apps.config.ts aliases "modern-charts" to src/index.ts, so the library
+# build (tsc + declaration emit) is not needed here. The Angular demo builds
+# with --base-href /angular/ and the Next.js demo as a static export with
+# basePath /next so all four sites work under one origin (see deploy/nginx.conf).
+RUN npm run build:apps \
+ && cd apps/examples/angular && npm ci --ignore-scripts && ./node_modules/.bin/ng build --base-href /angular/ \
+ && cd ../nextjs-react && npm ci --ignore-scripts && ./node_modules/.bin/next build
 
 # ==============================================================================
-# Stage 4: Production Static Demo Server (Nginx on Port 8080)
-# Usage: docker compose up --build
-#    or: docker build -t modern-charts . && docker run -p 8080:80 modern-charts
+# Stage 4: Production Static Site Server (Nginx on Port 8080)
+# Serves Studio at /, demos at /html/, /angular/, /next/ (deploy/nginx.conf).
+# Usage: docker compose up --build  (or: npm run demo:serve)
+#    or: docker build -t modern-charts . && docker run -p 8080:8080 modern-charts
 # ==============================================================================
 FROM nginxinc/nginx-unprivileged:alpine AS prod
 USER 101
-# Keep the container port used by the existing Docker and Compose commands.
-RUN sed -i 's/8080;/80;/g' /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist-examples /usr/share/nginx/html
-EXPOSE 80
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist-examples /srv/studio
+COPY --from=builder /app/apps/examples/angular/dist/demo-angular/browser /srv/angular
+COPY --from=builder /app/apps/examples/nextjs-react/out /srv/next
+COPY --from=builder /app/apps/examples/html /srv/html
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
