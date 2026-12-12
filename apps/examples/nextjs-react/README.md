@@ -16,13 +16,13 @@ Minimal Next.js App Router app showing how to embed
   250 ms) and assigns `chart.config`, overriding the server-provided config; invalid JSON
   shows a parse-error status line
 - `types/custom-elements.d.ts`: TypeScript JSX declarations for the custom elements
-- Companion demos in `apps/` use different chart types with the same live-config pattern:
-  `apps/plain-html` (scatter) and `apps/angular` (treemap)
+- Companion demos in `apps/examples/` use different chart types with the same live-config pattern:
+  `apps/examples/plain-html` (scatter) and `apps/examples/angular` (treemap)
 
 ## Run it
 
 ```bash
-cd apps/nextjs-react
+cd apps/examples/nextjs-react
 npm install
 npm run dev        # → http://localhost:3000
 ```
@@ -34,5 +34,5 @@ Production: `npm run build && npm start`.
 - Custom elements render as opaque tags during SSR (no markup difference); the browser
   upgrades them client-side after hydration.
 - For a local library checkout instead of the published npm package, run
-  `npm install ../../` from this folder (works because the repo root `package.json`
+  `npm install ../../../` from this folder (works because the repo root `package.json`
   declares the `modern-charts` package).
