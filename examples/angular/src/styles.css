@@ -6,39 +6,62 @@ body {
 }
 
 main {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 24px;
   display: grid;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 16px;
 }
 
-.card {
+.stage,
+.panel {
   background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: 14px 16px;
 }
 
-.card h2 {
-  font-size: 15px;
-  margin: 0 0 4px;
-}
-
-.card p {
-  font-size: 13px;
-  color: #64748b;
-  margin: 0 0 12px;
+.stage h2,
+.panel h2 {
+  font-size: 14px;
+  margin: 0 0 10px;
 }
 
 .chart-box {
   position: relative;
-  height: 320px;
+  height: 460px;
 }
 
-mc-bar-chart,
-mc-line-chart {
+mc-treemap-chart {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+textarea {
+  width: 100%;
+  height: 400px;
+  box-sizing: border-box;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px;
+  resize: vertical;
+}
+
+.status {
+  font-size: 12px;
+  margin: 8px 0 0;
+  color: #16a34a;
+}
+
+.status.error {
+  color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 1fr;
+  }
 }

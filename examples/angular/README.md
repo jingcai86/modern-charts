@@ -5,12 +5,15 @@ Minimal standalone-component Angular app showing how to embed
 
 ## What it shows
 
+A split layout: a **treemap chart** on the left and its **config as live-editable JSON** on the
+right — typing re-parses the JSON (debounced 250 ms) and assigns `chart.config` through the
+`@ViewChild` ref, so hierarchy, values, and styling update the treemap in place; invalid JSON
+shows a parse-error status line.
+
 - `CUSTOM_ELEMENTS_SCHEMA` so Angular accepts the unknown `<mc-*-chart>` tags
-- Declarative `config` / `data` attributes on `<mc-bar-chart>` (note: bar charts need
-  `indexBy` to pick the category field)
-- Property API through `@ViewChild` + `ngOnInit`: `registerModernCharts({ features: { zoom: true } })`
-  boots the zoom feature, then `chart.config` is assigned with `view` (zoom, pan, controls, range slider)
-- Live `chart.data` updates from a template `(click)` handler (keyed morph transition)
+- Property API through `@ViewChild` + `ngOnInit` (`registerModernCharts()` registers the elements)
+- Companion demos in `examples/` use different chart types with the same live-config pattern:
+  `examples/plain-html` (scatter) and `examples/nextjs-react` (sankey)
 
 ## Run it
 
