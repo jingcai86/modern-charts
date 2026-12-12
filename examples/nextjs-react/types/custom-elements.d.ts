@@ -4,14 +4,7 @@ import 'react';
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'mc-bar-chart': React.DetailedHTMLProps<
-        React.HTMLAttributes<HTMLElement>,
-        HTMLElement
-      > & {
-        config?: string;
-        data?: string;
-      };
-      'mc-line-chart': React.DetailedHTMLProps<
+      'mc-sankey-chart': React.DetailedHTMLProps<
         React.HTMLAttributes<HTMLElement>,
         HTMLElement
       >;

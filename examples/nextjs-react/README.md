@@ -6,12 +6,14 @@ Minimal Next.js App Router app showing how to embed
 ## What it shows
 
 - **SSR-safe loading**: `modern-charts` is dynamically imported inside `useEffect`, so the
-  server render never executes DOM code; charts upgrade after hydration
-- `registerModernCharts({ features: { zoom: true } })` boots the zoom feature before configs
-  are assigned through refs
-- Bar chart: `chart.config` / `chart.data` property API + button-driven live updates
-- Line chart: `view` config (zoom, pan, floating controls, range slider)
+  server render never executes DOM code; the chart upgrades after hydration
+- A split layout: a **sankey chart** on the left and its **config as live-editable JSON** on the
+  right — typing re-parses the JSON (debounced 250 ms) and assigns `chart.config` through the
+  ref, so nodes, links, and styling update the sankey in place; invalid JSON shows a
+  parse-error status line
 - `types/custom-elements.d.ts`: TypeScript JSX declarations for the custom elements
+- Companion demos in `examples/` use different chart types with the same live-config pattern:
+  `examples/plain-html` (scatter) and `examples/angular` (treemap)
 
 ## Run it
 
