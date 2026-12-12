@@ -157,6 +157,7 @@
     "demo:build:angular": "cd apps/examples/angular && npm install --no-audit --no-fund && ./node_modules/.bin/ng build --base-href /angular/",
     "demo:build:next": "cd apps/examples/nextjs-react && npm install --no-audit --no-fund && ./node_modules/.bin/next build",
     "demo:serve": "docker compose up --build",
+    "studio:serve": "docker compose up --build modern-charts-studio",
     "demo:dev:html": "vite apps/examples/html --port 4300",
     "demo:dev:angular": "cd apps/examples/angular && npm start",
     "demo:dev:next": "cd apps/examples/nextjs-react && npm run dev",

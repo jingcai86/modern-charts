@@ -218,10 +218,13 @@ local checkout instead.
 
 The demos are deployed alongside the Studio at
 [jingcai86.github.io/modern-charts](https://jingcai86.github.io/modern-charts/) under `/html`,
-`/angular`, and `/next`. Locally, `npm run demo:serve` (Docker Compose + nginx) serves all four
-sites from one origin on port 8080 — Studio at `/`, demos at `/html`, `/angular`, `/next` — and
-`npm run demo:build` rebuilds the deployable demo bundles (`demo:dev:html`, `demo:dev:angular`,
-`demo:dev:next` start individual dev servers).
+`/angular`, and `/next`. Locally, the default `docker compose up --build` (or `npm run demo:serve`)
+serves the **full site** from one origin on port 8080 — Studio at `/`, demos at `/html`,
+`/angular`, `/next` (nginx conf in `hosting/nginx.conf`); the optional `npm run studio:serve`
+(brings up the profile-gated `modern-charts-studio` service alone) runs **Studio only** on port
+8081. `npm run demo:build`
+rebuilds the deployable demo bundles (`demo:dev:html`, `demo:dev:angular`, `demo:dev:next` start
+individual dev servers).
 
 ## Build & Develop Locally
 
