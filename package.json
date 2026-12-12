@@ -159,8 +159,8 @@
     "demo:serve": "docker compose up --build",
     "studio:serve": "docker compose up --build modern-charts-studio",
     "demo:dev:html": "vite apps/examples/html --port 4300",
-    "demo:dev:angular": "cd apps/examples/angular && npm start",
-    "demo:dev:next": "cd apps/examples/nextjs-react && npm run dev",
+    "demo:dev:angular": "cd apps/examples/angular && npm install --no-audit --no-fund && npm start",
+    "demo:dev:next": "cd apps/examples/nextjs-react && npm install --no-audit --no-fund && npm run dev",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down"
   },
