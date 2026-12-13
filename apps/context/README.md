@@ -9,6 +9,7 @@ This directory contains structured, token-efficient, machine-readable documentat
 3. **Shared Architecture & Advanced Features**: Read [`architecture.md`](./architecture.md) when configuring themes, scales, markers/thresholds, custom `<mc-label>` formatting, custom SVG layers, accessibility (`<mc-aria-layer>`), or AI progressive layer streaming (`streamLayers()`).
 4. **Structured Tool / Schema Injection**: Load [`charts.schema.json`](./charts.schema.json) directly into LLM function-calling tools or validators (`import schema from 'modern-charts/context/schema'`).
 5. **Single-File Full Dump**: Use [`llms-full.txt`](./llms-full.txt) when injecting the complete library reference into a single system prompt.
+6. **Demo Apps & Hosting Layout**: Read [`architecture.md`](./architecture.md#12-demo-apps--hosting) (§12) for the `apps/examples/*` demo apps and the `/`, `/html/`, `/angular/`, `/next/` hosting routes served by `hosting/nginx.conf` (Docker and GitHub Pages).
 
 ## Available Endpoints
 
@@ -19,3 +20,8 @@ This directory contains structured, token-efficient, machine-readable documentat
   - `https://jingcai86.github.io/modern-charts/llms-full.txt`
   - `https://jingcai86.github.io/modern-charts/charts.schema.json`
   - `https://jingcai86.github.io/modern-charts/charts/<chart>.md`
+- **Demo routes** (same origin as the docs site; Docker hosting mirrors them on port 8080):
+  - `https://jingcai86.github.io/modern-charts/html/` — plain HTML demo
+  - `https://jingcai86.github.io/modern-charts/angular/` — Angular demo
+  - `https://jingcai86.github.io/modern-charts/next/` — Next.js static export demo
+  - Slash-less `/html`, `/angular`, `/next` 301-redirect to the trailing-slash forms
