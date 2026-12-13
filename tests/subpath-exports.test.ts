@@ -281,3 +281,35 @@ describe('Per-chart standalone subpath exports & scoped registration (Issue #11)
     }
   });
 });
+
+describe('Packaging policy: ESM-only with explicit, wildcard-free exports (Issue #308)', () => {
+  it('declares no wildcard keys in exports', () => {
+    expect(Object.keys(pkg.exports).some((key) => key.includes('*'))).toBe(false);
+  });
+
+  it('declares no require condition on any entry (ESM-only)', () => {
+    const hasRequire = (value: unknown): boolean => {
+      if (Array.isArray(value)) return value.some(hasRequire);
+      if (value && typeof value === 'object') {
+        if ('require' in (value as Record<string, unknown>)) return true;
+        return Object.values(value as Record<string, unknown>).some(hasRequire);
+      }
+      return false;
+    };
+    expect(hasRequire(pkg.exports)).toBe(false);
+  });
+
+  it('exposes the AI-context assets as an explicit allowlist', () => {
+    const contextKeys = Object.keys(pkg.exports).filter((key) =>
+      key.startsWith('./context/')
+    );
+    expect(contextKeys).toEqual([
+      './context/schema',
+      './context/charts.schema.json',
+      './context/llms.txt',
+      './context/llms-full.txt',
+      './context/architecture.md',
+      ...ALL_CHART_SUBPATHS.map((chart) => `./context/charts/${chart}.md`)
+    ]);
+  });
+});
