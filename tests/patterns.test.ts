@@ -438,13 +438,22 @@ describe('SVG Patterns & Gradients Engine (<defs> + fill rules — Issue #15)', 
 });
 
 describe('pattern-engine baseColor sanitization (Issue #309)', () => {
-  it('accepts only strict CSS color formats', () => {
+  it('accepts strict CSS color formats including Color 4 and CSS variables', () => {
     const valid = [
+      '#fff',
+      '#ffff',
       '#a1b2c3',
       '#ABCDEF12',
       'rgb(1, 2, 3)',
       'rgba(255,255,255,0.42)',
       'hsl(200deg 50% 50%)',
+      'oklch(0.65 0.2 260)',
+      'oklab(0.6 0.1 -0.1)',
+      'hwb(194 0% 0% / 0.5)',
+      'color(display-p3 1 0.5 0)',
+      'var(--mc-accent)',
+      'var(--mc-accent, #6366f1)',
+      'var(--mc-accent, rgb(1, 2, 3))',
       'rebeccapurple',
       'inherit',
       'currentColor'
@@ -454,16 +463,31 @@ describe('pattern-engine baseColor sanitization (Issue #309)', () => {
     }
   });
 
-  it('rejects markup-bearing values with a safe fallback', () => {
-    const malicious = [
+  it('rejects malformed and markup-bearing values with a safe fallback', () => {
+    const invalid = [
+      '#12345',
+      '#1234567',
+      'rgb()',
+      'var(--x, "><script>alert(1)</script>)',
+      'var(--x, url(javascript:alert(1)))',
       '"><script>alert(1)</script>',
       'red onload=alert(1)',
       'inherit" foo="bar',
       'url(javascript:alert(1))',
       'expression(alert(1))'
     ];
-    for (const value of malicious) {
+    for (const value of invalid) {
       expect(sanitizeBaseColor(value)).toBe('currentColor');
+    }
+  });
+
+  it('does not leak internal pattern helpers through the public package entry points', async () => {
+    const rootApi = (await import('../src/index')) as Record<string, unknown>;
+    const coreApi = (await import('../src/entries/core')) as Record<string, unknown>;
+    for (const api of [rootApi, coreApi]) {
+      expect(api.sanitizeBaseColor).toBeUndefined();
+      expect(api.buildPatternElement).toBeUndefined();
+      expect(api.SAFE_COLOR_FALLBACK).toBeUndefined();
     }
   });
 
