@@ -85,10 +85,94 @@
               </ul>
             </details>
           </li>
+          <li id="studio-pages-demos">
+            <details class="nav-dropdown-group">
+              <summary id="nav-demos-label" class="nav-dropdown-group-label">Demos</summary>
+              <ul class="nav-dropdown-group-links" aria-labelledby="nav-demos-label">
+                <li>
+                  <a
+                    href="./html/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nav-dropdown-link"
+                  >
+                    HTML demo ↗
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="./angular/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nav-dropdown-link"
+                  >
+                    Angular demo ↗
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="./next/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nav-dropdown-link"
+                  >
+                    Next.js demo ↗
+                  </a>
+                </li>
+              </ul>
+            </details>
+          </li>
         </ul>
       </nav>
 
       <div class="header-utilities">
+        <div class="header-demos">
+          <button
+            type="button"
+            id="header-demos-trigger"
+            class="nav-dropdown-trigger"
+            popovertarget="header-demos-menu"
+            popovertargetaction="toggle"
+            aria-controls="header-demos-menu"
+            aria-expanded="false"
+          >
+            <span>Demos</span>
+            <span class="nav-dropdown-chevron" aria-hidden="true">▾</span>
+          </button>
+          <ul id="header-demos-menu" class="nav-dropdown-panel" popover="auto">
+            <li>
+              <a
+                href="./html/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nav-dropdown-link"
+              >
+                HTML demo ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="./angular/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nav-dropdown-link"
+              >
+                Angular demo ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="./next/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nav-dropdown-link"
+              >
+                Next.js demo ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+
         <button
           type="button"
           id="studio-search-trigger"

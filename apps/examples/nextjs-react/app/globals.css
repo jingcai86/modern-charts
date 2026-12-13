@@ -47,3 +47,16 @@ mc-sankey-chart {
   width: 100%;
   height: 100%;
 }
+
+.studio-back-link {
+  display: inline-block;
+  margin: 0 0 10px;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.studio-back-link:hover {
+  text-decoration: underline;
+}

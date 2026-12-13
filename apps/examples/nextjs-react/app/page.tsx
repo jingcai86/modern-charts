@@ -26,6 +26,7 @@ export default function Page() {
       <Bootstrap />
       <main>
         <section className="card">
+          <a className="studio-back-link" href="../">← Back to Studio</a>
           <h1>modern-charts · Next.js demo</h1>
           <p className="ssr-note">
             This <code>&lt;mc-sankey-chart&gt;</code> host — including its minimal config — is

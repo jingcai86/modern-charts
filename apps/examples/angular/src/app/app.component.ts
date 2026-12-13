@@ -9,6 +9,7 @@ import 'modern-charts';
   template: `
     <main>
       <section class="card">
+        <a class="studio-back-link" href="../">← Back to Studio</a>
         <h1>modern-charts · Angular demo</h1>
         <p>
           The treemap below is configured through a single declarative <code>config</code>

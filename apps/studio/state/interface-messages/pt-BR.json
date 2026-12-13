@@ -2566,5 +2566,9 @@
   "Restore initialTreeDepth": "Restaurar initialTreeDepth",
   "Already at initial depth": "Já está na profundidade inicial",
   "Enables or disables zoom gestures (wheel, brush) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "Ativa ou desativa os gestos de zoom (roda, pincel) e desativa os botões {{0}}, {{1}} e {{2}} sem redefinir a transformação atual do pan/zoom.",
-  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "Preguiçosos com zoom, zoom ou reset de controles, zoom da roda, pincel e chart.toggleZoom()."
+  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "Preguiçosos com zoom, zoom ou reset de controles, zoom da roda, pincel e chart.toggleZoom().",
+  "Demos": "Demo",
+  "HTML demo ↗": "Demo HTML ↗",
+  "Angular demo ↗": "Demo Angular ↗",
+  "Next.js demo ↗": "Demo Next.js ↗"
 }
