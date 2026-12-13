@@ -2566,5 +2566,9 @@
   "Collapse branches below the root": "루트 아래의 모든 분기 접기",
   "All branches are already collapsed": "모든 분기가 이미 접혀 있습니다",
   "Restore initialTreeDepth": "initialTreeDepth 복원",
-  "Already at initial depth": "이미 초기 깊이입니다"
+  "Already at initial depth": "이미 초기 깊이입니다",
+  "Demos": "데모",
+  "HTML demo ↗": "HTML 데모 ↗",
+  "Angular demo ↗": "Angular 데모 ↗",
+  "Next.js demo ↗": "Next.js 데모 ↗"
 }

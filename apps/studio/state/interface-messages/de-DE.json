@@ -2566,5 +2566,9 @@
   "Collapse branches below the root": "Zweige unterhalb der Wurzel einklappen",
   "All branches are already collapsed": "Alle Zweige sind bereits eingeklappt",
   "Restore initialTreeDepth": "initialTreeDepth wiederherstellen",
-  "Already at initial depth": "Bereits auf Anfangstiefe"
+  "Already at initial depth": "Bereits auf Anfangstiefe",
+  "Demos": "Demos",
+  "HTML demo ↗": "HTML-Demo ↗",
+  "Angular demo ↗": "Angular-Demo ↗",
+  "Next.js demo ↗": "Next.js-Demo ↗"
 }

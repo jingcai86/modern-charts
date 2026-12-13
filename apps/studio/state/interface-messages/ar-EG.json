@@ -2566,5 +2566,9 @@
   "Collapse branches below the root": "طي الفروع أسفل الجذر",
   "All branches are already collapsed": "تم طي جميع الفروع بالفعل",
   "Restore initialTreeDepth": "استعادة initialTreeDepth",
-  "Already at initial depth": "بالفعل عند العمق الأولي"
+  "Already at initial depth": "بالفعل عند العمق الأولي",
+  "Demos": "العروض",
+  "HTML demo ↗": "عرض HTML ↗",
+  "Angular demo ↗": "عرض Angular ↗",
+  "Next.js demo ↗": "عرض Next.js ↗"
 }

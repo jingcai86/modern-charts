@@ -18,6 +18,19 @@ main {
   padding: 16px 18px;
 }
 
+.studio-back-link {
+  display: inline-block;
+  margin: 0 0 10px;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.studio-back-link:hover {
+  text-decoration: underline;
+}
+
 h1 {
   font-size: 18px;
   margin: 0 0 6px;

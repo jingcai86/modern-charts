@@ -2566,5 +2566,9 @@
   "Collapse branches below the root": "Recolher ramos abaixo da raiz",
   "All branches are already collapsed": "Todos os ramos já estão recolhidos",
   "Restore initialTreeDepth": "Restaurar initialTreeDepth",
-  "Already at initial depth": "Já está na profundidade inicial"
+  "Already at initial depth": "Já está na profundidade inicial",
+  "Demos": "Demo",
+  "HTML demo ↗": "Demo HTML ↗",
+  "Angular demo ↗": "Demo Angular ↗",
+  "Next.js demo ↗": "Demo Next.js ↗"
 }

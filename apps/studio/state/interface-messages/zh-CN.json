@@ -2566,5 +2566,9 @@
   "Collapse branches below the root": "折叠根节点下的所有分支",
   "All branches are already collapsed": "所有分支均已折叠",
   "Restore initialTreeDepth": "恢复 initialTreeDepth",
-  "Already at initial depth": "已处于初始深度"
+  "Already at initial depth": "已处于初始深度",
+  "Demos": "演示",
+  "HTML demo ↗": "HTML 演示 ↗",
+  "Angular demo ↗": "Angular 演示 ↗",
+  "Next.js demo ↗": "Next.js 演示 ↗"
 }
