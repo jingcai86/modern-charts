@@ -1,0 +1,46 @@
+name: Hosting Config Validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - 'hosting/**'
+      - '.dockerignore'
+      - '.github/workflows/hosting.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - 'hosting/**'
+      - '.dockerignore'
+      - '.github/workflows/hosting.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-hosting:
+    name: Validate Nginx & Docker hosting config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate hosting/nginx.conf against production Nginx image
+        run: |
+          docker run --rm \
+            -v "$PWD/hosting/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginxinc/nginx-unprivileged:alpine \
+            nginx -t
+
+      - name: Validate docker-compose.yml and Dockerfile syntax
+        run: |
+          docker compose config --quiet
+          docker compose --profile studio config --quiet
+          docker buildx build --check .

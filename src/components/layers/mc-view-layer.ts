@@ -14,7 +14,6 @@ export class MCViewLayer extends MCConfigBaseElement {
     'zoomable',
     'pannable',
     'brush',
-    'slider',
     'start',
     'end',
     'min-zoom',
@@ -39,8 +38,6 @@ export class MCViewLayer extends MCConfigBaseElement {
       this.setAttribute('pannable', String(viewCfg.pannable));
     if (viewCfg.brush !== undefined)
       this.setAttribute('brush', String(viewCfg.brush));
-    if (viewCfg.slider !== undefined)
-      this.setAttribute('slider', String(viewCfg.slider));
     if (viewCfg.start !== undefined)
       this.setAttribute('start', String(viewCfg.start));
     if (viewCfg.end !== undefined)
@@ -103,8 +100,6 @@ export class MCViewLayer extends MCConfigBaseElement {
   public getViewConfig(): ViewConfig {
     const brush =
       this.hasAttribute('brush') && this.getAttribute('brush') !== 'false';
-    const slider =
-      this.hasAttribute('slider') && this.getAttribute('slider') !== 'false';
     const start = this.hasAttribute('start')
       ? Math.max(0, Math.min(95, Number(this.getAttribute('start'))))
       : 0;
@@ -119,11 +114,10 @@ export class MCViewLayer extends MCConfigBaseElement {
       this.getAttribute('pannable') !== 'false';
     const controlsPadding = this.#parseControlsPaddingAttr();
     return {
-      enabled: zoomable || pannable || brush || slider || start > 0 || end < 100,
+      enabled: zoomable || pannable || brush || start > 0 || end < 100,
       zoomable,
       pannable,
       brush,
-      slider,
       start,
       end,
       minZoom: this.hasAttribute('min-zoom')

@@ -35,97 +35,99 @@ function getTooltipStyleSheet(): CSSStyleSheet | null {
   ) {
     sharedTooltipSheet = new CSSStyleSheet();
     sharedTooltipSheet.replaceSync(`
-      :host {
-        position: absolute;
-        top: 0;
-        left: 0;
-        pointer-events: none;
-        z-index: 20;
-        display: block;
-        max-width: 280px;
-        will-change: transform;
-      }
+      @layer base {
+        :host {
+          position: absolute;
+          top: 0;
+          left: 0;
+          pointer-events: none;
+          z-index: 20;
+          display: block;
+          max-width: var(--mc-tooltip-max-width, var(--_mc-tooltip-max-width, 280px));
+          will-change: transform;
+        }
 
-      :host([hidden]),
-      :host([data-config-only]) {
-        display: none;
-      }
+        :host([hidden]),
+        :host([data-config-only]) {
+          display: none;
+        }
 
-      .mc-tooltip-surface {
-        background: var(--_mc-tooltip-bg, rgba(15, 23, 42, 0.95));
-        color: var(--_mc-tooltip-color, #f8fafc);
-        border: 1px solid var(--_mc-tooltip-border, #334155);
-        border-radius: 8px;
-        padding: 8px 11px;
-        font-size: 12px;
-        line-height: 1.45;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
-        backdrop-filter: blur(8px);
-        box-sizing: border-box;
-      }
+        .mc-tooltip-surface {
+          background: var(--mc-tooltip-bg, var(--_mc-tooltip-bg, rgba(15, 23, 42, 0.95)));
+          color: var(--mc-tooltip-color, var(--_mc-tooltip-color, #f8fafc));
+          border: 1px solid var(--mc-tooltip-border, var(--_mc-tooltip-border, #334155));
+          border-radius: var(--mc-tooltip-radius, 8px);
+          padding: var(--mc-tooltip-padding, 8px 11px);
+          font-size: var(--mc-tooltip-font-size, 12px);
+          line-height: 1.45;
+          box-shadow: var(--mc-tooltip-shadow, 0 10px 26px rgba(0, 0, 0, 0.24));
+          backdrop-filter: blur(8px);
+          box-sizing: border-box;
+        }
 
-      .mc-tooltip-header {
-        font-weight: 700;
-        margin-bottom: 4px;
-        word-break: break-word;
-      }
+        .mc-tooltip-header {
+          font-weight: 700;
+          margin-bottom: 4px;
+          word-break: break-word;
+        }
 
-      .mc-tooltip-header[hidden] {
-        display: none;
-      }
+        .mc-tooltip-header[hidden] {
+          display: none;
+        }
 
-      .mc-tooltip-header.mc-tooltip-header--solo {
-        margin-bottom: 0;
-        font-weight: 600;
-      }
+        .mc-tooltip-header.mc-tooltip-header--solo {
+          margin-bottom: 0;
+          font-weight: 600;
+        }
 
-      .mc-tooltip-body {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-      }
+        .mc-tooltip-body {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+        }
 
-      .mc-tooltip-body[hidden] {
-        display: none;
-      }
+        .mc-tooltip-body[hidden] {
+          display: none;
+        }
 
-      .mc-tooltip-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        justify-content: space-between;
-      }
+        .mc-tooltip-row {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          justify-content: space-between;
+        }
 
-      .mc-tooltip-row-left {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-width: 0;
-      }
+        .mc-tooltip-row-left {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          min-width: 0;
+        }
 
-      .mc-tooltip-swatch {
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
-        flex-shrink: 0;
-        display: inline-block;
-      }
+        .mc-tooltip-swatch {
+          width: 8px;
+          height: 8px;
+          border-radius: 999px;
+          flex-shrink: 0;
+          display: inline-block;
+        }
 
-      .mc-tooltip-label {
-        opacity: 0.88;
-      }
+        .mc-tooltip-label {
+          opacity: 0.88;
+        }
 
-      .mc-tooltip-value {
-        font-weight: 700;
-        margin-inline-start: 6px;
-        font-variant-numeric: tabular-nums;
-      }
+        .mc-tooltip-value {
+          font-weight: 700;
+          margin-inline-start: 6px;
+          font-variant-numeric: tabular-nums;
+        }
 
-      .mc-tooltip-badge {
-        margin-top: 3px;
-        font-size: 11px;
-        font-weight: 600;
-        color: #fda4af;
+        .mc-tooltip-badge {
+          margin-top: 3px;
+          font-size: 11px;
+          font-weight: 600;
+          color: #fda4af;
+        }
       }
     `);
   }
@@ -296,6 +298,14 @@ export function createTooltipView(
       hostRenderer?: TooltipRenderer,
       hostFormatter?: (payload: TooltipPayload) => string | null | undefined
     ): boolean {
+      if (typeof config.maxWidth === 'number' && Number.isFinite(config.maxWidth) && config.maxWidth > 0) {
+        host.style.setProperty('--_mc-tooltip-max-width', `${config.maxWidth}px`);
+      } else if (typeof config.maxWidth === 'string' && config.maxWidth.trim()) {
+        host.style.setProperty('--_mc-tooltip-max-width', config.maxWidth.trim());
+      } else {
+        host.style.removeProperty('--_mc-tooltip-max-width');
+      }
+
       const defaultRender = (): HTMLElement => {
         const container = document.createElement('div');
         container.className = 'mc-tooltip-default-wrapper';

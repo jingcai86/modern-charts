@@ -96,6 +96,8 @@ export interface TooltipConfig<TDatum = any> {
   offsetX?: number;
   /** Vertical pixel offset from the item edge in `'item'` mode (overrides `anchorGap` when set) or from the pointer in `'follow'` mode (default `14`). */
   offsetY?: number;
+  /** Maximum tooltip width (number in pixels or any CSS `<length>` / `'none'`). Default `280px`; also overridable via `--mc-tooltip-max-width` or `::part(tooltip)`. */
+  maxWidth?: number | string;
   /** Optional custom CSS class added to `<mc-tooltip>`. */
   className?: string;
   /** Custom formatter returning an HTML/text string (or null to hide). */
