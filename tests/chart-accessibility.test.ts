@@ -59,7 +59,8 @@ describe('Universal <mc-aria-layer> / <mc-aria> Item-Level Accessibility', () =>
     expect(first.getAttribute('aria-roledescription')).toBe('spend bar');
     expect(first.getAttribute('aria-label')).toBe('Series Cloud in Q1: $142K');
     expect(first.getAttribute('aria-description')).toBe('Bar 1 of 8');
-    expect(first.getAttribute('aria-valuenow')).toBe('142');
+    // Issue #333: graphics-symbol does not allow aria-valuenow per WAI-ARIA / axe aria-allowed-attr
+    expect(first.getAttribute('aria-valuenow')).toBeNull();
     expect(first.getAttribute('aria-valuetext')).toBe('$142 thousand');
     expect(first.getAttribute('tabindex')).toBe('0');
 
