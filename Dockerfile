@@ -21,8 +21,21 @@ RUN npm run build:apps \
  && cd ../nextjs-react && npm ci --ignore-scripts && ./node_modules/.bin/next build
 
 # ==============================================================================
-# Stage 3: Production Static Site Server (Nginx on Port 8080)
-# Serves Studio at /, demos at /html/, /angular/, /next/ (hosting/nginx.conf).
+# Stage 3: Studio-Only Server (Nginx on Port 8080)
+# Optional companion target: serves only the Studio at / (image default conf).
+# Usage: docker compose --profile studio up  (or: npm run studio:serve)
+# ==============================================================================
+FROM nginxinc/nginx-unprivileged:alpine AS studio
+USER 101
+COPY --from=builder /app/dist-examples /usr/share/nginx/html
+EXPOSE 8080
+CMD ["nginx", "-g", "daemon off;"]
+
+# ==============================================================================
+# Stage 4: Production Static Site Server (Nginx on Port 8080)
+# Default build target: plain `docker build` lands here, so the documented
+# docker run one-liner serves the full site. Serves Studio at /, demos at
+# /html/, /angular/, /next/ (hosting/nginx.conf).
 # Usage: docker compose up --build  (or: npm run demo:serve)
 #    or: docker build -t modern-charts . && docker run -p 8080:8080 modern-charts
 # ==============================================================================
@@ -33,16 +46,5 @@ COPY --from=builder /app/dist-examples /srv/studio
 COPY --from=builder /app/apps/examples/angular/dist/demo-angular/browser /srv/angular
 COPY --from=builder /app/apps/examples/nextjs-react/out /srv/next
 COPY --from=builder /app/apps/examples/html /srv/html
-EXPOSE 8080
-CMD ["nginx", "-g", "daemon off;"]
-
-# ==============================================================================
-# Stage 4: Studio-Only Server (Nginx on Port 8080)
-# Optional companion target: serves only the Studio at / (image default conf).
-# Usage: docker compose --profile studio up  (or: npm run studio:serve)
-# ==============================================================================
-FROM nginxinc/nginx-unprivileged:alpine AS studio
-USER 101
-COPY --from=builder /app/dist-examples /usr/share/nginx/html
 EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
