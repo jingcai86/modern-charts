@@ -30,3 +30,12 @@ export function subscribeWebGLRenderer(
 export function isWebGLSurfaceRegistered(): boolean {
   return factories.size > 0;
 }
+
+/**
+ * Clears registered WebGL surface factories and listeners (used by test teardown
+ * when Vitest workers are shared with `isolate: false`).
+ */
+export function resetWebGLRegistry(): void {
+  factories.clear();
+  listeners.clear();
+}
