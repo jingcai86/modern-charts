@@ -36,7 +36,7 @@ jobs:
 
       - name: Install and build demo apps
         run: |
-          (cd apps/examples/angular && npm ci --ignore-scripts && ./node_modules/.bin/ng build --base-href /angular/)
+          (cd apps/examples/angular && npm ci --ignore-scripts && ./node_modules/.bin/ng build --base-href ./)
           (cd apps/examples/nextjs-react && npm ci --ignore-scripts && ./node_modules/.bin/next build)
 
       - name: Assemble combined site tree
