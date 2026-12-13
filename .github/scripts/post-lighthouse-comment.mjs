@@ -73,8 +73,8 @@ export function buildLighthouseMarkdown(env = process.env) {
     '| Category | Score | Threshold |',
     '| :--- | :--- | :--- |',
     `| **Performance** | ${scoreBadge(summary?.performance)} | Informational |`,
-    `| **Accessibility** | ${scoreBadge(summary?.accessibility)} | \`>= 85\` |`,
-    `| **Best Practices** | ${scoreBadge(summary?.['best-practices'])} | \`>= 85\` |`,
+    `| **Accessibility** | ${scoreBadge(summary?.accessibility)} | \`>= 85 · error\` |`,
+    `| **Best Practices** | ${scoreBadge(summary?.['best-practices'])} | \`>= 85 · error\` |`,
     `| **SEO** | ${scoreBadge(summary?.seo)} | Informational |`
   ];
 
