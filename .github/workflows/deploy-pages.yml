@@ -37,7 +37,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Run test suite
-        run: npx vitest run --reporter=json --outputFile=vitest-results.json
+        run: npx vitest run --reporter=default --reporter=json --outputFile=vitest-results.json
 
       - name: Build library
         run: npm run build
@@ -68,11 +68,14 @@ jobs:
       # read these from the published site so they can never drift.
       - name: Generate CI badges
         run: |
-          npx size-limit --json > size-limit-report.json
+          npm run --silent size -- --json > size-limit-report.json
           mkdir -p site/badges
           node -e '
           const fs = require("fs");
           const results = JSON.parse(fs.readFileSync("vitest-results.json", "utf8"));
+          if (!Number.isFinite(results.numPassedTests) || !Array.isArray(results.testResults) || results.testResults.length === 0) {
+            throw new Error("Unexpected vitest JSON output: missing test counts");
+          }
           fs.writeFileSync("site/badges/tests.json", JSON.stringify({
             schemaVersion: 1,
             label: "tests",
@@ -82,7 +85,10 @@ jobs:
           const sizes = JSON.parse(fs.readFileSync("size-limit-report.json", "utf8"));
           const pick = (kind) => {
             const e = sizes.find((s) => s.name.startsWith("Full library") && s.name.endsWith("[" + kind + "]"));
-            return e ? e.size : 0;
+            if (!e || typeof e.size !== "number" || e.size <= 0) {
+              throw new Error("Missing Full library [" + kind + "] entry in size-limit-report.json");
+            }
+            return e.size;
           };
           const kb = (n) => (n / 1000).toFixed(1) + " kB";
           fs.writeFileSync("site/badges/bundle.json", JSON.stringify({
