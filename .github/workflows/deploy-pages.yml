@@ -2,6 +2,8 @@ name: Deploy Demo to GitHub Pages
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -35,7 +37,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Run test suite
-        run: npm test
+        run: npx vitest run --reporter=default --reporter=json --outputFile=vitest-results.json
 
       - name: Build library
         run: npm run build
@@ -61,6 +63,41 @@ jobs:
           cp -r apps/examples/angular/dist/demo-angular/browser/. site/angular/
           cp -r apps/examples/nextjs-react/out/. site/next/
           cp -r apps/examples/html/. site/html/
+
+      # CI-measured badge payloads; the README shields.io endpoint badges
+      # read these from the published site so they can never drift.
+      - name: Generate CI badges
+        run: |
+          npm run --silent size -- --json > size-limit-report.json
+          mkdir -p site/badges
+          node -e '
+          const fs = require("fs");
+          const results = JSON.parse(fs.readFileSync("vitest-results.json", "utf8"));
+          if (!Number.isFinite(results.numPassedTests) || !Array.isArray(results.testResults) || results.testResults.length === 0) {
+            throw new Error("Unexpected vitest JSON output: missing test counts");
+          }
+          fs.writeFileSync("site/badges/tests.json", JSON.stringify({
+            schemaVersion: 1,
+            label: "tests",
+            message: results.numPassedTests + " passing / " + results.testResults.length + " files",
+            color: "brightgreen"
+          }));
+          const sizes = JSON.parse(fs.readFileSync("size-limit-report.json", "utf8"));
+          const pick = (kind) => {
+            const e = sizes.find((s) => s.name.startsWith("Full library") && s.name.endsWith("[" + kind + "]"));
+            if (!e || typeof e.size !== "number" || e.size <= 0) {
+              throw new Error("Missing Full library [" + kind + "] entry in size-limit-report.json");
+            }
+            return e.size;
+          };
+          const kb = (n) => (n / 1000).toFixed(1) + " kB";
+          fs.writeFileSync("site/badges/bundle.json", JSON.stringify({
+            schemaVersion: 1,
+            label: "bundle",
+            message: kb(pick("brotli")) + " brotli / " + kb(pick("gzip")) + " gzip",
+            color: "blueviolet"
+          }));
+          '
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

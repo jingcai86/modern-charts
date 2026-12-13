@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 // @ts-expect-error -- untyped ESM GitHub Actions script
 import { computeLabelsForFiles } from '../.github/scripts/auto-label-pr.mjs';
 // @ts-expect-error -- untyped ESM GitHub Actions script
-import { syncAiContextSchema } from '../.github/scripts/sync-ai-context.mjs';
+import { syncAiContextSchema, verifyDemoHostingCoverage } from '../.github/scripts/sync-ai-context.mjs';
 // @ts-expect-error -- untyped ESM GitHub Actions script
 import { buildLighthouseMarkdown } from '../.github/scripts/post-lighthouse-comment.mjs';
 
@@ -37,6 +37,12 @@ describe('GitHub Actions Bot Automations', () => {
     expect(report.inSync).toBe(true);
     expect(report.updatedCharts).toBe(0);
     expect(report.updatedChartIds).toEqual([]);
+  });
+
+  it('verifies demo apps and hosting routes stay covered by the AI context files', () => {
+    const coverage = verifyDemoHostingCoverage();
+    expect(coverage.inSync).toBe(true);
+    expect(coverage.missing).toEqual([]);
   });
 
   it('parses inline LHCI manifest JSON and formats 0-100 Lighthouse scores', () => {
