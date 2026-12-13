@@ -30,6 +30,8 @@ describe('standalone label and truncation updates', () => {
     expect(text.getAttribute('aria-label')).toBe(fullText);
     expect(host.style.minHeight).toBe(`${Math.ceil((truncate.lastResult!.width + 32) / Math.SQRT2)}px`);
     text.dispatchEvent(new FocusEvent('focus'));
+    expect(tooltip.hidden).toBe(true);
+    text.dispatchEvent(new MouseEvent('mouseenter', { clientX: 40, clientY: 20 }));
     expect(tooltip.hidden).toBe(false);
     expect(tooltip.shadowRoot?.querySelector('[part="header"]')?.textContent).toBe(fullText);
 

@@ -372,25 +372,6 @@ export function renderMarkerAnnotation(
     annG.addEventListener('mouseleave', () => {
       ctx.hideTooltip();
     });
-    if (focusableAnn) {
-      annG.addEventListener('focus', () => {
-        const rect = annG.getBoundingClientRect();
-        ctx.showTooltip(
-          buildPayload('keyboard'),
-          rect.left + rect.width / 2,
-          rect.top,
-          { ...(ann.tooltipConfig ?? {}), position: 'item' }
-        );
-      });
-      annG.addEventListener('blur', () => {
-        ctx.hideTooltip();
-      });
-      annG.addEventListener('keydown', (e) => {
-        if ((e as KeyboardEvent).key === 'Escape') {
-          ctx.hideTooltip();
-        }
-      });
-    }
   }
 
   parentG.appendChild(annG);

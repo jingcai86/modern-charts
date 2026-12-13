@@ -15,7 +15,6 @@ import {
 import { resolvePlotCoords, trackWebGLHover } from '../../core/webgl-pointer';
 import type { WebGLRectBatch } from '../../core/webgl-renderer.types';
 import type { ChartRenderContext } from '../../core/chart-layers.types';
-import { registerItemTooltipContent } from '../../core/item-tooltip-content';
 import { buildWebGLRectOutline, registerWebGLSelectionItems } from '../../core/webgl-selection';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -136,7 +135,6 @@ function mountCandlestickFocusItems(
       focusGroup.appendChild(rect);
       ctx.decorateAriaItem(rect, buildCandlestickAriaItem(candle, ctx));
       ctx.registerEventTarget(rect, buildCandlestickEventRegistration(candle));
-      registerItemTooltipContent(rect, () => buildCandlestickTooltip(candle, ctx, rect));
       rect.addEventListener('focus', () => updateHighlight(candle));
       rect.addEventListener('blur', () => updateHighlight(null));
     }

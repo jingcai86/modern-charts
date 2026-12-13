@@ -161,17 +161,10 @@ function addRangeInteractions(
   group.addEventListener('focus', () => {
     swatch.setAttribute('stroke', ctx.theme.textColor);
     swatch.setAttribute('stroke-width', '2');
-    if (!enabled) return;
-    const rect = swatch.getBoundingClientRect();
-    ctx.showLegendTooltip({ ...payload, source: 'keyboard', anchor: rect }, rect.left + rect.width / 2, rect.top);
   });
   group.addEventListener('blur', () => {
     swatch.removeAttribute('stroke');
     swatch.removeAttribute('stroke-width');
-    if (enabled) ctx.hideLegendTooltip();
-  });
-  group.addEventListener('keydown', (event) => {
-    if ((event as KeyboardEvent).key === 'Escape' && enabled) ctx.hideLegendTooltip();
   });
 }
 

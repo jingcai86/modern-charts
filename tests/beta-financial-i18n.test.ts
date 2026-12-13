@@ -59,11 +59,12 @@ describe('Financial chart localization', () => {
       'Gefallen (Schluss < Eröffnung)'
     ]);
 
-    for (const event of [new MouseEvent('mouseenter'), new FocusEvent('focus')]) {
-      const tooltip = showTooltip(chart, candle, event);
-      expect(tooltip.items?.map((row) => row.label)).toEqual(['Eröffnung', 'Hoch', 'Tief', 'Schluss']);
-      expect(tooltip.items?.[0].formattedValue).toBe('100,5');
-    }
+    const tooltip = showTooltip(chart, candle, new MouseEvent('mouseenter'));
+    expect(tooltip.items?.map((row) => row.label)).toEqual(['Eröffnung', 'Hoch', 'Tief', 'Schluss']);
+    expect(tooltip.items?.[0].formattedValue).toBe('100,5');
+    candle.dispatchEvent(new MouseEvent('mouseleave'));
+    candle.dispatchEvent(new FocusEvent('focus'));
+    expect(chart.getTooltipElement()?.hidden).toBe(true);
   });
 
   it('keeps unchanged prices in the legend swatch that uses their fill color', () => {
@@ -124,11 +125,14 @@ describe('Financial chart localization', () => {
     expect(box.getAttribute('aria-label')).toBe(
       'Service : min. 10,5, Q1 20,5, médiane 28,5, Q3 35,5, max. 51,5, 2 valeurs aberrantes'
     );
-    const boxTooltip = showTooltip(chart, box, new FocusEvent('focus'));
+    const boxTooltip = showTooltip(chart, box, new MouseEvent('mouseenter'));
     const half = new Intl.NumberFormat('fr-FR', { style: 'percent' }).format(0.5);
     expect(boxTooltip.items?.find((item) => item.id === 'median')?.label).toBe(`Médiane (${half})`);
     expect(boxTooltip.items?.find((item) => item.id === 'outliers')?.label).toBe('Valeurs aberrantes');
     expect(boxTooltip.badge).toBe('Écart interquartile : 15');
+    box.dispatchEvent(new MouseEvent('mouseleave'));
+    box.dispatchEvent(new FocusEvent('focus'));
+    expect(chart.getTooltipElement()?.hidden).toBe(true);
 
     const [above, below] = chart.shadowRoot!.querySelectorAll('.mc-boxplot-outlier');
     expect(above.getAttribute('aria-label')).toContain('Valeur aberrante de Service');

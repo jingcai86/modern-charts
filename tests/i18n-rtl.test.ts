@@ -227,6 +227,8 @@ describe('RTL legend and marker placement', () => {
     const item = ctx.layerGroup.querySelector('.mc-legend-item')!;
     expect(item.getAttribute('aria-label')).toBe('سلسلة مبيعات');
     item.dispatchEvent(new FocusEvent('focus'));
+    expect(ctx.showLegendTooltip).not.toHaveBeenCalled();
+    item.dispatchEvent(new MouseEvent('mouseenter', { clientX: 80, clientY: 120 }));
     const payload = vi.mocked(ctx.showLegendTooltip).mock.calls[0][0] as Record<string, unknown>;
     expect(payload.label).toBe('القيمة');
     expect(payload.value).toBe(1234.5);
@@ -251,6 +253,8 @@ describe('RTL legend and marker placement', () => {
     expect(annotation.getAttribute('aria-label')).toBe('تعليق limit');
     expect(ctx.layerGroup.querySelector('.mc-marker-line')?.getAttribute('y1')).toBe('25');
     annotation.dispatchEvent(new FocusEvent('focus'));
+    expect(ctx.showTooltip).not.toHaveBeenCalled();
+    annotation.dispatchEvent(new MouseEvent('mouseenter', { clientX: 120, clientY: 25 }));
     const payload = vi.mocked(ctx.showTooltip).mock.calls[0][0] as Record<string, unknown>;
     expect(payload.label).toBe('حد خطي');
     expect(payload.value).toBe(12.5);

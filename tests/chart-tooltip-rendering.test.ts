@@ -382,7 +382,7 @@ describe('Configurable Tooltip Positioning: follow vs. item-anchored & keyboard 
     expect(posEdge.y).toBeLessThan(350 - 14);
   });
 
-  it('shows item-anchored tooltips seamlessly on keyboard focus (Tab/Arrow) even in follow mode, and hides on Escape or blur', () => {
+  it('does not invoke any tooltip on focus while keeping mc-aria-focus events and hover tooltips intact (Issue #294)', () => {
     const pie = document.createElement('mc-pie-chart') as MCPieChart;
     document.body.appendChild(pie);
     pie.config = {
@@ -398,26 +398,29 @@ describe('Configurable Tooltip Positioning: follow vs. item-anchored & keyboard 
     ) as SVGElement[];
     expect(slices.length).toBeGreaterThan(1);
 
-    // Focus first slice via keyboard -> always anchors in 'item' mode with source='keyboard'
-    slices[0].dispatchEvent(new FocusEvent('focus'));
-    expect(tooltip.hidden).toBe(false);
-    expect(tooltip.getAttribute('data-position-mode')).toBe('item');
-    expect(tooltip.getAttribute('data-trigger-source')).toBe('keyboard');
-    expect(tooltip.shadowRoot?.textContent).toContain(
-      SAMPLE_PIE_DATA[0].label || SAMPLE_PIE_DATA[0].id
-    );
+    const focusedLabels: string[] = [];
+    pie.addEventListener('mc-aria-focus', (e: Event) => {
+      focusedLabels.push((e as CustomEvent).detail.label);
+    });
 
-    // Pressing Escape dismisses the tooltip while keeping keyboard navigation smooth
-    slices[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    // Focusing a slice emits mc-aria-focus but must NOT open a tooltip
+    slices[0].dispatchEvent(new FocusEvent('focus'));
+    expect(focusedLabels).toHaveLength(1);
     expect(tooltip.hidden).toBe(true);
 
-    // Focusing second slice re-shows anchored tooltip on second slice, and blur hides it
-    slices[1].dispatchEvent(new FocusEvent('focus'));
+    // Hovering opens the pointer tooltip, and focusing/clicking the hovered slice does not replace it
+    slices[0].dispatchEvent(new MouseEvent('mouseenter', { clientX: 200, clientY: 160 }));
     expect(tooltip.hidden).toBe(false);
-    expect(tooltip.shadowRoot?.textContent).toContain(
-      SAMPLE_PIE_DATA[1].label || SAMPLE_PIE_DATA[1].id
-    );
-    slices[1].dispatchEvent(new FocusEvent('blur'));
+    expect(tooltip.getAttribute('data-trigger-source')).toBe('pointer');
+    slices[0].dispatchEvent(new FocusEvent('focus'));
+    expect(focusedLabels).toHaveLength(2);
+    expect(tooltip.getAttribute('data-trigger-source')).toBe('pointer');
+
+    // Leaving hides the hover tooltip; focusing another slice keeps it hidden
+    slices[0].dispatchEvent(new MouseEvent('mouseleave'));
+    expect(tooltip.hidden).toBe(true);
+    slices[1].dispatchEvent(new FocusEvent('focus'));
+    expect(focusedLabels).toHaveLength(3);
     expect(tooltip.hidden).toBe(true);
   });
 

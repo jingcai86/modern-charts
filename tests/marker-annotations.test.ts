@@ -264,14 +264,16 @@ describe('Marker annotations and legends', () => {
     slaAnn!.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
     expect(itemTip.hidden).toBe(true);
 
-    // Area annotation with custom tooltip string also works on keyboard focus & hides on Escape
+    // Area annotation with custom tooltip string shows on hover and does not open on focus (Issue #294)
     const areaAnn = line.shadowRoot?.querySelector(
       '.mc-marker-annotation[data-marker-id="alert-zone"]'
     ) as SVGGElement;
     areaAnn.dispatchEvent(new FocusEvent('focus'));
+    expect(itemTip.hidden).toBe(true);
+    areaAnn.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: 220, clientY: 120 }));
     expect(itemTip.hidden).toBe(false);
     expect(itemTip.renderedHtml).toContain('Values under 120 trigger alerts');
-    areaAnn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    areaAnn.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
     expect(itemTip.hidden).toBe(true);
 
     // Annotation with enableTooltip: false does not open tooltip and disables pointer-events
@@ -324,9 +326,13 @@ describe('Marker annotations and legends', () => {
     expect(legendTip.hidden).toBe(true);
 
     lineLegendItem!.dispatchEvent(new FocusEvent('focus'));
+    expect(legendTip.hidden).toBe(true);
+    lineLegendItem!.dispatchEvent(
+      new MouseEvent('mouseenter', { bubbles: true, clientX: 260, clientY: 340 })
+    );
     expect(legendTip.hidden).toBe(false);
     expect(legendTip.renderedHtml).toContain('Line Marker');
-    lineLegendItem!.dispatchEvent(new FocusEvent('blur'));
+    lineLegendItem!.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
     expect(legendTip.hidden).toBe(true);
 
     // 4. Marker labels & annotations render boxless by default (both SVG and foreignObject with SVG icon!),

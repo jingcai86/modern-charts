@@ -275,17 +275,16 @@ describe('tooltip lazy bootstrapping and custom slot="tooltip" lifecycle (Issue 
     expect(customTip.hides.at(-1)).toBe('item');
     expect(itemHides).toEqual([{ target: 'item', chartType: 'bar' }]);
 
-    // 2. Keyboard focus on bar item -> positionMode resolves to 'item', source is 'keyboard', blur hides it
+    // 2. Focus on bar item emits mc-aria-focus without invoking any tooltip (Issue #294)
+    let focusedCount = 0;
+    chart.addEventListener('mc-aria-focus', () => { focusedCount += 1; });
     firstBar.dispatchEvent(new FocusEvent('focus'));
-    expect(customTip.hidden).toBe(false);
-    expect(customTip.received.at(-1)).toMatchObject({
-      target: 'item',
-      source: 'keyboard',
-      positionMode: 'item'
-    });
+    expect(focusedCount).toBe(1);
+    expect(customTip.hidden).toBe(true);
+    expect(itemShows).toHaveLength(1);
     firstBar.dispatchEvent(new FocusEvent('blur'));
     expect(customTip.hidden).toBe(true);
-    expect(itemHides).toHaveLength(2);
+    expect(itemHides).toHaveLength(1);
 
     // 3. Hover legend item -> target is 'legend', mc-legend-tooltip-show fires
     legendItem.dispatchEvent(
@@ -374,8 +373,6 @@ describe('tooltip customization', () => {
     expect(tooltip.hidden).toBe(true);
 
     rotated.dispatchEvent(new FocusEvent('focus'));
-    expect(tooltip.hidden).toBe(false);
-    rotated.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(tooltip.hidden).toBe(true);
 
     chart.config = {
