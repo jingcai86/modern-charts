@@ -100,7 +100,9 @@ export function syncStateOverlayElement(
   const isDark = theme.mode === 'dark';
   stateEl.style.setProperty(
     '--_mc-state-bg',
-    isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 255, 255, 0.84)'
+    isDark
+      ? 'rgba(15, 23, 42, var(--mc-state-bg-opacity, 0.78))'
+      : 'rgba(255, 255, 255, var(--mc-state-bg-opacity, 0.84))'
   );
   stateEl.style.setProperty(
     '--_mc-state-color',

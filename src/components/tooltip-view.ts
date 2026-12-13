@@ -40,7 +40,7 @@ function getTooltipStyleSheet(): CSSStyleSheet | null {
         top: 0;
         left: 0;
         pointer-events: none;
-        z-index: 20;
+        z-index: var(--mc-z-tooltip, 20);
         display: block;
         max-width: 280px;
         will-change: transform;

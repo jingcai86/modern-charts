@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { baseChartStyles } from '../src/core/chart-styles';
 import {
   CORE_COMPONENT_REGISTRY,
   MCChartStateElement,
@@ -554,4 +555,33 @@ describe('Shared minimal <mc-chart-state> for loading & empty states (Issue #50)
       }
     }
   );
+
+  it('exposes stacking z-index tokens and state overlay CSS custom properties (Issue #319)', async () => {
+    const chart = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(chart);
+    chart.config = { loading: true, width: 420, height: 260, theme: { mode: 'light' } };
+
+    const stateEl = chart.getStateElement()!;
+    await vi.waitFor(() => expect(stateEl.shadowRoot?.querySelector('[part="state"]')).not.toBeNull());
+
+    // Light & dark modes both reference --mc-state-bg-opacity
+    expect(stateEl.style.getPropertyValue('--_mc-state-bg')).toContain('--mc-state-bg-opacity');
+    chart.config = { loading: true, width: 420, height: 260, theme: { mode: 'dark' } };
+    expect(stateEl.style.getPropertyValue('--_mc-state-bg')).toContain('--mc-state-bg-opacity');
+
+    // Base chart styles expose stacking z-index tokens
+    expect(baseChartStyles).toContain('var(--mc-z-controls, 5)');
+    expect(baseChartStyles).toContain('var(--mc-z-tooltip, 20)');
+    expect(baseChartStyles).toContain('var(--mc-z-legend-tooltip, 21)');
+
+    // State overlay stylesheet exposes z-index and layout tokens
+    const stateCss = (stateEl.shadowRoot?.adoptedStyleSheets ?? [])
+      .map((s) => Array.from(s.cssRules).map((r) => r.cssText).join('\n'))
+      .join('\n');
+    expect(stateCss).toContain('--mc-z-state');
+    expect(stateCss).toContain('--mc-state-padding');
+    expect(stateCss).toContain('--mc-state-gap');
+    expect(stateCss).toContain('--mc-state-message-max-width');
+    expect(stateCss).toContain('--mc-state-bg-opacity');
+  });
 });
