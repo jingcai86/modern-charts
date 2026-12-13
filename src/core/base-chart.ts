@@ -1640,6 +1640,14 @@ export abstract class MCBaseChart<
 
     this.#syncWebGLSurfaceForRender(layers, dims, theme, svg, containerEl, ctx);
     this.#renderChartTitle(rootGroup, dims, theme, i18n);
+    if (containerEl) {
+      const revealDuration = animationConfig.enabled ? Math.max(0, animationConfig.duration) : 0;
+      containerEl.style.setProperty('--_mc-layer-reveal-duration', `${revealDuration}ms`);
+      containerEl.style.setProperty(
+        '--_mc-layer-reveal-easing',
+        this.animationEngine.getCssEasing(animationConfig.easing)
+      );
+    }
     this.#renderLayerSequence(layers, rootGroup, ctx, animationConfig, previousItemGroups, isRecoveringFromState);
 
     this.afterRender(ctx);
