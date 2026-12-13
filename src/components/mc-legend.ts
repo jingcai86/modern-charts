@@ -65,6 +65,8 @@ export class MCLegendElement extends HTMLElementBase {
     'item-gap',
     'row-gap',
     'swatch-size',
+    'swatch-gap',
+    'line-swatch-width',
     'max-item-width',
     'font-size'
   ];
@@ -215,6 +217,12 @@ export class MCLegendElement extends HTMLElementBase {
         : {}),
       ...(swatchAttr !== null && !Number.isNaN(Number(swatchAttr))
         ? { swatchSize: Number(swatchAttr) }
+        : {}),
+      ...(parseOptionalFiniteNumber(this.getAttribute('swatch-gap')) !== undefined
+        ? { swatchGap: parseOptionalFiniteNumber(this.getAttribute('swatch-gap')) }
+        : {}),
+      ...(parseOptionalFiniteNumber(this.getAttribute('line-swatch-width')) !== undefined
+        ? { lineSwatchWidth: parseOptionalFiniteNumber(this.getAttribute('line-swatch-width')) }
         : {}),
       ...(maxItemWidthAttr !== null && !Number.isNaN(Number(maxItemWidthAttr))
         ? { maxItemWidth: Number(maxItemWidthAttr) }
