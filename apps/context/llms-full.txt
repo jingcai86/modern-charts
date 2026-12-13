@@ -149,8 +149,8 @@ interface SharedChartConfig<TData> {
   data: TData;
   width?: number;
   height?: number;
-  autoSize?: boolean; // default true (ResizeObserver); set false to use snapshot size + .resize()
-  margin?: { top?: number; right?: number; bottom?: number; left?: number };
+  autoSize?: boolean; // default true; chart + legend fill the container (ResizeObserver re-renders on resize)
+  margin?: { top?: number; right?: number; bottom?: number; left?: number }; // ignored while autoSize is true — computed clearances size the chart; applies when autoSize is false
   title?: string;
   loading?: boolean; // default false
   loadingText?: string; // defaults to the localized loading message

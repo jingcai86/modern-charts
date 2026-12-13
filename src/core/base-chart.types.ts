@@ -69,7 +69,17 @@ export interface ChartConfig<
   data?: TData;
   width?: number;
   height?: number;
+  /**
+   * When enabled, the chart and legend fill their container: a ResizeObserver
+   * re-renders on container resize and margins are computed automatically.
+   * `margin` is ignored while this is true.
+   */
   autoSize?: boolean;
+  /**
+   * Inner margins in pixels per side. Ignored while `autoSize` is true —
+   * computed clearances (axes, title band, legend, markers) size the chart
+   * instead. Applies when `autoSize` is false.
+   */
   margin?: Partial<ChartMargin>;
   title?: string;
   /**

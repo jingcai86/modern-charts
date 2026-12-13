@@ -15,6 +15,7 @@ function isTooltipDisabled(tooltip: ChartConfig['tooltip']): boolean {
 const STATIC_CHART = 'Disabled when isInteractive is false';
 const TOOLTIPS_UNAVAILABLE = 'Enable "Tooltips" in Optional Features';
 const LEGEND_DISABLED = 'Disabled when legend.enabled is false';
+const MARGIN_AUTOSIZE = 'Auto-managed when autoSize is true';
 
 /** Heatmap scale settings can still affect the cells when the legend is hidden. */
 const HEATMAP_SCALE_LEGEND_PATHS = new Set([
@@ -239,6 +240,9 @@ function getMarkerDisabledReason(path: string, ctx: AttributeDependencyContext):
 export function getSharedDisabledReason(path: string, ctx: AttributeDependencyContext): DependencyReason | undefined {
   const { config, features } = ctx;
   if (path === 'palette') return getPaletteDisabledReason(config);
+  // autoSize owns the layout while enabled: computed clearances size the chart,
+  // so user margins have no effect and the sliders must not invite edits.
+  if (path.startsWith('margin.') && config.autoSize === true) return MARGIN_AUTOSIZE;
   if (path === 'ariaLabel' && typeof config.aria?.label === 'string') {
     return overriddenBy('aria.label');
   }

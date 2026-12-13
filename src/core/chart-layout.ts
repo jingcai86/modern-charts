@@ -248,7 +248,11 @@ export function resolveChartLayout(
 
   const baseMargin = { ...chart.resolveMargin() };
   const margin = { ...baseMargin };
-  const explicitSides = getExplicitMarginSides(config.margin, chart.getAttribute('margin'));
+  // With autoSize on, user margins are ignored, so no side can count as
+  // "explicit" — every auto clearance applies normally.
+  const explicitSides: ReadonlySet<MarginSide> = chart.autoSize
+    ? new Set<MarginSide>()
+    : getExplicitMarginSides(config.margin, chart.getAttribute('margin'));
   const layers = chart.getActiveLayers();
   const axisClearance = getCartesianAxisClearance(chart, config, layers);
   const markerClearance = computeMarkerAnnotationClearance(chart, labelEngine);
@@ -403,7 +407,13 @@ export function createFrozenChartLayout(
     baselineMargin: { ...resolved.dimensions.margin },
     baseMargin: { ...chart.resolveMargin() },
     legendInnerClearance: { ...resolved.legendInnerClearance },
-    explicitSides: getExplicitMarginSides(config.margin, chart.getAttribute('margin'))
+    // Mirrors resolveChartLayout: with autoSize on, user margins are ignored,
+    // so no side may be recorded as explicit — otherwise toggling autoSize off
+    // would treat a still-configured margin as "already explicit" (wasExplicit)
+    // and fail to re-apply it when it equals the default or the computed value.
+    explicitSides: chart.autoSize
+      ? new Set<MarginSide>()
+      : getExplicitMarginSides(config.margin, chart.getAttribute('margin'))
   };
 }
 

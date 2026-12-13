@@ -748,7 +748,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "عندما يكون صحيحًا ، ترث حلقات الطفل وتضيء تدريجيًا لونها الأصلي الأعلى.",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "عندما يكون صحيحًا ، يربط الخطوط عبر النقاط الفارغة / المفقودة ؛ عندما يكون خطأ ، يترك فجوة بصرية.",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "عندما يكون هذا صحيحًا ، يخفي حاويات المجموعة الأصلية ونطاقات الرأس بحيث يتم تقديم بلاط الأوراق فقط.",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "عندما يكون هذا صحيحًا ، يلاحظ تغيير حجم الحاوية الأصلية عبر ResizeObserver. عندما يكون خطأ ، يستخدم حجم لقطة الحاوية + .resize ().",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "عند تحديث خيارات متعددة (البيانات ، اللوحة ، وسيلة الإيضاح ، التخطيط) معًا ، قم بتمرير كائن واحد إلى {{0}} بحيث يحسب المخطط التخطيط ويعرض بدقة {{1}}.",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "عند {{0}} و {{1}} (افتراضي) ، يتلقى كل عنصر من عناصر البيانات {{2}} ، متجولًا {{3}} / {{4}} / {{5}} التنقل ، وتلميحات أدوات التركيز المثبتة ، والإعلانات المهذبة {{6}}.",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "يستخدم التفاف الدخول بالكامل عرض المؤامرة للأساطير العلوية والسفلية وارتفاع المؤامرة للأساطير اليسرى واليمنى. {{0}} يحتفظ بالإدخالات في صف أو عمود واحد بينما لا يزال إعداد تجاوز التسمية يتحكم في فواصل الأسطر. احجز هامشًا كافيًا للصفوف أو الأعمدة التي يحتاجها الرسم البياني الخاص بك.",
@@ -2570,5 +2569,7 @@
   "Demos": "العروض",
   "HTML demo ↗": "عرض HTML ↗",
   "Angular demo ↗": "عرض Angular ↗",
-  "Next.js demo ↗": "عرض Next.js ↗"
+  "Next.js demo ↗": "عرض Next.js ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "عندما يكون صحيحًا، يملأ الرسم البياني والمفتاح الحاوية وتُحسب الهوامش تلقائيًا. عندما يكون خطأ، يستخدم حجم لقطة الحاوية + .resize() ويطبّق الهوامش المحددة.",
+  "Auto-managed when autoSize is true": "يُدار تلقائيًا عندما تكون autoSize صحيحة"
 }
