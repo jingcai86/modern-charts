@@ -1,4 +1,4 @@
-name: Publish to npm, GitHub Packages & Pages (follows package.json)
+name: Publish to npm & GitHub Packages (follows package.json)
 
 on:
   push:
@@ -223,54 +223,3 @@ jobs:
           DIST_TAG: ${{ needs.publish.outputs.dist_tag }}
           DRY_RUN: ${{ inputs.dry_run == true }}
         run: npm publish --ignore-scripts --no-provenance --tag "$DIST_TAG" --dry-run="$DRY_RUN"
-
-  deploy-pages:
-    name: Deploy Demo to GitHub Pages
-    needs: [check-release, publish]
-    if: ${{ needs.check-release.outputs.should_release == 'true' && inputs.dry_run != true && github.ref_type != 'tag' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: 'pages'
-      cancel-in-progress: false
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
-
-      - name: Build library
-        run: npm run build
-
-      - name: Build demo site
-        run: npm run build:apps
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-        with:
-          enablement: true
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: './dist-examples'
-
-      - name: Wait for Pages artifact metadata
-        run: sleep 10
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
