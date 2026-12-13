@@ -72,7 +72,9 @@ export function createDefaultLegendConfig(
       tooltip: { enabled: true },
       itemGap: 14,
       rowGap: 8,
-      swatchSize: 10
+      swatchSize: 10,
+      swatchGap: 5,
+      lineSwatchWidth: 16
     };
   }
 
@@ -118,6 +120,8 @@ export function createDefaultLegendConfig(
     itemGap: clampLegendNumber(input?.itemGap, 2, 14),
     rowGap: clampLegendNumber(input?.rowGap, 2, 8),
     swatchSize: clampLegendNumber(input?.swatchSize, 4, 10),
+    swatchGap: clampLegendNumber(input?.swatchGap, 0, 5),
+    lineSwatchWidth: clampLegendNumber(input?.lineSwatchWidth, 4, 16),
     maxItemWidth: input?.maxItemWidth,
     fontSize: input?.fontSize
   };
