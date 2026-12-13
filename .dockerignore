@@ -2,7 +2,10 @@ node_modules
 dist
 dist-examples
 .git
-.github
+# Exclude CI workflows/templates from the Docker context, but keep .github/scripts
+# so npm run sync:context and npm run lint:web work inside builder containers.
+.github/*
+!.github/scripts
 coverage
 *.log
 .DS_Store
