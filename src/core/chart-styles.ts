@@ -213,7 +213,7 @@ export const baseChartStyles = `
     padding: var(--mc-vc-padding, 3px);
     border-radius: var(--mc-vc-radius, 8px);
     border: 1px solid var(--mc-vc-border, var(--_mc-vc-border, rgba(148, 163, 184, 0.25)));
-    z-index: 5;
+    z-index: var(--mc-z-controls, 5);
   }
   .mc-view-controls[data-position="bottom-left"] { inset: auto auto var(--_b) var(--_l); }
   .mc-view-controls[data-position="bottom-center"] { inset: auto var(--_r) var(--_b) var(--_l); }
@@ -317,12 +317,12 @@ export const baseChartStyles = `
     top: 0;
     left: 0;
     pointer-events: none;
-    z-index: 20;
+    z-index: var(--mc-z-tooltip, 20);
     transition: opacity 120ms ease, transform 90ms ease;
   }
 
   .mc-legend-tooltip {
-    z-index: 21;
+    z-index: var(--mc-z-legend-tooltip, 21);
   }
 
   .mc-tooltip[hidden],
