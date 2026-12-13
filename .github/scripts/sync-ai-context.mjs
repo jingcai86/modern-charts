@@ -61,7 +61,11 @@ const DEMO_APPS = [
   'apps/examples/angular',
   'apps/examples/nextjs-react'
 ];
-const CONTEXT_FILES = ['apps/context/llms.txt', 'apps/context/architecture.md'];
+const CONTEXT_FILES = [
+  'apps/context/llms.txt',
+  'apps/context/llms-full.txt',
+  'apps/context/architecture.md'
+];
 const HOSTING_ROUTES = ['/html/', '/angular/', '/next/'];
 
 /**
@@ -109,7 +113,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const coverage = verifyDemoHostingCoverage();
   if (coverage.inSync) {
     console.log(
-      '[sync-ai-context] Demo apps & hosting routes are covered by apps/context/llms.txt and architecture.md.'
+      '[sync-ai-context] Demo apps & hosting routes are covered by apps/context/llms.txt, llms-full.txt, and architecture.md.'
     );
   } else {
     console.error(

@@ -40,7 +40,7 @@
 
 ## Demo Apps & Hosting (apps/examples/*)
 
-Standalone demo apps live in [`apps/examples/`](../README.md) — each with its own lockfile and toolchain:
+Standalone demo apps live in `apps/examples/` (HTML is zero-build; Angular and Next.js each have their own lockfile and toolchain):
 
 | Demo | Path | Stack | Hosted route |
 | :--- | :--- | :--- | :--- |
