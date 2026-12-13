@@ -154,3 +154,31 @@ jobs:
 
       - name: Build testbed app
         run: npm run build:testbed
+
+  demo-builds:
+    name: Demo builds (${{ matrix.demo }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Angular 22 cli requires Node >= 22.22.3; Node 24 keeps headroom.
+          - demo: angular
+            node-version: '24'
+          - demo: nextjs-react
+            node-version: '22'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+          cache-dependency-path: apps/examples/${{ matrix.demo }}/package-lock.json
+      # The html demo is zero-build (no package.json / build script), so it has
+      # nothing to verify here; its files are served as-is.
+      - name: Install demo dependencies
+        working-directory: apps/examples/${{ matrix.demo }}
+        run: npm ci --ignore-scripts
+      - name: Build demo
+        working-directory: apps/examples/${{ matrix.demo }}
+        run: npm run build
