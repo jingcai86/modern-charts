@@ -50,7 +50,7 @@ function getViewDisabledReason(
       (path === 'view.zoomable' || path === 'view.pannable' || path === 'view.maxZoom')) {
     return { message: 'Set view.enabled to true or show the zoom controls' };
   }
-  if (path === 'view.maxZoom' && view?.zoomable === false && !view.brush && !view.slider) {
+  if (path === 'view.maxZoom' && view?.zoomable === false && !view.brush) {
     return { message: 'Disabled when view.zoomable is false' };
   }
   if (path.startsWith(PADDING_PATH)) {

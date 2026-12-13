@@ -1,6 +1,6 @@
 export interface ChartFeaturesConfig {
   /**
-   * Enables viewport zoom, pan, brush, range slider, and customizable on-chart zoom controls.
+   * Enables viewport zoom, pan, brush, and customizable on-chart zoom controls.
    * Defaults to `false` so standalone chart bundles do not download the zoom controller unless enabled.
    */
   zoom?: boolean;

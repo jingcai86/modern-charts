@@ -122,7 +122,6 @@ export function resolveChartViewConfig(
     zoomable: false,
     pannable: false,
     brush: false,
-    slider: false,
     start: 0,
     end: 100,
     minZoom: 0.5,
@@ -141,18 +140,16 @@ export function resolveChartViewConfig(
     const zoomable = chartConfig.view.zoomable ?? true;
     const pannable = chartConfig.view.pannable ?? true;
     const brush = Boolean(chartConfig.view.brush);
-    const slider = Boolean(chartConfig.view.slider);
     const showControls =
       chartConfig.view.showControls ??
       (chartConfig.view.enabled !== false);
     config = {
       ...config,
       enabled:
-        chartConfig.view.enabled ?? (zoomable || pannable || brush || slider),
+        chartConfig.view.enabled ?? (zoomable || pannable || brush),
       zoomable,
       pannable,
       brush,
-      slider,
       showControls,
       ...chartConfig.view
     };
