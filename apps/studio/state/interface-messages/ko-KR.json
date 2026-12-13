@@ -321,7 +321,6 @@
   "Enables interactive hover & focus tooltip on the outside marker annotation (default true).": "외부 마커 어노테이션(기본값 True)에서 대화형 호버 및 포커스 툴팁을 사용합니다.",
   "Enables nearest-point spatial mesh hover across the entire plot canvas.": "전체 플롯 캔버스에서 가장 가까운 지점 공간 메시 호버를 활성화합니다.",
   "Enables or disables entry and transition animations.": "입력 및 전환 애니메이션을 활성화 또는 비활성화합니다.",
-  "Enables or disables zoom gestures (wheel, brush, range slider) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "현재 팬/줌 변환을 재설정하지 않고도 줌 제스처(휠, 브러시, 범위 슬라이더)를 사용하거나 사용하지 않도록 설정하고 {{0}}, {{1}} 및 {{2}} 버튼을 사용하지 않도록 설정합니다.",
   "Enables the threshold marker line & shaded area that restyles items under the threshold.": "임계값 아래 항목의 스타일을 변경하는 임계값 마커 라인 및 음영 영역을 활성화합니다.",
   "Enables vertical crosshair slice hover across all series.": "모든 시리즈에 걸쳐 수직 십자선 슬라이스 호버를 활성화합니다.",
   "Enables wheel and pinch zoom and activates the built-in zoom buttons.": "휠 및 핀치 줌을 활성화하고 내장 줌 버튼을 활성화합니다.",
@@ -441,7 +440,6 @@
   "Lazy Chunk & Guide Link": "게으른 청크 및 가이드 링크",
   "Lazy-loaded built-in <mc-tooltip> (enabled by default) with item vs. follow positioning, custom formatter/renderer callbacks, declarative <mc-tooltip>, ::part() styling, features.tooltip: false opt-out, and custom slot=\"tooltip\" UI.": "느린 로드된 내장 <mc-tooltip>(기본적으로 사용 가능) 포지셔닝, 커스텀 포맷터/렌더러 콜백, 선언적 <mc-tooltip>, ::part() 스타일링, features.tooltip: false 옵트아웃 및 사용자 정의 slot=\"tooltip\" UI.",
   "Lazy-loaded loading and empty state overlay with an opt-out, custom slots and styles, and chart state events.": "옵트아웃, 사용자 지정 슬롯 및 스타일, 차트 상태 이벤트가 있는 지연 로드 및 빈 상태 오버레이.",
-  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, range slider, and chart.toggleZoom(). See {{0}}.": "LAZY-LOADS 확대, 축소 및 재설정 컨트롤, 휠 줌, 브러시, 범위 슬라이더 및 chart.toggleZoom(). {{0}}를 참조하십시오.",
   "Lazy-loads single-select and multi-select item selection across all 10 chart types (pointer, keyboard, chart.selectedItems, mc-selection-change). See {{0}}.": "10개의 차트 유형(포인터, 키보드, chart.selectedItems, MC-Selection-Change)에 걸쳐 단일 선택 및 다중 선택 항목 선택 항목 선택. {{0}}를 참조하십시오.",
   "Lazy-loads the RFC 4180 CSV serializer & downloader (chart.toCsv(), chart.exportCsv(), custom columns/headers/serializers). See {{0}}.": "RFC 4180 CSV Serializer & Downloader(chart.toCsv(), chart.exportCsv(), 사용자 정의 열/헤더/시리얼라이저)를 지연 로드합니다. {{0}}를 참조하십시오.",
   "Left": "왼쪽",
@@ -2566,5 +2564,7 @@
   "Collapse branches below the root": "루트 아래의 모든 분기 접기",
   "All branches are already collapsed": "모든 분기가 이미 접혀 있습니다",
   "Restore initialTreeDepth": "initialTreeDepth 복원",
-  "Already at initial depth": "이미 초기 깊이입니다"
+  "Already at initial depth": "이미 초기 깊이입니다",
+  "Enables or disables zoom gestures (wheel, brush) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "현재 팬/줌 변환을 재설정하지 않고도 줌 제스처(휠, 브러시)를 사용하거나 사용하지 않도록 설정하고 {{0}}, {{1}} 및 {{2}} 버튼을 사용하지 않도록 설정합니다.",
+  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "LAZY-LOADS 확대, 축소 및 재설정 컨트롤, 휠 줌, 브러시 및 chart.toggleZoom()."
 }

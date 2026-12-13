@@ -321,7 +321,6 @@
   "Enables interactive hover & focus tooltip on the outside marker annotation (default true).": "Habilita la información sobre herramientas de Hover & Focus Interactive en la anotación de marcador externo (verdadero predeterminado).",
   "Enables nearest-point spatial mesh hover across the entire plot canvas.": "Habilita la malla espacial de punto más cercano que se desplaza en todo el lienzo de la trama.",
   "Enables or disables entry and transition animations.": "Habilita o deshabilita las animaciones de entrada y transición.",
-  "Enables or disables zoom gestures (wheel, brush, range slider) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "Habilita o deshabilita los gestos de zoom (rueda, pincel, control deslizante de rango) y deshabilita los botones {{0}}, {{1}} y {{2}} sin restablecer la transformación actual de Pan/Zoom.",
   "Enables the threshold marker line & shaded area that restyles items under the threshold.": "Habilita la línea de marcador de umbral y el área sombreada que cambia el estilo de los elementos debajo del umbral.",
   "Enables vertical crosshair slice hover across all series.": "Habilita la rebanada de cruce vertical en todas las series.",
   "Enables wheel and pinch zoom and activates the built-in zoom buttons.": "Habilita el zoom de rueda y pellizco y activa los botones de zoom integrados.",
@@ -441,7 +440,6 @@
   "Lazy Chunk & Guide Link": "Enlace perezoso y guía",
   "Lazy-loaded built-in <mc-tooltip> (enabled by default) with item vs. follow positioning, custom formatter/renderer callbacks, declarative <mc-tooltip>, ::part() styling, features.tooltip: false opt-out, and custom slot=\"tooltip\" UI.": "Lazy-loaded incorporado <mc-tooltip> (habilitado de forma predeterminada) con el posicionamiento de elementos frente a la posición, el formateador personalizado/devoluciones de llamada del renderizador, declarativo <mc-tooltip>, ::part() styling, features.tooltip: false Opción de exclusión y slot personalizado = IU de \"tooltip\".",
   "Lazy-loaded loading and empty state overlay with an opt-out, custom slots and styles, and chart state events.": "Carga de carga lenta y superposición de estado vacío con una opción de exclusión, ranuras y estilos personalizados y eventos de estado de gráfico.",
-  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, range slider, and chart.toggleZoom(). See {{0}}.": "Las cargas perezosas se acercan, alejan y reinician los controles, zoom de la rueda, pincel, control deslizante de rango y chart.toggleZoom(). Ver {{0}}.",
   "Lazy-loads single-select and multi-select item selection across all 10 chart types (pointer, keyboard, chart.selectedItems, mc-selection-change). See {{0}}.": "Lazy-Loads Selección de elementos de selección única y selección múltiple en todos los 10 tipos de gráficos (puntero, teclado, chart.selectedItems, MC-Selection-change). Ver {{0}}.",
   "Lazy-loads the RFC 4180 CSV serializer & downloader (chart.toCsv(), chart.exportCsv(), custom columns/headers/serializers). See {{0}}.": "Carga Lazy El serializador y descargador CSV 4180 CSV (chart.toCsv(), chart.exportCsv(), columnas personalizadas/encabezados/serializadores). Ver {{0}}.",
   "Left": "Izquierda",
@@ -2566,5 +2564,7 @@
   "Collapse branches below the root": "Contraer ramas debajo de la raíz",
   "All branches are already collapsed": "Todas las ramas ya están contraídas",
   "Restore initialTreeDepth": "Restaurar initialTreeDepth",
-  "Already at initial depth": "Ya está en la profundidad inicial"
+  "Already at initial depth": "Ya está en la profundidad inicial",
+  "Enables or disables zoom gestures (wheel, brush) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "Habilita o deshabilita los gestos de zoom (rueda, pincel) y deshabilita los botones {{0}}, {{1}} y {{2}} sin restablecer la transformación actual de Pan/Zoom.",
+  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "Las cargas perezosas se acercan, alejan y reinician los controles, zoom de la rueda, pincel y chart.toggleZoom()."
 }

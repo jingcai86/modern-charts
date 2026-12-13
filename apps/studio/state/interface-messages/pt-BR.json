@@ -321,7 +321,6 @@
   "Enables interactive hover & focus tooltip on the outside marker annotation (default true).": "Ativa a dica interativa de foco e foco na anotação do marcador externo (padrão verdadeiro).",
   "Enables nearest-point spatial mesh hover across the entire plot canvas.": "Permite a malha espacial do ponto mais próximo pairar em toda a tela do gráfico.",
   "Enables or disables entry and transition animations.": "Ativa ou desativa as animações de entrada e transição.",
-  "Enables or disables zoom gestures (wheel, brush, range slider) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "Ativa ou desativa os gestos de zoom (roda, pincel, controle deslizante de alcance) e desativa os botões {{0}}, {{1}} e {{2}} sem redefinir a transformação atual do pan/zoom.",
   "Enables the threshold marker line & shaded area that restyles items under the threshold.": "Ativa a linha do marcador de limite e a área sombreada que reestila os itens abaixo do limite.",
   "Enables vertical crosshair slice hover across all series.": "Permite a fatia vertical do crosshair em todas as séries.",
   "Enables wheel and pinch zoom and activates the built-in zoom buttons.": "Ativa o zoom da roda e da pinça e ativa os botões de zoom integrados.",
@@ -441,7 +440,6 @@
   "Lazy Chunk & Guide Link": "Link preguiçoso e link do guia",
   "Lazy-loaded built-in <mc-tooltip> (enabled by default) with item vs. follow positioning, custom formatter/renderer callbacks, declarative <mc-tooltip>, ::part() styling, features.tooltip: false opt-out, and custom slot=\"tooltip\" UI.": "Construído com carga lenta <mc-tooltip> (ativado por padrão) com o item vs. Seguir o posicionamento, retornos de formatador personalizado/renderizador, declarativo <mc-tooltip>, ::part() Styling, Features.ToolTip: False Opt-out e interface do usuário slot=\"tooltip\" personalizada.",
   "Lazy-loaded loading and empty state overlay with an opt-out, custom slots and styles, and chart state events.": "Carregamento carregado preguiçoso e sobreposição de estado vazio com opt-out, slots e estilos personalizados e eventos de estado do gráfico.",
-  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, range slider, and chart.toggleZoom(). See {{0}}.": "Preguiçosos com zoom, zoom ou reset de controles, zoom da roda, pincel, controle deslizante de alcance e chart.toggleZoom(). Veja {{0}}.",
   "Lazy-loads single-select and multi-select item selection across all 10 chart types (pointer, keyboard, chart.selectedItems, mc-selection-change). See {{0}}.": "Preguiçoso carrega uma seleção de itens de seleção única e multiseleção em todos os 10 tipos de gráficos (ponteiro, teclado, chart.selectedItems, alteração de seleção de mc). Veja {{0}}.",
   "Lazy-loads the RFC 4180 CSV serializer & downloader (chart.toCsv(), chart.exportCsv(), custom columns/headers/serializers). See {{0}}.": "Lazy-carrega o RFC 4180 CSV Serializador & Downloader (chart.toCsv(), chart.exportCsv(), colunas personalizadas/cabeçalhos/serializadores). Veja {{0}}.",
   "Left": "Esquerda",
@@ -2566,5 +2564,7 @@
   "Collapse branches below the root": "Recolher ramos abaixo da raiz",
   "All branches are already collapsed": "Todos os ramos já estão recolhidos",
   "Restore initialTreeDepth": "Restaurar initialTreeDepth",
-  "Already at initial depth": "Já está na profundidade inicial"
+  "Already at initial depth": "Já está na profundidade inicial",
+  "Enables or disables zoom gestures (wheel, brush) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "Ativa ou desativa os gestos de zoom (roda, pincel) e desativa os botões {{0}}, {{1}} e {{2}} sem redefinir a transformação atual do pan/zoom.",
+  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "Preguiçosos com zoom, zoom ou reset de controles, zoom da roda, pincel e chart.toggleZoom()."
 }

@@ -261,7 +261,6 @@
   "Enables interactive hover & focus tooltip on the outside marker annotation (default true).": "لتمكين تلميح أداة التمرير والتركيز التفاعلي على التعليق التوضيحي الخارجي للعلامة (Default True).",
   "Enables nearest-point spatial mesh hover across the entire plot canvas.": "لتمكين أقرب نقطة مكانية للشبكة عبر لوحة الرسم بالكامل.",
   "Enables or disables entry and transition animations.": "لتمكين أو تعطيل الرسوم المتحركة للدخول والانتقال.",
-  "Enables or disables zoom gestures (wheel, brush, range slider) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "لتمكين أو تعطيل إيماءات التكبير (العجلة ، والفرشاة ، ومنزلق النطاق) وتعطيل {{0}} و {{1}} و {{2}} أزرار دون إعادة تعيين التحويل الحالي / الزوم.",
   "Enables the threshold marker line & shaded area that restyles items under the threshold.": "لتمكين خط علامة العتبة والمنطقة المظللة التي تعيد تصميم العناصر تحت العتبة.",
   "Enables vertical crosshair slice hover across all series.": "يمكّن شريحة تقاطع الشعر العمودية التي تحوم عبر جميع السلاسل.",
   "Enables wheel and pinch zoom and activates the built-in zoom buttons.": "يتيح تكبير العجلة والقرص وينشط أزرار التكبير المدمجة.",
@@ -381,7 +380,6 @@
   "Lazy Chunk & Guide Link": "رابط الهدوئ والدليل",
   "Lazy-loaded built-in <mc-tooltip> (enabled by default) with item vs. follow positioning, custom formatter/renderer callbacks, declarative <mc-tooltip>, ::part() styling, features.tooltip: false opt-out, and custom slot=\"tooltip\" UI.": "مدمج محمّل <mc-tooltip> (ممكّن افتراضيًا) مع العنصر مقابل المتابعة ، وتنسيقات الاستدعاء / الاستدعاءات المخصصة ، والتوضيح <mc-tooltip> ، :: part () التصميم والميزات. إلغاء الاشتراك ، والفتحة المخصصة = \"تلميح\" واجهة المستخدم.",
   "Lazy-loaded loading and empty state overlay with an opt-out, custom slots and styles, and chart state events.": "التحميل البطيء وتراكب الحالة الفارغة مع إلغاء الاشتراك والفتحات والأنماط المخصصة وأحداث حالة الرسم البياني.",
-  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, range slider, and chart.toggleZoom(). See {{0}}.": "تكبير الأحمال البطيئة ، والتصغير ، وإعادة ضبط عناصر التحكم ، وتكبير العجلة ، والفرشاة ، ومنزلق النطاق ، و chart.toggleZoom (). انظر {{0}}.",
   "Lazy-loads single-select and multi-select item selection across all 10 chart types (pointer, keyboard, chart.selectedItems, mc-selection-change). See {{0}}.": "Lazy-loads-select-select-multi-select itemel التحديد عبر جميع أنواع المخططات العشرة (المؤشر ولوحة المفاتيح و chart.selectedItems و mc-selection-change). انظر {{0}}.",
   "Lazy-loads the RFC 4180 CSV serializer & downloader (chart.toCsv(), chart.exportCsv(), custom columns/headers/serializers). See {{0}}.": "Lazy-loaders RFC 4180 CSV Serializer & Downloader (chart.toCsv () ، chart.exportCsv () ، أعمدة مخصصة / رؤوس / مسلسلات). انظر {{0}}.",
   "Left": "يسار",
@@ -2566,5 +2564,7 @@
   "Collapse branches below the root": "طي الفروع أسفل الجذر",
   "All branches are already collapsed": "تم طي جميع الفروع بالفعل",
   "Restore initialTreeDepth": "استعادة initialTreeDepth",
-  "Already at initial depth": "بالفعل عند العمق الأولي"
+  "Already at initial depth": "بالفعل عند العمق الأولي",
+  "Enables or disables zoom gestures (wheel, brush) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "لتمكين أو تعطيل إيماءات التكبير (العجلة ، والفرشاة) وتعطيل {{0}} و {{1}} و {{2}} أزرار دون إعادة تعيين التحويل الحالي / الزوم.",
+  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "تكبير الأحمال البطيئة ، والتصغير ، وإعادة ضبط عناصر التحكم ، وتكبير العجلة ، والفرشاة ، و chart.toggleZoom ()."
 }
