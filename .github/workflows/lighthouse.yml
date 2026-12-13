@@ -23,15 +23,30 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # Angular 22 CLI requires Node >= 22.22.3; Node 24 supports both root and all demos.
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Build demo site
+      - name: Build Studio site
         id: studio-build
         run: npm run build:examples
+
+      - name: Install and build demo apps
+        run: |
+          (cd apps/examples/angular && npm ci --ignore-scripts && ./node_modules/.bin/ng build --base-href /angular/)
+          (cd apps/examples/nextjs-react && npm ci --ignore-scripts && ./node_modules/.bin/next build)
+
+      - name: Assemble combined site tree
+        run: |
+          rm -rf site
+          mkdir -p site/angular site/next site/html
+          cp -r dist-examples/. site/
+          cp -r apps/examples/angular/dist/demo-angular/browser/. site/angular/
+          cp -r apps/examples/nextjs-react/out/. site/next/
+          cp -r apps/examples/html/. site/html/
 
       - name: Run Lighthouse CI Audit
         id: lhci
