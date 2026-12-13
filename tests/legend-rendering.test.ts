@@ -436,4 +436,95 @@ describe('Unified SVG <mc-legend> Component (Issue #16)', () => {
       expect(g?.querySelectorAll('.mc-legend-item').length).toBeGreaterThan(0);
     }
   });
+
+  it('respects configurable swatchGap and lineSwatchWidth in config, layout, and <mc-legend> attributes (Issue #319)', () => {
+    const defaults = createDefaultLegendConfig();
+    expect(defaults.swatchGap).toBe(5);
+    expect(defaults.lineSwatchWidth).toBe(16);
+
+    const clamped = createDefaultLegendConfig({ swatchGap: -4, lineSwatchWidth: 2 });
+    expect(clamped.swatchGap).toBe(0);
+    expect(clamped.lineSwatchWidth).toBe(4);
+
+    const theme = createDefaultTheme('light', 'shadcn');
+    const labelEngine = new LabelEngine();
+    const measure = (text: string, opts?: { type?: 'legend'; fontSize?: number; maxWidth?: number }) =>
+      labelEngine.measure(text, opts ?? { type: 'legend' }, theme);
+    const sampleItems: LegendItem[] = [
+      { id: 's1', label: 'Series A', color: '#3b82f6', swatch: 'square' },
+      { id: 'm1', label: 'Target', color: '#ef4444', swatch: 'line' }
+    ];
+    const compact = computeLegendLayout(
+      sampleItems,
+      createDefaultLegendConfig({ position: 'bottom', swatchSize: 10, swatchGap: 5, lineSwatchWidth: 16 }),
+      520,
+      320,
+      measure,
+      theme
+    );
+    const wide = computeLegendLayout(
+      sampleItems,
+      createDefaultLegendConfig({ position: 'bottom', swatchSize: 10, swatchGap: 12, lineSwatchWidth: 24 }),
+      520,
+      320,
+      measure,
+      theme
+    );
+    expect(wide.swatchGap).toBe(12);
+    expect(wide.lineSwatchWidth).toBe(24);
+    expect(wide.items[0].width).toBeGreaterThan(compact.items[0].width);
+    expect(wide.items[1].width).toBeGreaterThan(compact.items[1].width);
+
+    const sideLayout = computeLegendLayout(
+      sampleItems,
+      createDefaultLegendConfig({ position: 'right', swatchSize: 10, swatchGap: 12, lineSwatchWidth: 24 }),
+      520,
+      320,
+      measure,
+      theme
+    );
+    expect(sideLayout.swatchGap).toBe(12);
+    expect(sideLayout.lineSwatchWidth).toBe(24);
+
+    const emptyLayout = computeLegendLayout(
+      [],
+      createDefaultLegendConfig({ position: 'bottom', swatchGap: 8, lineSwatchWidth: 22 }),
+      520,
+      320,
+      measure,
+      theme
+    );
+    expect(emptyLayout.swatchGap).toBe(8);
+    expect(emptyLayout.lineSwatchWidth).toBe(22);
+
+    for (const position of ['bottom', 'right'] as const) {
+      const line = document.createElement('mc-line-chart') as MCLineChart;
+      document.body.appendChild(line);
+      line.config = {
+        data: SAMPLE_LINE_DATA,
+        width: 520,
+        height: 320,
+        markers: [{ id: 'target', type: 'line', axis: 'y', value: 50, legend: { enabled: true, label: 'Target' } }],
+        legend: { position, swatchSize: 10, swatchGap: 12, lineSwatchWidth: 24 }
+      };
+
+      const markerItem = line.shadowRoot?.querySelector('.mc-legend-item[data-legend-kind="marker"]') as SVGGElement | null;
+      const swatchLine = markerItem?.querySelector('.mc-legend-swatch--line') as SVGLineElement | null;
+      const markerLabelG = markerItem?.querySelector('g.mc-label') as SVGGElement | null;
+      expect(swatchLine).not.toBeNull();
+      expect(markerLabelG).not.toBeNull();
+      expect(Number(swatchLine!.getAttribute('x2')) - Number(swatchLine!.getAttribute('x1'))).toBe(24);
+      expect(markerLabelG!.getAttribute('transform')).toBe('translate(36, 0)');
+
+      const seriesItem = line.shadowRoot?.querySelector('.mc-legend-item[data-legend-kind="series"]') as SVGGElement | null;
+      const seriesLabelG = seriesItem?.querySelector('g.mc-label') as SVGGElement | null;
+      expect(seriesLabelG).not.toBeNull();
+      expect(seriesLabelG!.getAttribute('transform')).toBe('translate(22, 0)');
+    }
+
+    const decl = document.createElement('mc-legend') as MCLegendElement;
+    decl.setAttribute('swatch-gap', '9');
+    decl.setAttribute('line-swatch-width', '20');
+    expect(decl.toLegendConfig()).toMatchObject({ swatchGap: 9, lineSwatchWidth: 20 });
+  });
 });

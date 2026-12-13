@@ -78,6 +78,7 @@ export interface ComputedLegendLayout {
   boxHeight: number;
   swatchSize: number;
   swatchGap: number;
+  lineSwatchWidth: number;
   fontSize: number;
 }
 
@@ -102,7 +103,8 @@ export function computeLegendLayout(
 ): ComputedLegendLayout {
   const fontSize = config.fontSize ?? Math.max(10, theme.fontSize - 1);
   const swatchSize = config.swatchSize;
-  const swatchGap = 5;
+  const swatchGap = config.swatchGap;
+  const lineSwatchWidth = config.lineSwatchWidth;
   const pad = config.padding;
   const side = getLegendMarginSide(config.position);
   const isVertical = side === 'left' || side === 'right';
@@ -114,7 +116,7 @@ export function computeLegendLayout(
       maxWidth: config.maxItemWidth
     });
     const itemSwatchWidth =
-      item.swatch === 'line' ? Math.max(swatchSize, 16) : swatchSize;
+      item.swatch === 'line' ? Math.max(swatchSize, lineSwatchWidth) : swatchSize;
     const width = Math.ceil(itemSwatchWidth + swatchGap + measured.boxWidth);
     const height = Math.max(swatchSize + 2, Math.ceil(measured.boxHeight));
     return { item, index, measured, width, height };
@@ -132,6 +134,7 @@ export function computeLegendLayout(
       boxHeight: pad.top + pad.bottom,
       swatchSize,
       swatchGap,
+      lineSwatchWidth,
       fontSize
     };
   }
@@ -212,6 +215,7 @@ export function computeLegendLayout(
       boxHeight: contentHeight + pad.top + pad.bottom,
       swatchSize,
       swatchGap,
+      lineSwatchWidth,
       fontSize
     };
   }
@@ -290,6 +294,7 @@ export function computeLegendLayout(
     boxHeight: maxColHeight + pad.top + pad.bottom,
     swatchSize,
     swatchGap,
+    lineSwatchWidth,
     fontSize
   };
 }

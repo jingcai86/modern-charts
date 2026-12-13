@@ -102,6 +102,10 @@ export interface LegendConfig {
   rowGap?: number;
   /** Swatch rectangle size in px. Default `10`. */
   swatchSize?: number;
+  /** Gap between a legend swatch and its label in px. Default `5`. */
+  swatchGap?: number;
+  /** Minimum width of line-style legend swatches in px. Default `16`. */
+  lineSwatchWidth?: number;
   /** Optional max width per legend label before Pretext wraps/truncates it. */
   maxItemWidth?: number;
   /** Font size override for legend item labels. */
@@ -133,6 +137,8 @@ export interface ResolvedLegendConfig {
   itemGap: number;
   rowGap: number;
   swatchSize: number;
+  swatchGap: number;
+  lineSwatchWidth: number;
   maxItemWidth?: number;
   fontSize?: number;
 }
