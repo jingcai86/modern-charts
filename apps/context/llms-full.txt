@@ -136,6 +136,8 @@ await registerBarChart({
 
 With `chartState` disabled, `chart.loading`, `chart.chartState`, the `mc-state-change` event, and `aria-busy` continue to work. With `tooltip` disabled, the chart skips downloading and mounting the chart-owned `<mc-tooltip>` hosts while preserving chart interactions, `mc-tooltip-show` / `mc-tooltip-hide`, `mc-legend-tooltip-show` / `mc-legend-tooltip-hide`, and custom tooltip elements mounted in `slot="tooltip"`. [Feature Bootstrapping guide](https://jingcai86.github.io/modern-charts/#/guide/bootstrapping) · [Loading & Empty States guide](https://jingcai86.github.io/modern-charts/#/guide/chart-state) · [Unified Tooltips guide](https://jingcai86.github.io/modern-charts/#/guide/tooltips).
 
+Loading and empty state overlays plus chart chrome expose public CSS custom properties: `--mc-state-gap`, `--mc-state-padding`, `--mc-state-bg`, `--mc-state-bg-opacity`, and `--mc-state-message-max-width` style the overlay, while `--mc-z-controls` (default `5`), `--mc-z-state` (`15`), `--mc-z-tooltip` (`20`), and `--mc-z-legend-tooltip` (`21`) control the stacking order of controls, state overlays, item tooltips, and legend tooltips.
+
 ---
 
 ## 2. Shared `chart.config` Options (All 18 Charts)
@@ -271,6 +273,7 @@ interface SharedChartConfig<TData> {
     anchorGap?: number; // default 10 (px gap above/below item in 'item' mode)
     offsetX?: number;
     offsetY?: number;
+    maxWidth?: number | string; // default 280px (number = px; string = any CSS <length> or 'none'); also reflected via the max-width attribute
     className?: string;
     formatter?: (payload: TooltipPayload) => string | null | undefined;
     renderer?: (payload: TooltipPayload, defaultRender: () => HTMLElement) => HTMLElement | DocumentFragment | string | null | undefined;
@@ -303,6 +306,8 @@ interface SharedChartConfig<TData> {
     itemGap?: number;
     rowGap?: number;
     swatchSize?: number;
+    swatchGap?: number; // default 5, minimum 0 (px gap between a swatch and its label)
+    lineSwatchWidth?: number; // default 16, minimum 4 (px width of line-style swatches)
     maxItemWidth?: number;
     fontSize?: number;
   };
@@ -567,7 +572,8 @@ chart.appendChild(layer);
 When `features.tooltip` is `true` (default), every interactive chart lazy-loads the built-in tooltip renderer and owns strictly **one** item `<mc-tooltip>` and **one** legend `<mc-tooltip>` inside its Shadow DOM (reused in-place on pointer hover/move) and passes a structured `TooltipPayload` (`chartType`, `target`, `title`, `label`, `seriesId`, `category`, `value`, `formattedValue`, `color`, `percentage`, `badge`, `items[]`, `threshold`, `datum`, `data`).
 
 - **Positioning modes (`item` vs `follow`)**: Configure via `chart.config.tooltip.position`, `chart.config.tooltipPosition`, HTML attribute `tooltip-position="item|follow"`, or `<mc-tooltip position="item|follow" anchor-gap="10">`. Per-chart defaults anchor on top of discrete items (`bar`, `scatter`, `radar`, `gauge`) and follow the cursor on continuous/radial/matrix/flow charts (`line`, `pie`, `sunburst`, `heatmap`, `treemap`, `sankey`), with automatic viewport/container edge flipping & clamping. Keyboard `Tab`/`Arrow` focus always anchors cleanly to the active item and dismisses on `Escape`/`blur`.
-- **Customize via `chart.config.tooltip`**: `{ enabled, position, anchorGap, offsetX, offsetY, formatter, renderer }` (in `'item'` mode, `offsetX` shifts horizontally from item center and `offsetY` overrides `anchorGap` when set).
+- **Customize via `chart.config.tooltip`**: `{ enabled, position, anchorGap, offsetX, offsetY, maxWidth, formatter, renderer }` (in `'item'` mode, `offsetX` shifts horizontally from item center and `offsetY` overrides `anchorGap` when set; `maxWidth` caps the tooltip width — number in px, or any CSS `<length>`/`'none'`, default `280px`, also reflected via the `max-width` attribute).
+- **Style via CSS tokens**: `--mc-tooltip-max-width`, `--mc-tooltip-bg`, `--mc-tooltip-color`, `--mc-tooltip-border`, `--mc-tooltip-radius`, `--mc-tooltip-padding`, `--mc-tooltip-font-size`, and `--mc-tooltip-shadow` override the built-in tooltip look. They resolve inside an `@layer base` block, so ordinary page CSS and `::part(tooltip)` both win without `!important`.
 - **Customize declaratively**: `<mc-tooltip position="item" offset-x="16"><template>{{title}}: {{value}}</template></mc-tooltip>`.
 - **Style via CSS `::part()`**: `::part(tooltip)`, `::part(tooltip-header)`, `::part(tooltip-body)`, `::part(tooltip-row)`, `::part(tooltip-swatch)`, `::part(tooltip-label)`, `::part(tooltip-value)`, `::part(tooltip-badge)`.
 - **Custom tooltip slot (`slot="tooltip"`) & opt-out (`features.tooltip: false`)**: Pass `{ features: { tooltip: false } }` at registration to skip downloading and mounting the chart-owned `<mc-tooltip>` elements, and mount your own tooltip element or markup in `<mc-bar-chart><dashboard-tooltip slot="tooltip"></dashboard-tooltip></mc-bar-chart>`. Slotted elements with `show(payload, theme, containerRect, config, i18n)` and `hide(target)` methods are invoked automatically alongside `mc-tooltip-show` / `mc-tooltip-hide` (`payload.target === 'item'`) and `mc-legend-tooltip-show` / `mc-legend-tooltip-hide` (`payload.target === 'legend'`).
@@ -582,6 +588,7 @@ The unified legend serves categorical charts and heatmaps. Heatmaps default to a
 - **Categorical legend centering & wrapping**: `@chenglou/pretext` measures every legend label's exact dimensions so SVG legend rows (`top`/`bottom`) and columns (`left`/`right`) are centered accurately and wrap automatically by default (`wrap: false` disables wrapping).
 - **Dedicated legend tooltip (hover + keyboard Tab)**: Hovering or Tab-focusing a legend item shows a separate singleton `<mc-tooltip class="mc-legend-tooltip">` (distinct from the chart item tooltip `.mc-tooltip`), disabled via `legend.enableTooltip: false` or `legend.tooltip: false`, and customizable via `chart.config.legend.tooltip` (`formatter`, `renderer`, `offsetX`, `offsetY`) or declarative `<mc-legend><mc-tooltip>...</mc-tooltip></mc-legend>`.
 - **Style via CSS `::part()`**: `::part(legend-tooltip)`, `::part(legend-tooltip-header)`, `::part(legend-tooltip-body)`, `::part(legend-tooltip-row)`, `::part(legend-tooltip-swatch)`, `::part(legend-tooltip-label)`, `::part(legend-tooltip-value)`, `::part(legend-tooltip-badge)`.
+- **Swatch sizing**: `legend.swatchGap` (default `5`, minimum `0`) sets the gap between a swatch and its label; `legend.lineSwatchWidth` (default `16`, minimum `4`) sets the width of line-style swatches. Both also reflect via `swatch-gap` / `line-swatch-width` attributes on `<mc-legend>`.
 
 ---
 
