@@ -139,4 +139,26 @@ describe('AI Context directory & LLM schema validation (Issue #17)', () => {
       expect(renderedLayers?.length).toBeGreaterThan(0);
     }
   });
+
+  it('documents the tooltip.maxWidth, legend swatch sizing, and CSS customization token surface (#329-#331)', async () => {
+    const { readFileSync, resolvePath, cwd } = await loadNodeHelpers();
+    const docs = [
+      readFileSync(resolvePath(cwd, 'apps/context/architecture.md'), 'utf-8'),
+      readFileSync(resolvePath(cwd, 'apps/context/llms-full.txt'), 'utf-8')
+    ];
+    const surface = [
+      'maxWidth?: number | string;',
+      'swatchGap?: number;',
+      'lineSwatchWidth?: number;',
+      '--mc-tooltip-max-width',
+      '--mc-tooltip-bg',
+      '--mc-z-tooltip',
+      '--mc-state-bg-opacity'
+    ];
+    for (const doc of docs) {
+      for (const entry of surface) {
+        expect(doc).toContain(entry);
+      }
+    }
+  });
 });
