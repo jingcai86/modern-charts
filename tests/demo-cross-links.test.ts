@@ -46,6 +46,19 @@ describe('Studio ↔ demo cross-links', () => {
     }
   });
 
+  it('every demo links to its own GitHub source file', () => {
+    const expected: Record<string, string> = {
+      'apps/examples/html/index.html': 'apps/examples/html/index.html#L47-L79',
+      'apps/examples/angular/src/app/app.component.ts': 'apps/examples/angular/src/app/app.component.ts#L23',
+      'apps/examples/nextjs-react/app/page.tsx': 'apps/examples/nextjs-react/app/page.tsx#L4-L21'
+    };
+    for (const [path, anchor] of Object.entries(expected)) {
+      const source = read(path);
+      expect(source, path).toContain(`https://github.com/jingcai86/modern-charts/blob/main/${anchor}`);
+      expect(source, path).toContain('studio-source-link');
+    }
+  });
+
   it('all locale catalogs carry the new nav strings', () => {
     for (const locale of DEMO_LOCALES) {
       const catalog = JSON.parse(read(`apps/studio/state/interface-messages/${locale}.json`)) as Record<string, string>;

@@ -19,16 +19,29 @@ main {
 }
 
 .studio-back-link {
-  display: inline-block;
-  margin: 0 0 10px;
   color: #4f46e5;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 10px;
+}
+
+.card-links a {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
-.studio-back-link:hover {
+.card-links a:hover {
   text-decoration: underline;
+}
+
+.studio-source-link {
+  color: #64748b;
 }
 
 h1 {
