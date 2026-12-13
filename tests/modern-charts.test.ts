@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import pkg from '../package.json';
+import { baseChartStyles } from '../src/core/chart-styles';
 import {
   VERSION,
   AnimationEngine,
@@ -197,6 +198,34 @@ describe('Dedicated <mc-animation-layer> & AnimationEngine', () => {
     bar.setConfig({ ...bar.config, animate: false });
     const staticRects = bar.shadowRoot?.querySelectorAll('.mc-bar-rect') ?? [];
     expect(staticRects[0].getAttribute('data-animated')).toBe('false');
+  });
+
+  it('syncs .mc-layer--entering reveal duration and easing CSS custom properties with AnimationConfig (Issue #319)', () => {
+    expect(baseChartStyles).toContain('var(--mc-layer-reveal-duration, var(--_mc-layer-reveal-duration, 320ms))');
+    expect(baseChartStyles).toContain('var(--mc-layer-reveal-easing, var(--_mc-layer-reveal-easing, cubic-bezier(0.22, 1, 0.36, 1)))');
+
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      data: SAMPLE_BAR_DATA,
+      width: 600,
+      height: 350,
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      motionConfig: { duration: 1200, easing: 'linear' }
+    };
+
+    const container = bar.shadowRoot?.querySelector('.mc-chart-container') as HTMLElement | null;
+    expect(container).not.toBeNull();
+    expect(container!.style.getPropertyValue('--_mc-layer-reveal-duration')).toBe('1200ms');
+    expect(container!.style.getPropertyValue('--_mc-layer-reveal-easing')).toBe('linear');
+
+    bar.setConfig({ ...bar.config, motionConfig: 'elastic' });
+    expect(container!.style.getPropertyValue('--_mc-layer-reveal-duration')).toBe('820ms');
+    expect(container!.style.getPropertyValue('--_mc-layer-reveal-easing')).toBe('cubic-bezier(0.22, 1.35, 0.36, 1)');
+
+    bar.setConfig({ ...bar.config, animate: false });
+    expect(container!.style.getPropertyValue('--_mc-layer-reveal-duration')).toBe('0ms');
   });
 });
 

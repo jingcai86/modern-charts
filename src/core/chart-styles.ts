@@ -189,7 +189,10 @@ export const baseChartStyles = `
 
   @media (prefers-reduced-motion: no-preference) {
     .mc-layer--entering {
-      animation: mc-layer-reveal 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: mc-layer-reveal
+        var(--mc-layer-reveal-duration, var(--_mc-layer-reveal-duration, 320ms))
+        var(--mc-layer-reveal-easing, var(--_mc-layer-reveal-easing, cubic-bezier(0.22, 1, 0.36, 1)))
+        forwards;
     }
   }
 
