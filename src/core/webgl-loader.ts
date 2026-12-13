@@ -30,3 +30,11 @@ export function loadWebGLRendererChunk(
   pendingLoads.set(scope, load);
   return load;
 }
+
+/**
+ * Clears in-flight WebGL chunk load promises (used by test teardown when Vitest
+ * workers are shared with `isolate: false`).
+ */
+export function resetWebGLLoader(): void {
+  pendingLoads.clear();
+}
