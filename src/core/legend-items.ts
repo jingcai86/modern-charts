@@ -324,19 +324,9 @@ export function renderLegendItems(
               ? 'rgba(56, 189, 248, 0.18)'
               : 'rgba(2, 132, 199, 0.1)'
           );
-          const rect = itemG.getBoundingClientRect();
-          const anchorX = rect.left + rect.width / 2;
-          const anchorY = rect.top;
-          ctx.showLegendTooltip(buildLegendTooltipPayload(), anchorX, anchorY);
         });
         itemG.addEventListener('blur', () => {
           hitRect?.setAttribute('fill', 'transparent');
-          ctx.hideLegendTooltip();
-        });
-        itemG.addEventListener('keydown', (e) => {
-          if ((e as KeyboardEvent).key === 'Escape') {
-            ctx.hideLegendTooltip();
-          }
         });
       }
     }

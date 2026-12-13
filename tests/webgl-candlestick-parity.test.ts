@@ -104,7 +104,7 @@ it('uses SVG OHLC geometry, styling, tooltip content and item event data in WebG
   const focus = root.querySelector('.mc-candlestick-webgl-focus')!;
   expect(focus.getAttribute('aria-label')).toContain('Open 102');
   focus.dispatchEvent(new FocusEvent('focus'));
-  expect(tooltips[2]).toMatchObject({ source: 'keyboard', datum: tooltips[0].datum, items: tooltips[0].items });
+  expect(tooltips).toHaveLength(2);
   focus.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
   expect(chart.selectedIds).toEqual([]);
 

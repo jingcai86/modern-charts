@@ -160,16 +160,4 @@ export function bindStandaloneTruncateEvents(
   textEl.addEventListener('mouseleave', () => {
     hideStandaloneTooltip(element.getTooltipElement());
   });
-  textEl.addEventListener('focus', () => {
-    const r = textEl.getBoundingClientRect();
-    show('keyboard', r.left + r.width / 2, r.top);
-  });
-  textEl.addEventListener('blur', () => {
-    hideStandaloneTooltip(element.getTooltipElement());
-  });
-  textEl.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      hideStandaloneTooltip(element.getTooltipElement());
-    }
-  });
 }

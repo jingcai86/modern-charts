@@ -147,10 +147,8 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
     textEl.dispatchEvent(new MouseEvent('mouseleave'));
     expect(tip.hidden).toBe(true);
 
-    // Keyboard focus opens tooltip and Escape hides it
+    // Focus does not invoke the tooltip (hover-only, Issue #294)
     textEl.dispatchEvent(new FocusEvent('focus'));
-    expect(tip.hidden).toBe(false);
-    textEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(tip.hidden).toBe(true);
 
     // Custom tooltip formatter
@@ -240,10 +238,8 @@ describe('Shared Pretext Label Truncation, Rotation & Tooltips (<mc-truncate> â€
     xTick0.dispatchEvent(new MouseEvent('mouseleave'));
     expect(tooltip.hidden).toBe(true);
 
-    // Keyboard focus on truncated axis tick -> shows tooltip; Escape hides it
+    // Focus on truncated axis tick does not invoke a tooltip (Issue #294)
     xTick0.dispatchEvent(new FocusEvent('focus'));
-    expect(tooltip.hidden).toBe(false);
-    xTick0.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(tooltip.hidden).toBe(true);
 
     // 2. Strategy 'both' with negative maxRotation (-45Â°) and custom label tooltip formatter

@@ -337,20 +337,11 @@ describe('Unified SVG <mc-legend> Component (Issue #16)', () => {
     firstLegend.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
     expect(legendTip.hidden).toBe(true);
 
-    // 2. Keyboard Tab focus triggers the same dedicated legend tooltip, and Escape / blur hides it
+    // 2. Focus highlights the legend item without invoking any tooltip (Issue #294)
     const secondLegend = legendItems[1] as SVGGElement;
     secondLegend.dispatchEvent(new FocusEvent('focus'));
-    expect(legendTip.hidden).toBe(false);
-    expect(itemTip.hidden).toBe(true);
-    expect(legendTip.shadowRoot?.querySelector('.custom-legend-tip')?.textContent).toBe(
-      'LegendCustom:Edge:1'
-    );
-
-    secondLegend.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(legendTip.hidden).toBe(true);
-
-    secondLegend.dispatchEvent(new FocusEvent('focus'));
-    expect(legendTip.hidden).toBe(false);
+    expect(itemTip.hidden).toBe(true);
     secondLegend.dispatchEvent(new FocusEvent('blur'));
     expect(legendTip.hidden).toBe(true);
 
@@ -409,10 +400,14 @@ describe('Unified SVG <mc-legend> Component (Issue #16)', () => {
     expect(resolvedLegend.padding.left).toBe(22);
 
     const legendItem = pie.shadowRoot?.querySelector('.mc-legend-item') as SVGGElement;
-    legendItem.dispatchEvent(new FocusEvent('focus'));
     const legendTip = pie.getLegendTooltipElement()!;
+    legendItem.dispatchEvent(new FocusEvent('focus'));
+    expect(legendTip.hidden).toBe(true);
+    legendItem.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: 520, clientY: 160 }));
     expect(legendTip.hidden).toBe(false);
     expect(legendTip.renderedHtml).toContain('Series:');
+    legendItem.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(legendTip.hidden).toBe(true);
 
     // Verify all 8 categorical-legend charts use the unified SVG legend
     const legendCharts: { tag: string; config: any }[] = [

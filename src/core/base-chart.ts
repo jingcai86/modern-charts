@@ -29,11 +29,9 @@ import {
 } from './base-chart-state';
 import {
   getInternalTooltip,
-  hideKeyboardItemTooltip,
   hideTooltipForTarget,
   showItemTooltipForHost,
   showLegendTooltipForHost,
-  showTooltipForAriaFocus,
   syncInteractiveTooltips,
   syncTooltipPointerTracking
 } from './base-chart-tooltip';
@@ -1855,7 +1853,6 @@ export abstract class MCBaseChart<
           {
             onItemFocus: (focusedItem, label, description, el) =>
               this.#handleAriaItemFocus(focusedItem, label, description, el),
-            onItemBlur: () => hideKeyboardItemTooltip(this),
             onItemActivate: (activatedItem, label, el) =>
               this.#handleAriaItemActivate(activatedItem, label, el),
             onItemEscape: () => {
@@ -2210,7 +2207,7 @@ export abstract class MCBaseChart<
     item: AriaItemDescriptor,
     label: string,
     description?: string,
-    element?: SVGElement
+    _element?: SVGElement
   ): void {
     if (!this.resolveIsInteractive()) return;
     const ariaConfig = this.resolveAriaConfig();
@@ -2226,9 +2223,6 @@ export abstract class MCBaseChart<
       description,
       chartType: this.chartType
     });
-    if (element) {
-      showTooltipForAriaFocus(this, this._data, item, element);
-    }
   }
 
   #finalizeSelectionAfterRender(

@@ -353,9 +353,8 @@ describe.each(RENDERER_MODES)(
       expect(tooltip.hidden).toBe(true);
 
       item.dispatchEvent(new FocusEvent('focus'));
-      expect(tooltip.hidden).toBe(false);
-      item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       expect(tooltip.hidden).toBe(true);
+      item.dispatchEvent(new FocusEvent('blur'));
 
       heatmap.setConfig({ ...heatmap.config, legend: {
         type: 'discrete', labelPlacement: 'none', enableTooltip: false

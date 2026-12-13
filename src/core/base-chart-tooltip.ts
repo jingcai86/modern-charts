@@ -5,10 +5,7 @@ import {
 import { emitChartEvent } from './base-chart-state';
 import { isChartFeatureEnabled } from './features';
 import type { ChartI18n } from './i18n';
-import { getItemTooltipContent } from './item-tooltip-content';
-import { resolveElementAnchor } from './tooltip-anchor';
 import type {
-  AriaItemDescriptor,
   ChartTheme,
   LegendItem,
   ResolvedLegendConfig,
@@ -320,17 +317,6 @@ export function hideTooltipForTarget(
   }
 }
 
-export function hideKeyboardItemTooltip(host: TooltipHostLike): void {
-  const state = getState(host);
-  const tooltip = getInternalTooltip(host, '.mc-tooltip');
-  if (
-    state[ACTIVE_ITEM]?.source === 'keyboard' ||
-    (tooltip && tooltip.activeSource === 'keyboard')
-  ) {
-    hideTooltipForTarget(host, 'item');
-  }
-}
-
 export function syncTooltipPointerTracking(
   host: TooltipHostLike,
   isInteractive: boolean
@@ -410,65 +396,4 @@ export function syncTooltipPointerTracking(
     }
   };
   svg.addEventListener('mousemove', state[MOVE_HANDLER]);
-}
-
-export function showTooltipForAriaFocus(
-  host: TooltipHostLike,
-  data: unknown,
-  item: AriaItemDescriptor,
-  element: SVGElement
-): void {
-  const i18n = host.resolveI18n();
-  const formattedValue =
-    typeof item.value === 'number'
-      ? i18n.formatNumber(item.value, { useGrouping: false })
-      : String(item.value ?? '');
-  const content = getItemTooltipContent(element);
-  const anchor = content?.anchor ?? item.anchor ?? resolveElementAnchor(element);
-  const rect = getChartContainer(host)?.getBoundingClientRect();
-  const baseLeft = rect?.left ?? 0;
-  const baseTop = rect?.top ?? 0;
-  const clientX = anchor
-    ? (anchor.relative ? baseLeft : 0) + anchor.left + anchor.width / 2
-    : baseLeft + (rect?.width ?? 0) / 2;
-  const clientY = anchor
-    ? (anchor.relative ? baseTop : 0) + anchor.top
-    : baseTop + (rect?.height ?? 0) / 2;
-
-  showItemTooltipForHost(
-    host,
-    data,
-    {
-      title: item.category || item.label || item.seriesId || item.id,
-      label:
-        item.seriesId && item.category
-          ? item.seriesId
-          : item.source && item.target
-          ? `${item.source} → ${item.target}`
-          : item.label || i18n.messages.value,
-      seriesId: item.seriesId,
-      category: item.category,
-      value: item.value,
-      formattedValue:
-        item.formattedValue ??
-        (item.percentage !== undefined && item.value !== undefined
-          ? `${formattedValue} (${i18n.formatPercent(item.percentage / 100, {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1
-            })})`
-          : item.value !== undefined
-          ? formattedValue
-          : undefined),
-      color: item.color,
-      percentage: item.percentage,
-      datum: item.datum,
-      ...content,
-      anchor,
-      source: 'keyboard'
-    },
-    clientX,
-    clientY,
-    undefined,
-    { position: 'item' }
-  );
 }

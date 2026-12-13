@@ -157,18 +157,4 @@ export function decorateRenderedLabel(
   group.addEventListener('mouseleave', () => {
     handlers.hideTooltip();
   });
-  if (isFocusable) {
-    group.addEventListener('focus', () => {
-      const r = group.getBoundingClientRect();
-      showLabelTooltip('keyboard', r.left + r.width / 2, r.top);
-    });
-    group.addEventListener('blur', () => {
-      handlers.hideTooltip();
-    });
-    group.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        handlers.hideTooltip();
-      }
-    });
-  }
 }

@@ -1,7 +1,4 @@
-import {
-  registerItemTooltipContent,
-  type ItemTooltipContent
-} from '../../core/item-tooltip-content';
+import type { ItemTooltipContent } from '../../core/item-tooltip-content';
 import type { ChartRenderContext } from '../../core/chart-layers.types';
 
 export function bindItemTooltip(
@@ -10,7 +7,6 @@ export function bindItemTooltip(
   setHovered: (hovered: boolean) => void,
   { showTooltip, hideTooltip }: Pick<ChartRenderContext, 'showTooltip' | 'hideTooltip'>
 ): void {
-  registerItemTooltipContent(element, getContent);
   element.addEventListener('mouseenter', (event) => {
     setHovered(true);
     showTooltip(getContent(), event.clientX, event.clientY);
