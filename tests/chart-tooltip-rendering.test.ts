@@ -552,4 +552,40 @@ describe('Configurable Tooltip Positioning: follow vs. item-anchored & keyboard 
       y: basePos.y - 12
     });
   });
+
+  it('supports tooltip.maxWidth config, declarative max-width attribute, and resets when omitted (Issue #319)', () => {
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      data: SAMPLE_BAR_DATA,
+      indexBy: 'quarter',
+      keys: ['Cloud'],
+      width: 600,
+      height: 360,
+      tooltip: { maxWidth: 420 }
+    };
+
+    const rect = bar.shadowRoot?.querySelector('.mc-bar-rect')!;
+    rect.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: 200, clientY: 180 }));
+    const tip = bar.getTooltipElement()!;
+    expect(tip.style.getPropertyValue('--_mc-tooltip-max-width')).toBe('420px');
+
+    bar.config = { ...bar.config, tooltip: { maxWidth: '32rem' } };
+    bar.shadowRoot?.querySelector('.mc-bar-rect')!.dispatchEvent(
+      new MouseEvent('mouseenter', { bubbles: true, clientX: 200, clientY: 180 })
+    );
+    expect(tip.style.getPropertyValue('--_mc-tooltip-max-width')).toBe('32rem');
+
+    bar.config = { ...bar.config, tooltip: {} };
+    bar.shadowRoot?.querySelector('.mc-bar-rect')!.dispatchEvent(
+      new MouseEvent('mouseenter', { bubbles: true, clientX: 200, clientY: 180 })
+    );
+    expect(tip.style.getPropertyValue('--_mc-tooltip-max-width')).toBe('');
+
+    const declTip = document.createElement('mc-tooltip') as MCTooltipElement;
+    declTip.setAttribute('max-width', '360');
+    expect(declTip.toTooltipConfig().maxWidth).toBe(360);
+    declTip.setAttribute('max-width', 'none');
+    expect(declTip.toTooltipConfig().maxWidth).toBe('none');
+  });
 });

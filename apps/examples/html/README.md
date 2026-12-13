@@ -27,7 +27,7 @@ The page imports the **published** package straight from a CDN:
 
 The root entry registers all 18 chart types as a side effect of the import, so every
 `<mc-*-chart>` tag in the markup upgrades automatically. Opt-in features (zoom controls,
-range slider, CSV export, …) are bootstrapped separately — the demo calls
+brush, CSV export, …) are bootstrapped separately — the demo calls
 `registerModernCharts({ features: { zoom: true } })` before assigning chart configs.
 
 ### Alternatives

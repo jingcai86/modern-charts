@@ -304,7 +304,7 @@ export function resolveChartLayout(
   ) {
     const view = chart.resolveViewConfig();
     const pos = view.controlsPosition ?? 'bottom-right';
-    if (!explicitSides.has('bottom') && (view.slider || (view.showControls && pos.startsWith('bottom')))) {
+    if (!explicitSides.has('bottom') && view.showControls && pos.startsWith('bottom')) {
       margin.bottom = Math.max(margin.bottom, VIEW_CONTROLS_BOTTOM_CLEARANCE);
     }
     if (!explicitSides.has('top') && view.showControls && pos.startsWith('top')) {

@@ -204,12 +204,12 @@ export const baseChartStyles = `
     inset: auto var(--_r) var(--_b) auto;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    background: rgba(15, 23, 42, 0.06);
-    backdrop-filter: blur(6px);
-    padding: 3px;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    gap: var(--mc-vc-gap, 4px);
+    background: var(--mc-vc-bg, var(--_mc-vc-bg, rgba(15, 23, 42, 0.06)));
+    backdrop-filter: var(--mc-vc-backdrop, blur(6px));
+    padding: var(--mc-vc-padding, 3px);
+    border-radius: var(--mc-vc-radius, 8px);
+    border: 1px solid var(--mc-vc-border, var(--_mc-vc-border, rgba(148, 163, 184, 0.25)));
     z-index: var(--mc-z-controls, 5);
   }
   .mc-view-controls[data-position="bottom-left"] { inset: auto auto var(--_b) var(--_l); }
@@ -226,46 +226,7 @@ export const baseChartStyles = `
     display: none;
   }
 
-  .mc-view-slider {
-    position: absolute;
-    left: 48px;
-    right: 96px;
-    bottom: 10px;
-    height: 18px;
-    border-radius: 6px;
-    background: rgba(148, 163, 184, 0.16);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    z-index: var(--mc-z-controls, 5);
-    user-select: none;
-    touch-action: none;
-  }
-
-  .mc-view-slider-handle {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    width: 8px;
-    padding: 0;
-    border: none;
-    border-radius: 3px;
-    background: #0284c7;
-    cursor: ew-resize;
-  }
-
-  .mc-view-slider-handle--start {
-    left: -5px;
-  }
-
-  .mc-view-slider-handle--end {
-    right: -5px;
-  }
-
-  .mc-view-slider-handle::after {
-    content: "";
-    position: absolute;
-    inset: -6px -10px;
-  }
-  .mc-chart-container:has(.mc-heatmap-color-legend[data-legend-position^="bottom"]):has(> .mc-view-controls[data-position^="bottom"]:not([hidden]), > .mc-view-slider) {
+  .mc-chart-container:has(.mc-heatmap-color-legend[data-legend-position^="bottom"]):has(> .mc-view-controls[data-position^="bottom"]:not([hidden])) {
     display: grid;
     grid-template-rows: minmax(0, 1fr);
 
@@ -283,29 +244,23 @@ export const baseChartStyles = `
     > .mc-view-controls[data-position="bottom-center"] {
       justify-self: center;
     }
-
-    > .mc-view-slider {
-      position: relative;
-      inset: auto;
-      margin: 0 12px 10px;
-    }
   }
 
   .mc-view-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 26px;
-    min-block-size: 26px;
+    min-inline-size: var(--mc-vc-btn-size, 26px);
+    min-block-size: var(--mc-vc-btn-size, 26px);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--mc-vc-btn-font-size, 11px);
     font-weight: 600;
     line-height: 1;
-    padding: 4px 7px;
-    border: none;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.82);
-    color: #1e293b;
+    padding: var(--mc-vc-btn-padding, 4px 7px);
+    border: var(--mc-vc-btn-border, none);
+    border-radius: var(--mc-vc-btn-radius, 5px);
+    background: var(--mc-vc-btn-bg, var(--_mc-vc-btn-bg, rgba(255, 255, 255, 0.82)));
+    color: var(--mc-vc-btn-color, var(--_mc-vc-btn-color, #1e293b));
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -313,57 +268,30 @@ export const baseChartStyles = `
   }
   @media (pointer: coarse) {
     .mc-view-controls {
-      gap: 6px;
-      padding: 4px;
-      border-radius: 10px;
+      gap: var(--mc-vc-touch-gap, var(--mc-vc-gap, 6px));
+      padding: var(--mc-vc-touch-padding, var(--mc-vc-padding, 4px));
+      border-radius: var(--mc-vc-touch-radius, var(--mc-vc-radius, 10px));
     }
 
     .mc-view-btn {
-      min-inline-size: 44px;
-      min-block-size: 44px;
-      font-size: 14px;
-      padding: 8px 12px;
-      border-radius: 8px;
-    }
-
-    .mc-view-slider {
-      height: 28px;
-    }
-
-    .mc-view-slider-handle {
-      width: 14px;
-      border-radius: 5px;
-    }
-
-    .mc-view-slider-handle--start {
-      left: -7px;
-    }
-
-    .mc-view-slider-handle--end {
-      right: -7px;
-    }
-
-    .mc-view-slider-handle::after {
-      inset: -10px -15px;
+      min-inline-size: var(--mc-vc-touch-btn-size, var(--mc-vc-btn-size, 44px));
+      min-block-size: var(--mc-vc-touch-btn-size, var(--mc-vc-btn-size, 44px));
+      font-size: var(--mc-vc-touch-btn-font-size, var(--mc-vc-btn-font-size, 14px));
+      padding: var(--mc-vc-touch-btn-padding, var(--mc-vc-btn-padding, 8px 12px));
+      border-radius: var(--mc-vc-touch-btn-radius, var(--mc-vc-btn-radius, 8px));
     }
   }
   @container (max-width: 420px) {
     .mc-view-controls {
-      --_y: 6px;
-      --_x: 6px;
-      max-inline-size: calc(100% - 12px);
+      --_y: var(--mc-vc-compact-inset, 6px);
+      --_x: var(--mc-vc-compact-inset, 6px);
+      max-inline-size: calc(100% - 2 * var(--mc-vc-compact-inset, 6px));
       flex-wrap: wrap;
-    }
-
-    .mc-view-slider {
-      left: 12px;
-      right: 12px;
-      bottom: 6px;
     }
   }
 
   .mc-view-btn:hover:not(:disabled) {
-    background: #ffffff;
+    background: var(--mc-vc-btn-hover-bg, var(--_mc-vc-btn-hover-bg, #ffffff));
   }
 
   .mc-view-btn:disabled {

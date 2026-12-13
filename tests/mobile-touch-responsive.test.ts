@@ -175,8 +175,8 @@ describe('Mobile touch gestures: pinch-to-zoom, smart touch-action, drag slop, a
 
   it('includes WCAG 2.5.5 coarse-pointer 44px touch target rules and narrow @container rules in Shadow DOM styles', () => {
     expect(baseChartStyles).toContain('@media (pointer: coarse)');
-    expect(baseChartStyles).toContain('min-inline-size: 44px');
-    expect(baseChartStyles).toContain('min-block-size: 44px');
+    expect(baseChartStyles).toContain('min-inline-size: var(--mc-vc-touch-btn-size, var(--mc-vc-btn-size, 44px))');
+    expect(baseChartStyles).toContain('min-block-size: var(--mc-vc-touch-btn-size, var(--mc-vc-btn-size, 44px))');
     expect(baseChartStyles).toContain('@container (max-width: 420px)');
     expect(baseChartStyles).toContain('-webkit-tap-highlight-color: transparent');
   });

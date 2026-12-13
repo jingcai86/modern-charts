@@ -20,7 +20,6 @@ export interface ViewConfig {
   zoomable: boolean;
   pannable: boolean;
   brush?: boolean;
-  slider?: boolean;
   start?: number;
   end?: number;
   minZoom: number;

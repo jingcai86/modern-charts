@@ -218,7 +218,7 @@ const GUIDE_SEARCH_META: Record<
   },
   'view-zoom': {
     tags: ['interactivity', 'layout'],
-    keywords: ['pan', 'zoom', 'wheel', 'slider', 'controlsPosition', 'controlsPadding', 'lock', 'toolbar', 'reset', 'mc-view-layer']
+    keywords: ['pan', 'zoom', 'wheel', 'controlsPosition', 'controlsPadding', 'lock', 'toolbar', 'reset', 'mc-view-layer']
   },
   'csv-export': {
     tags: ['export'],

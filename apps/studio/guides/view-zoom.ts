@@ -121,7 +121,7 @@ export function renderViewZoomGuide(
           <tr>
             <td><strong>Programmatic Viewport Lock</strong></td>
             <td><code>chart.toggleZoom(force?)</code>, <code>chart.setZoomEnabled(bool)</code>, <code>chart.zoomable</code></td>
-            <td>Enables or disables zoom gestures (wheel, brush, range slider) and disables <code>+</code>, <code>−</code>, and <code>Reset</code> buttons without resetting the current pan/zoom transform.</td>
+            <td>Enables or disables zoom gestures (wheel, brush) and disables <code>+</code>, <code>−</code>, and <code>Reset</code> buttons without resetting the current pan/zoom transform.</td>
           </tr>
           <tr>
             <td><strong>Programmatic Scale &amp; Reset</strong></td>
@@ -131,7 +131,7 @@ export function renderViewZoomGuide(
           <tr>
             <td><strong>View Configuration</strong></td>
             <td><code>config.view</code> / <code>&lt;mc-view-layer&gt;</code></td>
-            <td>Configure <code>zoomable</code>, <code>pannable</code>, <code>showControls</code>, <code>controlsPosition</code> (8 perimeter slots), <code>controlsPadding</code> (number or <code>{ top, right, bottom, left }</code>), <code>brush</code>, <code>slider</code>, <code>direction</code> (<code>'x' | 'y' | 'xy'</code>), <code>minZoom</code>, and <code>maxZoom</code> across all 18 chart types.</td>
+            <td>Configure <code>zoomable</code>, <code>pannable</code>, <code>showControls</code>, <code>controlsPosition</code> (8 perimeter slots), <code>controlsPadding</code> (number or <code>{ top, right, bottom, left }</code>), <code>brush</code>, <code>direction</code> (<code>'x' | 'y' | 'xy'</code>), <code>minZoom</code>, and <code>maxZoom</code> across all 18 chart types. Style controls via CSS <code>::part(controls)</code> / <code>::part(zoom-button)</code> or <code>--mc-vc-*</code> custom properties.</td>
           </tr>
           <tr>
             <td><strong>Lifecycle Events</strong></td>

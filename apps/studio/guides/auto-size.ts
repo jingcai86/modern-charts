@@ -347,7 +347,7 @@ export function renderAutoSizeGuide(
             <td>Renders or hides the title without changing <code>margin.top</code> or shifting the plot.</td>
           </tr>
           <tr>
-            <th scope="row">Floating <code>view.showControls</code> / <code>view.slider</code></th>
+            <th scope="row">Floating <code>view.showControls</code></th>
             <td>Reserves 38 px bottom clearance on edge-filling charts (<code>tree</code>, <code>treemap</code>, <code>sankey</code>, <code>funnel</code>) unless already covered.</td>
             <td>Toggles controls in place; <code>margin.bottom</code> stays frozen.</td>
           </tr>

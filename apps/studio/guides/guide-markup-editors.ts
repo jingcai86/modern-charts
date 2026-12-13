@@ -177,7 +177,6 @@ const SAFE_ATTR_NAMES = new Set([
   'zoomable',
   'pannable',
   'brush',
-  'slider',
   'start',
   'end',
   'min-zoom',
