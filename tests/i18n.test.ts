@@ -141,8 +141,16 @@ describe('localized accessible chart content', () => {
     engine.decorateItem(element, bar, createDefaultAriaConfig(), {}, {}, i18n);
     expect(element.getAttribute('aria-label')).toBe('Umsatz für Januar: 1234,5');
     expect(element.getAttribute('aria-roledescription')).toBe('Balken');
-    expect(element.getAttribute('aria-valuenow')).toBe('1234.5');
+    // graphics-symbol omits aria-valuenow (Issue #333); range roles like meter emit raw numeric value
+    expect(element.getAttribute('aria-valuenow')).toBeNull();
     expect(element.getAttribute('data-aria-id')).toBe('revenue');
+
+    engine.decorateItem(element, bar, { ...createDefaultAriaConfig(), itemRole: 'meter' }, {}, {}, i18n);
+    expect(element.getAttribute('role')).toBe('meter');
+    expect(element.getAttribute('aria-valuenow')).toBe('1234.5');
+
+    engine.decorateItem(element, bar, createDefaultAriaConfig(), {}, {}, i18n);
+    expect(element.getAttribute('aria-valuenow')).toBeNull();
   });
 
   it('localizes percentage templates and respects supplied formatted values and callbacks', () => {

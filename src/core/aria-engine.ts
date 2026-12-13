@@ -20,6 +20,15 @@ export function createDefaultAriaConfig(): AriaConfig {
   };
 }
 
+const ARIA_VALUE_ROLES = new Set([
+  'meter',
+  'progressbar',
+  'scrollbar',
+  'separator',
+  'slider',
+  'spinbutton'
+]);
+
 const ROLE_MESSAGE_KEYS: Record<AriaItemDescriptor['type'], keyof ChartMessages> = {
   bar: 'ariaRoleBar',
   candlestick: 'ariaRoleCandlestick',
@@ -366,8 +375,14 @@ export class AriaEngine {
       if (val) element.setAttribute('aria-describedby', val);
     }
 
-    if (typeof item.value === 'number' && Number.isFinite(item.value)) {
+    if (
+      ARIA_VALUE_ROLES.has(role) &&
+      typeof item.value === 'number' &&
+      Number.isFinite(item.value)
+    ) {
       element.setAttribute('aria-valuenow', String(item.value));
+    } else {
+      element.removeAttribute('aria-valuenow');
     }
 
     if (ariaConfig.itemAttributes) {
