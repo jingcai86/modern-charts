@@ -53,6 +53,7 @@ export class MCTooltipElement extends HTMLElementBase {
     'anchor-gap',
     'offset-x',
     'offset-y',
+    'max-width',
     'class-name'
   ];
 
@@ -191,6 +192,7 @@ export class MCTooltipElement extends HTMLElementBase {
     const anchorGapAttr = this.getAttribute('anchor-gap');
     const offsetXAttr = this.getAttribute('offset-x');
     const offsetYAttr = this.getAttribute('offset-y');
+    const maxWidthAttr = this.getAttribute('max-width')?.trim();
     const classNameAttr = this.getAttribute('class-name') || undefined;
 
     return {
@@ -205,6 +207,9 @@ export class MCTooltipElement extends HTMLElementBase {
         : {}),
       ...(offsetYAttr !== null && !Number.isNaN(Number(offsetYAttr))
         ? { offsetY: Number(offsetYAttr) }
+        : {}),
+      ...(maxWidthAttr
+        ? { maxWidth: Number.isFinite(Number(maxWidthAttr)) ? Number(maxWidthAttr) : maxWidthAttr }
         : {}),
       ...(classNameAttr ? { className: classNameAttr } : {}),
       ...(this.#formatter ? { formatter: this.#formatter } : {}),
