@@ -78,20 +78,20 @@ describe('Declarative chart capabilities', () => {
   it('clamps the visible range and preserves the configured direction, zoom limits, and pan', () => {
     const layer = document.createElement('mc-view-layer') as MCViewLayer;
     layer.applyFromConfig({
-      zoomable: false, pannable: false, brush: false, slider: false,
+      zoomable: false, pannable: false, brush: false,
       start: 110, end: 80, minZoom: 1, maxZoom: 3, direction: 'y',
       showControls: false, initialZoom: 2, initialPanX: 10, initialPanY: -20
     });
     expect(layer.getViewConfig()).toEqual({
-      enabled: true, zoomable: false, pannable: false, brush: false, slider: false,
+      enabled: true, zoomable: false, pannable: false, brush: false,
       start: 95, end: 100, minZoom: 1, maxZoom: 3, direction: 'y',
       showControls: false, initialZoom: 2, initialPanX: 10, initialPanY: -20
     });
 
     layer.applyFromConfig({ start: -10, end: 110 });
     expect(layer.getViewConfig()).toMatchObject({ enabled: false, start: 0, end: 100 });
-    layer.applyFromConfig({ brush: true, slider: true });
-    expect(layer.getViewConfig()).toMatchObject({ enabled: true, brush: true, slider: true });
+    layer.applyFromConfig({ brush: true });
+    expect(layer.getViewConfig()).toMatchObject({ enabled: true, brush: true });
   });
 
   it('uses programmatic theme colors until they are cleared, then falls back to the declarative colors', () => {

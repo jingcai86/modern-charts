@@ -1,4 +1,3 @@
-import { createChartViewSlider, type ChartViewSlider } from './chart-view-slider';
 import type { ChartDimensions, ViewConfig } from './types';
 import { registerZoomControllerFactory } from './features';
 
@@ -113,11 +112,6 @@ export class ChartViewController {
   ): void {
     this.destroy();
 
-    const container = this.host.shadowRoot?.querySelector(
-      '.mc-chart-container'
-    ) as HTMLDivElement | null;
-    const existingSlider = container?.querySelector('.mc-view-slider');
-    existingSlider?.remove();
     svg.querySelector('.mc-view-brush')?.remove();
 
     this.#zoomable = Boolean(viewConfig.zoomable);
@@ -147,18 +141,16 @@ export class ChartViewController {
     syncTouchAction();
 
     const getMinK = (): number =>
-      this.#zoomable || viewConfig.brush || viewConfig.slider
+      this.#zoomable || viewConfig.brush
         ? viewConfig.minZoom
         : 1;
     const getMaxK = (): number =>
-      this.#zoomable || viewConfig.brush || viewConfig.slider
+      this.#zoomable || viewConfig.brush
         ? viewConfig.maxZoom
         : 1;
 
     const clamp = (value: number, lo: number, hi: number): number =>
       Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), value));
-
-    let slider: ChartViewSlider | null = null;
 
     const applyTransform = (nextK: number, nextX: number, nextY: number): void => {
       const k = clamp(nextK, getMinK(), getMaxK());
@@ -179,15 +171,6 @@ export class ChartViewController {
         `translate(${tx}, ${ty}) scale(${k})`
       );
       this.onZoomChange(k !== 1 || tx !== 0 || ty !== 0);
-
-      const spanPct = clamp(100 / k, 5, 100);
-      const startPct = clamp(
-        (-tx / Math.max(1, dims.width * k)) * 100,
-        0,
-        100 - spanPct
-      );
-      const endPct = clamp(startPct + spanPct, startPct + 5, 100);
-      slider?.setRange(startPct, endPct);
 
       this.host.dispatchEvent(
         new CustomEvent('mc-zoom', {
@@ -213,15 +196,6 @@ export class ChartViewController {
           : 0;
       applyTransform(nextK, nextX, nextY);
     };
-
-    if (viewConfig.slider && container) {
-      slider = createChartViewSlider(
-        container,
-        dims.innerWidth,
-        () => this.#zoomable,
-        applyPercentRange
-      );
-    }
 
     const scaleBy = (
       factor: number,
@@ -551,7 +525,6 @@ export class ChartViewController {
       },
       setZoomable: (nextZoomable: boolean) => {
         viewConfig.zoomable = nextZoomable;
-        slider?.setEnabled(nextZoomable);
         syncTouchAction();
         if (!nextZoomable) {
           isPinching = false;
@@ -572,7 +545,6 @@ export class ChartViewController {
         svg.removeEventListener('pointermove', onPointerMove);
         svg.removeEventListener('pointerup', onPointerEnd);
         svg.removeEventListener('pointercancel', onPointerEnd);
-        slider?.remove();
         clearBrushVisual();
       }
     };
@@ -595,7 +567,6 @@ export class ChartViewController {
     } else {
       this.#transform = { k: 1, x: 0, y: 0 };
       viewportGroup.removeAttribute('transform');
-      slider?.setRange(0, 100);
       this.onZoomChange(false);
     }
   }

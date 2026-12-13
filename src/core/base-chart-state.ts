@@ -22,10 +22,35 @@ export function emitChartEvent<TDetail>(
 export function syncViewControlButtons(
   shadowRoot: ShadowRoot | null,
   viewConfig: ViewConfig,
-  i18n: ChartI18n
+  i18n: ChartI18n,
+  theme?: ChartTheme
 ): void {
   const controlsEl = shadowRoot?.querySelector<HTMLDivElement>('.mc-view-controls');
   if (!controlsEl) return;
+
+  if (theme) {
+    const isDark = theme.mode === 'dark';
+    controlsEl.style.setProperty(
+      '--_mc-vc-bg',
+      isDark ? 'rgba(15, 23, 42, 0.72)' : 'rgba(15, 23, 42, 0.06)'
+    );
+    controlsEl.style.setProperty(
+      '--_mc-vc-border',
+      isDark ? 'rgba(148, 163, 184, 0.32)' : 'rgba(148, 163, 184, 0.25)'
+    );
+    controlsEl.style.setProperty(
+      '--_mc-vc-btn-bg',
+      isDark ? 'rgba(30, 41, 59, 0.88)' : 'rgba(255, 255, 255, 0.82)'
+    );
+    controlsEl.style.setProperty(
+      '--_mc-vc-btn-hover-bg',
+      isDark ? 'rgba(51, 65, 85, 0.96)' : '#ffffff'
+    );
+    controlsEl.style.setProperty(
+      '--_mc-vc-btn-color',
+      theme.textColor || (isDark ? '#e2e8f0' : '#1e293b')
+    );
+  }
 
   controlsEl.dataset.position = viewConfig.controlsPosition ?? 'bottom-right';
   const pad =

@@ -35,15 +35,15 @@ function mountZoomChart(view: Partial<ViewConfig>) {
   };
 }
 
-describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts (Issue #73)', () => {
+describe('Unified <mc-view-layer> Zoom and Brush Across Charts (Issue #73)', () => {
   it.each(RENDERER_MODES)(
-    'renders interactive dataZoom range slider and applies [start, end] percentage range on <mc-line-chart> [%s] and <mc-bar-chart>',
+    'applies [start, end] percentage range on <mc-line-chart> [%s] and <mc-bar-chart> without rendering a slider',
     (renderer) => {
       const harness = installRendererHarness(renderer);
       try {
         const line = document.createElement('mc-line-chart') as MCLineChart;
         line.innerHTML = `
-          <mc-view-layer slider="true" start="25" end="75" direction="x"></mc-view-layer>
+          <mc-view-layer start="25" end="75" direction="x"></mc-view-layer>
         `;
         line.config = {
           width: 500,
@@ -63,13 +63,7 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
         };
         document.body.appendChild(line);
         expect(line.activeRenderer).toBe(renderer);
-
-        const slider = line.shadowRoot?.querySelector(
-          '.mc-view-slider'
-        ) as HTMLDivElement | null;
-        expect(slider).not.toBeNull();
-        expect(slider?.getAttribute('data-start')).toBe('25');
-        expect(slider?.getAttribute('data-end')).toBe('75');
+        expect(line.shadowRoot?.querySelector('.mc-view-slider')).toBeNull();
 
         const viewport = line.shadowRoot?.querySelector('.mc-chart-viewport');
         expect(viewport?.getAttribute('transform')).toContain('scale(2)');
@@ -81,7 +75,7 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
 
         const bar = document.createElement('mc-bar-chart') as MCBarChart;
         bar.innerHTML = `
-          <mc-view-layer slider="true" start="0" end="50"></mc-view-layer>
+          <mc-view-layer start="0" end="50"></mc-view-layer>
         `;
         bar.config = {
           width: 480,
@@ -95,7 +89,8 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
         };
         document.body.appendChild(bar);
 
-        expect(bar.shadowRoot?.querySelector('.mc-view-slider')).not.toBeNull();
+        expect(bar.shadowRoot?.querySelector('.mc-view-slider')).toBeNull();
+        expect(bar.shadowRoot?.querySelector('.mc-chart-viewport')?.getAttribute('transform')).toContain('scale(2)');
         bar.remove();
       } finally {
         harness.restore();
@@ -110,7 +105,7 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
       try {
         const scatter = document.createElement('mc-scatter-chart') as MCScatterChart;
         scatter.innerHTML = `
-          <mc-view-layer brush="true" slider="true"></mc-view-layer>
+          <mc-view-layer brush="true"></mc-view-layer>
         `;
         scatter.config = {
           width: 500,
@@ -155,7 +150,7 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
 
         const bar = document.createElement('mc-bar-chart') as MCBarChart;
         bar.innerHTML = `
-          <mc-view-layer slider="true" start="0" end="50"></mc-view-layer>
+          <mc-view-layer start="0" end="50"></mc-view-layer>
         `;
         bar.config = {
           width: 500,
@@ -171,7 +166,7 @@ describe('Unified <mc-view-layer> Zoom, Brush, and DataZoom Slider Across Charts
         };
         document.body.appendChild(bar);
         expect(bar.activeRenderer).toBe(renderer);
-        expect(bar.shadowRoot?.querySelector('.mc-view-slider')).not.toBeNull();
+        expect(bar.shadowRoot?.querySelector('.mc-view-slider')).toBeNull();
         if (renderer === 'webgl') {
           expect(harness.getCapture(bar)?.uniforms.get('uZoom')?.[2]).toBeCloseTo(2, 4);
         }
@@ -306,34 +301,23 @@ describe('Chart view controls', () => {
     expect(onZoom).toHaveBeenCalledOnce();
   });
 
-  it('moves the slider window, resizes each edge, and stops dragging after cancellation', () => {
-    const { chart, viewport } = mountZoomChart({ direction: 'x', slider: true, start: 25, end: 75 });
-    const slider = chart.shadowRoot!.querySelector<HTMLElement>('.mc-view-slider')!;
-    const sliderWindow = slider.querySelector<HTMLElement>('.mc-view-slider-window')!;
-    const start = slider.querySelector<HTMLElement>('[data-handle="start"]')!;
-    const end = slider.querySelector<HTMLElement>('[data-handle="end"]')!;
-    const pointer = (element: HTMLElement, type: string, x: number) => {
-      element.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x }));
-    };
-    const range = () => [Number(slider.dataset.start), Number(slider.dataset.end)];
-    vi.spyOn(slider, 'clientWidth', 'get').mockReturnValue(400);
+  it('themes zoom controls for light/dark modes and exposes CSS parts and --mc-vc-* tokens', () => {
+    const { chart } = mountZoomChart({ showControls: true });
+    const controls = chart.shadowRoot!.querySelector<HTMLDivElement>('.mc-view-controls')!;
+    expect(controls.getAttribute('part')).toContain('controls');
+    expect(controls.getAttribute('part')).toContain('zoom-controls');
+    expect(controls.querySelector('[data-zoom="in"]')?.getAttribute('part')).toContain('zoom-button');
 
-    pointer(sliderWindow, 'pointerdown', 120);
-    pointer(slider, 'pointermove', 160);
-    pointer(slider, 'pointerup', 160);
-    expect(range()).toEqual([35, 85]);
-    expect(viewport.getAttribute('transform')).toBe('translate(-350, 0) scale(2)');
+    chart.config = { ...chart.config, theme: { mode: 'light' } };
+    const lightBtnBg = controls.style.getPropertyValue('--_mc-vc-btn-bg');
+    const lightBtnColor = controls.style.getPropertyValue('--_mc-vc-btn-color');
 
-    pointer(start, 'pointerdown', 140);
-    pointer(slider, 'pointermove', 180);
-    pointer(slider, 'pointerup', 180);
-    expect(range()).toEqual([45, 85]);
+    chart.config = { ...chart.config, theme: { mode: 'dark' } };
+    const darkBtnBg = controls.style.getPropertyValue('--_mc-vc-btn-bg');
+    const darkBtnColor = controls.style.getPropertyValue('--_mc-vc-btn-color');
 
-    pointer(end, 'pointerdown', 340);
-    pointer(slider, 'pointermove', 460);
-    expect(range()).toEqual([45, 100]);
-    pointer(slider, 'pointercancel', 460);
-    pointer(slider, 'pointermove', 300);
-    expect(range()).toEqual([45, 100]);
+    expect(darkBtnBg).not.toBe(lightBtnBg);
+    expect(darkBtnColor).not.toBe(lightBtnColor);
+    expect(chart.shadowRoot!.querySelector('.mc-view-slider')).toBeNull();
   });
 });

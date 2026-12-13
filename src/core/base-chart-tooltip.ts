@@ -363,8 +363,7 @@ export function syncTooltipPointerTracking(
             node instanceof Element &&
             (node.hasAttribute('data-event-target') ||
               node.classList.contains('mc-aria-item') ||
-              node.classList.contains('mc-view-controls') ||
-              node.classList.contains('mc-view-slider'))
+              node.classList.contains('mc-view-controls'))
         );
       if (!hitInteractive) {
         hideTooltipForTarget(host, 'item');

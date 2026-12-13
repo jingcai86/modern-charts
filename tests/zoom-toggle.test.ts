@@ -192,7 +192,7 @@ describe('Viewport zoom controls across all chart types', () => {
     }
   }, 20000);
 
-  it('prevents brush and slider zoom gestures from changing the view when zoom is disabled', async () => {
+  it('prevents brush zoom gestures from changing the view when zoom is disabled', async () => {
     await registerModernCharts({ features: { zoom: true } });
     const line = document.createElement('mc-line-chart') as MCBaseChart<any>;
     line.config = {
@@ -204,7 +204,6 @@ describe('Viewport zoom controls across all chart types', () => {
         zoomable: true,
         pannable: false,
         brush: true,
-        slider: true,
         showControls: true
       }
     };
@@ -219,15 +218,8 @@ describe('Viewport zoom controls across all chart types', () => {
       zoomable: true,
       pannable: false,
       brush: true,
-      slider: true,
       showControls: true
     };
-    const slider = line.shadowRoot!.querySelector<HTMLElement>(
-      '.mc-view-slider'
-    )!;
-    const sliderWindow = slider.querySelector<HTMLElement>(
-      '.mc-view-slider-window'
-    )!;
 
     // Start an active brush drag, then toggle zoom off mid-gesture to verify cleanup
     svg.dispatchEvent(
@@ -241,7 +233,6 @@ describe('Viewport zoom controls across all chart types', () => {
     // Disable zoom via toggleZoom(false)
     line.toggleZoom(false);
     expect(line.zoomable).toBe(false);
-    expect(slider.getAttribute('aria-disabled')).toBe('true');
 
     // Attempt brush drag while zoom is disabled
     svg.dispatchEvent(
@@ -253,18 +244,6 @@ describe('Viewport zoom controls across all chart types', () => {
     expect(svg.querySelector('.mc-view-brush')).toBeNull();
     svg.dispatchEvent(
       new PointerEvent('pointerup', { clientX: 240, clientY: 180 })
-    );
-    expect(viewport.hasAttribute('transform')).toBe(false);
-
-    // Attempt slider drag while zoom is disabled
-    sliderWindow.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, clientX: 100 })
-    );
-    slider.dispatchEvent(
-      new PointerEvent('pointermove', { bubbles: true, clientX: 220 })
-    );
-    slider.dispatchEvent(
-      new PointerEvent('pointerup', { bubbles: true, clientX: 220 })
     );
     expect(viewport.hasAttribute('transform')).toBe(false);
 
