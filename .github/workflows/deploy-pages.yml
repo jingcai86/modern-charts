@@ -52,8 +52,12 @@ jobs:
 
       - name: Build demo apps
         run: |
-          cd apps/examples/angular && ./node_modules/.bin/ng build --base-href /angular/
-          cd ../nextjs-react && ./node_modules/.bin/next build
+          # Relative base href: the Pages site lives under /<repo>/, so absolute
+          # /angular/ would resolve to the domain root and 404 every chunk.
+          cd apps/examples/angular && ./node_modules/.bin/ng build --base-href ./
+          # Next export assets use basePath; GitHub Pages project sites mount
+          # under /<repo>/next (next.config.mjs reads this env var).
+          cd ../nextjs-react && MC_DEPLOY_BASE_PATH=/${{ github.event.repository.name }}/next ./node_modules/.bin/next build
 
       - name: Assemble Pages site
         run: |
