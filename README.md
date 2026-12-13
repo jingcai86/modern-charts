@@ -191,6 +191,19 @@ Every feature ships with live-editable examples in [Modern Charts Studio](https:
 
 ---
 
+## Module format (ESM-only)
+
+`modern-charts` ships **ES modules only**: `"type": "module"` and `import`-condition exports on
+every entry point. There is **no CommonJS entry point** — `require('modern-charts')` fails by
+design; use static or dynamic `import()`, or let a bundler resolve the `import` condition.
+
+The package surface is fully explicit (no wildcard exports): every chart subpath
+(`modern-charts/bar` …), `modern-charts/core`, `modern-charts/webgl`,
+`modern-charts/package.json`, and the AI-context assets (`modern-charts/context/schema`,
+`…/context/llms`, `…/context/llms-full`, `…/context/architecture`,
+`…/context/charts/<chart>`). A policy test in `tests/subpath-exports.test.ts` fails if a wildcard
+or a `require` condition is ever re-introduced.
+
 ## AI-Ready Context
 
 Machine-readable documentation and schemas ship inside [`apps/context/`](https://github.com/jingcai86/modern-charts/tree/main/apps/context) (also exported via `modern-charts/context/*`):
