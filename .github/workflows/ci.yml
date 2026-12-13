@@ -154,3 +154,22 @@ jobs:
 
       - name: Build testbed app
         run: npm run build:testbed
+
+  hosting-config:
+    name: Hosting config (nginx -t)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install nginx
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx
+      # hosting/nginx.conf is a server{} fragment meant to be included inside
+      # http{}; wrap it and let nginx parse-check it. Docker is available on
+      # runners but a full stack build is overkill for a config syntax gate.
+      - name: Validate hosting/nginx.conf
+        run: |
+          wrap="$RUNNER_TEMP/nginx-wrapper"
+          mkdir -p "$wrap"
+          printf 'events {}\nhttp {\n  include %s;\n}\n' "$PWD/hosting/nginx.conf" > "$wrap/nginx.conf"
+          sudo nginx -t -c "$wrap/nginx.conf" -p "$wrap"
