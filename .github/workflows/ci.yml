@@ -103,19 +103,35 @@ jobs:
         if: matrix.node-version == 22 && github.event_name == 'pull_request'
         run: npm run --silent size -- --json --config .size-limit-report.mjs > "$RUNNER_TEMP/size-limit-current.json"
 
+      - name: Cache PR base build
+        id: size-limit-base-cache
+        if: ${{ !cancelled() && (steps.size-limit.outcome == 'success' || steps.size-limit.outcome == 'failure') }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/size-limit-base
+            ${{ runner.temp }}/size-limit-base.json
+          key: size-limit-base-${{ github.event.pull_request.base.sha }}-${{ hashFiles('package-lock.json') }}
+
       - name: Measure bundle sizes on the PR base
         id: size-limit-base
         if: ${{ !cancelled() && (steps.size-limit.outcome == 'success' || steps.size-limit.outcome == 'failure') }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          if [ "${{ steps.size-limit-base-cache.outputs.cache-hit }}" = "true" ]; then
+            echo "Reusing cached base build for $BASE_SHA"
+            exit 0
+          fi
           base_dir="$RUNNER_TEMP/size-limit-base"
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           git worktree add --detach "$base_dir" "$BASE_SHA"
           cp .size-limit-report.mjs "$base_dir/"
           cd "$base_dir"
           npm ci --ignore-scripts
-          npm run build
+          # Size measurement only needs the bundled dist/*.js; skip the
+          # typecheck and declaration emit that `npm run build` would add.
+          npx vite build
           # A baseline that exceeds its budget can still be compared.
           npm run --silent size -- --json --config .size-limit-report.mjs > "$RUNNER_TEMP/size-limit-base.json" || test -s "$RUNNER_TEMP/size-limit-base.json"
 
