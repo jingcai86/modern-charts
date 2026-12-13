@@ -92,7 +92,11 @@ describe('AI Context directory & LLM schema validation (Issue #17)', () => {
     expect(exportsMap['./context/schema']).toBe(
       './dist/context/charts.schema.json'
     );
-    expect(exportsMap['./context/*']).toBe('./dist/context/*');
+    // Wildcard removed in favor of an explicit allowlist (Issue #308)
+    expect(exportsMap['./context/*']).toBeUndefined();
+    expect(exportsMap['./context/llms']).toBe('./dist/context/llms.txt');
+    expect(exportsMap['./context/llms-full']).toBe('./dist/context/llms-full.txt');
+    expect(exportsMap['./context/architecture']).toBe('./dist/context/architecture.md');
   });
 
   it('validates charts.schema.json against every registered chart and renders every minimalConfig without error', async () => {
