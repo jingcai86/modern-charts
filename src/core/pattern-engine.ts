@@ -11,6 +11,7 @@ import type {
   SquaresPatternDef,
   SvgFillDef
 } from './types';
+import { sanitizeBaseColor } from './pattern-color';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -86,6 +87,10 @@ function buildPatternElement(
   scopedId: string,
   baseColor: string
 ): SVGElement {
+  // Defense in depth: baseColor may be substituted into developer-supplied
+  // raw SVG markup below, so it is validated against a strict color allowlist
+  // (Issue #309) before any substitution.
+  const safeBaseColor = sanitizeBaseColor(baseColor);
   if (def.type === 'linearGradient') {
     const grad = document.createElementNS(SVG_NS, 'linearGradient');
     grad.setAttribute('id', scopedId);
@@ -98,7 +103,7 @@ function buildPatternElement(
     for (const s of normalizeStops(def.colors)) {
       const stop = document.createElementNS(SVG_NS, 'stop');
       stop.setAttribute('offset', String(s.offset));
-      stop.setAttribute('stop-color', resolveInherit(s.color, baseColor, baseColor));
+      stop.setAttribute('stop-color', resolveInherit(s.color, safeBaseColor, safeBaseColor));
       if (s.opacity !== undefined) {
         stop.setAttribute('stop-opacity', String(s.opacity));
       }
@@ -119,7 +124,7 @@ function buildPatternElement(
     for (const s of normalizeStops(def.colors)) {
       const stop = document.createElementNS(SVG_NS, 'stop');
       stop.setAttribute('offset', String(s.offset));
-      stop.setAttribute('stop-color', resolveInherit(s.color, baseColor, baseColor));
+      stop.setAttribute('stop-color', resolveInherit(s.color, safeBaseColor, safeBaseColor));
       if (s.opacity !== undefined) {
         stop.setAttribute('stop-opacity', String(s.opacity));
       }
@@ -130,15 +135,16 @@ function buildPatternElement(
 
   if (def.type === 'custom') {
     if (typeof def.render === 'function') {
-      const customEl = def.render(scopedId, baseColor);
+      const customEl = def.render(scopedId, safeBaseColor);
       if (!customEl.getAttribute('id')) {
         customEl.setAttribute('id', scopedId);
       }
       return customEl;
     }
-    // Trust boundary: def.svg and baseColor come from developer-supplied chart
-    // configuration, never from chart data. They are injected into SVG markup
-    // as-is, so callers must not pass untrusted content here.
+    // Trust boundary: def.svg comes from developer-supplied chart configuration,
+    // never from chart data. baseColor is validated against a strict color
+    // allowlist (sanitizeBaseColor) before substitution into this raw markup, so
+    // even a malformed theme color cannot corrupt or inject markup.
     const raw = (def.svg ?? '').trim();
     if (
       raw.startsWith('<pattern') ||
@@ -146,7 +152,7 @@ function buildPatternElement(
       raw.startsWith('<radialGradient')
     ) {
       const host = document.createElementNS(SVG_NS, 'svg');
-      host.innerHTML = raw.replace(/\binherit\b/g, baseColor);
+      host.innerHTML = raw.replace(/\binherit\b/g, safeBaseColor);
       const first = host.firstElementChild as SVGElement | null;
       if (first) {
         first.setAttribute('id', scopedId);
@@ -162,7 +168,7 @@ function buildPatternElement(
       pat.setAttribute('patternTransform', def.patternTransform);
     }
     if (raw) {
-      pat.innerHTML = raw.replace(/\binherit\b/g, baseColor);
+      pat.innerHTML = raw.replace(/\binherit\b/g, safeBaseColor);
     }
     return pat;
   }
@@ -171,8 +177,8 @@ function buildPatternElement(
   pat.setAttribute('id', scopedId);
   pat.setAttribute('patternUnits', 'userSpaceOnUse');
 
-  const bg = resolveInherit(def.background, baseColor, baseColor);
-  const fg = resolveInherit(def.color, baseColor, 'rgba(255,255,255,0.42)');
+  const bg = resolveInherit(def.background, safeBaseColor, safeBaseColor);
+  const fg = resolveInherit(def.color, safeBaseColor, 'rgba(255,255,255,0.42)');
   const opacity = def.opacity;
 
   const appendBg = (w: number, h: number) => {
@@ -413,7 +419,7 @@ export class PatternEngine {
   #ensureMounted(def: SvgFillDef, baseColor: string): string | null {
     if (!this.#defsEl) return null;
     const usesInherit = defUsesInherit(def);
-    const cacheKey = usesInherit ? `${def.id}::${baseColor}` : def.id;
+    const cacheKey = usesInherit ? `${def.id}::${sanitizeBaseColor(baseColor)}` : def.id;
     const existing = this.#mountedIds.get(cacheKey);
     if (existing) return existing;
 
