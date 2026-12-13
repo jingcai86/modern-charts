@@ -959,7 +959,7 @@ export abstract class MCBaseChart<
       if (ctrl && !this.loading && this.hasPlottableData(this._data)) {
         ctrl.hidden = !(this.resolveIsInteractive() && resolved.showControls);
       }
-      syncViewControlButtons(this.shadowRoot, resolved, this.resolveI18n());
+      syncViewControlButtons(this.shadowRoot, resolved, this.resolveI18n(), this.resolveTheme());
     }
 
     emitChartEvent(this, 'mc-zoom-toggle', {
@@ -1726,7 +1726,7 @@ export abstract class MCBaseChart<
     svg.setAttribute('lang', i18n.locale);
     svg.setAttribute('direction', i18n.direction);
 
-    syncViewControlButtons(this.shadowRoot, viewConfig, i18n);
+    syncViewControlButtons(this.shadowRoot, viewConfig, i18n, theme);
     this.#setCustomState('zoomable', zoomFeatureEnabled && viewConfig.zoomable);
 
     const effectiveTitle =
@@ -2189,7 +2189,6 @@ export abstract class MCBaseChart<
 
     this.#viewController?.destroy();
     viewportGroup.removeAttribute('transform');
-    this.#qs('.mc-view-slider')?.remove();
     svg.querySelector('.mc-view-brush')?.remove();
     this.#setCustomState('zoomed', false);
     if (this.#activeRenderer === 'webgl' && this.#webglSurface?.isAvailable) {
