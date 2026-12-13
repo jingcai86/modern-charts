@@ -1,7 +1,13 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./dist-examples",
+      "staticDistDir": "./site",
+      "url": [
+        "http://localhost/",
+        "http://localhost/html/",
+        "http://localhost/angular/",
+        "http://localhost/next/"
+      ],
       "numberOfRuns": 1
     },
     "assert": {

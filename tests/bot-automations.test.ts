@@ -72,4 +72,42 @@ describe('GitHub Actions Bot Automations', () => {
     expect(markdown).toContain('| **Best Practices** | 🟢 **96** / 100 | `>= 85 · error` |');
     expect(markdown).toContain('View Full Lighthouse HTML Report');
   });
+
+  it('formats multi-route LHCI manifests across Studio and demo routes', () => {
+    const markdown = buildLighthouseMarkdown({
+      LHCI_MANIFEST_PATH: JSON.stringify([
+        {
+          url: 'http://localhost:40793/',
+          isRepresentativeRun: true,
+          summary: { performance: 0.9, accessibility: 1, 'best-practices': 1, seo: 1 }
+        },
+        {
+          url: 'http://localhost:40793/html/',
+          isRepresentativeRun: true,
+          summary: { performance: 0.95, accessibility: 0.98, 'best-practices': 1, seo: 0.9 }
+        },
+        {
+          url: 'http://localhost:40793/angular/',
+          isRepresentativeRun: true,
+          summary: { performance: 0.88, accessibility: 1, 'best-practices': 1, seo: 0.9 }
+        },
+        {
+          url: 'http://localhost:40793/next/',
+          isRepresentativeRun: true,
+          summary: { performance: 0.92, accessibility: 1, 'best-practices': 1, seo: 1 }
+        }
+      ]),
+      LHCI_LINKS: JSON.stringify({
+        'http://localhost:40793/': 'https://example.com/studio.html',
+        'http://localhost:40793/html/': 'https://example.com/html.html',
+        'http://localhost:40793/angular/': 'https://example.com/angular.html',
+        'http://localhost:40793/next/': 'https://example.com/next.html'
+      })
+    });
+    expect(markdown).toContain('Studio (`/`)');
+    expect(markdown).toContain('HTML (`/html/`)');
+    expect(markdown).toContain('Angular (`/angular/`)');
+    expect(markdown).toContain('Next.js (`/next/`)');
+    expect(markdown).toContain('[View](https://example.com/next.html)');
+  });
 });
