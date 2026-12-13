@@ -1,4 +1,10 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import { baseChartStyles } from '../src/core/chart-styles';
+import {
+  computeFocusRingGeometry,
+  hideChartFocusRing,
+  syncChartFocusRing
+} from '../src/core/chart-focus-ring';
 import { MCBarChart, MCPieChart, MCSunburstChart, registerModernCharts } from '../src/index';
 import {
   SAMPLE_BAR_DATA,
@@ -305,5 +311,164 @@ describe('isInteractive Option for Fully Static Charts & isFocusable Alignment (
     expect(bar.shadowRoot?.querySelectorAll('[tabindex="0"]').length).toBeGreaterThan(
       0
     );
+  });
+});
+
+describe('Rounded Focus Ring Without Container Clipping (Issue #327)', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('moves rounded clipping to inner surfaces and exposes inset host/svg focus rings and .mc-focus-ring overlay styles', () => {
+    const containerRule = baseChartStyles.match(/\.mc-chart-container\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(containerRule).toContain('border-radius: var(--_mc-radius)');
+    expect(containerRule).not.toContain('overflow: hidden');
+
+    const svgRule = baseChartStyles.match(/\.mc-chart-svg\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(svgRule).toContain('border-radius: inherit');
+    expect(svgRule).toContain('overflow: hidden');
+
+    expect(baseChartStyles).toContain('.mc-chart-webgl {\n    border-radius: inherit;\n  }');
+    expect(baseChartStyles).toContain(':host(:focus-visible)');
+    expect(baseChartStyles).toContain('.mc-chart-svg:focus-visible');
+    expect(baseChartStyles).toContain('outline-offset: calc(-1 * var(--mc-focus-width, 2px))');
+    expect(baseChartStyles).toContain('.mc-focus-ring');
+    expect(baseChartStyles).toContain('.mc-chart-container[data-focus-ring-active] .mc-chart-svg :focus-visible');
+  });
+
+  it('computes clamped rounded focus ring geometry with concentric corner radii near container corners', () => {
+    const container = { left: 10, top: 20, right: 410, bottom: 260, width: 400, height: 240 };
+
+    expect(computeFocusRingGeometry({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }, container)).toBeNull();
+    expect(computeFocusRingGeometry({ left: 20, top: 30, right: 60, bottom: 70, width: 40, height: 40 }, { ...container, width: 0 })).toBeNull();
+    expect(computeFocusRingGeometry({ left: 500, top: 500, right: 540, bottom: 540, width: 40, height: 40 }, container)).toBeNull();
+
+    // Interior item: padded by 2px, standard rounded ring radius
+    const interior = computeFocusRingGeometry(
+      { left: 110, top: 100, right: 170, bottom: 160, width: 60, height: 60 },
+      container
+    );
+    expect(interior).toEqual({
+      left: 98,
+      top: 78,
+      width: 64,
+      height: 64,
+      borderRadius: 'var(--mc-focus-radius, 6px)'
+    });
+
+    // Top-left corner item flush with container edge: clamped inside [2, W-2] and concentric top-left radius
+    const topLeft = computeFocusRingGeometry(
+      { left: 10, top: 20, right: 70, bottom: 70, width: 60, height: 50 },
+      container
+    );
+    expect(topLeft).toEqual({
+      left: 2,
+      top: 2,
+      width: 60,
+      height: 50,
+      borderRadius:
+        'max(var(--mc-focus-radius, 6px), calc(var(--_mc-radius) - 2px)) var(--mc-focus-radius, 6px) var(--mc-focus-radius, 6px) var(--mc-focus-radius, 6px)'
+    });
+
+    // Bottom-right corner item overflowing container: clamped inside [2, W-2] x [2, H-2] with concentric bottom-right radius
+    const bottomRight = computeFocusRingGeometry(
+      { left: 360, top: 220, right: 430, bottom: 280, width: 70, height: 60 },
+      container
+    );
+    expect(bottomRight).toEqual({
+      left: 348,
+      top: 198,
+      width: 50,
+      height: 40,
+      borderRadius:
+        'var(--mc-focus-radius, 6px) var(--mc-focus-radius, 6px) max(var(--mc-focus-radius, 6px), calc(var(--_mc-radius) - 2px)) var(--mc-focus-radius, 6px)'
+    });
+
+    // Full-surface item: all 4 corners concentric
+    const full = computeFocusRingGeometry(container, container);
+    expect(full).toEqual({
+      left: 2,
+      top: 2,
+      width: 396,
+      height: 236,
+      borderRadius: 'max(var(--mc-focus-radius, 6px), calc(var(--_mc-radius) - 2px))'
+    });
+  });
+
+  it('tracks keyboard-focused SVG targets via .mc-focus-ring overlay and cleans up on zoom/blur/disconnect', () => {
+    const bar = document.createElement('mc-bar-chart') as MCBarChart;
+    document.body.appendChild(bar);
+    bar.config = {
+      data: SAMPLE_BAR_DATA,
+      width: 520,
+      height: 300,
+      indexBy: 'quarter',
+      keys: ['Cloud', 'Edge'],
+      view: { zoomable: true, showControls: true }
+    };
+
+    const container = bar.shadowRoot!.querySelector<HTMLElement>('.mc-chart-container')!;
+    const svg = bar.shadowRoot!.querySelector<SVGSVGElement>('.mc-chart-svg')!;
+    const ring = bar.shadowRoot!.querySelector<HTMLElement>('.mc-focus-ring')!;
+    const firstBar = bar.shadowRoot!.querySelector<SVGRectElement>('.mc-bar-rect.mc-aria-item')!;
+
+    expect(ring.getAttribute('part')).toBe('focus-ring');
+    expect(ring.hidden).toBe(true);
+
+    vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+      left: 0, top: 0, right: 520, bottom: 300, width: 520, height: 300, x: 0, y: 0, toJSON: () => ({})
+    });
+    const barRectSpy = vi.spyOn(firstBar, 'getBoundingClientRect').mockReturnValue({
+      left: 0, top: 0, right: 48, bottom: 90, width: 48, height: 90, x: 0, y: 0, toJSON: () => ({})
+    });
+    const matchesSpy = vi.spyOn(firstBar, 'matches').mockReturnValue(true);
+
+    // Keyboard focusin positions clamped rounded focus ring and suppresses clipped SVG outline
+    firstBar.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(ring.hidden).toBe(false);
+    expect(container.hasAttribute('data-focus-ring-active')).toBe(true);
+    expect(ring.style.left).toBe('2px');
+    expect(ring.style.top).toBe('2px');
+    expect(ring.style.width).toBe('48px');
+    expect(ring.style.height).toBe('90px');
+    expect(ring.style.getPropertyValue('--_mc-focus-radius')).toContain('calc(var(--_mc-radius) - 2px)');
+
+    // mc-zoom re-syncs geometry when activeElement is inside SVG
+    barRectSpy.mockReturnValue({
+      left: 80, top: 60, right: 140, bottom: 160, width: 60, height: 100, x: 80, y: 60, toJSON: () => ({})
+    });
+    vi.spyOn(bar.shadowRoot!, 'activeElement', 'get').mockReturnValue(firstBar);
+    bar.dispatchEvent(new CustomEvent('mc-zoom', { detail: { k: 1.5, x: 10, y: 5 } }));
+    expect(ring.style.left).toBe('78px');
+    expect(ring.style.top).toBe('58px');
+
+    // Non-focus-visible target (e.g. pointer focus) does not show keyboard focus ring
+    matchesSpy.mockReturnValue(false);
+    expect(syncChartFocusRing(bar.shadowRoot, firstBar)).toBe(false);
+    expect(ring.hidden).toBe(true);
+    expect(container.hasAttribute('data-focus-ring-active')).toBe(false);
+
+    // Fallback when :focus-visible selector throws
+    matchesSpy.mockImplementation((sel: string) => {
+      if (sel === ':focus-visible') throw new Error('unsupported');
+      return sel === ':focus';
+    });
+    expect(syncChartFocusRing(bar.shadowRoot, firstBar)).toBe(true);
+    expect(ring.hidden).toBe(false);
+
+    // Focusing SVG root itself hides the inner item overlay (uses inset .mc-chart-svg:focus-visible)
+    expect(syncChartFocusRing(bar.shadowRoot, svg)).toBe(false);
+    expect(ring.hidden).toBe(true);
+
+    // focusout & null shadowRoot safety
+    firstBar.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(ring.hidden).toBe(false);
+    firstBar.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(ring.hidden).toBe(true);
+    expect(container.hasAttribute('data-focus-ring-active')).toBe(false);
+
+    expect(syncChartFocusRing(null)).toBe(false);
+    hideChartFocusRing(null);
+    bar.remove();
   });
 });

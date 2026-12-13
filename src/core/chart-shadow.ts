@@ -11,6 +11,7 @@ const getBaseChartTemplate = lazyTemplate(`
         <g class="mc-chart-root"></g>
       </g>
     </svg>
+    <div class="mc-focus-ring" part="focus-ring" aria-hidden="true" hidden></div>
     <div class="mc-view-controls" part="controls zoom-controls" data-position="bottom-right" hidden>
       <button type="button" class="mc-view-btn" part="zoom-button zoom-in" data-zoom="in" aria-label="Zoom in"><slot name="zoom-in-icon">+</slot></button>
       <button type="button" class="mc-view-btn" part="zoom-button zoom-out" data-zoom="out" aria-label="Zoom out"><slot name="zoom-out-icon">−</slot></button>

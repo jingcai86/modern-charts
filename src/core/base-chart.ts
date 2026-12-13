@@ -37,6 +37,7 @@ import {
   syncInteractiveTooltips,
   syncTooltipPointerTracking
 } from './base-chart-tooltip';
+import { hideChartFocusRing, syncChartFocusRing } from './chart-focus-ring';
 import {
   resolveChartAnimationConfig,
   resolveChartAriaConfig,
@@ -279,6 +280,12 @@ export abstract class MCBaseChart<
     }
 
     attachChartShadow(this);
+    this.shadowRoot?.addEventListener('focusin', (e: Event) => {
+      syncChartFocusRing(this.shadowRoot, e.target as Element | null);
+    });
+    this.shadowRoot?.addEventListener('focusout', () => {
+      hideChartFocusRing(this.shadowRoot);
+    });
     this.addEventListener('mc-click', (e: Event) => {
       this.#handleUnifiedClickForSelection((e as CustomEvent).detail);
     });
@@ -286,6 +293,7 @@ export abstract class MCBaseChart<
       if (this.#activeRenderer === 'webgl') {
         this.#webglSurface?.setTransform((e as CustomEvent<WebGLViewportTransform>).detail);
       }
+      syncChartFocusRing(this.shadowRoot);
     });
     this.eventEngine.on('legend:mouseenter', (ev) => {
       if (this.#activeRenderer !== 'webgl') return;
@@ -506,6 +514,7 @@ export abstract class MCBaseChart<
     this.cancelTransitions(true);
     this.#retainedItemGroups = undefined;
     this.eventEngine.detach();
+    hideChartFocusRing(this.shadowRoot);
     syncTooltipPointerTracking(this, false);
     this.#teardownAutoSizeObserver();
     this.#viewController?.destroy();
@@ -1661,6 +1670,7 @@ export abstract class MCBaseChart<
     }
 
     this.#finalizeZoomControls(svg, viewportGroup, viewConfig, dims, zoomFeatureEnabled);
+    syncChartFocusRing(this.shadowRoot);
     this.#setCustomState('rendered', true);
     this.#commitChartState('ready');
   }

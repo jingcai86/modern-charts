@@ -15,8 +15,14 @@ export const baseChartStyles = `
     --_mc-font: var(--mc-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
     --_mc-radius: var(--mc-border-radius, 12px);
     --_mc-focus-ring: var(--mc-focus-color, #38bdf8);
+    border-radius: var(--_mc-radius);
     font-family: var(--_mc-font);
     color: var(--_mc-text);
+  }
+
+  :host(:focus-visible) {
+    outline: var(--mc-focus-width, 2px) solid var(--_mc-focus-ring);
+    outline-offset: calc(-1 * var(--mc-focus-width, 2px));
   }
 
   :host([hidden]) {
@@ -30,18 +36,28 @@ export const baseChartStyles = `
     min-height: inherit;
     background: var(--_mc-bg);
     border-radius: var(--_mc-radius);
-    overflow: hidden;
     box-sizing: border-box;
+  }
+
+  .mc-chart-container:focus-visible,
+  .mc-chart-svg:focus-visible {
+    outline: var(--mc-focus-width, 2px) solid var(--_mc-focus-ring);
+    outline-offset: calc(-1 * var(--mc-focus-width, 2px));
   }
 
   .mc-chart-svg {
     display: block;
     width: 100%;
     height: 100%;
+    border-radius: inherit;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
     transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mc-chart-webgl {
+    border-radius: inherit;
   }
 
   :host(:state(loading)) .mc-chart-svg,
@@ -52,6 +68,8 @@ export const baseChartStyles = `
   }
 
   .mc-chart-state {
+    border-radius: inherit;
+    overflow: hidden;
     opacity: 1;
     translate: 0 0;
     transition:
@@ -153,6 +171,24 @@ export const baseChartStyles = `
   .mc-label--interactive:focus-visible {
     outline: 2px solid var(--_mc-focus-ring);
     outline-offset: 2px;
+  }
+
+  .mc-focus-ring {
+    position: absolute;
+    pointer-events: none;
+    box-sizing: border-box;
+    z-index: var(--mc-z-focus, 12);
+    border: var(--mc-focus-width, 2px) solid var(--_mc-focus-ring);
+    border-radius: var(--_mc-focus-radius, var(--mc-focus-radius, 6px));
+    box-shadow: 0 0 0 1px var(--mc-focus-halo, rgba(15, 23, 42, 0.28));
+  }
+
+  .mc-focus-ring[hidden] {
+    display: none;
+  }
+
+  .mc-chart-container[data-focus-ring-active] .mc-chart-svg :focus-visible {
+    outline: none;
   }
 
   .mc-chart-svg[data-has-selection="true"] [data-selectable="true"]:not([data-selected="true"]) {
