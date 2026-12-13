@@ -1,3 +1,10 @@
+import { afterAll } from 'vitest';
+import { configureChartFeatures } from '../src/core/features';
+import { getSharedWebGLContextPool } from '../src/core/webgl-context-pool';
+import { resetWebGLLoader } from '../src/core/webgl-loader';
+import { resetWebGLRegistry } from '../src/core/webgl-registry';
+import { resetWebGLColorContext } from '../src/core/webgl-surface-utils';
+
 // Polyfill ResizeObserver if not provided by test environment
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserver {
@@ -30,7 +37,10 @@ function createMockCanvasContext() {
   };
 }
 
-if (typeof HTMLCanvasElement !== 'undefined') {
+const CANVAS_PATCHED = Symbol.for('modern-charts.test.canvasPatched');
+
+if (typeof HTMLCanvasElement !== 'undefined' && !(globalThis as any)[CANVAS_PATCHED]) {
+  (globalThis as any)[CANVAS_PATCHED] = true;
   const origGetContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, contextId: string, ...args: any[]) {
     if (contextId === '2d') {
@@ -62,3 +72,23 @@ try {
     }
   };
 }
+
+// Reset module-level WebGL & feature singletons between files when workers are reused (isolate: false)
+afterAll(async () => {
+  if (typeof document !== 'undefined') {
+    document.body.replaceChildren();
+  }
+  getSharedWebGLContextPool().reset();
+  resetWebGLRegistry();
+  resetWebGLLoader();
+  resetWebGLColorContext();
+  await configureChartFeatures({
+    zoom: false,
+    csvExport: false,
+    imageExport: false,
+    selection: false,
+    chartState: true,
+    tooltip: true,
+    webgl: false
+  });
+});

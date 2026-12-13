@@ -4,6 +4,11 @@ import { registerZoomControllerFactory } from './features';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+// Idempotence marker for bindControls(): keyed by the controls element so
+// re-binding is a no-op without stamping a property onto DOM nodes. A
+// WeakSet keeps the element GC-able together with its shadow root.
+const boundControls = new WeakSet<Element>();
+
 export class ChartViewController {
   #transform = { k: 1, x: 0, y: 0 };
   #zoomable = false;
@@ -64,8 +69,8 @@ export class ChartViewController {
 
   bindControls(): void {
     const controls = this.host.shadowRoot?.querySelector<HTMLDivElement>('.mc-view-controls');
-    if (!controls || (controls as any).__mcBound) return;
-    (controls as any).__mcBound = true;
+    if (!controls || boundControls.has(controls)) return;
+    boundControls.add(controls);
 
     const findPresetButton = (event: Event) => event.composedPath().find(
       (target): target is HTMLButtonElement => target instanceof HTMLButtonElement &&

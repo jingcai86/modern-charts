@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { MCCandlestickChart } from '../src/charts/mc-candlestick-chart';
 import { registerCandlestickChart } from '../src/entries/candlestick';
+import { registerWebGLRenderer } from '../src/entries/webgl';
 import type { ChartEventPayload, TooltipPayload } from '../src/core/types';
 import { createMockWebGL2Capture, stubSvgBoundingRect } from './helpers/renderer-harness';
 
@@ -12,6 +13,7 @@ const data = [
 
 beforeAll(async () => {
   await registerCandlestickChart({ features: { webgl: true, selection: true, tooltip: true } });
+  registerWebGLRenderer();
 });
 
 afterEach(() => {

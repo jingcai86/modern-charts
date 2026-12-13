@@ -63,6 +63,14 @@ function parseRgbChannels(raw: string): [number, number, number] | undefined {
 
 let colorContext: CanvasRenderingContext2D | null | undefined;
 
+/**
+ * Drops the cached offscreen 2D color-normalization context (used by test
+ * teardown when Vitest workers are shared with `isolate: false`).
+ */
+export function resetWebGLColorContext(): void {
+  colorContext = undefined;
+}
+
 function normalizeCanvasColor(color: string): string {
   if (colorContext === undefined && typeof document !== 'undefined') {
     colorContext = document.createElement('canvas').getContext('2d');
