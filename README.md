@@ -11,8 +11,8 @@ Modular, Composable Web Component Charting Library powered by **D3** & **Pretext
   <a href="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml"><img src="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml/badge.svg" alt="CI Pipeline" /></a>
   <a href="https://github.com/jingcai86/modern-charts/actions/workflows/lighthouse.yml"><img src="https://github.com/jingcai86/modern-charts/actions/workflows/lighthouse.yml/badge.svg" alt="Lighthouse CI Audit" /></a>
   <a href="https://github.com/jingcai86/modern-charts/actions/workflows/codeql.yml"><img src="https://github.com/jingcai86/modern-charts/actions/workflows/codeql.yml/badge.svg" alt="CodeQL Analysis" /></a>
-  <a href="https://github.com/jingcai86/modern-charts/blob/main/.size-limit.json"><img src="https://img.shields.io/badge/bundle%20budget-248.5kB%20brotli-blueviolet" alt="Bundle size budget: 248.5 kB brotli (288.6 kB gzip) with dependencies" /></a>
-  <a href="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/tests-794%20passed%20(90%20files)-brightgreen.svg" alt="Tests: 794 passed across 90 files" /></a>
+  <a href="https://github.com/jingcai86/modern-charts/blob/main/.size-limit.json"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjingcai86.github.io%2Fmodern-charts%2Fbadges%2Fbundle.json" alt="Bundle size, CI-measured (brotli / gzip)" /></a>
+  <a href="https://github.com/jingcai86/modern-charts/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjingcai86.github.io%2Fmodern-charts%2Fbadges%2Ftests.json" alt="Tests, CI-measured (passing / files)" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-7.0-blue.svg" alt="TypeScript" /></a>
 </p>
@@ -229,6 +229,14 @@ individual dev servers).
 ## Build & Develop Locally
 
 Requires **Node.js 22.12+** and npm.
+
+> **Two Node floors, on purpose.** The `engines` field in `package.json` (`node: ">=18.0.0"`) is
+> the *consumer* floor: `modern-charts` is a browser-first Web Components library, and consumers
+> bundling it on Node 18+ are supported. The 22.12+ requirement above is the *contributor* floor —
+> what this repo's own toolchain needs (vitest 5, vite 8, `modern-web-guidance`). Please don't
+> "resolve the contradiction" by raising `engines` to 22; that would wrongly reject valid
+> consumers. Individual demo workspaces pin their own toolchains and may require newer Node still
+> (see each demo's `package.json`).
 
 ```bash
 git clone https://github.com/jingcai86/modern-charts.git

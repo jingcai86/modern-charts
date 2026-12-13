@@ -103,19 +103,33 @@ jobs:
         if: matrix.node-version == 22 && github.event_name == 'pull_request'
         run: npm run --silent size -- --json --config .size-limit-report.mjs > "$RUNNER_TEMP/size-limit-current.json"
 
+      - name: Cache PR base size baseline
+        id: size-limit-base-cache
+        if: ${{ !cancelled() && (steps.size-limit.outcome == 'success' || steps.size-limit.outcome == 'failure') }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/size-limit-base.json
+          key: size-limit-base-${{ github.event.pull_request.base.sha }}-${{ hashFiles('.size-limit-report.mjs') }}
+
       - name: Measure bundle sizes on the PR base
         id: size-limit-base
         if: ${{ !cancelled() && (steps.size-limit.outcome == 'success' || steps.size-limit.outcome == 'failure') }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          if [ "${{ steps.size-limit-base-cache.outputs.cache-hit }}" = "true" ]; then
+            echo "Reusing cached size baseline for $BASE_SHA"
+            exit 0
+          fi
           base_dir="$RUNNER_TEMP/size-limit-base"
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           git worktree add --detach "$base_dir" "$BASE_SHA"
           cp .size-limit-report.mjs "$base_dir/"
           cd "$base_dir"
           npm ci --ignore-scripts
-          npm run build
+          # Size measurement only needs the bundled dist/*.js; skip the
+          # typecheck and declaration emit that `npm run build` would add.
+          npx vite build
           # A baseline that exceeds its budget can still be compared.
           npm run --silent size -- --json --config .size-limit-report.mjs > "$RUNNER_TEMP/size-limit-base.json" || test -s "$RUNNER_TEMP/size-limit-base.json"
 
@@ -145,9 +159,20 @@ jobs:
             fi
           fi
 
+      - name: Cache main size baseline
+        if: matrix.node-version == 22 && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/size-limit-base.json
+          key: size-limit-base-${{ github.sha }}-${{ hashFiles('.size-limit-report.mjs') }}
+
       - name: Verify bundle size limit (Push)
         if: matrix.node-version == 22 && github.event_name != 'pull_request'
-        run: npm run size
+        run: |
+          npm run --silent size -- --json --config .size-limit-report.mjs > "$RUNNER_TEMP/size-limit-base.json" || {
+            cat "$RUNNER_TEMP/size-limit-base.json"
+            exit 1
+          }
 
       - name: Build demo site
         run: npm run build:examples

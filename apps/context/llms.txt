@@ -38,6 +38,18 @@
 | Statistical distribution comparison (min, Q1, median, Q3, max & outliers) *(Beta)* | `<mc-boxplot-chart>` | `modern-charts/boxplot` | `BoxplotDatum[]` (`{ category, min, q1, median, q3, max, outliers? }[]`) | [charts/boxplot.md](./charts/boxplot.md) |
 | Concentric categorical comparisons (single, stacked, grouped) on a radial value scale *(Beta)* | `<mc-radial-bar-chart>` | `modern-charts/radial-bar` | `RadialBarGroup[]` (`{ id, color?, data: { x, y, color? }[] }[]`) | [charts/radial-bar.md](./charts/radial-bar.md) |
 
+## Demo Apps & Hosting (apps/examples/*)
+
+Standalone demo apps live in `apps/examples/` (HTML is zero-build; Angular and Next.js each have their own lockfile and toolchain):
+
+| Demo | Path | Stack | Hosted route |
+| :--- | :--- | :--- | :--- |
+| Plain HTML | `apps/examples/html` | Zero-build ES module (scatter) | `/html/` |
+| Angular | `apps/examples/angular` | Angular 22, `--base-href /angular/` (treemap) | `/angular/` |
+| Next.js React | `apps/examples/nextjs-react` | Static export, `basePath: '/next'` (sankey) | `/next/` |
+
+The Studio playground is served at `/`. All four sites share one origin via `hosting/nginx.conf` (Docker: `docker compose up --build`, port 8080); GitHub Pages assembles the same tree in `.github/workflows/deploy-pages.yml`. Slash-less `/html`, `/angular`, `/next` 301-redirect to their trailing-slash forms. Local dev: `npm run demo:dev:{html,angular,next}`, `npm run demo:serve`, `npm run studio:serve`.
+
 ## Core Documentation & Schemas
 
 - [README.md](./README.md): How AI agents and apps should consume `context/`
