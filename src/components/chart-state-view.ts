@@ -36,7 +36,7 @@ function getChartStateStyleSheet(): CSSStyleSheet | null {
       :host {
         position: absolute;
         inset: 0;
-        z-index: 15;
+        z-index: var(--mc-z-state, 15);
         display: block;
         box-sizing: border-box;
         opacity: 1;
@@ -69,11 +69,11 @@ function getChartStateStyleSheet(): CSSStyleSheet | null {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 10px;
-        padding: 16px;
+        gap: var(--mc-state-gap, 10px);
+        padding: var(--mc-state-padding, 16px);
         box-sizing: border-box;
         text-align: center;
-        background: var(--mc-state-bg, var(--_mc-state-bg, rgba(255, 255, 255, 0.85)));
+        background: var(--mc-state-bg, var(--_mc-state-bg, rgba(255, 255, 255, var(--mc-state-bg-opacity, 0.85))));
         color: var(--mc-state-color, var(--_mc-state-color, #475569));
         font: var(
           --mc-state-font,
@@ -115,7 +115,7 @@ function getChartStateStyleSheet(): CSSStyleSheet | null {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: var(--mc-state-gap, 10px);
       }
 
       .mc-state-overlay[data-state="loading"],
@@ -166,7 +166,7 @@ function getChartStateStyleSheet(): CSSStyleSheet | null {
 
       .mc-state-message {
         margin: 0;
-        max-width: 280px;
+        max-width: var(--mc-state-message-max-width, 280px);
       }
 
       @keyframes mc-state-enter-loading {
