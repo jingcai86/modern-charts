@@ -600,3 +600,24 @@ Add this example to an HTML page served by a JavaScript bundler with `modern-cha
   document.querySelector('#zoom-double').addEventListener('click', () => chart.zoomIn(2));
 </script>
 ```
+
+## 12. Demo Apps & Hosting
+
+Standalone demo apps live in `apps/examples/` (HTML is zero-build; Angular and Next.js have their own lockfiles and are excluded from the root TS project and Sonar):
+
+- `apps/examples/html` — zero-build plain HTML demo (scatter; config as a JS object in a module script).
+- `apps/examples/angular` — Angular 22 demo (treemap; declarative `config` attribute; built with `--base-href /angular/`).
+- `apps/examples/nextjs-react` — Next.js static export (sankey; server component emits the host, client `Bootstrap` imports the library; `basePath: '/next'`).
+
+Hosting (`hosting/nginx.conf`; Docker `docker compose up --build` on port 8080) serves all four sites from one origin:
+
+| Route | Site |
+| :--- | :--- |
+| `/` | Studio playground (`apps/studio`) |
+| `/html/` | Plain HTML demo |
+| `/angular/` | Angular demo |
+| `/next/` | Next.js static export |
+
+Slash-less `/html`, `/angular`, `/next` are 301-redirected to their trailing-slash forms, query string preserved. The GitHub Pages workflow (`.github/workflows/deploy-pages.yml`) assembles the same tree on `main` (Studio at root, demos under `/html/`, `/angular/`, `/next/`) and publishes CI-measured shields.io endpoint JSON under `/badges/{tests,bundle}.json` for the README badges.
+
+Local development: `npm run demo:dev:{html,angular,next}` (per-demo dev servers), `npm run demo:build[:angular|:next]`, `npm run demo:serve` (Docker Compose full site on port 8080), `npm run studio:serve` (Docker Compose Studio only on port 8081).

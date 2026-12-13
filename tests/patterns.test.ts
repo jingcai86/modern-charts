@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { PatternEngine } from '../src/core/pattern-engine';
+import { sanitizeBaseColor } from '../src/core/pattern-color';
+import type { SvgFillDef } from '../src/core/types';
 import {
   CORE_COMPONENT_REGISTRY,
   MCDefElement,
@@ -431,3 +434,90 @@ describe('SVG Patterns & Gradients Engine (<defs> + fill rules — Issue #15)', 
     expect(stops[1].getAttribute('stop-color')).toBe('#6366f1');
   });
 });
+
+describe('pattern-engine baseColor sanitization (Issue #309)', () => {
+  it('accepts strict CSS color formats including Color 4 and CSS variables', () => {
+    const valid = [
+      '#fff',
+      '#ffff',
+      '#a1b2c3',
+      '#ABCDEF12',
+      'rgb(1, 2, 3)',
+      'rgba(255,255,255,0.42)',
+      'hsl(200deg 50% 50%)',
+      'oklch(0.65 0.2 260)',
+      'oklab(0.6 0.1 -0.1)',
+      'hwb(194 0% 0% / 0.5)',
+      'color(display-p3 1 0.5 0)',
+      'var(--mc-accent)',
+      'var(--mc-accent, #6366f1)',
+      'var(--mc-accent, rgb(1, 2, 3))',
+      'rebeccapurple',
+      'inherit',
+      'currentColor'
+    ];
+    for (const color of valid) {
+      expect(sanitizeBaseColor(color)).toBe(color);
+    }
+  });
+
+  it('rejects malformed and markup-bearing values with a safe fallback', () => {
+    const invalid = [
+      '#12345',
+      '#1234567',
+      'rgb()',
+      'var(--x, "><script>alert(1)</script>)',
+      'var(--x, url(javascript:alert(1)))',
+      '"><script>alert(1)</script>',
+      'red onload=alert(1)',
+      'inherit" foo="bar',
+      'url(javascript:alert(1))',
+      'expression(alert(1))'
+    ];
+    for (const value of invalid) {
+      expect(sanitizeBaseColor(value)).toBe('currentColor');
+    }
+  });
+
+  it('does not leak internal pattern helpers through the public package entry points', async () => {
+    const rootApi = (await import('../src/index')) as Record<string, unknown>;
+    const coreApi = (await import('../src/entries/core')) as Record<string, unknown>;
+    for (const api of [rootApi, coreApi]) {
+      expect(api.sanitizeBaseColor).toBeUndefined();
+      expect(api.buildPatternElement).toBeUndefined();
+      expect(api.SAFE_COLOR_FALLBACK).toBeUndefined();
+    }
+  });
+
+  it('substitutes sanitized colors into raw custom SVG markup', () => {
+    const defsEl = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const def = {
+      id: 'custom-pat',
+      type: 'custom',
+      svg: '<pattern><rect width="10" height="10" fill="inherit"/></pattern>'
+    } as unknown as SvgFillDef;
+
+    const engine = new PatternEngine();
+    engine.prepare(defsEl, [def], []);
+
+    const maliciousUrl = engine.resolveDefUrl(
+      'custom-pat',
+      '"><script>alert(1)</script>'
+    );
+    expect(maliciousUrl).toMatch(/^url\(#mc-def-\d+-custom-pat-c\d+\)$/);
+    const maliciousId = maliciousUrl!.slice(5, -1);
+    const maliciousEl = defsEl.querySelector(`#${maliciousId}`);
+    expect(maliciousEl).not.toBeNull();
+    expect(maliciousEl?.querySelector('script')).toBeNull();
+    expect(maliciousEl?.innerHTML).not.toContain('script');
+    expect(maliciousEl?.querySelector('rect')?.getAttribute('fill')).toBe(
+      'currentColor'
+    );
+
+    const validUrl = engine.resolveDefUrl('custom-pat', 'rgb(1, 2, 3)');
+    const validId = validUrl!.slice(5, -1);
+    const validEl = defsEl.querySelector(`#${validId}`);
+    expect(validEl?.querySelector('rect')?.getAttribute('fill')).toBe('rgb(1, 2, 3)');
+  });
+});
+

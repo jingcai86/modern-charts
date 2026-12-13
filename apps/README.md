@@ -6,6 +6,10 @@ This directory hosts standalone web applications built on top of `modern-charts`
 apps/
 ├── context/                      # Structured AI Context (llms.txt, llms-full.txt, charts/*.md, charts.schema.json)
 │                                 # Copied into dist/context/ during `npm run build` and served by Studio via Vite publicDir
+├── examples/                     # Standalone demo apps (Angular & Next.js have own lockfiles; hosted at /html/, /angular/, /next/)
+│   ├── html/                     # Zero-build plain HTML demo (scatter chart)
+│   ├── angular/                  # Angular 22 demo (treemap; built with --base-href /angular/)
+│   └── nextjs-react/             # Next.js static export demo (sankey; basePath /next)
 ├── testbed/                      # Permanent QA & Engineering Testbed (local dev + CI build; not published to Pages)
 │   ├── index.html                # Compact QA shell with global theme, palette, renderer & locale/RTL overrides
 │   ├── main.ts                   # Registers all 18 charts + all optional feature chunks and routes 7 QA suites
@@ -66,4 +70,9 @@ npm run build:apps       # Build Studio Playground + copy context/ into static o
 npm run build:testbed    # Build standalone QA Testbed into dist-testbed/
 npm run preview:apps     # Preview the built Studio app locally
 npm run preview:testbed  # Preview the built QA Testbed locally
+npm run demo:install     # Install Angular and Next.js demo dependencies
+npm run demo:build       # Build deployable demo bundles (Angular + Next.js)
+npm run demo:dev:html    # Per-demo dev servers (demo:dev:angular, demo:dev:next)
+npm run demo:serve       # Serve full site via Docker Compose on :8080 (Studio + demos)
+npm run studio:serve     # Serve Studio only via Docker Compose on :8081
 ```

@@ -230,6 +230,14 @@ individual dev servers).
 
 Requires **Node.js 22.12+** and npm.
 
+> **Two Node floors, on purpose.** The `engines` field in `package.json` (`node: ">=18.0.0"`) is
+> the *consumer* floor: `modern-charts` is a browser-first Web Components library, and consumers
+> bundling it on Node 18+ are supported. The 22.12+ requirement above is the *contributor* floor —
+> what this repo's own toolchain needs (vitest 5, vite 8, `modern-web-guidance`). Please don't
+> "resolve the contradiction" by raising `engines` to 22; that would wrongly reject valid
+> consumers. Individual demo workspaces pin their own toolchains and may require newer Node still
+> (see each demo's `package.json`).
+
 ```bash
 git clone https://github.com/jingcai86/modern-charts.git
 cd modern-charts
