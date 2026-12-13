@@ -167,7 +167,7 @@
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [brotli]",
     "path": "dist/funnel.js",
-    "limit": "109.7 kB"
+    "limit": "109.9 kB"
   },
   {
     "name": "Standalone Funnel chart (modern-charts/funnel) [gzip]",
@@ -178,7 +178,7 @@
   {
     "name": "Standalone Chord chart (modern-charts/chord) [brotli]",
     "path": "dist/chord.js",
-    "limit": "116 kB"
+    "limit": "116.2 kB"
   },
   {
     "name": "Standalone Chord chart (modern-charts/chord) [gzip]",

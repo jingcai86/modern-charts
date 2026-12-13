@@ -13,15 +13,7 @@ export * from '../core/animation-engine';
 export * from '../core/aria-engine';
 export * from '../core/event-engine';
 export * from '../core/marker-engine';
-export {
-  PatternEngine,
-  patternDots,
-  patternLines,
-  patternSquares,
-  patternCrosshatch,
-  linearGradientDef,
-  radialGradientDef
-} from '../core/pattern-engine';
+export * from '../core/pattern-engine';
 export * from '../core/legend-engine';
 export * from '../core/threshold-clip';
 export * from '../core/scale-manager';

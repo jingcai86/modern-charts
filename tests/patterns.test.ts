@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  buildPatternElement,
-  sanitizeBaseColor
-} from '../src/core/pattern-engine';
+import { PatternEngine } from '../src/core/pattern-engine';
+import { sanitizeBaseColor } from '../src/core/pattern-color';
 import type { SvgFillDef } from '../src/core/types';
 import {
   CORE_COMPONENT_REGISTRY,
@@ -492,24 +490,34 @@ describe('pattern-engine baseColor sanitization (Issue #309)', () => {
   });
 
   it('substitutes sanitized colors into raw custom SVG markup', () => {
+    const defsEl = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
     const def = {
+      id: 'custom-pat',
       type: 'custom',
       svg: '<pattern><rect width="10" height="10" fill="inherit"/></pattern>'
     } as unknown as SvgFillDef;
 
-    const malicious = buildPatternElement(
-      def,
-      'scoped',
+    const engine = new PatternEngine();
+    engine.prepare(defsEl, [def], []);
+
+    const maliciousUrl = engine.resolveDefUrl(
+      'custom-pat',
       '"><script>alert(1)</script>'
     );
-    expect(malicious.querySelector('script')).toBeNull();
-    expect(malicious.innerHTML).not.toContain('script');
-    expect(malicious.querySelector('rect')?.getAttribute('fill')).toBe(
+    expect(maliciousUrl).toMatch(/^url\(#mc-def-\d+-custom-pat-c\d+\)$/);
+    const maliciousId = maliciousUrl!.slice(5, -1);
+    const maliciousEl = defsEl.querySelector(`#${maliciousId}`);
+    expect(maliciousEl).not.toBeNull();
+    expect(maliciousEl?.querySelector('script')).toBeNull();
+    expect(maliciousEl?.innerHTML).not.toContain('script');
+    expect(maliciousEl?.querySelector('rect')?.getAttribute('fill')).toBe(
       'currentColor'
     );
 
-    const valid = buildPatternElement(def, 'scoped', 'rgb(1, 2, 3)');
-    expect(valid.querySelector('rect')?.getAttribute('fill')).toBe('rgb(1, 2, 3)');
+    const validUrl = engine.resolveDefUrl('custom-pat', 'rgb(1, 2, 3)');
+    const validId = validUrl!.slice(5, -1);
+    const validEl = defsEl.querySelector(`#${validId}`);
+    expect(validEl?.querySelector('rect')?.getAttribute('fill')).toBe('rgb(1, 2, 3)');
   });
 });
 
