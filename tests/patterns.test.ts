@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
+  buildPatternElement,
+  sanitizeBaseColor
+} from '../src/core/pattern-engine';
+import type { SvgFillDef } from '../src/core/types';
+import {
   CORE_COMPONENT_REGISTRY,
   MCDefElement,
   linearGradientDef,
@@ -431,3 +436,56 @@ describe('SVG Patterns & Gradients Engine (<defs> + fill rules — Issue #15)', 
     expect(stops[1].getAttribute('stop-color')).toBe('#6366f1');
   });
 });
+
+describe('pattern-engine baseColor sanitization (Issue #309)', () => {
+  it('accepts only strict CSS color formats', () => {
+    const valid = [
+      '#a1b2c3',
+      '#ABCDEF12',
+      'rgb(1, 2, 3)',
+      'rgba(255,255,255,0.42)',
+      'hsl(200deg 50% 50%)',
+      'rebeccapurple',
+      'inherit',
+      'currentColor'
+    ];
+    for (const color of valid) {
+      expect(sanitizeBaseColor(color)).toBe(color);
+    }
+  });
+
+  it('rejects markup-bearing values with a safe fallback', () => {
+    const malicious = [
+      '"><script>alert(1)</script>',
+      'red onload=alert(1)',
+      'inherit" foo="bar',
+      'url(javascript:alert(1))',
+      'expression(alert(1))'
+    ];
+    for (const value of malicious) {
+      expect(sanitizeBaseColor(value)).toBe('currentColor');
+    }
+  });
+
+  it('substitutes sanitized colors into raw custom SVG markup', () => {
+    const def = {
+      type: 'custom',
+      svg: '<pattern><rect width="10" height="10" fill="inherit"/></pattern>'
+    } as unknown as SvgFillDef;
+
+    const malicious = buildPatternElement(
+      def,
+      'scoped',
+      '"><script>alert(1)</script>'
+    );
+    expect(malicious.querySelector('script')).toBeNull();
+    expect(malicious.innerHTML).not.toContain('script');
+    expect(malicious.querySelector('rect')?.getAttribute('fill')).toBe(
+      'currentColor'
+    );
+
+    const valid = buildPatternElement(def, 'scoped', 'rgb(1, 2, 3)');
+    expect(valid.querySelector('rect')?.getAttribute('fill')).toBe('rgb(1, 2, 3)');
+  });
+});
+
