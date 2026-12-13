@@ -62,6 +62,8 @@ describe('GitHub Actions Bot Automations', () => {
     expect(markdown).toContain('🟢 **93** / 100');
     expect(markdown).toContain('🟢 **96** / 100');
     expect(markdown).toContain('🟢 **90** / 100');
+    expect(markdown).toContain('| **Accessibility** | 🟢 **93** / 100 | `>= 85 · error` |');
+    expect(markdown).toContain('| **Best Practices** | 🟢 **96** / 100 | `>= 85 · error` |');
     expect(markdown).toContain('View Full Lighthouse HTML Report');
   });
 });
