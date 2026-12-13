@@ -103,15 +103,13 @@ jobs:
         if: matrix.node-version == 22 && github.event_name == 'pull_request'
         run: npm run --silent size -- --json --config .size-limit-report.mjs > "$RUNNER_TEMP/size-limit-current.json"
 
-      - name: Cache PR base build
+      - name: Cache PR base size baseline
         id: size-limit-base-cache
         if: ${{ !cancelled() && (steps.size-limit.outcome == 'success' || steps.size-limit.outcome == 'failure') }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
-          path: |
-            ${{ runner.temp }}/size-limit-base
-            ${{ runner.temp }}/size-limit-base.json
-          key: size-limit-base-${{ github.event.pull_request.base.sha }}-${{ hashFiles('package-lock.json') }}
+          path: ${{ runner.temp }}/size-limit-base.json
+          key: size-limit-base-${{ github.event.pull_request.base.sha }}-${{ hashFiles('.size-limit-report.mjs') }}
 
       - name: Measure bundle sizes on the PR base
         id: size-limit-base
@@ -120,7 +118,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "${{ steps.size-limit-base-cache.outputs.cache-hit }}" = "true" ]; then
-            echo "Reusing cached base build for $BASE_SHA"
+            echo "Reusing cached size baseline for $BASE_SHA"
             exit 0
           fi
           base_dir="$RUNNER_TEMP/size-limit-base"
@@ -161,9 +159,20 @@ jobs:
             fi
           fi
 
+      - name: Cache main size baseline
+        if: matrix.node-version == 22 && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/size-limit-base.json
+          key: size-limit-base-${{ github.sha }}-${{ hashFiles('.size-limit-report.mjs') }}
+
       - name: Verify bundle size limit (Push)
         if: matrix.node-version == 22 && github.event_name != 'pull_request'
-        run: npm run size
+        run: |
+          npm run --silent size -- --json --config .size-limit-report.mjs > "$RUNNER_TEMP/size-limit-base.json" || {
+            cat "$RUNNER_TEMP/size-limit-base.json"
+            exit 1
+          }
 
       - name: Build demo site
         run: npm run build:examples
