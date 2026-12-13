@@ -44,11 +44,11 @@ export function renderLegendItems(
       : Math.max(40, Math.min(ctx.width - 8, defaultColBudget));
     sideColBudget = Math.min(availableWidth, defaultColBudget);
     const maxSwatchWidth = combinedItems.some((item) => item.swatch === 'line')
-      ? Math.max(cfg.swatchSize, 16)
+      ? Math.max(cfg.swatchSize, cfg.lineSwatchWidth)
       : cfg.swatchSize;
     const maxTextWidth = Math.max(
       24,
-      sideColBudget - cfg.padding.left - cfg.padding.right - maxSwatchWidth - 5
+      sideColBudget - cfg.padding.left - cfg.padding.right - maxSwatchWidth - cfg.swatchGap
     );
     effectiveMaxItemWidth =
       cfg.maxItemWidth !== undefined ? Math.min(cfg.maxItemWidth, maxTextWidth) : maxTextWidth;
@@ -179,7 +179,9 @@ export function renderLegendItems(
     }
 
     const itemSwatchWidth =
-      item.swatch === 'line' ? Math.max(layout.swatchSize, 16) : layout.swatchSize;
+      item.swatch === 'line'
+        ? Math.max(layout.swatchSize, layout.lineSwatchWidth)
+        : layout.swatchSize;
     const swatchX = direction === 'rtl' ? width - itemSwatchWidth : 0;
 
     const swatchFill =
