@@ -200,13 +200,13 @@ design; use static or dynamic `import()`, or let a bundler resolve the `import` 
 The package surface is fully explicit (no wildcard exports): every chart subpath
 (`modern-charts/bar` …), `modern-charts/core`, `modern-charts/webgl`,
 `modern-charts/package.json`, and the AI-context assets (`modern-charts/context/schema`,
-`…/context/llms`, `…/context/llms-full`, `…/context/architecture`,
-`…/context/charts/<chart>`). A policy test in `tests/subpath-exports.test.ts` fails if a wildcard
-or a `require` condition is ever re-introduced.
+`…/context/charts.schema.json`, `…/context/llms.txt`, `…/context/llms-full.txt`,
+`…/context/architecture.md`, `…/context/charts/<chart>.md`). A policy test in
+`tests/subpath-exports.test.ts` fails if a wildcard or a `require` condition is ever re-introduced.
 
 ## AI-Ready Context
 
-Machine-readable documentation and schemas ship inside [`apps/context/`](https://github.com/jingcai86/modern-charts/tree/main/apps/context) (also exported via `modern-charts/context/*`):
+Machine-readable documentation and schemas ship inside [`apps/context/`](https://github.com/jingcai86/modern-charts/tree/main/apps/context) (also exported via explicit `modern-charts/context/...` subpaths):
 
 - [`llms.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms.txt) — Concise rules and 18-chart selection matrix for coding agents.
 - [`llms-full.txt`](https://github.com/jingcai86/modern-charts/blob/main/apps/context/llms-full.txt) — Single-file full specification for one-shot context injection.

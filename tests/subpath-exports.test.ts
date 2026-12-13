@@ -305,10 +305,11 @@ describe('Packaging policy: ESM-only with explicit, wildcard-free exports (Issue
     );
     expect(contextKeys).toEqual([
       './context/schema',
-      './context/llms',
-      './context/llms-full',
-      './context/architecture',
-      ...ALL_CHART_SUBPATHS.map((chart) => `./context/charts/${chart}`)
+      './context/charts.schema.json',
+      './context/llms.txt',
+      './context/llms-full.txt',
+      './context/architecture.md',
+      ...ALL_CHART_SUBPATHS.map((chart) => `./context/charts/${chart}.md`)
     ]);
   });
 });
