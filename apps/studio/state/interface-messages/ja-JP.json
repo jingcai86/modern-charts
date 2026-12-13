@@ -2566,5 +2566,9 @@
   "Restore initialTreeDepth": "initialTreeDepth を復元",
   "Already at initial depth": "すでに初期深度です",
   "Enables or disables zoom gestures (wheel, brush) and disables {{0}}, {{1}}, and {{2}} buttons without resetting the current pan/zoom transform.": "現在のパン/ズーム変換をリセットせずに、ズーム ジェスチャ (ホイール、ブラシ) を有効または無効にし、[{{0}}]、[{{1}}]、および [{{2}} ボタンを無効にします。",
-  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "Lazy-Loads ズームイン、ズームアウト、リセット、ホイール ズーム、ブラシ、chart.toggleZoom()。"
+  "Lazy-loads Zoom In, Zoom Out, and Reset controls, wheel zoom, brush, and chart.toggleZoom().": "Lazy-Loads ズームイン、ズームアウト、リセット、ホイール ズーム、ブラシ、chart.toggleZoom()。",
+  "Demos": "デモ",
+  "HTML demo ↗": "HTML デモ ↗",
+  "Angular demo ↗": "Angular デモ ↗",
+  "Next.js demo ↗": "Next.js デモ ↗"
 }

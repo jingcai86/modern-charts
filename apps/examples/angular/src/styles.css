@@ -18,6 +18,32 @@ main {
   padding: 16px 18px;
 }
 
+.studio-back-link {
+  color: #4f46e5;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 10px;
+}
+
+.card-links a {
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.card-links a:hover {
+  text-decoration: underline;
+}
+
+.studio-source-link {
+  color: #64748b;
+}
+
 h1 {
   font-size: 18px;
   margin: 0 0 6px;

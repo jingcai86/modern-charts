@@ -26,6 +26,10 @@ export default function Page() {
       <Bootstrap />
       <main>
         <section className="card">
+          <div className="card-links">
+            <a className="studio-back-link" href="../">← Back to Studio</a>
+            <a className="studio-source-link" href="https://github.com/jingcai86/modern-charts/blob/main/apps/examples/nextjs-react/app/page.tsx#L4-L21" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>
+          </div>
           <h1>modern-charts · Next.js demo</h1>
           <p className="ssr-note">
             This <code>&lt;mc-sankey-chart&gt;</code> host — including its minimal config — is
