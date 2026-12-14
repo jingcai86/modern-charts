@@ -139,6 +139,77 @@ describe('Unified 4-side margin, legend, title, controls, and autoSize system', 
     }
   );
 
+  it.each(CHART_CATALOG.map((item) => item.id))(
+    '%s ignores user margins while autoSize is on and honors them when autoSize is off',
+    (chartId) => {
+      const entry = CHART_CATALOG.find((item) => item.id === chartId)!;
+      const container = document.createElement('div');
+      setBoxSize(container, 680, 420);
+      document.body.appendChild(container);
+
+      const chart = document.createElement(entry.tagName) as MCBaseChart<any>;
+      setBoxSize(chart, 680, 420);
+      container.appendChild(chart);
+
+      const baseCfg = { ...entry.createDefaultConfig('light'), animate: false };
+      const userMargin = { top: 120, right: 110, bottom: 100, left: 90 };
+
+      // autoSize ON: the chart + legend fill the container with purely computed
+      // margins — user margins (config and attribute) are ignored.
+      chart.setConfig({ ...baseCfg, autoSize: true });
+      const computedMargin = chart.resolveDimensions().margin;
+      chart.setConfig({ ...baseCfg, autoSize: true, margin: userMargin });
+      expect(chart.resolveDimensions().margin).toEqual(computedMargin);
+      chart.setAttribute('margin', '120, 110, 100, 90');
+      expect(chart.resolveDimensions().margin).toEqual(computedMargin);
+      chart.removeAttribute('margin');
+
+      // autoSize OFF: the same user margins apply (on top of defaults/clearances).
+      chart.setConfig({
+        ...baseCfg,
+        autoSize: false,
+        width: 680,
+        height: 420,
+        margin: userMargin
+      });
+      const fixedMargin = chart.resolveDimensions().margin;
+      for (const side of MARGIN_SIDES) {
+        expect(fixedMargin[side]).toBeGreaterThanOrEqual(userMargin[side]);
+      }
+    }
+  );
+
+  it('re-applies a default-valued margin when autoSize toggles from true to false', () => {
+    const container = document.createElement('div');
+    setBoxSize(container, 680, 420);
+    document.body.appendChild(container);
+
+    const chart = document.createElement('mc-bar-chart') as MCBarChart;
+    setBoxSize(chart, 680, 420);
+    container.appendChild(chart);
+
+    // margin.top equals the library default (20) while the title band pushes
+    // the computed margin above it — the exact case the frozen-layout
+    // reconciliation used to get stuck on (wasExplicit && equal base margin).
+    chart.setConfig({
+      data: [
+        { quarter: 'Q1', value: 10 },
+        { quarter: 'Q2', value: 20 }
+      ],
+      indexBy: 'quarter',
+      keys: ['value'],
+      title: 'Sales',
+      animate: false,
+      legend: false,
+      autoSize: true,
+      margin: { top: 20 }
+    });
+    expect(chart.resolveDimensions().margin.top).toBeGreaterThan(20);
+
+    chart.setConfig({ ...chart.config, autoSize: false });
+    expect(chart.resolveDimensions().margin.top).toBe(20);
+  });
+
   it.each(CATEGORICAL_LEGEND_CHART_IDS)(
     '%s reserves and releases the correct margin for all twelve legend slots',
     (chartId) => {

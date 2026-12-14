@@ -1392,6 +1392,11 @@ export abstract class MCBaseChart<
   }
 
   public resolveMargin(): ChartMargin {
+    // autoSize owns the whole layout: computed clearances (axes, title band,
+    // legend, markers) size the chart to fill its container, so user-specified
+    // margins are ignored while autoSize is on. Margins apply when autoSize is
+    // off (fixed or snapshot sizing).
+    if (this.autoSize) return { ...this.getDefaultMargin() };
     return resolveChartMargin(
       this.getDefaultMargin(),
       this._config.margin,

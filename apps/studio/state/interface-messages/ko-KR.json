@@ -808,7 +808,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "사실일 때 자식 링은 최상위 부모 색상을 상속하고 점진적으로 밝게 합니다.",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "true인 경우 null/null points를 가로질러 선을 연결합니다. 거짓이면 시각적 격차를 남깁니다.",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "true이면 상위 그룹 컨테이너와 헤더 밴드를 숨깁니다. 따라서 리프 타일만 렌더링됩니다.",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "true이면 ResizeObserver를 통해 부모 컨테이너 크기 조정을 관찰합니다. false인 경우 컨테이너 스냅샷 크기 + .resize()를 사용합니다.",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "여러 옵션(데이터, 팔레트, 범례, 레이아웃)을 함께 업데이트할 때 차트가 레이아웃을 계산하고 엄격하게 {{1}}를 렌더링하도록 {{0}}에 단일 객체를 전달합니다.",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "{{0}} 및 {{1}}(기본값)인 경우 모든 데이터 항목은 {{3}}/{{4}}/{{5}} 탐색, 항목 고정 초점 툴팁, 정중한 {{6}} 공지사항을 {{2}}, 로빙합니다.",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "전체 항목 래핑은 상단 및 하단 범례의 플롯 너비와 왼쪽 및 오른쪽 범례의 플롯 높이를 사용합니다. {{0}} 레이블 오버플로 설정이 여전히 줄 바꿈을 제어하는 동안 항목을 한 행 또는 열에 유지합니다. 차트에 필요한 행이나 열에 대해 충분한 여백을 예약하십시오.",
@@ -2570,5 +2569,7 @@
   "Demos": "데모",
   "HTML demo ↗": "HTML 데모 ↗",
   "Angular demo ↗": "Angular 데모 ↗",
-  "Next.js demo ↗": "Next.js 데모 ↗"
+  "Next.js demo ↗": "Next.js 데모 ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "true이면 차트와 범례가 컨테이너를 채우고 마진이 자동으로 계산됩니다. false이면 컨테이너 스냅샷 크기 + .resize()를 사용하며 설정된 마진을 적용합니다.",
+  "Auto-managed when autoSize is true": "autoSize가 true인 동안 자동으로 관리됩니다"
 }

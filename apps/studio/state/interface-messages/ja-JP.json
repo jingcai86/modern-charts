@@ -808,7 +808,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "true の場合、子リングは継承し、トップレベルの親の色を徐々に明るくします。",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "true の場合、null/missing ポイントにまたがる線を接続します。 false の場合、視覚的なギャップが残ります。",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "true の場合、親グループ コンテナーとヘッダー バンドを非表示にして、リーフ タイルのみがレンダリングされます。",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "true の場合、ResizeObserver を介して親コンテナーのサイズ変更が観察されます。 false の場合、コンテナー スナップショット サイズ + .resize() を使用します。",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "複数のオプション (データ、パレット、凡例、レイアウト) をまとめて更新する場合、1 つのオブジェクトを {{0}} に渡します。これにより、グラフはレイアウトを計算して厳密に {{1}} をレンダリングします。",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "{{0}} および {{1}} (デフォルト) の場合、すべてのデータ項目は {{2}} を移動し、{{3}}/{{4}}/{{5}} ナビゲーション、アイテムに固定されたフォーカス ツールチップ、および丁寧な {{6}} アナウンスを受け取ります。",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "エントリ全体のラッピングでは、上下の凡例のプロット幅と、左右の凡例のプロットの高さが使用されます。 {{0}} は、ラベル オーバーフロー設定が改行を制御している間、エントリを 1 行または列に保持します。 グラフに必要な行または列に対して十分な余裕を確保してください。",
@@ -2570,5 +2569,7 @@
   "Demos": "デモ",
   "HTML demo ↗": "HTML デモ ↗",
   "Angular demo ↗": "Angular デモ ↗",
-  "Next.js demo ↗": "Next.js デモ ↗"
+  "Next.js demo ↗": "Next.js デモ ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "true の場合、チャートと凡例がコンテナーを埋め、マージンは自動計算されます。false の場合、コンテナー スナップショット サイズ + .resize() を使用し、設定されたマージンを適用します。",
+  "Auto-managed when autoSize is true": "autoSize が true の間は自動管理されます"
 }

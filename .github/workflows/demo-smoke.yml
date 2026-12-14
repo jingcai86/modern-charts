@@ -1,0 +1,97 @@
+name: Demo Site Smoke Test
+
+# Deploy-shape guard (Issue #342): the Lighthouse workflow serves the assembled
+# site at the domain root, where /angular/ and /next/ happen to be correct — so
+# a wrong base path (the bug fixed in #340) ships green while the live Pages
+# site breaks. This job assembles the same site/ tree, serves it under a
+# GitHub-Pages-style /<repo>/ prefix, and verifies every route actually renders.
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'apps/examples/**'
+      - 'apps/studio/**'
+      - 'hosting/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.github/workflows/deploy-pages.yml'
+      - '.github/workflows/demo-smoke.yml'
+      - 'package-lock.json'
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/examples/**'
+      - 'apps/studio/**'
+      - 'hosting/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.github/workflows/deploy-pages.yml'
+      - '.github/workflows/demo-smoke.yml'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Prefix-mounted demo render smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          # Angular 22 CLI requires Node >= 22.22.3 (see lighthouse.yml); the
+          # CDP smoke script uses the WebSocket global available since Node 22.
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build Studio site
+        run: npm run build:examples
+
+      - name: Install and build demo apps (deploy shape)
+        run: |
+          # Same flags as deploy-pages.yml: relative base href for Angular and
+          # MC_DEPLOY_BASE_PATH for the Next export, so the smoke test exercises
+          # the exact artifacts Pages will serve under /<repo>/.
+          (cd apps/examples/angular && npm ci --ignore-scripts && ./node_modules/.bin/ng build --base-href ./)
+          (cd apps/examples/nextjs-react && npm ci --ignore-scripts && MC_DEPLOY_BASE_PATH=/${{ github.event.repository.name }}/next ./node_modules/.bin/next build)
+
+      - name: Assemble Pages site
+        run: |
+          rm -rf site
+          mkdir -p site/angular site/next site/html
+          cp -r dist-examples/. site/
+          cp -r apps/examples/angular/dist/demo-angular/browser/. site/angular/
+          cp -r apps/examples/nextjs-react/out/. site/next/
+          cp -r apps/examples/html/. site/html/
+
+      - name: Serve under project prefix and smoke every route
+        run: |
+          MOUNT="${GITHUB_REPOSITORY#*/}"
+          mkdir -p "smoke-mount/${MOUNT}"
+          cp -r site/. "smoke-mount/${MOUNT}/"
+          python3 -m http.server 8099 --directory smoke-mount --bind 127.0.0.1 > /tmp/http-server.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS -o /dev/null "http://127.0.0.1:8099/${MOUNT}/" && break
+            sleep 1
+          done
+          CHROME_BIN="$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)"
+          if [ -z "${CHROME_BIN}" ]; then
+            echo "::error::No Chrome binary found on the runner"
+            exit 1
+          fi
+          node scripts/smoke-demo-site.mjs --base "http://127.0.0.1:8099/${MOUNT}" --chrome "${CHROME_BIN}"
