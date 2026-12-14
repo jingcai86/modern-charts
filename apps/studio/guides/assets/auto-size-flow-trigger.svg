@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="500" viewBox="0 0 640 500" role="img" aria-labelledby="title desc">
   <title id="title">AutoSize decision flow for resizes, config updates, and explicit overrides</title>
-  <desc id="desc">First render or explicit chart.resize() runs the layout pipeline and snapshots frozenLayout. When autoSize is true, ResizeObserver watches container resizes and non-explicit config changes run the full dynamic 4-side and Pretext pipeline. When autoSize is false, container resizes uniformly scale the saved viewBox, while config updates route through resolveFrozenChartLayout so margins and plot stay frozen unless explicit width, height, or margin overrides changed.</desc>
+  <desc id="desc">First render or explicit chart.resize() runs the layout pipeline and snapshots frozenLayout. When autoSize is true, ResizeObserver watches container resizes, autoSize owns all four margin sides (ignoring user margin), and Pretext measures wrapped legends plus rotated or wrapped X-axis ticks. When autoSize is false, container resizes uniformly scale the saved viewBox, while config updates route through resolveFrozenChartLayout so margins and plot stay frozen unless explicit width, height, or margin overrides changed.</desc>
   <style>
     text { font-family: system-ui, -apple-system, sans-serif; fill: #17243b; }
     .heading { font-size: 24px; font-weight: 750; }
@@ -34,9 +34,9 @@
 
   <rect x="434" y="60" width="186" height="66" rx="12" class="event"/>
   <text x="527" y="86" class="label center">setConfig() update</text>
-  <text x="527" y="109" class="small center muted">legend, title, controls…</text>
+  <text x="527" y="109" class="small center muted">legend, title, overflow…</text>
 
-  <!-- Decision diamond/box -->
+  <!-- Decision box -->
   <path class="edge" d="M320 126v30"/>
   <path class="edge" d="M527 126v16H360v14"/>
   <rect x="210" y="160" width="220" height="56" rx="12" class="resize"/>
@@ -45,15 +45,14 @@
   <!-- Left branch: autoSize: true -->
   <path class="edge" d="M210 188H113v56"/>
   <text x="162" y="179" class="edge-text center">Yes (true)</text>
-  <!-- First render connects right into dynamic box -->
   <path class="edge" d="M113 126v118"/>
 
-  <rect x="20" y="248" width="276" height="142" rx="12" class="resize"/>
-  <text x="158" y="276" class="label center">Dynamic 4-side layout</text>
-  <text x="158" y="300" class="small center">• ResizeObserver watches host/parent</text>
-  <text x="158" y="322" class="small center">• Reserves/releases all 4 margin sides</text>
-  <text x="158" y="344" class="small center">• Pretext measures wrapped legends</text>
-  <text x="158" y="366" class="small center">• Refreshes #frozenLayout snapshot</text>
+  <rect x="20" y="248" width="280" height="142" rx="12" class="resize"/>
+  <text x="160" y="276" class="label center">Dynamic 4-side layout</text>
+  <text x="160" y="300" class="small center">• ResizeObserver watches host/parent</text>
+  <text x="160" y="322" class="small center">• Owns all 4 sides (ignores user margin)</text>
+  <text x="160" y="344" class="small center">• Pretext measures legends &amp; X ticks</text>
+  <text x="160" y="366" class="small center">• Refreshes #frozenLayout snapshot</text>
 
   <!-- Right branch: autoSize: false -->
   <path class="edge" d="M430 188h82v56"/>
@@ -62,17 +61,17 @@
   <rect x="318" y="248" width="302" height="142" rx="12" class="keep"/>
   <text x="469" y="276" class="label center">Frozen snapshot (#frozenLayout)</text>
   <text x="469" y="300" class="small center">• CSS resize: browser scales saved viewBox</text>
-  <text x="469" y="322" class="small center">• legend.position / wrap / enabled: locked</text>
-  <text x="469" y="344" class="small center">• title / view controls / layers: locked</text>
-  <text x="469" y="366" class="small center muted">Only explicit width/height/margin update it</text>
+  <text x="469" y="322" class="small center">• legend / title / controls / overflow: locked</text>
+  <text x="469" y="344" class="small center">• Explicit width, height &amp; margin apply</text>
+  <text x="469" y="366" class="small center muted">Clearing explicit margin restores baseline</text>
 
   <!-- Bottom arrows to pipeline -->
-  <path class="edge" d="M158 390v32"/>
+  <path class="edge" d="M160 390v32"/>
   <path class="edge" d="M469 390v32"/>
 
-  <rect x="20" y="426" width="276" height="54" rx="12" class="resize"/>
-  <text x="158" y="450" class="label center">Run 8-step pipeline →</text>
-  <text x="158" y="470" class="small center muted">full Pretext pre-measure + reflow</text>
+  <rect x="20" y="426" width="280" height="54" rx="12" class="resize"/>
+  <text x="160" y="450" class="label center">Run 8-step pipeline →</text>
+  <text x="160" y="470" class="small center muted">Pretext legend &amp; X-tick pre-measure</text>
 
   <rect x="318" y="426" width="302" height="54" rx="12" class="keep"/>
   <text x="469" y="450" class="label center">resolveFrozenChartLayout()</text>

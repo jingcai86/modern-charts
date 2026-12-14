@@ -36,6 +36,10 @@ const configOnAnimation = new URL('./assets/auto-size-config-on.webp', import.me
 const configOnPoster = new URL('./assets/auto-size-config-on-poster.webp', import.meta.url).href;
 const configOffAnimation = new URL('./assets/auto-size-config-off.webp', import.meta.url).href;
 const configOffPoster = new URL('./assets/auto-size-config-off-poster.webp', import.meta.url).href;
+const ticksOnAnimation = new URL('./assets/auto-size-ticks-on.webp', import.meta.url).href;
+const ticksOnPoster = new URL('./assets/auto-size-ticks-on-poster.webp', import.meta.url).href;
+const ticksOffAnimation = new URL('./assets/auto-size-ticks-off.webp', import.meta.url).href;
+const ticksOffPoster = new URL('./assets/auto-size-ticks-off-poster.webp', import.meta.url).href;
 
 const legendKeys = ['North America Sales', 'Europe Sales', 'Asia Pacific Sales'];
 const workedBarConfig: ChartConfig<BarDatum[]> = {
@@ -120,6 +124,40 @@ const freezeComparisonExample = `
   // outerRadius (87 px), and SVG center (260, 123). Subsequent legend
   // wrap, visibility, position, or title updates keep the donut motionless.
   // chart.setConfig({ ...chart.config, autoSize: false, legend: { position: 'right' } });
+</script>
+`;
+
+const tickClearanceExample = `
+<div style="width: 520px; height: 266px;">
+  <mc-bar-chart id="dept-spend"></mc-bar-chart>
+</div>
+
+<script type="module">
+  import 'modern-charts/bar';
+
+  const chart = document.getElementById('dept-spend');
+  // No manual margin needed: autoSize measures rotated and wrapped X-axis ticks
+  // with Pretext before drawing and expands bottom/top/side margins automatically.
+  chart.setConfig({
+    autoSize: true,
+    indexBy: 'dept',
+    keys: ['Spend'],
+    data: [
+      { dept: 'Cloud Platform Engineering', Spend: 214 },
+      { dept: 'Applied Machine Learning', Spend: 186 },
+      { dept: 'Security & Compliance Ops', Spend: 129 },
+      { dept: 'Developer Experience Tools', Spend: 158 }
+    ],
+    labels: [
+      {
+        target: 'axis-tick',
+        fontSize: 11,
+        overflow: { strategy: 'rotate', maxWidth: 82, maxRotation: -45 }
+      }
+    ],
+    legend: { enabled: false },
+    animate: false
+  });
 </script>
 `;
 
@@ -352,6 +390,11 @@ export function renderAutoSizeGuide(
             <td>Toggles controls in place; <code>margin.bottom</code> stays frozen.</td>
           </tr>
           <tr>
+            <th scope="row">Rotated / wrapped X ticks (<code>labelOverflow</code>)</th>
+            <td>Pretext pre-measures Cartesian X-axis ticks (<code>__measureAxesOnly</code>) and expands bottom/top margins, rotated left/right overhang, <code>xTitle</code>, and bottom/top legends (including heatmap color legends) with safe caps (≤ 48% height, ≤ 25% width).</td>
+            <td>Keeps frozen margins unchanged; long wrapped or rotated X ticks can clip unless explicit <code>margin</code> overrides are supplied.</td>
+          </tr>
+          <tr>
             <th scope="row">Narrow width (<code>&lt; 420 px</code>)</th>
             <td>Compacts default horizontal margins to ≤ 44% of width and scales <code>legendInnerClearance</code> proportionally when no explicit margin is set.</td>
             <td>No automatic compaction; frozen margins stay untouched.</td>
@@ -372,10 +415,97 @@ export function renderAutoSizeGuide(
     createCodeBlock(freezeComparisonExample, 'Donut chart autoSize freeze example')
   );
 
+  const tickComparison = document.createElement('section');
+  tickComparison.className = 'panel-card guide-section';
+  tickComparison.innerHTML = `
+    <h2 class="panel-title">3. Rotated &amp; wrapped X-axis ticks · Pretext tick clearance</h2>
+    <p class="guide-prose">
+      Long category names using <code>wrap</code>, <code>rotate</code>, <code>both</code>, or
+      <code>rotate-wrap-truncate</code> need more vertical (and, when rotated, horizontal) margin than
+      single-line truncated ticks. With <code>autoSize: true</code>, <code>MCBaseChart</code> runs a
+      zero-DOM Pretext dry-run across Cartesian X-axis ticks (<code>__measureAxesOnly = true</code>)
+      before painting so ticks, <code>xTitle</code>, and bottom/top legends (including heatmap color
+      legends) stay inside the SVG with <strong>zero manual margin</strong>. Default single-line
+      <code>truncate</code> charts remain untouched.
+    </p>
+    <div class="auto-size-compare-grid">
+      <figure class="auto-size-figure auto-size-card">
+        ${renderReducedMotionAnimation(
+          ticksOnAnimation,
+          ticksOnPoster,
+          560,
+          400,
+          'Animated comparison on a 520 by 266 bar chart with autoSize enabled cycling through truncate, wrap, rotate -45 degrees, and both: bottom margin automatically expands from 34 to 63, 126, and 86 px so every X-axis tick stays inside the SVG with 0 px clipping.'
+        )}
+        <figcaption class="guide-prose">
+          <strong><code>autoSize: true</code> · Tick-aware margins.</strong> Automatically expands <code>margin.bottom</code> (<code>34 → 63 → 126 → 86 px</code>) and rotated side overhang so every tick renders cleanly with <code>0 px</code> clipping.
+        </figcaption>
+      </figure>
+      <figure class="auto-size-figure auto-size-card">
+        ${renderReducedMotionAnimation(
+          ticksOffAnimation,
+          ticksOffPoster,
+          560,
+          400,
+          'Animated comparison on a 520 by 266 bar chart with autoSize disabled cycling through truncate, wrap, rotate -45 degrees, and both: bottom margin stays locked at 34 px, clipping wrapped ticks by 21 px, rotated ticks by 83 px, and rotated-truncated ticks by 43 px.'
+        )}
+        <figcaption class="guide-prose">
+          <strong><code>autoSize: false</code> · Frozen margins.</strong> Plot stays locked at <code>444 × 212</code> (<code>margin.bottom: 34</code>), clipping wrapped ticks by <code>21 px</code> and rotated ticks by <code>83 px</code> unless you pass explicit margins.
+        </figcaption>
+      </figure>
+    </div>
+    <div class="guide-table-wrap" tabindex="0" role="region" aria-labelledby="auto-size-tick-states-heading">
+      <table class="guide-table">
+        <caption id="auto-size-tick-states-heading" class="visually-hidden">520 by 266 bar chart geometry across four X-axis label overflow strategies with autoSize on versus off</caption>
+        <thead>
+          <tr>
+            <th scope="col">Overflow strategy (<code>520 × 266 px</code>)</th>
+            <th scope="col"><code>autoSize: true</code> (Pretext tick clearance)</th>
+            <th scope="col"><code>autoSize: false</code> (Frozen <code>margin.bottom: 34</code>)</th>
+          </tr>
+        </thead>
+        <tbody translate="no">
+          <tr>
+            <th scope="row"><code>truncate</code> (default)</th>
+            <td>Margins <code>20/24/34/52</code> · Plot <code>444×212</code> · <strong>0 px clip</strong> (unchanged)</td>
+            <td>Margins <code>20/24/34/52</code> · Plot <code>444×212</code> · 0 px clip</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>wrap</code> (<code>maxLines: 3</code>)</th>
+            <td><code>bottom: 34 → 63</code> · Plot <code>444×183</code> · <strong>0 px clip</strong></td>
+            <td>Locked <code>20/24/34/52</code> · Plot <code>444×212</code> · clipped <strong>20–21 px</strong></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>rotate</code> (<code>maxRotation: -45</code>)</th>
+            <td><code>bottom: 34 → 126</code> · Plot <code>444×120</code> · <strong>0 px clip</strong></td>
+            <td>Locked <code>20/24/34/52</code> · Plot <code>444×212</code> · clipped <strong>83 px</strong></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>both</code> (rotate + truncate)</th>
+            <td><code>bottom: 34 → 86</code> · Plot <code>444×160</code> · <strong>0 px clip</strong></td>
+            <td>Locked <code>20/24/34/52</code> · Plot <code>444×212</code> · clipped <strong>43 px</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="guide-prose">
+      Safety caps keep the plot usable even on short containers: measured vertical X-axis clearance caps at
+      <code>48%</code> of chart height (<code>32%</code> per side when <code>xScale.position: 'both'</code>),
+      and horizontal overhang from rotated edge ticks caps at <code>25%</code> of chart width.
+      See the <a href="#/guide/labels/overflow">Overflowing Text guide</a> to experiment with all six strategies live.
+    </p>
+    <details class="auto-size-example">
+      <summary>Copy the rotated X-axis tick example</summary>
+    </details>
+  `;
+  tickComparison.querySelector('details')!.append(
+    createCodeBlock(tickClearanceExample, 'Bar chart autoSize rotated X-tick example')
+  );
+
   const demo = document.createElement('section');
   demo.className = 'panel-card guide-section';
   demo.innerHTML = `
-    <h2 class="panel-title">3. Live resize &amp; freeze playground</h2>
+    <h2 class="panel-title">4. Live resize &amp; freeze playground</h2>
     <p class="guide-prose">
       Watch the container width slide between 600 px and 360 px with automatic Pretext legend reflow
       versus a frozen <code>viewBox</code>, then test any of the 18 charts interactively below.
@@ -455,7 +585,7 @@ export function renderAutoSizeGuide(
   const calculations = document.createElement('section');
   calculations.className = 'panel-card guide-section';
   calculations.innerHTML = `
-    <h2 class="panel-title">4. Step-by-step math · margins, bars, Pretext &amp; 1-pass convergence</h2>
+    <h2 class="panel-title">5. Step-by-step math · margins, bars, Pretext &amp; convergence</h2>
     <div class="auto-size-split-grid">
       <div class="auto-size-copy-stack">
         <figure class="auto-size-figure auto-size-card">
@@ -550,34 +680,36 @@ export function renderAutoSizeGuide(
   const flow = document.createElement('section');
   flow.className = 'panel-card guide-section';
   flow.innerHTML = `
-    <h2 class="panel-title">5. Decision flow &amp; unified 8-step pipeline</h2>
+    <h2 class="panel-title">6. Decision flow &amp; unified 8-step pipeline</h2>
     <p class="guide-prose">
       Every chart runs the unified 4-side layout pipeline on its first plottable render and whenever
       <code>chart.resize()</code> is called explicitly. After the final layout resolves,
       <code>MCBaseChart</code> snapshots <code>{ width, height, margin, baselineMargin, baseMargin, legendInnerClearance, explicitSides }</code>
-      into <code>#frozenLayout</code>. While <code>autoSize: true</code>, <code>ResizeObserver</code>
-      and config updates run the full 8-step pipeline (including Pretext legend pre-measurement) and
-      refresh that snapshot. While <code>autoSize: false</code>, <code>ResizeObserver</code> is
-      disconnected and all subsequent renders route through <code>resolveFrozenChartLayout()</code> —
-      keeping outer size, margins, and plot origin locked across container resizes, legend changes,
-      titles, view controls, and layer toggles unless an explicit <code>width</code>, <code>height</code>,
-      <code>margin</code>, or <code>chart.resize()</code> override is supplied.
+      into <code>#frozenLayout</code>. While <code>autoSize: true</code>, user-specified <code>margin</code> is
+      ignored (autoSize owns all four sides), and <code>ResizeObserver</code> or config updates run the full
+      8-step pipeline — including zero-DOM Pretext pre-measurement of both wrapped legends
+      (<code>__measureLegendOnly</code>) and rotated/wrapped Cartesian X-axis ticks
+      (<code>__measureAxesOnly</code>), converging in at most 2 pure-JS passes when horizontal margins shift.
+      While <code>autoSize: false</code>, <code>ResizeObserver</code> is disconnected and subsequent renders route
+      through <code>resolveFrozenChartLayout()</code> — keeping outer size, margins, and plot origin locked unless
+      an explicit <code>width</code>, <code>height</code>, <code>margin</code>, or <code>chart.resize()</code>
+      override is supplied.
     </p>
     <div class="auto-size-compare-grid">
       <figure class="auto-size-figure auto-size-card">
         <a href="${flowTriggerImage}" target="_blank" rel="noopener">
-          <img src="${flowTriggerImage}" width="640" height="500" loading="lazy" alt="Decision flow from initial render, container CSS resize, or setConfig update through the autoSize check to either the dynamic 8-step 4-side and Pretext pipeline or resolveFrozenChartLayout." />
+          <img src="${flowTriggerImage}" width="640" height="500" loading="lazy" alt="Decision flow from initial render, container CSS resize, or setConfig update through the autoSize check to either the dynamic 8-step 4-side and Pretext pipeline (owning all 4 margins and measuring legends plus X-axis ticks) or resolveFrozenChartLayout." />
         </a>
         <figcaption class="guide-prose">
-          <strong>Trigger &amp; freeze check.</strong> <code>autoSize: true</code> runs dynamic 4-side reflow; <code>autoSize: false</code> routes through <code>resolveFrozenChartLayout()</code>.
+          <strong>Trigger &amp; freeze check.</strong> <code>autoSize: true</code> owns all 4 margins and runs dynamic Pretext reflow; <code>autoSize: false</code> routes through <code>resolveFrozenChartLayout()</code> where explicit <code>margin</code> applies.
         </figcaption>
       </figure>
       <figure class="auto-size-figure auto-size-card">
         <a href="${flowStepsImage}" target="_blank" rel="noopener">
-          <img src="${flowStepsImage}" width="640" height="500" loading="lazy" alt="Eight-step unified layout pipeline: outer size, 4-side margins, viewBox and plot origin, model and scales, Pretext measurement-only legend pass, 1-pass margin refinement, frozenLayout snapshot, and track-anchored layer rendering." />
+          <img src="${flowStepsImage}" width="640" height="500" loading="lazy" alt="Eight-step unified layout pipeline: outer size, 4-side margins, viewBox and plot origin, model and scales, Pretext measurement-only legend and X-axis tick pass, margin refinement in up to 2 passes, frozenLayout snapshot, and track-anchored layer rendering." />
         </a>
         <figcaption class="guide-prose">
-          <strong>8-step unified pipeline.</strong> Pretext measures wrapped legends before drawing (Steps 5–6), snapshots <code>#frozenLayout</code> (Step 7), and renders direct track-anchored legends (Step 8).
+          <strong>8-step unified pipeline.</strong> Pretext measures wrapped legends and rotated/wrapped X ticks before drawing (Steps 5–6), snapshots <code>#frozenLayout</code> (Step 7), and renders direct track-anchored legends and title-cleared axes (Step 8).
         </figcaption>
       </figure>
     </div>
@@ -598,20 +730,22 @@ export function renderAutoSizeGuide(
         → measured parent → fallback (width <code>640</code>; height <code>max(280, round(width × 0.56))</code>
         when <code>autoSize: true</code> or <code>380</code> when off). Final SVG dimensions round and clamp to at least
         <code>160 × 140</code> (host CSS defaults to <code>min-height: 240px</code>).</li>
-      <li><strong>Unified 4-side margin stacking:</strong> merges chart base defaults with
-        <code>config.margin</code> and the HTML <code>margin</code> attribute (single number, 4-side string,
-        or JSON object), then stacks active Cartesian axes, Pretext-measured outside marker annotations,
-        top outer title band (<code>getChartTitleBand</code>), 4-side legends (<code>top</code>/<code>right</code>/<code>bottom</code>/<code>left</code>,
-        multi-series gauges, and heatmap color legends), and bottom floating view controls
-        (<code>tree</code>, <code>treemap</code>, <code>sankey</code>, <code>funnel</code>).</li>
-      <li><strong>Narrow-viewport protection &amp; minimum plot:</strong> below <code>420 px</code> width
-        with no explicit caller margin, left + right margins compact to at most <code>44%</code> of width
-        and <code>legendInnerClearance</code> scales proportionally. Plot <code>innerWidth</code> and
+      <li><strong>Unified 4-side margin ownership:</strong> when <code>autoSize: true</code>, user-specified
+        <code>config.margin</code> and the HTML <code>margin</code> attribute are ignored so computed clearances own
+        all four sides — stacking active Cartesian axes (including Pretext-measured rotated/wrapped X ticks and
+        <code>xTitle</code>), outside marker annotations, top outer title band (<code>getChartTitleBand</code>),
+        4-side legends (<code>top</code>/<code>right</code>/<code>bottom</code>/<code>left</code>, multi-series gauges,
+        and heatmap color legends), and bottom floating view controls (<code>tree</code>, <code>treemap</code>,
+        <code>sankey</code>, <code>funnel</code>). Turn <code>autoSize</code> off to supply explicit margins.</li>
+      <li><strong>Safe caps &amp; narrow-viewport protection:</strong> measured vertical X-tick clearance caps at
+        <code>48%</code> of height (<code>32%</code> per side when <code>xScale.position: 'both'</code>) and rotated
+        left/right overhang caps at <code>25%</code> of width. Below <code>420 px</code> width with no explicit caller
+        margin, left + right margins compact to at most <code>44%</code> of width. Plot <code>innerWidth</code> and
         <code>innerHeight</code> always keep at least a <code>40 px</code> floor.</li>
       <li><strong>Inspecting live margins:</strong> call <code>chart.resolveDimensions()</code> at any time
         to read resolved <code>width</code>, <code>height</code>, <code>innerWidth</code>, <code>innerHeight</code>,
-        and all four <code>margin</code> sides. Studio's Chart Detail page syncs those live values directly into
-        its <strong>Attributes &amp; Config</strong> sliders and <code>chart.config</code> preview.</li>
+        and all four <code>margin</code> sides. Studio's Chart Detail page disables manual margin sliders while
+        <code>autoSize</code> is on and displays the live resolved margins directly.</li>
     </ul>
   `;
 
@@ -654,7 +788,7 @@ export function renderAutoSizeGuide(
   referenceGrid.className = 'auto-size-reference-grid';
   referenceGrid.append(layout, positioning);
 
-  container.append(comparison, configComparison, demo, calculations, flow, referenceGrid);
+  container.append(comparison, configComparison, tickComparison, demo, calculations, flow, referenceGrid);
 
   const chartSelect = demo.querySelector<HTMLSelectElement>('#auto-size-chart')!;
   const widthInput = demo.querySelector<HTMLInputElement>('#auto-size-width')!;

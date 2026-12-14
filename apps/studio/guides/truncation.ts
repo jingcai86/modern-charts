@@ -14,6 +14,11 @@ import { guideCallback } from './callback-source';
 import { getLabelOverflowCapabilities, LABEL_OVERFLOW_MODES } from './label-overflow-controls';
 import { createLiveConfigEditor } from './shared';
 
+const ticksOnAnimation = new URL('./assets/auto-size-ticks-on.webp', import.meta.url).href;
+const ticksOnPoster = new URL('./assets/auto-size-ticks-on-poster.webp', import.meta.url).href;
+const ticksOffAnimation = new URL('./assets/auto-size-ticks-off.webp', import.meta.url).href;
+const ticksOffPoster = new URL('./assets/auto-size-ticks-off-poster.webp', import.meta.url).href;
+
 type OverflowTarget = 'axis-tick' | 'data' | 'both';
 
 const barLabelStyle = {
@@ -51,6 +56,9 @@ export function renderTruncationGuide(
       <code>@chenglou/pretext</code> with <strong>zero DOM layout reflow</strong>. Whenever text exceeds
       <code>maxWidth</code> (pixel width) or <code>maxChars</code> (grapheme-safe character count), it defaults to
       ellipsis truncation (<code>'truncate'</code>). Set <code>enableTooltip: true</code> to show full text on hover or keyboard focus.
+      When <code>autoSize: true</code> is enabled on Cartesian charts, rotated and wrapped X-axis ticks automatically
+      expand bottom/top margins, rotated left/right overhang, <code>xTitle</code>, and bottom/top legend clearance
+      with zero hardcoded margins (see <a href="#/guide/auto-size">AutoSize</a>).
     </p>
     <div class="guide-table-wrap">
       <table class="guide-table">
@@ -314,8 +322,7 @@ export function renderTruncationGuide(
       palette: getGlobalPalette(),
       borderRadius: 6,
       layers: ['grid', 'axes', 'bars', 'labels'],
-      ...cfg,
-      margin: finalMargin
+      ...cfg
     });
   };
 
@@ -468,6 +475,46 @@ export function renderTruncationGuide(
     onConfigChange: applyPie2
   });
   ex2.querySelector('#guide-trunc-code-2')!.appendChild(editor2.element);
+
+  // Automatic margin clearance note & visual comparison for rotated/wrapped X-axis ticks
+  const autoClearance = document.createElement('section');
+  autoClearance.className = 'panel-card guide-section';
+  autoClearance.innerHTML = `
+    <h2 class="panel-title">Automatic Margin Clearance with <code>autoSize: true</code></h2>
+    <p class="guide-prose">
+      You do not need to hardcode <code>margin</code> when rotating or wrapping Cartesian X-axis ticks.
+      With <code>autoSize: true</code>, the layout engine pre-measures rotated and multi-line X-axis labels via
+      <code>@chenglou/pretext</code> before painting and automatically reserves bottom/top clearance, rotated
+      left/right overhang, <code>xTitle</code> space, and bottom/top legend clearance (including heatmap color
+      legends). Turn <code>autoSize</code> off if you want frozen margins and explicit manual control.
+      <a href="#/guide/auto-size">Read the full AutoSize guide</a>.
+    </p>
+    <div class="auto-size-compare-grid">
+      <figure class="auto-size-figure auto-size-card">
+        <a href="${ticksOnAnimation}" target="_blank" rel="noopener">
+          <picture>
+            <source srcset="${ticksOnPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
+            <img src="${ticksOnAnimation}" width="560" height="400" loading="lazy" alt="Bar chart with autoSize enabled expanding bottom margin automatically from 34 to 63, 126, and 86 px across truncate, wrap, rotate -45 degrees, and both with 0 px clipping." />
+          </picture>
+        </a>
+        <figcaption class="guide-prose">
+          <strong><code>autoSize: true</code>.</strong> Expands margins automatically across <code>wrap</code>, <code>rotate</code>, and <code>both</code> with <code>0 px</code> clipping.
+        </figcaption>
+      </figure>
+      <figure class="auto-size-figure auto-size-card">
+        <a href="${ticksOffAnimation}" target="_blank" rel="noopener">
+          <picture>
+            <source srcset="${ticksOffPoster}" type="image/webp" media="(prefers-reduced-motion: reduce)" />
+            <img src="${ticksOffAnimation}" width="560" height="400" loading="lazy" alt="Bar chart with autoSize disabled keeping bottom margin locked at 34 px and clipping wrapped and rotated X-axis ticks." />
+          </picture>
+        </a>
+        <figcaption class="guide-prose">
+          <strong><code>autoSize: false</code>.</strong> Keeps margins frozen at <code>34 px</code> until you supply explicit <code>margin</code> values.
+        </figcaption>
+      </figure>
+    </div>
+  `;
+  container.appendChild(autoClearance);
 
   return mounted;
 }

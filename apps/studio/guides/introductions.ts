@@ -16,7 +16,7 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
   'accessibility':
     'Try keyboard navigation and inspect the labels, live announcements, and data table available to assistive technology. The examples show how charts respond to reduced-motion preferences and how to configure focus and interaction independently. Use the option matrix to choose the behavior that fits your chart.',
   'auto-size':
-    'Compare dynamic 4-side Pretext layout reflow (autoSize: true) against the frozen snapshot contract (autoSize: false). Follow container resizes and live legend, wrap, position, and title changes to see how margins, plots, and radial sizes adapt—or stay completely locked in place.',
+    'Compare dynamic 4-side Pretext layout reflow (autoSize: true, which owns all four margins and measures wrapped legends plus rotated/wrapped X-axis ticks) against the frozen snapshot contract (autoSize: false, where explicit margins apply). Follow container resizes, legend changes, and rotated ticks to see how margins, plots, and radial sizes adapt—or stay locked in place.',
   'ssr':
     'See how server-rendered HTML tables plus a pre-sized chart host eliminate blank loading states and layout shifts compared to client-only rendering, then compare Next.js App Router and regular HTML + JS setups side by side.',
   'i18n':
