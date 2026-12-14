@@ -134,6 +134,7 @@ export function createAttributePanel(opts: {
           'More about Attributes & Config',
           `Interactive controls for chart-specific options and shared layers on <code>&lt;${escapeHtml(entry.tagName)}&gt;</code>. Changes update the live chart and HTML markup immediately.`
         )}
+        <p class="attr-defaults-note" id="attr-defaults-note-${entry.id}"><span class="attr-swatch attr-swatch-explicit" aria-hidden="true"></span>Non-default (set explicitly)</p>
       </div>
       <div class="attributes-header-actions">
         ${renderChartActionButton({

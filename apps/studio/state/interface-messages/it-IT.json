@@ -2571,5 +2571,6 @@
   "Angular demo ↗": "Demo Angular ↗",
   "Next.js demo ↗": "Demo Next.js ↗",
   "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "Quando attivo, grafico e legenda riempiono il contenitore e i margini vengono calcolati automaticamente. Quando disattivo, usa le dimensioni dell’istantanea del contenitore + .resize() e applica i margini configurati.",
-  "Auto-managed when autoSize is true": "Gestito automaticamente quando autoSize è vero"
+  "Auto-managed when autoSize is true": "Gestito automaticamente quando autoSize è vero",
+  "Non-default (set explicitly)": "Valore esplicito (non predefinito)"
 }

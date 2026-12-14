@@ -24,6 +24,7 @@
   --status-beta-bg: rgba(245, 158, 11, 0.16);
   --status-beta-fg: #fcd34d;
   --status-beta-border: rgba(245, 158, 11, 0.45);
+  --attr-explicit-fg: #fcd34d;
   --chip-bg: rgba(30, 41, 59, 0.9);
   --chip-active-bg: rgba(16, 185, 129, 0.18);
   --chip-active-fg: #6ee7b7;
@@ -69,6 +70,7 @@
   --status-beta-bg: rgba(245, 158, 11, 0.16);
   --status-beta-fg: #92400e;
   --status-beta-border: rgba(217, 119, 6, 0.42);
+  --attr-explicit-fg: #b45309;
   --chip-bg: #f1f5f9;
   --chip-active-bg: rgba(16, 185, 129, 0.16);
   --chip-active-fg: #047857;

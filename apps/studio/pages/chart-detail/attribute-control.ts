@@ -1,6 +1,25 @@
 import type { ChartAttributeSpec } from '../../catalog';
 import { studioInterfaceText } from '../../state/interface-language';
 
+/**
+ * True when the control's effective value equals the spec's declared library
+ * default. Controls at their default get the `is-at-default` class so Studio
+ * can color their value: dropdowns, boolean toggles, and slider badges render
+ * muted at the default and in amber when set explicitly (see
+ * styles/attributes.css). Free-text inputs are never colored. Object defaults
+ * are never colored: strict equality cannot judge them reliably and a false
+ * "default" hint is worse than none.
+ */
+function isAtDefaultValue(spec: ChartAttributeSpec, val: any): boolean {
+  const def = spec.defaultValue;
+  if (val === 'auto' || val === undefined) return def === undefined || def === 'auto';
+  if (val === null || def === null) return val === def;
+  if (typeof def === 'number') return Number(val) === def;
+  if (typeof def === 'boolean') return Boolean(val) === def;
+  if (typeof def === 'string') return String(val) === def;
+  return false;
+}
+
 export function createAttributeControl(
   spec: ChartAttributeSpec,
   options: {
@@ -9,9 +28,28 @@ export function createAttributeControl(
     controlSyncCallbacks: Map<string, () => void>;
   }
 ): HTMLElement {
-  const { getAttributeValue, setAttributeValue, controlSyncCallbacks } = options;
+  const { getAttributeValue, setAttributeValue: setConfigValue, controlSyncCallbacks } = options;
   const controlCell = document.createElement('div');
   controlCell.className = 'attr-control-cell';
+
+  // Recompute the default-vs-explicit coloring on every value update. User edits
+  // must refresh it immediately — the registered sync callback below only runs
+  // on external refreshes (presets, undo, programmatic config changes). Only the
+  // enumerable controls (dropdown, boolean, slider, color, number) participate;
+  // free-text and markup controls are never marked.
+  const refreshDefaultStyling = (): void => {
+    const colorable =
+      spec.control !== 'text' && spec.control !== 'markup';
+    controlCell.classList.toggle(
+      'is-at-default',
+      colorable && isAtDefaultValue(spec, getAttributeValue(spec))
+    );
+  };
+  const setAttributeValue = (targetSpec: ChartAttributeSpec, value: any): void => {
+    setConfigValue(targetSpec, value);
+    refreshDefaultStyling();
+  };
+
   const currentVal = getAttributeValue(spec);
 
   if (spec.control === 'boolean') {
@@ -211,5 +249,16 @@ export function createAttributeControl(
 
     controlCell.appendChild(textInput);
   }
+
+  // Keep the default-vs-explicit coloring in sync with external refreshes too
+  // (the user-edit path already refreshes via the setAttributeValue wrapper).
+  const registeredSync = controlSyncCallbacks.get(spec.configPath);
+  if (registeredSync) {
+    controlSyncCallbacks.set(spec.configPath, () => {
+      registeredSync();
+      refreshDefaultStyling();
+    });
+  }
+  refreshDefaultStyling();
   return controlCell;
 }
