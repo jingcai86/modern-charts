@@ -2571,5 +2571,6 @@
   "Angular demo ↗": "عرض Angular ↗",
   "Next.js demo ↗": "عرض Next.js ↗",
   "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "عندما يكون صحيحًا، يملأ الرسم البياني والمفتاح الحاوية وتُحسب الهوامش تلقائيًا. عندما يكون خطأ، يستخدم حجم لقطة الحاوية + .resize() ويطبّق الهوامش المحددة.",
-  "Auto-managed when autoSize is true": "يُدار تلقائيًا عندما تكون autoSize صحيحة"
+  "Auto-managed when autoSize is true": "يُدار تلقائيًا عندما تكون autoSize صحيحة",
+  "Non-default (set explicitly)": "غير افتراضي (محدد صراحةً)"
 }

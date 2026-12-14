@@ -19,14 +19,14 @@
 .attributes-section-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
 }
 
 .attributes-section-header .panel-title-group {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .attributes-header-actions {
@@ -347,6 +347,53 @@ button.attr-component-badge:focus-visible {
   color: var(--text-muted);
   font-size: 0.82rem;
   line-height: 1.5;
+}
+
+/* Value coloring is scoped to the three enumerable controls — dropdown,
+   boolean toggle, and slider badge (see attribute-control.ts). Free-text
+   inputs (e.g. the chart title) keep the default text color. Default-valued
+   controls render muted; explicitly set values stand out in amber, a hue
+   that reads on both the dark and light Studio themes. */
+.attr-control-cell.is-at-default .attr-range-val,
+.attr-control-cell.is-at-default .toggle-switch > span,
+.attr-control-cell.is-at-default select {
+  color: var(--text-muted);
+}
+
+.attr-control-cell:not(.is-at-default) .attr-range-val,
+.attr-control-cell:not(.is-at-default) .toggle-switch > span,
+.attr-control-cell:not(.is-at-default) select {
+  color: var(--attr-explicit-fg);
+}
+
+.attr-defaults-note .attr-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.attr-swatch-explicit {
+  background: var(--attr-explicit-fg);
+}
+
+.attr-defaults-note {
+  /* width:0 keeps the subtitle out of the header's intrinsic-width math
+     (otherwise the longer label squeezes the action buttons onto a second
+     line); min-width:100% stretches it across the title group when rendered. */
+  flex-basis: auto;
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.attr-defaults-note code {
+  font-family: var(--font-mono, monospace);
 }
 .attr-scope-group[hidden],
 .attr-category-accordion[hidden],

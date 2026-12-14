@@ -2571,5 +2571,6 @@
   "Angular demo ↗": "Angular 데모 ↗",
   "Next.js demo ↗": "Next.js 데모 ↗",
   "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "true이면 차트와 범례가 컨테이너를 채우고 마진이 자동으로 계산됩니다. false이면 컨테이너 스냅샷 크기 + .resize()를 사용하며 설정된 마진을 적용합니다.",
-  "Auto-managed when autoSize is true": "autoSize가 true인 동안 자동으로 관리됩니다"
+  "Auto-managed when autoSize is true": "autoSize가 true인 동안 자동으로 관리됩니다",
+  "Non-default (set explicitly)": "기본값 아님 (명시적으로 설정)"
 }

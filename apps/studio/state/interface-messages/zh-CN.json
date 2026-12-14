@@ -2571,5 +2571,6 @@
   "Angular demo ↗": "Angular 演示 ↗",
   "Next.js demo ↗": "Next.js 演示 ↗",
   "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "为 true 时，图表和图例会填满容器并自动计算边距。为 false 时，使用容器快照尺寸 + .resize() 并应用配置的边距。",
-  "Auto-managed when autoSize is true": "autoSize 为 true 时自动管理"
+  "Auto-managed when autoSize is true": "autoSize 为 true 时自动管理",
+  "Non-default (set explicitly)": "非默认（显式设置）"
 }
