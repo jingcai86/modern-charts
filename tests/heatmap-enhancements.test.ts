@@ -50,6 +50,8 @@ describe.each(RENDERER_MODES)(
         width: 660,
         height: 400,
         renderer,
+        // Color/legend assertions read GPU buffers synchronously; skip the entry fade.
+        animate: false,
         data: HEATMAP_DATA,
         ...config
       };

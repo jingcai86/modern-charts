@@ -97,6 +97,8 @@ export interface WebGLChartSurface {
   setHighlightState?(state: WebGLHighlightState | null): void;
   /** Synchronously redraws the active WebGL2 layer (used before canvas image export). */
   redraw?(): void;
+  /** Snaps an in-flight quad buffer transition to its final frame, if any. */
+  settleQuadAnimation?(): void;
   renderScatterLayer(
     model: ScatterChartModel,
     ctx: ChartRenderContext<any>

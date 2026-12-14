@@ -40,6 +40,8 @@ describe.each(RENDERER_MODES)('Bar Chart Enhancements (Issue #73) [%s]', (render
       width: 560,
       height: 360,
       renderer,
+      // Geometry assertions read GPU buffers synchronously; skip the entry transition.
+      animate: false,
       indexBy: 'category',
       keys: ['Cloud', 'Edge'],
       groupMode: 'grouped',

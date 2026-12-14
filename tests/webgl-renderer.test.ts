@@ -382,6 +382,8 @@ describe('WebGL2 Instanced Renderer (Scatter, Heatmap, Treemap, Sunburst, Bar, L
       height: 360,
       renderer: 'webgl',
       borderRadius: 4,
+      // Hit-testing assertions read GPU buffers synchronously; skip the entry transition.
+      animate: false,
       data: SAMPLE_HEATMAP
     };
 

@@ -869,7 +869,11 @@ export abstract class MCBaseChart<
       this._config,
       this._data,
       this.#activeRenderer,
-      () => this.#webglSurface?.redraw?.(),
+      () => {
+        // Snap any in-flight WebGL quad transition so exports capture the final frame.
+        this.#webglSurface?.settleQuadAnimation?.();
+        this.#webglSurface?.redraw?.();
+      },
       options
     );
   }
@@ -882,7 +886,11 @@ export abstract class MCBaseChart<
       this._config,
       this._data,
       this.#activeRenderer,
-      () => this.#webglSurface?.redraw?.(),
+      () => {
+        // Snap any in-flight WebGL quad transition so exports capture the final frame.
+        this.#webglSurface?.settleQuadAnimation?.();
+        this.#webglSurface?.redraw?.();
+      },
       options
     );
   }
