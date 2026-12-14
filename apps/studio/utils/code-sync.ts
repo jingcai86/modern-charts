@@ -33,13 +33,28 @@ function isSimplePrimitive(val: unknown): boolean {
 type FormatCallback = (callback: Function) => string | undefined;
 
 /**
+ * Config keys whose library-effective default is well known, mapped to that default value.
+ * Studio appends a trailing `// default` comment to markup-preview values equal to these,
+ * so clients can see which settings are merely restating the library default: omitting the
+ * key behaves identically. Add entries only after verifying the value in the library core
+ * (e.g. `animate` resolves to enabled via resolveMotionConfig -> createDefaultAnimationConfig).
+ */
+const LIBRARY_DEFAULT_CONFIG_VALUES: Readonly<Record<string, unknown>> = Object.freeze({
+  animate: true
+});
+
+/**
  * Serializes a chart config as a JavaScript object literal.
  * By default, functions use a placeholder that restoreSerializedFunctions() can restore.
+ * When `annotateDefaults` is provided, top-level entries whose value strictly equals the
+ * mapped default get a trailing `// default` comment (config parsers here skip comments,
+ * so annotated snippets still round-trip through the live editor).
  */
 export function formatConfigAsJsObject(
   value: unknown,
   indent = 0,
-  formatCallback?: FormatCallback
+  formatCallback?: FormatCallback,
+  annotateDefaults?: Readonly<Record<string, unknown>>
 ): string {
   if (typeof value === 'function') {
     return formatCallback?.(value) ?? "'[Function]'";
@@ -80,9 +95,20 @@ export function formatConfigAsJsObject(
     if (entries.length === 0) return '{}';
     const props = entries.map(([key, val]) => {
       const formattedKey = isValidJsIdentifier(key) ? key : formatJsString(key);
-      return `${nextPad}${formattedKey}: ${formatConfigAsJsObject(val, indent + 2, formatCallback)}`;
+      const rendered = formatConfigAsJsObject(val, indent + 2, formatCallback);
+      const annotated =
+        annotateDefaults !== undefined &&
+        Object.hasOwn(annotateDefaults, key) &&
+        val === annotateDefaults[key];
+      return { line: `${nextPad}${formattedKey}: ${rendered}`, annotated };
     });
-    return `{\n${props.join(',\n')}\n${pad}}`;
+    // A `// default` comment must sit AFTER the property comma, or it would comment the comma out.
+    const propLines = props.map((prop, idx) =>
+      idx < props.length - 1
+        ? `${prop.line},${prop.annotated ? ' // default' : ''}`
+        : prop.line
+    );
+    return `{\n${propLines.join('\n')}\n${pad}}`;
   }
 
   return 'null';
@@ -144,13 +170,14 @@ export function generateWebComponentHtmlSnippet(
     ...(exportId ? [`<button id="${exportId}" type="button">Export Image</button>`] : []),
     ``,
     `<!-- 2. Or configure everything via a single chart.config object -->`,
+    `<!-- Values annotated with "// default" restate a library default: deleting the line behaves identically. -->`,
     `<script type="module">`,
     ...indentScript(bootstrap),
     ``,
     `  const chart = document.getElementById('my-${entry.id}-chart');`,
     ...(options?.beforeConfig ? indentScript(options.beforeConfig) : []),
     ...(centerNotes ?? []),
-    `  chart.config = ${formatConfigAsJsObject(snippetConfig, 0, formatCallback)
+    `  chart.config = ${formatConfigAsJsObject(snippetConfig, 0, formatCallback, LIBRARY_DEFAULT_CONFIG_VALUES)
       .split('\n')
       .map((l, idx) => (idx === 0 ? l : `  ${l}`))
       .join('\n')};`,
