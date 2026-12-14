@@ -808,7 +808,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "当为真时，孩子戒指继承并逐渐增亮其顶级父母的颜色。",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "为 true 时，将跨空/缺少点的线连接； 假时，留下视觉间隙。",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "为 true 时，隐藏父组容器和标头带，因此仅渲染叶片。",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "当为 true 时，通过 ResizeObserver 观察父容器调整大小。 假时，使用容器快照大小 + .resize()。",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "同时更新多个选项（数据、调色板、图例、布局）时，将单个对象传递给 {{0}}，以便图表计算布局并严格渲染 {{1}}。",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "当 {{0}} 和 {{1}} （默认值）时，每个数据项都会收到 {{2}}、漫游 {{3}}/{{4}}/{{5}} 导航、项目锚定焦点工具提示和礼貌 {{6}} 公告。",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "整个条目包装使用顶部和底部图例的绘图宽度，以及左右图例的绘图高度。 {{0}} 将条目保持在一行或列中，而标签溢出设置仍控制换行。 为图表所需的行或列保留足够的边距。",
@@ -2570,5 +2569,7 @@
   "Demos": "演示",
   "HTML demo ↗": "HTML 演示 ↗",
   "Angular demo ↗": "Angular 演示 ↗",
-  "Next.js demo ↗": "Next.js 演示 ↗"
+  "Next.js demo ↗": "Next.js 演示 ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "为 true 时，图表和图例会填满容器并自动计算边距。为 false 时，使用容器快照尺寸 + .resize() 并应用配置的边距。",
+  "Auto-managed when autoSize is true": "autoSize 为 true 时自动管理"
 }

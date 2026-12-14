@@ -12,7 +12,7 @@ const accessibility = createAttributeControls('Accessibility (<mc-aria-layer>)')
 
 export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
   sizing.toggle('autoSize', 'auto-size', true,
-    'When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().'),
+    'When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.'),
   sizing.text('title', 'chart-title', '', 'Chart heading rendered via universal <mc-label>.'),
   sizing.range('margin.top', 'margin (top)', 36,
     'Top inner margin in pixels.', { min: 0, max: 260, step: 1 }),

@@ -358,7 +358,7 @@ export function renderAutoSizeGuide(
           </tr>
           <tr>
             <th scope="row">Explicit <code>width</code>, <code>height</code>, <code>margin</code>, or <code>chart.resize()</code></th>
-            <td>Explicit overrides always apply; unset sides stay automatic.</td>
+            <td>Explicit <code>width</code>/<code>height</code> still apply; <code>margin</code> is ignored — computed clearances size the chart.</td>
             <td><strong>Always apply!</strong> Explicit <code>width</code>/<code>height</code>/<code>margin</code>, <code>chart.resize()</code>, and plot-space deltas (such as bar <code>outerLabels.padding</code>) update the locked box. Removing an explicit margin side restores its frozen baseline.</td>
           </tr>
         </tbody>

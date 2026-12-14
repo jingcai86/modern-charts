@@ -748,7 +748,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "Quando è vero, gli anelli del bambino ereditano e illuminano progressivamente il colore del genitore di livello superiore.",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "Quando è vero, collega le linee tra punti nulli/mancanti; Quando falso, lascia un divario visivo.",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "Quando true, nasconde i contenitori e le bande di intestazione del gruppo padre in modo che vengano visualizzate solo le tessere foglia.",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "Quando è vero, osserva il ridimensionamento del contenitore padre tramite ResizeObserver. Quando false, utilizza la dimensione dello snapshot del contenitore + .resize().",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "Quando si aggiornano più opzioni (dati, tavolozza, legenda, layout), passa un singolo oggetto a {{0}} in modo che il grafico calcola il layout e il rendering rigorosamente {{1}}.",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "Quando {{0}} e {{1}} (predefinito), ogni elemento di dati riceve {{2}}, navigazione in {{3}}/{{4}}/{{5}}, suggerimenti per il focus ancorati all'elemento e annunci educati {{6}}.",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "Wrapping a voce intera utilizza la larghezza della trama per le legende in alto e in basso e l'altezza della trama per le legende sinistra e destra. {{0}} mantiene le voci in una riga o colonna mentre l'impostazione di overflow dell'etichetta continua a controllare le interruzioni di riga. Riserva un margine sufficiente per le righe o le colonne di cui il tuo grafico ha bisogno.",
@@ -2570,5 +2569,7 @@
   "Demos": "Demo",
   "HTML demo ↗": "Demo HTML ↗",
   "Angular demo ↗": "Demo Angular ↗",
-  "Next.js demo ↗": "Demo Next.js ↗"
+  "Next.js demo ↗": "Demo Next.js ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "Quando attivo, grafico e legenda riempiono il contenitore e i margini vengono calcolati automaticamente. Quando disattivo, usa le dimensioni dell’istantanea del contenitore + .resize() e applica i margini configurati.",
+  "Auto-managed when autoSize is true": "Gestito automaticamente quando autoSize è vero"
 }

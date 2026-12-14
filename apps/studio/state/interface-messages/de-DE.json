@@ -748,7 +748,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "Wenn dies zutreffend ist, erben Kinderringe und erhellen ihre Elternfarbe der obersten Ebene schrittweise.",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "Wenn true, verbindet Linien über Null- / Fehlpunkte. Wenn falsch, hinterlässt eine visuelle Lücke.",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "Wenn True, blendet übergeordnete Gruppencontainer und Header-Bänder aus, sodass nur Blattkacheln gerendert werden.",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "Wenn dies der Fall ist, wird die Größe der übergeordneten Container geändert, wenn sie über ResizeObserver vergrößert wird. Wenn false, verwendet Container Snapshot Größe + .resize ().",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "Wenn Sie mehrere Optionen (Daten, Palette, Legende, Layout) zusammen aktualisieren, übergeben Sie ein einzelnes Objekt an {{0}}, sodass das Diagramm das Layout berechnet und streng {{1}} rendert.",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "Bei {{0}} und {{1}} (Standard) erhält jedes Datenelement {{2}}, Roving {{3}}/{{4}}/{{5}} Navigation, Tooltips zum verankerten Fokus von Elementen und höfliche {{6}}-Ankündigungen.",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "Bei der gesamten Eintragsverpackung werden die Plotbreite für obere und untere Legenden und die Plothöhe für die linke und die rechte Legende verwendet. {{0}} behält die Einträge in einer Zeile oder Spalte bei, während die Labelüberlaufeinstellung weiterhin Zeilenumbrüche steuert. Reservieren Sie genügend Spielraum für die Zeilen oder Spalten, die Ihr Diagramm benötigt.",
@@ -2570,5 +2569,7 @@
   "Demos": "Demos",
   "HTML demo ↗": "HTML-Demo ↗",
   "Angular demo ↗": "Angular-Demo ↗",
-  "Next.js demo ↗": "Next.js-Demo ↗"
+  "Next.js demo ↗": "Next.js-Demo ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "Wenn aktiv, füllen Diagramm und Legende ihren Container und die Ränder werden automatisch berechnet. Wenn inaktiv, wird die Container-Snapshot-Größe + .resize() verwendet und konfigurierte Ränder angewendet.",
+  "Auto-managed when autoSize is true": "Automatisch verwaltet, wenn autoSize true ist"
 }

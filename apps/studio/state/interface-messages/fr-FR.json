@@ -808,7 +808,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "Lorsque c'est vrai, les anneaux d'enfants héritent et éclairent progressivement leur couleur parentale de niveau supérieur.",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "Lorsqu'il est vrai, connecte les lignes à travers des points nuls/manquants ; Lorsqu'il est faux, laisse un écart visuel.",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "Lorsque true, masque les conteneurs de groupe parent et les bandes d'en-tête afin que seules les tuiles de feuilles soient rendues.",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "Lorsque true, observe le redimensionnement du conteneur parent via ResizeObserver. Lorsque FALSE, utilise le conteneur Snapshot size + .resize().",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "Lors de la mise à jour de plusieurs options (données, palette, légende, mise en page) ensemble, passez un seul objet à {{0}} afin que le graphique calcule la mise en page et rende strictement {{1}}.",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "Lorsque {{0}} et {{1}} (par défaut), chaque élément de données reçoit {{2}}, roving {{3}}/{{4}}/{{5}}, les info-bulles de focus et polis {{6}}.",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "L'emballage à entrée entière utilise la largeur du tracé pour les légendes du haut et du bas et de la hauteur du tracé pour les légendes de gauche et de droite. {{0}} Conserve les entrées d'une ligne ou d'une colonne alors que le paramètre de débordement de libellé contrôle toujours les sauts de ligne. Réservez suffisamment de marge pour les lignes ou les colonnes dont votre graphique a besoin.",
@@ -2570,5 +2569,7 @@
   "Demos": "Démos",
   "HTML demo ↗": "Démo HTML ↗",
   "Angular demo ↗": "Démo Angular ↗",
-  "Next.js demo ↗": "Démo Next.js ↗"
+  "Next.js demo ↗": "Démo Next.js ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "Lorsque activé, le graphique et la légende remplissent leur conteneur et les marges sont calculées automatiquement. Lorsque désactivé, utilise la taille d’instantané du conteneur + .resize() et applique les marges configurées.",
+  "Auto-managed when autoSize is true": "Géré automatiquement lorsque autoSize est vrai"
 }

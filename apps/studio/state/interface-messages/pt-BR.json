@@ -808,7 +808,6 @@
   "When true, child rings inherit and progressively brighten their top-level parent color.": "Quando verdadeiro, os anéis de criança herdam e iluminam progressivamente a cor dos pais de nível superior.",
   "When true, connects lines across null/missing points; when false, leaves a visual gap.": "Quando true, conecta linhas em pontos nulos/ausentes; Quando falso, deixa uma lacuna visual.",
   "When true, hides parent group containers and header bands so only leaf tiles are rendered.": "Quando verdadeiro, oculta os contêineres do grupo-pai e as bandas de cabeçalho para que apenas os blocos de folha sejam renderizados.",
-  "When true, observes parent container resize via ResizeObserver. When false, uses container snapshot size + .resize().": "Quando true, observa o redimensionamento do contêiner pai via ResizeObserver. Quando false, usa o tamanho do instantâneo do contêiner + .resize().",
   "When updating multiple options (data, palette, legend, layout) together, pass a single object to {{0}} so the chart computes layout and renders strictly {{1}}.": "Ao atualizar várias opções (dados, paleta, legenda, layout) juntos, passe um único objeto para {{0}} para que o gráfico calcule o layout e renderize estritamente {{1}}.",
   "When {{0}} and {{1}} (default), every data item receives {{2}}, roving {{3}}/{{4}}/{{5}} navigation, item-anchored focus tooltips, and polite {{6}} announcements.": "Quando {{0}} e {{1}} (padrão), todos os itens de dados recebem {{2}}, navegação {{3}}/{{4}}/{{5}} navegação, dicas de ferramentas de foco ancoradas no item e Polite {{6}} anúncios.",
   "Whole-entry wrapping uses the plot width for top and bottom legends and the plot height for left and right legends. {{0}} keeps the entries in one row or column while the label overflow setting still controls line breaks. Reserve enough margin for the rows or columns your chart needs.": "O envoltório de entrada inteira usa a largura do gráfico para as legendas de cima e de baixo e a altura do gráfico para legendas esquerda e direita. {{0}} Mantém as entradas em uma linha ou coluna enquanto a configuração de overflow do rótulo ainda controla as quebras de linha. Reserve uma margem suficiente para as linhas ou colunas que seu gráfico precisa.",
@@ -2570,5 +2569,7 @@
   "Demos": "Demo",
   "HTML demo ↗": "Demo HTML ↗",
   "Angular demo ↗": "Demo Angular ↗",
-  "Next.js demo ↗": "Demo Next.js ↗"
+  "Next.js demo ↗": "Demo Next.js ↗",
+  "When true, the chart and legend fill their container and margins are computed automatically. When false, uses container snapshot size + .resize() and applies configured margins.": "Quando ativado, o gráfico e a legenda preenchem o contêiner e as margens são calculadas automaticamente. Quando desativado, usa o tamanho de instantânea do contêiner + .resize() e aplica as margens configuradas.",
+  "Auto-managed when autoSize is true": "Gerenciado automaticamente quando autoSize é verdadeiro"
 }
