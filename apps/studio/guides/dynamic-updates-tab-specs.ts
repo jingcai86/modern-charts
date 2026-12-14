@@ -73,8 +73,7 @@ export function createDynamicChartTabSpecs(themeMode: ThemeModePreference): read
         title: 'Live Bar Dataset',
         indexBy: 'quarter',
         keys: ['Cloud', 'Edge'],
-        borderRadius: 6,
-        margin: { top: 44, right: 20, bottom: 70, left: 48 }
+        borderRadius: 6
       }),
       randomize: (rows: BarDatum[]) =>
         rows.map((row) => ({
@@ -135,8 +134,7 @@ export function createDynamicChartTabSpecs(themeMode: ThemeModePreference): read
         title: 'Live Line Series',
         enableArea: true,
         areaOpacity: 0.14,
-        curve: 'monotoneX',
-        margin: { top: 44, right: 24, bottom: 70, left: 48 }
+        curve: 'monotoneX'
       }),
       randomize: (series: LineSeries[]) =>
         series.map((s) => ({
@@ -177,8 +175,7 @@ export function createDynamicChartTabSpecs(themeMode: ThemeModePreference): read
         motionConfig: 'stiff',
         themeMode,
         palette: getGlobalPalette(),
-        title: 'Live Heatmap Matrix',
-        margin: { top: 44, right: 24, bottom: 70, left: 54 }
+        title: 'Live Heatmap Matrix'
       }),
       randomize: (rows: HeatmapRow[]) =>
         rows.map((row) => ({
@@ -300,8 +297,7 @@ export function createDynamicChartTabSpecs(themeMode: ThemeModePreference): read
         motionConfig: 'stiff',
         themeMode,
         palette: getGlobalPalette(),
-        title: 'Live Sankey Flow',
-        margin: { top: 44, right: 32, bottom: 32, left: 32 }
+        title: 'Live Sankey Flow'
       }),
       randomize: (sankey: SankeyData) => {
         const links = sankey.links.map((link) =>
@@ -373,8 +369,7 @@ export function createDynamicChartTabSpecs(themeMode: ThemeModePreference): read
         motionConfig: 'stiff',
         themeMode,
         palette: getGlobalPalette(),
-        title: 'Live Scatter Clusters',
-        margin: { top: 44, right: 24, bottom: 70, left: 48 }
+        title: 'Live Scatter Clusters'
       }),
       randomize: (series: ScatterSeries[]) =>
         series.map((s) => ({

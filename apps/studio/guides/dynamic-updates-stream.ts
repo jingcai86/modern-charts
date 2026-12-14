@@ -98,7 +98,6 @@ export function appendStreamingLineExample(
       autoSize: true,
       themeMode,
       yScale: { type: 'linear', min: 0, max: 100 },
-      margin: { top: 44, right: 24, bottom: 72, left: 48 },
       layers: ['grid', 'axes', 'areas', 'lines', 'points', 'slices', 'legends'],
       ...cfg
     });
