@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="500" viewBox="0 0 640 500" role="img" aria-labelledby="title desc">
-  <title id="title">Eight-step unified 4-side layout and Pretext legend pipeline</title>
-  <desc id="desc">Steps 1 to 4 resolve outer size, compute 4-side margins (axes, markers, title, legend, view controls, narrow compaction), set viewBox and plot origin, and build chart scales and models. Steps 5 to 8 run Pretext measurement-only legend sizing (when autoSize is true), refine margins in one exact pass, snapshot frozenLayout, and draw layers with direct track-anchored legends.</desc>
+  <title id="title">Eight-step unified 4-side layout and Pretext legend and X-axis tick pipeline</title>
+  <desc id="desc">Steps 1 to 4 resolve outer size, compute 4-side margins (using base defaults when autoSize is true, merging explicit margin only when autoSize is false), set viewBox and plot origin, and build chart scales and models. Steps 5 to 8 run Pretext measurement-only sizing for wrapped legends and rotated or wrapped X-axis ticks (when autoSize is true), refine margins in up to two pure-JS passes, snapshot frozenLayout, and draw layers with direct track-anchored legends.</desc>
   <style>
     text { font-family: system-ui, -apple-system, sans-serif; fill: #17243b; }
     .heading { font-size: 24px; font-weight: 750; }
@@ -31,8 +31,8 @@
   <circle cx="44" cy="189" r="14" class="num"/>
   <text x="44" y="194" class="num-text">2</text>
   <text x="68" y="178" class="label">Resolve 4-side margins</text>
-  <text x="68" y="199" class="small muted">Axes, markers, title band, legend,</text>
-  <text x="68" y="217" class="small muted">view controls, &lt;420 px compaction</text>
+  <text x="68" y="199" class="small muted">autoSize: true ignores user margin</text>
+  <text x="68" y="217" class="small muted">Stacks axes, markers, title, legend…</text>
 
   <rect x="20" y="240" width="292" height="78" rx="12" class="calc"/>
   <circle cx="44" cy="279" r="14" class="num"/>
@@ -52,16 +52,16 @@
   <rect x="328" y="60" width="292" height="78" rx="12" class="resize"/>
   <circle cx="352" cy="99" r="14" class="num-g"/>
   <text x="352" y="104" class="num-text">5</text>
-  <text x="376" y="88" class="label">Measure legend (Pretext)</text>
-  <text x="376" y="109" class="small muted">autoSize: true only · 0 DOM writes</text>
-  <text x="376" y="127" class="small muted">Exact wrapped boxWidth / boxHeight</text>
+  <text x="376" y="88" class="label">Pretext measure (0 DOM)</text>
+  <text x="376" y="109" class="small muted">autoSize: true · wrapped legends</text>
+  <text x="376" y="127" class="small muted">&amp; rotated/wrapped X-axis ticks</text>
 
   <rect x="328" y="150" width="292" height="78" rx="12" class="resize"/>
   <circle cx="352" cy="189" r="14" class="num-g"/>
   <text x="352" y="194" class="num-text">6</text>
-  <text x="376" y="178" class="label">1-pass margin refinement</text>
-  <text x="376" y="199" class="small muted">If rows/cols grew or shrank, refine</text>
-  <text x="376" y="217" class="small muted">margin &amp; rebuild model once</text>
+  <text x="376" y="178" class="label">Refine margins (≤ 2 passes)</text>
+  <text x="376" y="199" class="small muted">Expands/releases margins &amp; rebuilds</text>
+  <text x="376" y="217" class="small muted">scales (2nd pass if innerWidth shifts)</text>
 
   <rect x="328" y="240" width="292" height="78" rx="12" class="keep"/>
   <circle cx="352" cy="279" r="14" class="num-o"/>
@@ -75,10 +75,10 @@
   <text x="352" y="374" class="num-text">8</text>
   <text x="376" y="358" class="label">Draw layers &amp; legend</text>
   <text x="376" y="379" class="small muted">Direct track anchor (no wrap drift)</text>
-  <text x="376" y="397" class="small muted">In-bounds fallback when frozen</text>
+  <text x="376" y="397" class="small muted">xTitle &amp; legends clear tall X ticks</text>
 
   <!-- Footer -->
   <rect x="20" y="424" width="600" height="56" rx="12" class="event"/>
-  <text x="38" y="449" class="label">1-pass convergence on all 4 sides</text>
-  <text x="38" y="470" class="small muted">Top/bottom margins preserve innerWidth · Left/right margins preserve innerHeight</text>
+  <text x="38" y="449" class="label">Converges in 1–2 pure-JS passes (zero DOM reflow)</text>
+  <text x="38" y="470" class="small muted">Capped safely: vertical tick clearance ≤ 48% height · rotated overhang ≤ 25% width</text>
 </svg>

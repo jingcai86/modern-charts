@@ -22,7 +22,8 @@ export function appendLabelOverflowExample(
         <h2 class="panel-title">Example 3: Overflow on Axis and Bar Labels</h2>
         <p class="guide-prose" style="margin:4px 0 0;">
           The same <code>overflow</code> settings apply to the axis labels and the text centered inside each bar.
-          Edit a row’s <code>dept</code> or <code>centerLabel</code> to change its text.
+          With <code>autoSize: true</code>, rotated and wrapped X-axis ticks automatically expand margins via Pretext
+          without hardcoded margins. Edit a row’s <code>dept</code> or <code>centerLabel</code> to change its text.
         </p>
       </div>
       <div class="guide-controls-row" role="group" aria-label="Label overflow strategy" style="flex-wrap:wrap;gap:8px;">
