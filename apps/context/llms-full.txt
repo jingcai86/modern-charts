@@ -707,6 +707,10 @@ Local development: `npm run demo:dev:{html,angular,next}` (per-demo dev servers)
 
 ---
 
+## 13. Chart Generation from JSON (`renderChartFromJson`)
+
+`renderChartFromJson(input, target)` (from `modern-charts`) renders a chart from a plain JSON document `{ type, config? }` and registers every chart's components itself. The `type` field is **required** — a document without it throws `Missing required "type" field. Set it to one of: …` (all 18 valid types listed) rather than guessing, and an unrecognized value throws `Unknown chart type`. `validateChartJsonConfig(type, config)` (also exported) reports concrete schema mismatches for the supplied type. `config.events` is ignored (JSON carries no callbacks); a 640×400 default size applies when no `width`/`height`/`autoSize` is given; the result exposes `{ chart, type }`. See [architecture.md § 13](./architecture.md#13-chart-generation-from-json-renderchartfromjson) for examples.
+
 # `<mc-bar-chart>` — Bar & Stack Chart
 
 - **Tag**: `<mc-bar-chart>`

@@ -713,6 +713,37 @@
   border-color: var(--border-focus);
 }
 
+/* Subtitle under the markup panel title: JSON entry point for this chart type */
+.json-render-note {
+  /* Same trick as .attr-defaults-note: keep the subtitle out of the
+     header's intrinsic-width math so actions never wrap to a second line. */
+  flex-basis: auto;
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.json-render-note a {
+  color: var(--text-muted);
+  /* Always-visible link affordance: dashed underline + ↗ marker (the
+     guide-hero convention), so the subtitle reads as clickable. */
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.json-render-note a:hover,
+.json-render-note a:focus-visible {
+  color: var(--border-focus);
+  text-decoration-style: solid;
+}
+.json-render-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 .stream-code-box {
   background: var(--bg-code);
   border: 1px solid var(--border-subtle);

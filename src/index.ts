@@ -78,6 +78,7 @@ export * from './core/scale-manager';
 export * from './core/d3-context';
 export * from './core/registry';
 export * from './core/base-chart';
+export * from './core/chart-from-json';
 
 // Model Layer (Pure Data, Scale & Geometry Computation)
 export * from './models/bar.model';

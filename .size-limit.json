@@ -2,13 +2,13 @@
   {
     "name": "Full library (modern-charts) [brotli]",
     "path": "dist/index.js",
-    "limit": "251 kB"
+    "limit": "253.7 kB"
   },
   {
     "name": "Full library (modern-charts) [gzip]",
     "path": "dist/index.js",
     "gzip": true,
-    "limit": "291.6 kB"
+    "limit": "294.7 kB"
   },
   {
     "name": "Core engine & layers (modern-charts/core) [brotli]",

@@ -801,3 +801,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* JSON rendering guide playground */
+.guide-json-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.guide-json-input {
+  min-height: 380px;
+}
+.guide-json-render {
+  align-self: flex-start;
+}
+.guide-json-status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.guide-json-status[data-error] {
+  color: #f87171;
+}

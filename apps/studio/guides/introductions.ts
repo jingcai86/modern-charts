@@ -23,6 +23,8 @@ export const GUIDE_INTRODUCTIONS: Record<GuideId, string> = {
     'Set a locale, timezone, text direction, and translated messages for your application or an individual chart. The live examples cover numbers, percentages, and currency, show how the same timestamp appears in different timezones, and preview right-to-left labels, legends, and screen-reader text.',
   'dynamic-updates':
     'Send a new series to a line chart every second, then add or remove individual items and watch the transition on each chart type. The examples update charts in place and show how to batch related changes with setConfig(). Use the React and Vue snippets to connect these update patterns to application state.',
+  'json-rendering':
+    'Render any chart from a plain JSON document with renderChartFromJson(). The required "type" field selects the chart and its data is validated against the type’s documented schema, while callbacks stay out of JSON. Try the live playground: remove the "type" line or set an unknown value to see the concrete rejection errors.',
   'chart-state':
     'Show a loading message while data is pending and an empty state when there is nothing to plot. Follow the chart’s transitions between loading, empty, and ready, then style the built-in overlay or supply your own content through HTML slots. The examples show how to opt out of the overlay when registering a chart.',
   'patterns':

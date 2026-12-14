@@ -10,6 +10,7 @@ export type GuideId =
   | 'ssr'
   | 'i18n'
   | 'dynamic-updates'
+  | 'json-rendering'
   | 'chart-state'
   | 'patterns'
   | 'view-zoom'
@@ -117,6 +118,14 @@ export const GUIDES_CATALOG: GuideMeta[] = [
     icon: '🔄',
     summary:
       'Update data and config at runtime: live 1-second sliding-window streaming, randomize/add/remove mutations, batched setConfig(), resize behavior, and React/Vue snippets.'
+  },
+  {
+    id: 'json-rendering',
+    title: 'Charts from JSON (renderChartFromJson)',
+    shortLabel: 'Charts from JSON',
+    icon: '🧾',
+    summary:
+      'Render any chart from a plain JSON document: the required "type" field selects the chart and its data is validated against the type’s documented schema, while callbacks stay out of JSON.'
   },
   {
     id: 'chart-state',
@@ -248,7 +257,7 @@ const GUIDE_GROUP_ORDER = [
   ['integrations', 'Integrations & Extensions', ['layers', 'd3', 'ssr']],
   ['colors-patterns-and-gradients', 'Colors, Patterns & Gradients', ['themes', 'patterns']],
   ['labels-and-layout', 'Labels & Layout', ['auto-size', 'labels']],
-  ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'chart-state', 'tooltips', 'events']],
+  ['data-and-interaction', 'Data & Interaction', ['dynamic-updates', 'json-rendering', 'chart-state', 'tooltips', 'events']],
   ['optional-features', 'Optional Features', ['bootstrapping', 'webgl', 'view-zoom', 'csv-export', 'image-export', 'selection']],
   ['accessibility-and-localization', 'Accessibility & Localization', ['accessibility', 'i18n']]
 ] satisfies Array<[id: string, title: string, guides: GuideId[]]>;

@@ -628,3 +628,31 @@ Hosting (`hosting/nginx.conf`; Docker `docker compose up --build` on port 8080) 
 Slash-less `/html`, `/angular`, `/next` are 301-redirected to their trailing-slash forms, query string preserved. The GitHub Pages workflow (`.github/workflows/deploy-pages.yml`) assembles the same tree on `main` (Studio at root, demos under `/html/`, `/angular/`, `/next/`) and publishes CI-measured shields.io endpoint JSON under `/badges/{tests,bundle}.json` for the README badges.
 
 Local development: `npm run demo:dev:{html,angular,next}` (per-demo dev servers), `npm run demo:build[:angular|:next]`, `npm run demo:serve` (Docker Compose full site on port 8080), `npm run studio:serve` (Docker Compose Studio only on port 8081).
+
+## 13. Chart Generation from JSON (`renderChartFromJson`)
+
+For LLM-driven or config-as-data workflows, `renderChartFromJson(input, target)` (exported from `modern-charts`) renders a chart from a plain JSON document. Callers do not register chart components themselves — the helper registers every chart's components before mounting:
+
+```ts
+import { renderChartFromJson } from 'modern-charts';
+
+// The "type" field is required and validated against the type's data schema:
+const { chart, type } = await renderChartFromJson(
+  {
+    type: 'bar',
+    config: {
+      indexBy: 'quarter',
+      keys: ['sales'],
+      data: [
+        { quarter: 'Q1', sales: 120 },
+        { quarter: 'Q2', sales: 160 }
+      ]
+    }
+  },
+  document.getElementById('host')!
+);
+```
+
+`input` accepts an object or a JSON string. Document shape: `{ type: ChartJsonType, config?: Record<string, any> }` — `config` is the usual `chart.config` object. **`type` is required**: a document without it throws `Missing required "type" field. Set it to one of: …` (with all 18 valid types listed) rather than guessing a chart type, and an unrecognized value throws `Unknown chart type`. `validateChartJsonConfig(type, config)` (also exported) checks the data against the documented schema and reports concrete mismatches (e.g. sankey links referencing unknown node ids, scatter points with a non-numeric `x`).
+
+Notes: event hookup fields (`config.events`) are ignored — JSON cannot carry callbacks, so strings there are never interpreted; when the document supplies no `width`/`height`/`autoSize`, a 640×400 default size is applied; the resolved result exposes `{ chart, type }`.
