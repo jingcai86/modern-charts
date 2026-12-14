@@ -11,6 +11,7 @@ import type { BarDatum } from './types';
 import { SVG_NS, getOrAssignGroupId, resolveNormalizedRgba, type NormalizedRgba } from './webgl-surface-utils';
 import { pointHitsRoundedRect } from './webgl-rect-hit';
 import { drawRectActive, ensureHeatmapProgram, installRectRenderer, uploadQuadBuffers } from './webgl-surface-rects';
+import { runQuadBufferTransition, type QuadFrameSnapshot } from './webgl-quad-animation';
 
 interface BarCategoryStats {
   count: number;
@@ -344,7 +345,30 @@ function renderBarLayer(
 
   this.groupNameToIndex = groupMap;
   if (instanceCount > 0) {
-    uploadQuadBuffers.call(this, gl, handles, rects, fillColors, cornerAndShape, groupIds);
+    const snapshot: QuadFrameSnapshot = {
+      rects,
+      fillColors,
+      cornerAndShape,
+      groupIds,
+      count: instanceCount,
+      mode: 'bar'
+    };
+    const animated = runQuadBufferTransition({
+      surface: this,
+      prev: this.quadAnimPrev,
+      next: snapshot,
+      config: ctx.animationConfig,
+      entranceKind: model.layout === 'horizontal' ? 'bars-horizontal' : 'bars-vertical',
+      upload: (frame) =>
+        uploadQuadBuffers.call(this, gl, handles, frame.rects, frame.fillColors, frame.cornerAndShape, frame.groupIds),
+      draw: () => drawBarActive.call(this)
+    });
+    this.quadAnimPrev = animated ? snapshot : null;
+    if (!animated) {
+      uploadQuadBuffers.call(this, gl, handles, rects, fillColors, cornerAndShape, groupIds);
+    }
+  } else {
+    this.quadAnimPrev = null;
   }
   if (ctx.registerWebGLSelectionItem) {
     const categoryStats = buildBarCategoryStats(model.bars);

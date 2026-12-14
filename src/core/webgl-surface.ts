@@ -1,6 +1,7 @@
 import { getSharedWebGLContextPool, type WebGLPoolListener } from './webgl-context-pool';
 import { linkProgram } from './webgl-shader-program';
 import type { BarSvgPaint } from './webgl-render-bar';
+import type { QuadFrameSnapshot } from './webgl-quad-animation';
 import type { ScatterProgramHandles } from './webgl-surface-points';
 import type { HeatmapProgramHandles } from './webgl-surface-rects';
 import type { LineAreaProgramHandles, LineSegProgramHandles } from './webgl-line';
@@ -75,6 +76,12 @@ export class WebGLSurfaceContext implements WebGLChartSurface {
   treeLinksOnTop = false;
   lastClip = false;
   lastBlendMode = 'normal';
+  /** Active rAF handle for quad-family buffer transitions (see webgl-quad-animation). */
+  quadAnimRaf: number | null = null;
+  /** Last settled quad frame, used as the tween source on the next render. */
+  quadAnimPrev: QuadFrameSnapshot | null = null;
+  /** Snaps an in-flight quad transition to its final frame (used before image export). */
+  quadAnimSettle: (() => void) | null = null;
   brushRect: [number, number, number, number] = [0, 0, 0, 0];
   hoveredIndex = -1;
   markHover: [index: number, effect: number] = [-1, 0];
@@ -379,6 +386,26 @@ export class WebGLSurfaceContext implements WebGLChartSurface {
     this.#redrawActive(true);
   }
 
+  /** Stops any in-flight quad buffer transition; called before new renders and on teardown. */
+  cancelQuadAnimation(): void {
+    if (this.quadAnimRaf !== null) {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.quadAnimRaf);
+      this.quadAnimRaf = null;
+    }
+    this.quadAnimSettle = null;
+  }
+
+  /** Uploads and draws the final frame of an in-flight transition, if any. */
+  settleQuadAnimation(): void {
+    const settle = this.quadAnimSettle;
+    if (this.quadAnimRaf !== null) {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.quadAnimRaf);
+      this.quadAnimRaf = null;
+    }
+    this.quadAnimSettle = null;
+    settle?.();
+  }
+
   #redrawActive(syncBox: boolean): void {
     if (!this.isAvailable || !this.lastMode || this.lastCount === 0) return;
     if (syncBox) this.#syncCanvasBox();
@@ -388,6 +415,8 @@ export class WebGLSurfaceContext implements WebGLChartSurface {
   destroy(): void {
     if (this.#destroyed) return;
     this.#destroyed = true;
+    this.cancelQuadAnimation();
+    this.quadAnimPrev = null;
     this.#canvas.removeEventListener('webglcontextlost', this.#onContextLost);
     this.#canvas.removeEventListener(
       'webglcontextrestored',
@@ -420,6 +449,8 @@ export class WebGLSurfaceContext implements WebGLChartSurface {
   clear(): void {
     const gl = this.gl;
     if (!gl || !this.isAvailable) return;
+    this.cancelQuadAnimation();
+    this.quadAnimPrev = null;
     this.lastCount = 0;
     this.lastLinkCount = 0;
     this.lastNodeCount = 0;
