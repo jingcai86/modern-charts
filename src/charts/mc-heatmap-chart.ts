@@ -141,9 +141,13 @@ export class MCHeatmapChart extends MCBaseChart<
         const xTitle = this.getOption('xTitle', 'x-title');
         const yTitle = this.getOption('yTitle', 'y-title');
         const side = getLegendMarginSide(position);
-        const clearance = isHeatmapColorLegend(legendConfig) && this.getActiveLayers().includes('legends')
+        const staticClearance = isHeatmapColorLegend(legendConfig) && this.getActiveLayers().includes('legends')
           ? getHeatmapLegendAxisClearance(position, ctx.scaleConfig, Boolean(xTitle), Boolean(yTitle))
           : 0;
+        const clearance =
+          staticClearance > 0 && (side === 'top' || side === 'bottom')
+            ? Math.max(staticClearance, ctx.state.__legendInnerClearance?.[side] ?? 0)
+            : staticClearance;
         // Keep axis labels within the part of the margin reserved for the axis.
         const axisMargin = clearance ? { ...margin, [side]: Math.min(margin[side], clearance) } : margin;
         renderCartesianAxes({ ...ctx, margin: axisMargin }, { xTitle, yTitle });
@@ -153,7 +157,8 @@ export class MCHeatmapChart extends MCBaseChart<
       labels: (ctx) =>
         renderHeatmapCellLabelsLayer(ctx.state.model as HeatmapChartModel, ctx),
       legends: (ctx) => {
-        const clearance = this.getActiveLayers().includes('axes')
+        const side = getLegendMarginSide(ctx.legendConfig.position);
+        const staticClearance = this.getActiveLayers().includes('axes')
           ? getHeatmapLegendAxisClearance(
               ctx.legendConfig.position,
               ctx.scaleConfig,
@@ -161,6 +166,10 @@ export class MCHeatmapChart extends MCBaseChart<
               Boolean(this.getOption('yTitle', 'y-title'))
             )
           : 0;
+        const clearance =
+          staticClearance > 0 && (side === 'top' || side === 'bottom')
+            ? Math.max(staticClearance, ctx.state.__legendInnerClearance?.[side] ?? 0)
+            : staticClearance;
         renderHeatmapLegendLayer(
           ctx.state.model as HeatmapChartModel,
           ctx,

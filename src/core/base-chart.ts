@@ -57,6 +57,7 @@ import {
   resolveChartMargin,
   resolveFrozenChartLayout,
   type FrozenChartLayout,
+  type MeasuredAxisClearance,
   type MeasuredLegendBox,
   type ResolvedChartLayout
 } from './chart-layout';
@@ -262,6 +263,7 @@ export abstract class MCBaseChart<
   protected eventEngine = new EventEngine();
   protected _lastMargin: ChartMargin = { top: 0, right: 0, bottom: 0, left: 0 };
   #measuredLegendSize: MeasuredLegendBox | null = null;
+  #measuredAxisClearance: MeasuredAxisClearance | null = null;
   #frozenLayout: FrozenChartLayout | null = null;
 
   constructor() {
@@ -1383,7 +1385,8 @@ export abstract class MCBaseChart<
       this,
       this._config,
       this.labelEngine,
-      useMeasured ? this.#measuredLegendSize : null
+      useMeasured ? this.#measuredLegendSize : null,
+      useMeasured ? this.#measuredAxisClearance : null
     );
   }
 
@@ -1642,7 +1645,7 @@ export abstract class MCBaseChart<
     prepareModelAndMarkers();
 
     const layers = this.getResolvedLayerSequence();
-    layout = this.#refineAutoSizeLegendLayout(layout, layers, legendConfig, theme, rootGroup, ctx, prepareModelAndMarkers);
+    layout = this.#refineAutoSizeLayout(layout, layers, legendConfig, theme, rootGroup, ctx, prepareModelAndMarkers);
     dims = layout.dimensions;
 
     // Snapshot the final plottable layout so turning autoSize off freezes outer size, margins, and plot position.
@@ -1775,6 +1778,7 @@ export abstract class MCBaseChart<
     if (!isLoading && this._data !== null && hasData) return false;
 
     this.#measuredLegendSize = null;
+    this.#measuredAxisClearance = null;
     this.cancelTransitions(this._data === null || !hasData);
     this.hideTooltip();
     this.hideLegendTooltip();
@@ -1948,7 +1952,7 @@ export abstract class MCBaseChart<
     return ctx;
   }
 
-  #refineAutoSizeLegendLayout(
+  #refineAutoSizeLayout(
     layout: ResolvedChartLayout,
     layers: ResolvedChartLayer<TData>[],
     legendConfig: ResolvedLegendConfig,
@@ -1957,68 +1961,101 @@ export abstract class MCBaseChart<
     ctx: ChartRenderContext<TData>,
     prepareModelAndMarkers: () => void
   ): ResolvedChartLayout {
-    const builtInLegendsLayer = layers.find(
-      (layerDef) => layerDef.builtIn && layerDef.name === 'legends'
-    );
     this.#measuredLegendSize = null;
-    if (
-      !this.autoSize ||
-      !legendConfig.enabled ||
-      !builtInLegendsLayer ||
-      (this.chartType === 'heatmap' && isHeatmapColorLegend(legendConfig))
-    ) {
-      return layout;
+    this.#measuredAxisClearance = null;
+    if (!this.autoSize) return layout;
+
+    const builtInLegendsLayer =
+      legendConfig.enabled && !(this.chartType === 'heatmap' && isHeatmapColorLegend(legendConfig))
+        ? layers.find((layerDef) => layerDef.builtIn && layerDef.name === 'legends')
+        : undefined;
+    const builtInAxesLayer =
+      this.chartType !== 'radar'
+        ? layers.find((layerDef) => layerDef.builtIn && layerDef.name === 'axes')
+        : undefined;
+    if (!builtInLegendsLayer && !builtInAxesLayer) return layout;
+
+    let current = layout;
+    for (let pass = 0; pass < 2; pass++) {
+      const dims = current.dimensions;
+      if (builtInLegendsLayer) {
+        ctx.state.__measureLegendOnly = true;
+        ctx.state.__measuredLegendLayout = null;
+        try {
+          builtInLegendsLayer.render(ctx);
+        } finally {
+          ctx.state.__measureLegendOnly = false;
+        }
+        const measured = ctx.state.__measuredLegendLayout as ComputedLegendLayout | null;
+        this.#measuredLegendSize =
+          measured && measured.items.length > 0
+            ? {
+                position: legendConfig.position,
+                wrap: legendConfig.wrap,
+                width: dims.width,
+                height: dims.height,
+                boxWidth: measured.boxWidth,
+                boxHeight: measured.boxHeight
+              }
+            : null;
+      }
+
+      if (builtInAxesLayer) {
+        ctx.state.__measureAxesOnly = true;
+        ctx.state.__measuredAxisClearance = null;
+        try {
+          builtInAxesLayer.render(ctx);
+        } finally {
+          ctx.state.__measureAxesOnly = false;
+        }
+        const axis = ctx.state.__measuredAxisClearance as ChartMargin | null;
+        this.#measuredAxisClearance =
+          axis && (axis.top > 0 || axis.right > 0 || axis.bottom > 0 || axis.left > 0)
+            ? { width: dims.width, height: dims.height, ...axis }
+            : null;
+      }
+
+      const refined = resolveChartLayout(
+        this,
+        this._config,
+        this.labelEngine,
+        this.#measuredLegendSize,
+        this.#measuredAxisClearance
+      );
+      const rm = refined.dimensions.margin;
+      if (
+        rm.top === dims.margin.top &&
+        rm.right === dims.margin.right &&
+        rm.bottom === dims.margin.bottom &&
+        rm.left === dims.margin.left
+      ) {
+        return current;
+      }
+
+      const innerWidthChanged = refined.dimensions.innerWidth !== dims.innerWidth;
+      this._lastMargin = refined.dimensions.margin;
+      this._chartState.__legendInnerClearance = refined.legendInnerClearance;
+      rootGroup.setAttribute(
+        'transform',
+        `translate(${refined.dimensions.margin.left}, ${refined.dimensions.margin.top})`
+      );
+      ctx.margin = refined.dimensions.margin;
+      ctx.innerWidth = refined.dimensions.innerWidth;
+      ctx.innerHeight = refined.dimensions.innerHeight;
+      const resetThresholds = this.markerEngine.createThresholdContext([]);
+      ctx.markers = [];
+      ctx.thresholds = resetThresholds;
+      ctx.evaluateThresholds = resetThresholds.evaluate;
+      ctx.xScale = undefined;
+      ctx.yScale = undefined;
+      ctx.colorScale = createOrdinalColorScale(theme);
+      prepareModelAndMarkers();
+      current = refined;
+
+      if (!innerWidthChanged) return current;
     }
 
-    ctx.state.__measureLegendOnly = true;
-    ctx.state.__measuredLegendLayout = null;
-    try {
-      builtInLegendsLayer.render(ctx);
-    } finally {
-      ctx.state.__measureLegendOnly = false;
-    }
-
-    const measured = ctx.state.__measuredLegendLayout as ComputedLegendLayout | null;
-    if (!measured || measured.items.length === 0) return layout;
-
-    const dims = layout.dimensions;
-    this.#measuredLegendSize = {
-      position: legendConfig.position,
-      wrap: legendConfig.wrap,
-      width: dims.width,
-      height: dims.height,
-      boxWidth: measured.boxWidth,
-      boxHeight: measured.boxHeight
-    };
-    const refined = resolveChartLayout(this, this._config, this.labelEngine, this.#measuredLegendSize);
-    const rm = refined.dimensions.margin;
-    if (
-      rm.top === dims.margin.top &&
-      rm.right === dims.margin.right &&
-      rm.bottom === dims.margin.bottom &&
-      rm.left === dims.margin.left
-    ) {
-      return layout;
-    }
-
-    this._lastMargin = refined.dimensions.margin;
-    this._chartState.__legendInnerClearance = refined.legendInnerClearance;
-    rootGroup.setAttribute(
-      'transform',
-      `translate(${refined.dimensions.margin.left}, ${refined.dimensions.margin.top})`
-    );
-    ctx.margin = refined.dimensions.margin;
-    ctx.innerWidth = refined.dimensions.innerWidth;
-    ctx.innerHeight = refined.dimensions.innerHeight;
-    const resetThresholds = this.markerEngine.createThresholdContext([]);
-    ctx.markers = [];
-    ctx.thresholds = resetThresholds;
-    ctx.evaluateThresholds = resetThresholds.evaluate;
-    ctx.xScale = undefined;
-    ctx.yScale = undefined;
-    ctx.colorScale = createOrdinalColorScale(theme);
-    prepareModelAndMarkers();
-    return refined;
+    return current;
   }
 
   #syncWebGLSurfaceForRender(
