@@ -107,7 +107,6 @@ export function appendBatchedConfigExample(
     cfgBar.setConfig({
       autoSize: true,
       themeMode,
-      margin: { top: 44, right: 24, bottom: 72, left: 56 },
       ...cfg
     });
   };

@@ -84,8 +84,7 @@ export function appendPaletteComparison(
       indexBy: 'q',
       keys: ['Compute', 'Storage', 'Network'],
       groupMode: 'grouped',
-      borderRadius: 5,
-      margin: { top: 44, right: 20, bottom: 64, left: 48 }
+      borderRadius: 5
     });
 
     pieEl.setConfig({

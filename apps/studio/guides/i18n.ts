@@ -268,7 +268,6 @@ export function renderI18nGuide(
     config: {
       autoSize: true, themeMode, animate: false,
       title: 'Quarterly revenue and costs',
-      margin: { top: 44, right: 24, bottom: 76, left: 60 },
       indexBy: 'quarter', keys: ['Revenue', 'Costs'],
       data: [
         { quarter: 'Q1', Revenue: 1234.56, Costs: 840.3 },
@@ -292,7 +291,6 @@ export function renderI18nGuide(
     config: {
       autoSize: true, themeMode, animate: false,
       title: 'Daily readings',
-      margin: { top: 44, right: 28, bottom: 76, left: 56 },
       xScale: { type: 'time' },
       data: [{ id: 'Readings', data: [
         { x: instant.toISOString(), y: 12.5 },
@@ -317,7 +315,6 @@ export function renderI18nGuide(
     config: {
       autoSize: true, themeMode, animate: false,
       title: 'المبيعات والتكاليف', innerRadius: 0.5,
-      margin: { top: 44, right: 28, bottom: 64, left: 28 },
       loading: false, labels: [],
       data: [{ id: 'المبيعات', value: 1234.5 }, { id: 'التكاليف', value: 840.3 }],
       i18n: {
@@ -391,7 +388,6 @@ export function renderI18nGuide(
     config: {
       autoSize: true, themeMode, animate: false,
       title: 'Quartalsumsatz und Kosten',
-      margin: { top: 44, right: 24, bottom: 76, left: 60 },
       indexBy: 'quarter', keys: ['Revenue', 'Costs'],
       loading: false,
       data: messageSampleData,

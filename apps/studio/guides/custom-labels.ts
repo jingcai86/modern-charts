@@ -213,7 +213,6 @@ export function renderCustomLabelsGuide(
       enableLabels: true,
       borderRadius: 8,
       yScale: { type: 'linear', min: 0, max: 290 },
-      margin: { top: 44, right: 24, bottom: 52, left: 54 },
       layers: ['grid', 'axes', 'bars', 'labels'],
       labelRenderer: undefined,
       ...cfg

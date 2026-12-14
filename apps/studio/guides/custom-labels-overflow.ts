@@ -129,7 +129,6 @@ export function appendLabelOverflowExample(
       keys: ['Spend'],
       enableLabels: true,
       borderRadius: 6,
-      margin: { top: 44, right: 26, bottom: 160, left: 66 },
       layers: ['grid', 'axes', 'bars', 'labels'],
       ...chartOptions,
       data: Array.isArray(data) ? data : [],

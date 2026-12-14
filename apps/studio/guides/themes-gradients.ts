@@ -324,10 +324,6 @@ ${usesColors || usesGradientColors ? '' : `// <mc-bar-chart palette="${source}" 
           strokeDasharray: '4 3'
         }
       ],
-      margin:
-        activeLayout === 'horizontal'
-          ? { top: 44, right: 42, bottom: 68, left: 56 }
-          : { top: 44, right: 20, bottom: 68, left: 48 },
       ...cfg
     });
   };
