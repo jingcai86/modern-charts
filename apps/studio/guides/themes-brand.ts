@@ -138,7 +138,6 @@ export function appendBrandThemeExample(
       data: brandLineData,
       autoSize: true,
       yScale: { type: 'linear', min: 80, max: 205 },
-      margin: { top: 44, right: 24, bottom: 64, left: 52 },
       ...cfg
     });
   };

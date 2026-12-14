@@ -173,7 +173,6 @@ function createOrderOverlayCard(
     chart1.setConfig({
       autoSize: true,
       themeMode,
-      margin: { top: 44, right: 24, bottom: 48, left: 50 },
       ...cfg
     });
   };
@@ -296,7 +295,6 @@ function createThresholdOverlayCard(
     chart2.setConfig({
       autoSize: true,
       themeMode,
-      margin: { top: 44, right: 24, bottom: 52, left: 52 },
       ...cfg
     });
   };

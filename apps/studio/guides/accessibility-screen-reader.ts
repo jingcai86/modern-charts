@@ -200,7 +200,6 @@ function createScreenReaderSandboxCard(
       indexBy: 'quarter',
       keys: ['Cloud', 'Edge'],
       borderRadius: 6,
-      margin: { top: 44, right: 24, bottom: 72, left: 52 },
       layers: ['grid', 'axes', 'bars', 'labels', 'legends'],
       ...cfg
     });

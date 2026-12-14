@@ -150,7 +150,6 @@ chart.config = {
       themeMode,
       groupMode: 'grouped',
       borderRadius: 5,
-      margin: { top: 44, right: 20, bottom: 68, left: 48 },
       ...cfg
     });
   };

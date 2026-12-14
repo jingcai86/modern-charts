@@ -172,7 +172,6 @@ export function renderD3Guide(
       autoSize: true,
       themeMode,
       enableArea: false,
-      margin: { top: 44, right: 24, bottom: 60, left: 52 },
       ...activeD3Config
     });
   };
@@ -341,7 +340,6 @@ export function renderD3Guide(
     d3Chart2.setConfig({
       autoSize: true,
       themeMode,
-      margin: { top: 44, right: 24, bottom: 64, left: 54 },
       ...cfg
     });
   };

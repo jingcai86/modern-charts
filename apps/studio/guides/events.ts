@@ -101,7 +101,6 @@ function createConfigEventsPlaygroundCard(
     borderRadius: 6,
     isInteractive: true,
     isFocusable: true,
-    margin: { top: 44, right: 32, bottom: 72, left: 52 },
     data: [
       { quarter: 'Q1', Cloud: 120, Edge: 85 },
       { quarter: 'Q2', Cloud: 165, Edge: 110 },
@@ -422,7 +421,6 @@ function createDomEventsPlaygroundCard(
     bar.setConfig({
       autoSize: true,
       themeMode,
-      margin: { top: 44, right: 64, bottom: 72, left: 52 },
       layers: ['grid', 'axes', 'bars', 'markers', 'labels', 'legends'],
       ...cfg
     });
