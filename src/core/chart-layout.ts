@@ -56,6 +56,11 @@ export interface MeasuredLegendBox {
   boxHeight: number;
 }
 
+export interface MeasuredAxisClearance extends ChartMargin {
+  width: number;
+  height: number;
+}
+
 export interface ResolvedChartLayout {
   dimensions: ChartDimensions;
   /** Inner margin space occupied closest to the plot edge (axes, markers, outer labels). */
@@ -162,7 +167,10 @@ function getExplicitMarginSides(
 function getCartesianAxisClearance(
   chart: LayoutChart,
   config: LayoutConfig,
-  layers: readonly string[]
+  layers: readonly string[],
+  width: number,
+  height: number,
+  measuredAxis?: MeasuredAxisClearance | null
 ): ChartMargin {
   if (
     !chart.defaultLayers.includes('axes') ||
@@ -177,12 +185,34 @@ function getCartesianAxisClearance(
   const hasXTitle = Boolean(scaleCfg.x?.title || config.xTitle || chart.getAttribute('x-title'));
   const hasYTitle = Boolean(scaleCfg.y?.title || config.yTitle || chart.getAttribute('y-title'));
 
-  return {
-    top: xPos === 'top' || xPos === 'both' ? (hasXTitle ? 44 : 26) : 0,
-    bottom: xPos === 'bottom' || xPos === 'both' ? (hasXTitle ? 44 : 26) : 0,
-    left: yPos === 'left' || yPos === 'both' ? (hasYTitle ? 64 : 52) : 0,
-    right: yPos === 'right' || yPos === 'both' ? (hasYTitle ? 68 : 52) : 0
-  };
+  let top = xPos === 'top' || xPos === 'both' ? (hasXTitle ? 44 : 26) : 0;
+  let bottom = xPos === 'bottom' || xPos === 'both' ? (hasXTitle ? 44 : 26) : 0;
+  let left = yPos === 'left' || yPos === 'both' ? (hasYTitle ? 64 : 52) : 0;
+  let right = yPos === 'right' || yPos === 'both' ? (hasYTitle ? 68 : 52) : 0;
+
+  if (
+    chart.autoSize &&
+    measuredAxis &&
+    measuredAxis.width === width &&
+    measuredAxis.height === height
+  ) {
+    const maxV = Math.max(44, Math.floor(height * (xPos === 'both' ? 0.32 : 0.48)));
+    const maxH = Math.max(68, Math.floor(width * 0.25));
+    if (bottom > 0 && measuredAxis.bottom > 26) {
+      bottom = Math.min(maxV, Math.max(bottom, measuredAxis.bottom + (hasXTitle ? 18 : 0)));
+    }
+    if (top > 0 && measuredAxis.top > 26) {
+      top = Math.min(maxV, Math.max(top, measuredAxis.top + (hasXTitle ? 22 : 6)));
+    }
+    if (measuredAxis.left > 0) {
+      left = Math.min(maxH, Math.max(left, measuredAxis.left));
+    }
+    if (measuredAxis.right > 0) {
+      right = Math.min(maxH, Math.max(right, measuredAxis.right));
+    }
+  }
+
+  return { top, right, bottom, left };
 }
 
 function computeMarkerAnnotationClearance(
@@ -223,7 +253,8 @@ export function resolveChartLayout(
   chart: LayoutChart,
   config: LayoutConfig,
   labelEngine: Pick<LabelEngine, 'measure'>,
-  measuredLegend?: MeasuredLegendBox | null
+  measuredLegend?: MeasuredLegendBox | null,
+  measuredAxis?: MeasuredAxisClearance | null
 ): ResolvedChartLayout {
   const hostRect = chart.getBoundingClientRect?.() ?? { width: 0, height: 0 };
   const parent = chart.parentElement;
@@ -254,7 +285,14 @@ export function resolveChartLayout(
     ? new Set<MarginSide>()
     : getExplicitMarginSides(config.margin, chart.getAttribute('margin'));
   const layers = chart.getActiveLayers();
-  const axisClearance = getCartesianAxisClearance(chart, config, layers);
+  const axisClearance = getCartesianAxisClearance(
+    chart,
+    config,
+    layers,
+    width,
+    height,
+    measuredAxis
+  );
   const markerClearance = computeMarkerAnnotationClearance(chart, labelEngine);
 
   const legendInnerClearance: ChartMargin = {
@@ -293,6 +331,7 @@ export function resolveChartLayout(
     config,
     margin,
     legendInnerClearance,
+    axisClearance,
     layers,
     width,
     height,
@@ -422,6 +461,7 @@ function expandMarginForLegend(
   config: LayoutConfig,
   margin: ChartMargin,
   innerClearance: ChartMargin,
+  cartesianAxisClearance: ChartMargin,
   layers: string[],
   width: number,
   height: number,
@@ -439,7 +479,7 @@ function expandMarginForLegend(
 
   if (chart.chartType === 'heatmap' && isHeatmapColorLegend(legend)) {
     const { depth } = getHeatmapLegendMetrics(legend);
-    const axisClearance = layers.includes('axes')
+    const staticClearance = layers.includes('axes')
       ? getHeatmapLegendAxisClearance(
           position,
           chart.resolveScaleConfig(),
@@ -447,6 +487,10 @@ function expandMarginForLegend(
           Boolean(config.yTitle || chart.getAttribute('y-title'))
         )
       : 0;
+    const axisClearance =
+      staticClearance > 0 && !vertical
+        ? Math.max(staticClearance, cartesianAxisClearance[side])
+        : staticClearance;
     const crossPad = vertical ? pad.left + pad.right : pad.top + pad.bottom;
     const titleExtra = side === 'top' && chart.chartTitle ? getChartTitleBand(chart.resolveTheme()).height : 0;
     margin[side] = Math.max(margin[side], Math.min(Math.ceil(axisClearance + depth + crossPad + titleExtra), maxMargin));
