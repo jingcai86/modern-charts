@@ -291,11 +291,32 @@ export function validateChartJsonConfig(
       if (!Array.isArray(data.keys) || !data.keys.every((k: any) => typeof k === 'string')) {
         return '"chord" keys must be an array of strings.';
       }
+      if (data.keys.length === 0) {
+        return '"chord" requires at least one key.';
+      }
       if (
         !Array.isArray(data.matrix) ||
         !data.matrix.every((row: any) => Array.isArray(row) && row.every(isNumber))
       ) {
         return '"chord" matrix must be a numeric 2D array.';
+      }
+      if (data.matrix.length !== data.keys.length) {
+        return (
+          `"chord" matrix must be square: ${data.keys.length} keys but ${data.matrix.length} ` +
+          `matrix rows.`
+        );
+      }
+      for (let i = 0; i < data.matrix.length; i++) {
+        const row = data.matrix[i] as number[];
+        if (row.length !== data.keys.length) {
+          return (
+            `"chord" matrix row ${i} has ${row.length} entries but there are ${data.keys.length} ` +
+            `keys — the matrix must be ${data.keys.length}×${data.keys.length}.`
+          );
+        }
+        if (row.some((v) => v < 0)) {
+          return `"chord" matrix row ${i} contains a negative value; flow weights must be non-negative.`;
+        }
       }
       return null;
     }
