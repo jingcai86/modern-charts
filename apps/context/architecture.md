@@ -24,13 +24,13 @@ import 'modern-charts/sankey';
 import 'modern-charts/scatter';
 import 'modern-charts/treemap';
 import 'modern-charts/gauge';
-import 'modern-charts/candlestick'; // Beta
-import 'modern-charts/tree'; // Beta
-import 'modern-charts/funnel'; // Beta
-import 'modern-charts/chord'; // Beta
-import 'modern-charts/circle-packing'; // Beta
-import 'modern-charts/bump'; // Beta
-import 'modern-charts/boxplot'; // Beta
+import 'modern-charts/candlestick';
+import 'modern-charts/tree';
+import 'modern-charts/funnel';
+import 'modern-charts/chord';
+import 'modern-charts/circle-packing';
+import 'modern-charts/bump';
+import 'modern-charts/boxplot';
 import 'modern-charts/core'; // BaseChart, engines, and shared capability layers only
 
 // Full library import (registers all 18 charts and supplies the complete `d3` namespace on `ctx.d3`)

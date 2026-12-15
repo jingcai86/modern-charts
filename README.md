@@ -151,7 +151,7 @@ Emit a sized `<mc-bar-chart>` host (optionally with an accessible fallback table
 
 ## Chart Components
 
-Prefer per-chart subpath imports for smaller bundles. The table covers the charts on `main`. Open a Beta chart reference for its example and [build from source](#build--develop-locally) to try it before its npm release.
+Prefer per-chart subpath imports for smaller bundles. Every chart — including candlestick, tree, funnel, chord, circle packing, bump, box plot, and radial bar — is published on npm and has an interactive Studio playground.
 
 | Chart | Custom Element | Subpath Import | Status | Playground or reference |
 | :--- | :--- | :--- | :--- | :--- |
@@ -165,14 +165,14 @@ Prefer per-chart subpath imports for smaller bundles. The table covers the chart
 | **Scatter & Bubble** | `<mc-scatter-chart>` | `modern-charts/scatter` | Stable | [Try Scatter →](https://jingcai86.github.io/modern-charts/#/chart/scatter) |
 | **Treemap** | `<mc-treemap-chart>` | `modern-charts/treemap` | Stable | [Try Treemap →](https://jingcai86.github.io/modern-charts/#/chart/treemap) |
 | **Radial Gauge** | `<mc-gauge-chart>` | `modern-charts/gauge` | Stable | [Try Gauge →](https://jingcai86.github.io/modern-charts/#/chart/gauge) |
-| **Candlestick OHLC** | `<mc-candlestick-chart>` | `modern-charts/candlestick` | Beta | [Candlestick reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/candlestick.md) |
-| **Tree Hierarchy** | `<mc-tree-chart>` | `modern-charts/tree` | Beta | [Tree reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/tree.md) |
-| **Funnel Chart** | `<mc-funnel-chart>` | `modern-charts/funnel` | Beta | [Funnel reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/funnel.md) |
-| **Chord Diagram** | `<mc-chord-chart>` | `modern-charts/chord` | Beta | [Chord reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/chord.md) |
-| **Circle Packing** | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | Beta | [Circle Packing reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/circle-packing.md) |
-| **Bump Chart** | `<mc-bump-chart>` | `modern-charts/bump` | Beta | [Bump reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/bump.md) |
-| **Box Plot Chart** | `<mc-boxplot-chart>` | `modern-charts/boxplot` | Beta | [Box Plot reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/boxplot.md) |
-| **Radial Bar Chart** | `<mc-radial-bar-chart>` | `modern-charts/radial-bar` | Beta | [Radial Bar reference](https://github.com/jingcai86/modern-charts/blob/main/apps/context/charts/radial-bar.md) |
+| **Candlestick OHLC** | `<mc-candlestick-chart>` | `modern-charts/candlestick` | Stable | [Try Candlestick →](https://jingcai86.github.io/modern-charts/#/chart/candlestick) |
+| **Tree Hierarchy** | `<mc-tree-chart>` | `modern-charts/tree` | Stable | [Try Tree →](https://jingcai86.github.io/modern-charts/#/chart/tree) |
+| **Funnel Chart** | `<mc-funnel-chart>` | `modern-charts/funnel` | Stable | [Try Funnel →](https://jingcai86.github.io/modern-charts/#/chart/funnel) |
+| **Chord Diagram** | `<mc-chord-chart>` | `modern-charts/chord` | Stable | [Try Chord →](https://jingcai86.github.io/modern-charts/#/chart/chord) |
+| **Circle Packing** | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | Stable | [Try Circle Packing →](https://jingcai86.github.io/modern-charts/#/chart/circle-packing) |
+| **Bump Chart** | `<mc-bump-chart>` | `modern-charts/bump` | Stable | [Try Bump →](https://jingcai86.github.io/modern-charts/#/chart/bump) |
+| **Box Plot Chart** | `<mc-boxplot-chart>` | `modern-charts/boxplot` | Stable | [Try Box Plot →](https://jingcai86.github.io/modern-charts/#/chart/boxplot) |
+| **Radial Bar Chart** | `<mc-radial-bar-chart>` | `modern-charts/radial-bar` | Stable | [Try Radial Bar →](https://jingcai86.github.io/modern-charts/#/chart/radial-bar) |
 
 ---
 

@@ -5,7 +5,7 @@ export const RADIAL_BAR_CHART_ENTRY: ChartCatalogEntry = {
   id: 'radial-bar',
   title: 'Radial Bar Chart',
   tagName: 'mc-radial-bar-chart',
-  status: 'beta',
+  status: 'stable',
   summary:
     'Nivo-style concentric radial bar chart comparing categorical values on a common angular scale with single-series, stacked, and grouped modes, background tracks, radial & circular grids, outer value ticks, and interactive series legends.',
   subComponents: [

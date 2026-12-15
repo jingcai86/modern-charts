@@ -5,7 +5,7 @@
 ## Quick Rules for AI Code Generation
 
 1. **Prefer per-chart subpath imports** for tree-shaking (41–46% smaller bundle):
-   `import 'modern-charts/bar';` (or `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `gauge`, plus beta charts `candlestick`, `tree`, `funnel`, `chord`, `circle-packing`, `bump`, `boxplot`, `radial-bar`, or `core`).
+   `import 'modern-charts/bar';` (or `line`, `pie`, `heatmap`, `radar`, `sunburst`, `sankey`, `scatter`, `treemap`, `gauge`, plus `candlestick`, `tree`, `funnel`, `chord`, `circle-packing`, `bump`, `boxplot`, `radial-bar`, or `core`).
    Use `import 'modern-charts';` only when rendering multiple unknown chart types or needing the full `d3` namespace on `ctx.d3`.
 2. **Always give the host element an explicit height** (or `config.height`), e.g. `<mc-bar-chart style="width: 100%; height: 400px;"></mc-bar-chart>`.
 3. **Configure everything via a single `chart.config = { ... }` object** (data, theme, scales, view/zoom, animation, markers, labels, ARIA, layers). Never mutate nested properties in place without reassigning `chart.config` or calling `chart.render()`.
@@ -30,14 +30,14 @@
 | Correlation, clusters, bubble plots, linear regression trendline | `<mc-scatter-chart>` | `modern-charts/scatter` | `ScatterSeries[]` (`{ id, color?, data: { x, y, size?, label? }[] }[]`) | [charts/scatter.md](./charts/scatter.md) |
 | Space-filling nested hierarchy proportional by area | `<mc-treemap-chart>` | `modern-charts/treemap` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/treemap.md](./charts/treemap.md) |
 | Single KPI progress / radial dial with target & colored bands | `<mc-gauge-chart>` | `modern-charts/gauge` | `GaugeDatum` (`{ value, min?, max?, label?, unit?, target?, bands? }`) | [charts/gauge.md](./charts/gauge.md) |
-| Financial OHLC price movements (open, high, low, close) *(Beta)* | `<mc-candlestick-chart>` | `modern-charts/candlestick` | `CandlestickDatum[]` (`{ date, open, high, low, close, volume? }[]`) | [charts/candlestick.md](./charts/candlestick.md) |
-| Node-link hierarchy (org chart, file tree, dependency graph) with expand/collapse *(Beta)* | `<mc-tree-chart>` | `modern-charts/tree` | `TreeNode` (`{ name, value?, color?, collapsed?, children? }`) | [charts/tree.md](./charts/tree.md) |
-| Ordered conversion pipeline, drop-off & step/overall conversion rates *(Beta)* | `<mc-funnel-chart>` | `modern-charts/funnel` | `FunnelDatum[]` (`{ id, label?, value, color? }[]`) | [charts/funnel.md](./charts/funnel.md) |
-| Circular inter-category relationships & asymmetric transfer matrix *(Beta)* | `<mc-chord-chart>` | `modern-charts/chord` | `ChordData` (`{ keys: string[], matrix: number[][], colors?: string[] }`) | [charts/chord.md](./charts/chord.md) |
-| Nested circle-packed hierarchy with focus zoom-in & zoom-out *(Beta)* | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/circle-packing.md](./charts/circle-packing.md) |
-| Rank trajectories over ordered steps, reversals, ties & gaps *(Beta)* | `<mc-bump-chart>` | `modern-charts/bump` | `BumpSeries[]` (`{ id, color?, data: { x, y: number \| null }[] }[]`) | [charts/bump.md](./charts/bump.md) |
-| Statistical distribution comparison (min, Q1, median, Q3, max & outliers) *(Beta)* | `<mc-boxplot-chart>` | `modern-charts/boxplot` | `BoxplotDatum[]` (`{ category, min, q1, median, q3, max, outliers? }[]`) | [charts/boxplot.md](./charts/boxplot.md) |
-| Concentric categorical comparisons (single, stacked, grouped) on a radial value scale *(Beta)* | `<mc-radial-bar-chart>` | `modern-charts/radial-bar` | `RadialBarGroup[]` (`{ id, color?, data: { x, y, color? }[] }[]`) | [charts/radial-bar.md](./charts/radial-bar.md) |
+| Financial OHLC price movements (open, high, low, close) | `<mc-candlestick-chart>` | `modern-charts/candlestick` | `CandlestickDatum[]` (`{ date, open, high, low, close, volume? }[]`) | [charts/candlestick.md](./charts/candlestick.md) |
+| Node-link hierarchy (org chart, file tree, dependency graph) with expand/collapse | `<mc-tree-chart>` | `modern-charts/tree` | `TreeNode` (`{ name, value?, color?, collapsed?, children? }`) | [charts/tree.md](./charts/tree.md) |
+| Ordered conversion pipeline, drop-off & step/overall conversion rates | `<mc-funnel-chart>` | `modern-charts/funnel` | `FunnelDatum[]` (`{ id, label?, value, color? }[]`) | [charts/funnel.md](./charts/funnel.md) |
+| Circular inter-category relationships & asymmetric transfer matrix | `<mc-chord-chart>` | `modern-charts/chord` | `ChordData` (`{ keys: string[], matrix: number[][], colors?: string[] }`) | [charts/chord.md](./charts/chord.md) |
+| Nested circle-packed hierarchy with focus zoom-in & zoom-out | `<mc-circle-packing-chart>` | `modern-charts/circle-packing` | `HierarchyNode` (`{ name, value?, color?, children? }`) | [charts/circle-packing.md](./charts/circle-packing.md) |
+| Rank trajectories over ordered steps, reversals, ties & gaps | `<mc-bump-chart>` | `modern-charts/bump` | `BumpSeries[]` (`{ id, color?, data: { x, y: number \| null }[] }[]`) | [charts/bump.md](./charts/bump.md) |
+| Statistical distribution comparison (min, Q1, median, Q3, max & outliers) | `<mc-boxplot-chart>` | `modern-charts/boxplot` | `BoxplotDatum[]` (`{ category, min, q1, median, q3, max, outliers? }[]`) | [charts/boxplot.md](./charts/boxplot.md) |
+| Concentric categorical comparisons (single, stacked, grouped) on a radial value scale | `<mc-radial-bar-chart>` | `modern-charts/radial-bar` | `RadialBarGroup[]` (`{ id, color?, data: { x, y, color? }[] }[]`) | [charts/radial-bar.md](./charts/radial-bar.md) |
 
 ## Demo Apps & Hosting (apps/examples/*)
 
@@ -70,11 +70,11 @@ The Studio playground is served at `/`. All four sites share one origin via `hos
 - [charts/scatter.md](./charts/scatter.md): Scatter, bubble & regression trendline charts
 - [charts/treemap.md](./charts/treemap.md): Squarified hierarchical treemaps
 - [charts/gauge.md](./charts/gauge.md): Radial KPI gauge dials with bands & needle
-- [charts/candlestick.md](./charts/candlestick.md): Financial OHLC candlestick charts with wicks & configurable up/down colors *(Beta)*
-- [charts/tree.md](./charts/tree.md): Collapsible horizontal, vertical & radial node-link tree charts *(Beta)*
-- [charts/funnel.md](./charts/funnel.md): Ordered conversion funnels with vertical/horizontal layouts & zero-stage handling *(Beta)*
-- [charts/chord.md](./charts/chord.md): Circular relationship matrices with asymmetric tapered or directed arrow ribbons *(Beta)*
-- [charts/circle-packing.md](./charts/circle-packing.md): Nested circle packing hierarchy with group focus zoom *(Beta)*
-- [charts/bump.md](./charts/bump.md): Rank trajectory bump charts with smooth curves, ties, gaps & series highlight *(Beta)*
-- [charts/boxplot.md](./charts/boxplot.md): Vertical & horizontal box-and-whisker distribution charts with IQR boxes, medians & outliers *(Beta)*
-- [charts/radial-bar.md](./charts/radial-bar.md): Concentric radial bar charts with single-series, stacked & grouped modes, tracks & grids *(Beta)*
+- [charts/candlestick.md](./charts/candlestick.md): Financial OHLC candlestick charts with wicks & configurable up/down colors
+- [charts/tree.md](./charts/tree.md): Collapsible horizontal, vertical & radial node-link tree charts
+- [charts/funnel.md](./charts/funnel.md): Ordered conversion funnels with vertical/horizontal layouts & zero-stage handling
+- [charts/chord.md](./charts/chord.md): Circular relationship matrices with asymmetric tapered or directed arrow ribbons
+- [charts/circle-packing.md](./charts/circle-packing.md): Nested circle packing hierarchy with group focus zoom
+- [charts/bump.md](./charts/bump.md): Rank trajectory bump charts with smooth curves, ties, gaps & series highlight
+- [charts/boxplot.md](./charts/boxplot.md): Vertical & horizontal box-and-whisker distribution charts with IQR boxes, medians & outliers
+- [charts/radial-bar.md](./charts/radial-bar.md): Concentric radial bar charts with single-series, stacked & grouped modes, tracks & grids
