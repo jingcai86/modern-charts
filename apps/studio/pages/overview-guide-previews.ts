@@ -94,6 +94,16 @@ export const GUIDE_PREVIEW_SVGS: Record<GuideId | 'ai-context', string> = {
       <circle cx="188" cy="20" r="10" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.5"/>
       <path d="M28 66 L60 58 L92 60 L124 46 L156 50 L188 40" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>
     </svg>`,
+  'json-rendering': `
+    <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
+      <rect x="24" y="16" width="86" height="64" rx="10" fill="#6366f1" fill-opacity="0.16" stroke="#818cf8" stroke-width="1.6"/>
+      <text x="67" y="56" text-anchor="middle" fill="#818cf8" font-family="ui-monospace, Menlo, monospace" font-size="26" font-weight="700">{ }</text>
+      <path d="M118 48 L142 48" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M136 42 L144 48 L136 54" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <rect x="152" y="58" width="14" height="22" rx="3" fill="#10b981" fill-opacity="0.7"/>
+      <rect x="170" y="42" width="14" height="38" rx="3" fill="#10b981" fill-opacity="0.45"/>
+      <rect x="188" y="30" width="14" height="50" rx="3" fill="#10b981" fill-opacity="0.7"/>
+    </svg>`,
   'chart-state': `
     <svg viewBox="0 0 220 96" fill="none" aria-hidden="true">
       <rect x="28" y="16" width="164" height="64" rx="10" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.4" stroke-dasharray="4 4"/>

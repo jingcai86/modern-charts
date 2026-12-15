@@ -82,6 +82,10 @@ const guides: Record<GuideId, GuideDefinition> = {
     load: () => import('./dynamic-updates').then(module => module.renderDynamicUpdatesGuide),
     charts: ['bar', 'line', 'pie', 'heatmap', 'radar', 'sunburst', 'sankey', 'scatter', 'treemap', 'gauge']
   },
+  'json-rendering': {
+    load: () => import('./json-rendering').then(module => module.renderJsonRenderingGuide),
+    charts: []
+  },
   'chart-state': {
     load: () => import('./chart-state').then(module => module.renderChartStateGuide),
     charts: ['bar', 'line', 'pie']

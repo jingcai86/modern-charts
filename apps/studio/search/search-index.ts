@@ -208,6 +208,10 @@ const GUIDE_SEARCH_META: Record<
     tags: ['interactivity', 'performance', 'time-series'],
     keywords: ['streaming', 'realtime', 'live', 'setConfig', 'batch', 'react', 'vue', 'mutation', 'sliding window']
   },
+  'json-rendering': {
+    tags: ['architecture', 'time-series'],
+    keywords: ['renderChartFromJson', 'json document', 'config as data', 'type required', 'validate', 'schema', 'llm', 'parse', 'chart from json']
+  },
   'chart-state': {
     tags: ['architecture', 'interactivity'],
     keywords: ['loading', 'empty', 'spinner', 'skeleton', 'no data', 'overlay', 'mc-chart-state']

@@ -128,6 +128,7 @@ export function createCodeEditorPanel(opts: {
           'More about Web Component HTML Markup',
           `Live-editable Web Component HTML markup. Edit attributes on <code>&lt;${escapeHtml(entry.tagName)}&gt;</code> or any field (including <code>data</code>) inside <code>chart.config</code> — changes reflect on the live chart immediately.`
         )}
+        <p class="json-render-note"><a href="#/guide/json-rendering"><code>renderChartFromJson({"type": "${entry.id}"})</code> ↗</a></p>
       </div>
       <div class="markup-pickers"></div>
     </div>
