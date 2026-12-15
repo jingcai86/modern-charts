@@ -5,7 +5,7 @@ export const BOXPLOT_CHART_ENTRY: ChartCatalogEntry = {
   id: 'boxplot',
   title: 'Box Plot Chart',
   tagName: 'mc-boxplot-chart',
-  status: 'beta',
+  status: 'stable',
   summary:
     'Statistical distribution box-and-whisker chart comparing five-number summaries (min, Q1, median, Q3, max) and individual outlier points across categories in vertical or horizontal layouts.',
   subComponents: [
