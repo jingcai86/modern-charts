@@ -163,6 +163,18 @@ describe('validateChartJsonConfig per-type schemas', () => {
     ).toMatch(/numeric 2D array/);
     expect(validateChartJsonConfig('chord', { data: 'nope' })).toMatch(/\{ keys, matrix \} object/);
     expect(
+      validateChartJsonConfig('chord', { data: { keys: ['a', 'b', 'c'], matrix: [[1, 2], [3, 4]] } })
+    ).toMatch(/must be square: 3 keys but 2 matrix rows/);
+    expect(
+      validateChartJsonConfig('chord', { data: { keys: ['a', 'b'], matrix: [[1, 2, 3], [4, 5, 6]] } })
+    ).toMatch(/row 0 has 3 entries but there are 2 keys/);
+    expect(
+      validateChartJsonConfig('chord', { data: { keys: ['a', 'b'], matrix: [[0, -5], [2, 0]] } })
+    ).toMatch(/row 0 contains a negative value/);
+    expect(validateChartJsonConfig('chord', { data: { keys: [], matrix: [] } })).toMatch(
+      /requires at least one key/
+    );
+    expect(
       validateChartJsonConfig('boxplot', {
         data: [{ category: 'A', min: 0, q1: 2, median: 4, q3: 6 }]
       })
