@@ -54,4 +54,4 @@ export type * from '../charts/mc-sunburst-chart.types';
 export type * from '../charts/mc-tree-chart.types';
 export type * from '../charts/mc-treemap-chart.types';
 
-export const VERSION = '0.6.2';
+export const VERSION = '0.7.0';
