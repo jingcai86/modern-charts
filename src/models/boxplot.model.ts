@@ -247,6 +247,13 @@ export function computeBoxplotChartModel(
     ) {
       continue;
     }
+    // A five-number summary is order-independent input: clients occasionally
+    // hand over swapped quartiles, and drawing q1 > q3 produces an inverted,
+    // misleading box. Sort the five values onto their slots so the box always
+    // renders min ≤ q1 ≤ median ≤ q3 ≤ max. Well-formed rows are untouched.
+    const [minN, q1N, medianN, q3N, maxN] = [min, q1, median, q3, max].sort(
+      (a, b) => a - b
+    );
 
     const { category, label } = resolveCategoryLabel(row, indexBy, i);
     let occurrence = (idCounts.get(category) ?? 0) + 1;
@@ -270,12 +277,12 @@ export function computeBoxplotChartModel(
       id,
       category,
       label,
-      min,
-      q1,
-      median,
-      q3,
-      max,
-      iqr: Math.max(0, q3 - q1),
+      min: minN,
+      q1: q1N,
+      median: medianN,
+      q3: q3N,
+      max: maxN,
+      iqr: Math.max(0, q3N - q1N),
       outliers,
       customColor,
       datum: row

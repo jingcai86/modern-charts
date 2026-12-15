@@ -439,4 +439,52 @@ describe('<mc-boxplot-chart> Box Plot chart (Issue #217)', () => {
       expect(row.q3).toBeLessThanOrEqual(row.max);
     }
   });
+
+  it('normalizes inverted five-number summaries so the box never renders inverted (#366)', () => {
+    let model: any;
+    const chart = document.createElement('mc-boxplot-chart') as MCBoxplotChart;
+    document.body.appendChild(chart);
+    chart.config = {
+      width: 640,
+      height: 360,
+      animate: false,
+      data: [{ category: 'Swapped', min: 9, q1: 7, median: 6, q3: 4, max: 1 }],
+      layers: [
+        'boxes',
+        (ctx: any) => {
+          model = ctx.state.model;
+        }
+      ]
+    } as any;
+    expect(model.boxes).toHaveLength(1);
+    const [box] = model.boxes;
+    // The five values are re-sorted onto their slots: 1, 4, 6, 7, 9.
+    expect([box.min, box.q1, box.median, box.q3, box.max]).toEqual([1, 4, 6, 7, 9]);
+    expect(box.min).toBeLessThanOrEqual(box.q1);
+    expect(box.q1).toBeLessThanOrEqual(box.median);
+    expect(box.median).toBeLessThanOrEqual(box.q3);
+    expect(box.q3).toBeLessThanOrEqual(box.max);
+    expect(box.iqr).toBe(3);
+  });
+
+  it('leaves well-formed five-number summaries untouched (#366)', () => {
+    let model: any;
+    const chart = document.createElement('mc-boxplot-chart') as MCBoxplotChart;
+    document.body.appendChild(chart);
+    chart.config = {
+      width: 640,
+      height: 360,
+      animate: false,
+      data: [{ category: 'Ordered', min: 18, q1: 32, median: 46, q3: 64, max: 92 }],
+      layers: [
+        'boxes',
+        (ctx: any) => {
+          model = ctx.state.model;
+        }
+      ]
+    } as any;
+    const [box] = model.boxes;
+    expect([box.min, box.q1, box.median, box.q3, box.max]).toEqual([18, 32, 46, 64, 92]);
+    expect(box.iqr).toBe(32);
+  });
 });
