@@ -1,4 +1,4 @@
-import { formatAxisDate } from '../core/format';
+import { formatAxisDate, isMultiYearDateSpan } from '../core/format';
 import { buildAxisScale } from '../core/scale-manager';
 import type {
   CandlestickDatum,
@@ -98,10 +98,13 @@ function clamp(value: number, min: number, max: number): number {
 function formatPeriodLabel(
   raw: unknown,
   index: number,
-  ctx: ChartRenderContext<CandlestickDatum[]>
+  ctx: ChartRenderContext<CandlestickDatum[]>,
+  includeYear = false
 ): string {
   if (raw instanceof Date) {
-    return Number.isNaN(raw.getTime()) ? String(index + 1) : formatAxisDate(raw, ctx.i18n);
+    return Number.isNaN(raw.getTime())
+      ? String(index + 1)
+      : formatAxisDate(raw, ctx.i18n, includeYear);
   }
   if (raw === undefined || raw === null || raw === '') {
     return String(index + 1);
@@ -161,6 +164,14 @@ export function computeCandlestickChartModel(
     datum: CandlestickDatum;
   }> = [];
 
+  const includeYear = isMultiYearDateSpan(
+    rawList.map((row) =>
+      row && typeof row === 'object'
+        ? (row as Record<string, unknown>)[indexBy] ?? row.date ?? row.x
+        : undefined
+    )
+  );
+
   for (let i = 0; i < rawList.length; i++) {
     const row = rawList[i];
     if (!row || typeof row !== 'object') continue;
@@ -178,7 +189,7 @@ export function computeCandlestickChartModel(
     }
 
     const rawDate = (row as Record<string, unknown>)[indexBy] ?? row.date ?? row.x ?? i + 1;
-    const label = formatPeriodLabel(rawDate, i, ctx);
+    const label = formatPeriodLabel(rawDate, i, ctx, includeYear);
     // Localized dates are display labels. Use the timestamp for selection and data joins.
     const period = rawDate instanceof Date && Number.isFinite(rawDate.getTime())
       ? rawDate.toISOString()

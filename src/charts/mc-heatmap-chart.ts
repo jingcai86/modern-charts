@@ -81,7 +81,13 @@ export class MCHeatmapChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
-    return { top: 20, right: 24, bottom: 20, left: 76 };
+    const yPos = this.resolveScaleConfig().y?.position ?? 'left';
+    return {
+      top: 20,
+      right: yPos === 'right' || yPos === 'both' ? 76 : 24,
+      bottom: 20,
+      left: yPos === 'left' || yPos === 'both' ? 76 : 24
+    };
   }
 
   protected getDefaultScaleConfig(): ScaleConfig {
@@ -145,7 +151,7 @@ export class MCHeatmapChart extends MCBaseChart<
           ? getHeatmapLegendAxisClearance(position, ctx.scaleConfig, Boolean(xTitle), Boolean(yTitle))
           : 0;
         const clearance =
-          staticClearance > 0 && (side === 'top' || side === 'bottom')
+          staticClearance > 0
             ? Math.max(staticClearance, ctx.state.__legendInnerClearance?.[side] ?? 0)
             : staticClearance;
         // Keep axis labels within the part of the margin reserved for the axis.
@@ -167,7 +173,7 @@ export class MCHeatmapChart extends MCBaseChart<
             )
           : 0;
         const clearance =
-          staticClearance > 0 && (side === 'top' || side === 'bottom')
+          staticClearance > 0
             ? Math.max(staticClearance, ctx.state.__legendInnerClearance?.[side] ?? 0)
             : staticClearance;
         renderHeatmapLegendLayer(

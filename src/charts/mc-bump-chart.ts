@@ -259,6 +259,26 @@ export class MCBumpChart extends MCBaseChart<BumpSeries[], BumpChartLayerItems> 
           yFormat: (v) =>
             `#${ctx.i18n.formatNumber(Number(v), { useGrouping: false })}`
         });
+        if (ctx.state.__measureAxesOnly && model.enableLabels && (model.startLabel || model.endLabel)) {
+          const clearance = (ctx.state.__measuredAxisClearance ??= {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0
+          }) as ChartMargin;
+          const fontSize = Math.max(10, ctx.theme.fontSize - 1);
+          const reverseX = ctx.scaleConfig?.x?.reverse;
+          const measureSide = (items: readonly { text: string }[], side: 'left' | 'right') => {
+            for (const item of items) {
+              const m = ctx.measureText(item.text, { type: 'data', fontSize, fontWeight: 600 });
+              if (m?.lineCount) {
+                clearance[side] = Math.max(clearance[side], Math.ceil(m.boxWidth) + 16);
+              }
+            }
+          };
+          if (model.startLabel) measureSide(model.startLabels, reverseX ? 'right' : 'left');
+          if (model.endLabel) measureSide(model.endLabels, reverseX ? 'left' : 'right');
+        }
       },
       lines: (ctx) => {
         if (!this.#tryWebGL(ctx)) renderBumpLinesLayer(ctx.state.model as BumpChartModel, ctx);

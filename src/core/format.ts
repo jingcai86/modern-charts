@@ -29,10 +29,35 @@ export function formatAxisNumber(value: number, i18n: ChartI18n = createChartI18
   return i18n.formatNumber(rounded === 0 ? 0 : rounded, { useGrouping: false });
 }
 
-/** Formats a short month/day axis tick in the configured locale and time zone. */
-export function formatAxisDate(value: Date, i18n: ChartI18n = createChartI18n()): string {
+const ONE_YEAR_MS = 365 * 86_400_000;
+
+/** Returns true when a set of dates spans more than one year (`max - min > 1 year`). */
+export function isMultiYearDateSpan(dates: readonly unknown[]): boolean {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const d of dates) {
+    if (d instanceof Date) {
+      const ms = d.getTime();
+      if (ms < min) min = ms;
+      if (ms > max) max = ms;
+    }
+  }
+  return max - min > ONE_YEAR_MS;
+}
+
+/** Formats an axis date tick in the configured locale and time zone, showing month/year for multi-year spans. */
+export function formatAxisDate(
+  value: Date,
+  i18n: ChartI18n = createChartI18n(),
+  includeYear = false
+): string {
   if (Number.isNaN(value.getTime())) return '';
-  return i18n.formatDate(value, { month: 'short', day: '2-digit' });
+  return i18n.formatDate(
+    value,
+    includeYear
+      ? { year: 'numeric', month: 'short' }
+      : { month: 'short', day: '2-digit' }
+  );
 }
 
 /** Formats display text while leaving raw datum values and identifiers unchanged. */

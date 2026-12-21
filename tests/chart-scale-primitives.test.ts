@@ -16,7 +16,12 @@ import {
   scaleSqrt,
   scaleSymlog
 } from '../src/core/scales';
-import { formatAxisDate, formatAxisNumber, formatGroupedNumber } from '../src/core/format';
+import {
+  formatAxisDate,
+  formatAxisNumber,
+  formatGroupedNumber,
+  isMultiYearDateSpan
+} from '../src/core/format';
 import { SAMPLE_BAR_DATA } from '../apps/testbed/fixtures/sample-data';
 
 beforeAll(async () => {
@@ -93,6 +98,10 @@ describe('Lightweight Core Primitives & Native Pan/Zoom Controller', () => {
     expect(formatAxisNumber(42)).toBe('42');
     expect(formatAxisNumber(1.256)).toBe('1.26');
     expect(formatAxisDate(new Date(2026, 0, 5))).toBe('Jan 05');
+    expect(formatAxisDate(new Date(2026, 0, 5), undefined, true)).toBe('Jan 2026');
+    expect(isMultiYearDateSpan([new Date(2025, 0, 1), new Date(2025, 11, 31)])).toBe(false);
+    expect(isMultiYearDateSpan([new Date(2024, 0, 1), new Date(2025, 0, 2)])).toBe(true);
+    expect(isMultiYearDateSpan(['2020-01-01', '2026-01-01'])).toBe(false);
 
     const seq = createSequentialColorScale(['#123456', '#abcdef'], [0, 100]);
     expect(seq(0)).toBe('rgb(18, 52, 86)');

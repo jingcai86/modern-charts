@@ -1,5 +1,5 @@
 import { recordLayerItem } from './chart-layers';
-import { formatAxisDate, formatAxisNumber } from './format';
+import { formatAxisDate, formatAxisNumber, isMultiYearDateSpan } from './format';
 import { physicalTextAnchor } from './i18n';
 import { physicalLabelAnchor } from './label-markup';
 import { getScalePosition, getScaleTicks } from './scales/axis';
@@ -168,9 +168,9 @@ export function renderCartesianAxes(
     ctx.scaleConfig?.y?.tickCount ??
     resolveResponsiveTickCount(ctx.innerHeight, 5, 'y');
 
-  const formatVal = (v: any, fmt?: (val: any) => string): string => {
+  const formatVal = (v: any, fmt?: (val: any) => string, includeYear = false): string => {
     if (fmt) return fmt(v);
-    if (v instanceof Date) return formatAxisDate(v, ctx.i18n);
+    if (v instanceof Date) return formatAxisDate(v, ctx.i18n, includeYear);
     if (typeof v === 'number') {
       return formatAxisNumber(v, ctx.i18n);
     }
@@ -179,6 +179,7 @@ export function renderCartesianAxes(
 
   const measureOnly = Boolean(ctx.state?.__measureAxesOnly);
   const direction = ctx.i18n?.direction ?? 'ltr';
+  const tickFontSize = Math.max(10, ctx.theme.fontSize - 1);
   const measuredClearance: ChartMargin | null = measureOnly
     ? { top: 0, right: 0, bottom: 0, left: 0 }
     : null;
@@ -191,13 +192,22 @@ export function renderCartesianAxes(
         ? ['top']
         : ['bottom'];
 
-    const xTicks = options.xTickValues ?? getScaleTicks(ctx.xScale, xTickCount);
+    let xTicks = options.xTickValues ?? getScaleTicks(ctx.xScale, xTickCount);
+    const xIncludeYear = isMultiYearDateSpan(ctx.xScale.domain?.() ?? xTicks);
+    if (
+      xIncludeYear &&
+      !options.xTickValues &&
+      xTicks.length > 2 &&
+      ctx.innerWidth / xTicks.length < 70
+    ) {
+      const stride = Math.ceil(xTicks.length / Math.max(2, Math.floor(ctx.innerWidth / 76)));
+      xTicks = xTicks.filter((_, i) => i % stride === 0);
+    }
     const minTickFloor = ctx.innerWidth < 360 ? 28 : 40;
     const maxTickWidth =
       xTicks.length > 1
         ? Math.max(minTickFloor, Math.floor(ctx.innerWidth / xTicks.length) - 6)
         : 100;
-    const tickFontSize = Math.max(10, ctx.theme.fontSize - 1);
 
     xSides.forEach((side) => {
       const isSecondary = xSides.length > 1 && side === 'top';
@@ -237,7 +247,7 @@ export function renderCartesianAxes(
         const x = getScalePosition(ctx.xScale, tick);
         if (!Number.isFinite(x)) return;
 
-        const formatted = formatVal(tick, options.xFormat);
+        const formatted = formatVal(tick, options.xFormat, xIncludeYear);
         const tickDescriptor: LabelDescriptor = {
           id: `${idPrefix}-tick-${idx}`,
           text: formatted,
@@ -384,11 +394,6 @@ export function renderCartesianAxes(
     });
   }
 
-  if (measuredClearance) {
-    ctx.state.__measuredAxisClearance = measuredClearance;
-    return;
-  }
-
   if (enableY && ctx.yScale) {
     const ySides: ('left' | 'right')[] =
       rawYPos === 'both'
@@ -398,6 +403,8 @@ export function renderCartesianAxes(
         : ['left'];
 
     const yTicks = getScaleTicks(ctx.yScale, yTickCount);
+    const yIncludeYear = isMultiYearDateSpan(ctx.yScale.domain?.() ?? yTicks);
+    const yTitleReserve = yTitle ? 22 : 0;
 
     ySides.forEach((side) => {
       const isSecondary = ySides.length > 1 && side === 'right';
@@ -408,35 +415,73 @@ export function renderCartesianAxes(
       const tickX2 = isRight ? ctx.innerWidth + 5 : 0;
       const labelX = isRight ? ctx.innerWidth + 10 : -10;
       const labelAnchor = isRight ? 'start' : 'end';
-      const maxTickW = isRight
-        ? Math.max(40, ctx.margin.right - 14)
-        : Math.max(40, ctx.margin.left - 14);
+      const innerClearance = ctx.state?.__legendInnerClearance?.[side] as number | undefined;
+      const axisSpace =
+        ctx.legendConfig?.enabled &&
+        ctx.legendConfig.position.startsWith(side) &&
+        innerClearance
+          ? Math.min(ctx.margin[side], innerClearance)
+          : ctx.margin[side];
+      const maxTickW = Math.max(40, axisSpace - 14 - yTitleReserve);
 
-      const yAxisG = document.createElementNS(SVG_NS, 'g');
-      yAxisG.setAttribute('class', `mc-axis mc-axis--y mc-axis--${side}`);
-      yAxisG.setAttribute('data-axis', 'y');
-      yAxisG.setAttribute('data-axis-position', side);
+      let yAxisG: SVGGElement | null = null;
+      if (!measureOnly) {
+        yAxisG = document.createElementNS(SVG_NS, 'g');
+        yAxisG.setAttribute('class', `mc-axis mc-axis--y mc-axis--${side}`);
+        yAxisG.setAttribute('data-axis', 'y');
+        yAxisG.setAttribute('data-axis-position', side);
 
-      const domainLine = document.createElementNS(SVG_NS, 'line');
-      domainLine.setAttribute('x1', String(domainX));
-      domainLine.setAttribute('x2', String(domainX));
-      domainLine.setAttribute('y1', '0');
-      domainLine.setAttribute('y2', String(ctx.innerHeight));
-      domainLine.setAttribute('stroke', ctx.theme.axisColor);
-      domainLine.setAttribute('stroke-width', '1');
-      ctx.registerEventTarget(domainLine, {
-        target: 'axis',
-        category: 'axis',
-        id: `${idPrefix}-axis-line`,
-        data: { axis: 'y', position: side, part: 'line', count: yTicks.length }
-      });
-      yAxisG.appendChild(domainLine);
+        const domainLine = document.createElementNS(SVG_NS, 'line');
+        domainLine.setAttribute('x1', String(domainX));
+        domainLine.setAttribute('x2', String(domainX));
+        domainLine.setAttribute('y1', '0');
+        domainLine.setAttribute('y2', String(ctx.innerHeight));
+        domainLine.setAttribute('stroke', ctx.theme.axisColor);
+        domainLine.setAttribute('stroke-width', '1');
+        ctx.registerEventTarget(domainLine, {
+          target: 'axis',
+          category: 'axis',
+          id: `${idPrefix}-axis-line`,
+          data: { axis: 'y', position: side, part: 'line', count: yTicks.length }
+        });
+        yAxisG.appendChild(domainLine);
+      }
 
       yTicks.forEach((tick, idx) => {
         const y = getScalePosition(ctx.yScale, tick);
         if (!Number.isFinite(y)) return;
 
-        const formatted = formatVal(tick, options.yFormat);
+        const formatted = formatVal(tick, options.yFormat, yIncludeYear);
+        const tickDescriptor: LabelDescriptor = {
+          id: `${idPrefix}-tick-${idx}`,
+          text: formatted,
+          x: labelX,
+          y,
+          type: 'axis-tick',
+          anchor: physicalTextAnchor(labelAnchor, direction),
+          baseline: 'middle',
+          maxWidth: measureOnly ? undefined : maxTickW,
+          fontSize: tickFontSize,
+          color: ctx.theme.mutedTextColor,
+          datum: { axis: 'y', position: side, value: tick }
+        };
+
+        if (measuredClearance) {
+          const measured = ctx.measureText(formatted, tickDescriptor);
+          if (measured?.lineCount) {
+            const rad = (measured.appliedRotation * Math.PI) / 180;
+            const extent = rad
+              ? measured.boxWidth * Math.abs(Math.cos(rad)) +
+                measured.boxHeight * Math.abs(Math.sin(rad))
+              : measured.boxWidth;
+            measuredClearance[side] = Math.max(
+              measuredClearance[side],
+              Math.ceil(extent) + 14 + yTitleReserve
+            );
+          }
+          return;
+        }
+
         const tickData = {
           axis: 'y' as const,
           position: side,
@@ -459,21 +504,9 @@ export function renderCartesianAxes(
           id: `${idPrefix}-tick-line-${idx}`,
           data: tickData
         });
-        yAxisG.appendChild(tickLine);
+        yAxisG!.appendChild(tickLine);
 
-        const yTickLabel = ctx.renderLabel(yAxisG, {
-          id: `${idPrefix}-tick-${idx}`,
-          text: formatted,
-          x: labelX,
-          y,
-          type: 'axis-tick',
-          anchor: physicalTextAnchor(labelAnchor, ctx.i18n?.direction ?? 'ltr'),
-          baseline: 'middle',
-          maxWidth: maxTickW,
-          fontSize: Math.max(10, ctx.theme.fontSize - 1),
-          color: ctx.theme.mutedTextColor,
-          datum: { axis: 'y', position: side, value: tick }
-        });
+        const yTickLabel = ctx.renderLabel(yAxisG!, tickDescriptor);
         if (yTickLabel) {
           const suppressTruncatedFocus =
             yTickLabel.getAttribute('data-truncated') === 'true' &&
@@ -497,15 +530,17 @@ export function renderCartesianAxes(
           ctx,
           { axis: 'y' as const, value: tick, coordinate: y, label: yTickLabel },
           tickLine,
-          yAxisG
+          yAxisG!
         );
       });
 
+      if (measureOnly) return;
+
       if (yTitle) {
         const titleX = isRight
-          ? ctx.innerWidth + Math.max(36, ctx.margin.right - 14)
-          : -Math.max(36, ctx.margin.left - 14);
-        const yTitleLabel = ctx.renderLabel(yAxisG, {
+          ? ctx.innerWidth + Math.max(36, axisSpace - 14)
+          : -Math.max(36, axisSpace - 14);
+        const yTitleLabel = ctx.renderLabel(yAxisG!, {
           id: `${idPrefix}-axis-title`,
           text: yTitle,
           x: titleX,
@@ -538,7 +573,12 @@ export function renderCartesianAxes(
         }
       }
 
-      ctx.layerGroup.appendChild(yAxisG);
+      ctx.layerGroup.appendChild(yAxisG!);
     });
+  }
+
+  if (measuredClearance) {
+    ctx.state.__measuredAxisClearance = measuredClearance;
+    return;
   }
 }

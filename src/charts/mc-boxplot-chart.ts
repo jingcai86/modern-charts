@@ -101,11 +101,13 @@ export class MCBoxplotChart extends MCBaseChart<
   }
 
   protected getDefaultMargin(): ChartMargin {
+    const yPos = this.resolveScaleConfig().y?.position ?? 'left';
+    const horiz = this.layout === 'horizontal';
     return {
       top: 20,
-      right: 24,
+      right: horiz && (yPos === 'right' || yPos === 'both') ? 104 : 24,
       bottom: 20,
-      left: this.layout === 'horizontal' ? 104 : 24
+      left: horiz && (yPos === 'left' || yPos === 'both') ? 104 : 24
     };
   }
 
