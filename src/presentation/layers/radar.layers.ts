@@ -204,6 +204,17 @@ export function renderRadarAxesLayer(
   const angles = getAxisAngles(model);
   const labelOffset = model.gridLabelOffset ?? 18;
 
+  const sideMargin = (side: 'left' | 'right'): number => {
+    const inner = ctx.state?.__legendInnerClearance?.[side] as number | undefined;
+    return ctx.legendConfig?.enabled &&
+      ctx.legendConfig.position.startsWith(side) &&
+      inner
+      ? Math.min(ctx.margin[side], inner)
+      : ctx.margin[side];
+  };
+  const leftMargin = sideMargin('left');
+  const rightMargin = sideMargin('right');
+
   model.axes.forEach((axisName, i) => {
     const angle = angles[i];
     const x = Math.cos(angle) * model.radius;
@@ -223,6 +234,18 @@ export function renderRadarAxesLayer(
     const ly = Math.sin(angle) * labelR;
     const cos = Math.cos(angle);
     const anchor = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
+    const leftRoom = model.cx + leftMargin + lx;
+    const rightRoom = ctx.innerWidth + rightMargin - (model.cx + lx);
+    const maxWidth = Math.max(
+      40,
+      Math.floor(
+        anchor === 'start'
+          ? rightRoom - 4
+          : anchor === 'end'
+          ? leftRoom - 4
+          : Math.min(leftRoom, rightRoom) * 2 - 8
+      )
+    );
 
     const axisLabelG = ctx.renderLabel(g, {
       id: `radar-axis-${i}`,
@@ -232,7 +255,7 @@ export function renderRadarAxesLayer(
       type: 'radar-axis',
       anchor: physicalTextAnchor(anchor, ctx.i18n.direction),
       baseline: 'middle',
-      maxWidth: 96,
+      maxWidth,
       fontSize: ctx.theme.fontSize,
       fontWeight: 600,
       color: ctx.theme.textColor,

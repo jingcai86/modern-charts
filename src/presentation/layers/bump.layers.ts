@@ -245,7 +245,14 @@ export function renderBumpLabelsLayer(
     side: 'left' | 'right'
   ) => {
     const anchor = physicalTextAnchor(side === 'left' ? 'end' : 'start', ctx.i18n.direction);
-    const maxWidth = Math.max(40, ctx.margin[side] - 16);
+    const innerClearance = ctx.state?.__legendInnerClearance?.[side] as number | undefined;
+    const axisSpace =
+      ctx.legendConfig?.enabled &&
+      ctx.legendConfig.position.startsWith(side) &&
+      innerClearance
+        ? Math.min(ctx.margin[side], innerClearance)
+        : ctx.margin[side];
+    const maxWidth = Math.max(40, axisSpace - 16);
     items.forEach((item) => {
       const rendered = ctx.renderLabel(ctx.layerGroup, {
         id: item.id,

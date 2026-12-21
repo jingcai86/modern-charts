@@ -8,7 +8,20 @@ export const LINE_POINT_HOVER_GROWTH = 2;
 export function formatLineX(value: unknown, ctx: ChartRenderContext<LineSeries[]>): string {
   const x = ctx.scaleConfig.x.type === 'time' ? new Date(value as string | number | Date) : value;
   if (x instanceof Date) {
-    return Number.isNaN(x.getTime()) ? '' : ctx.i18n.formatDate(x, { month: 'short', day: '2-digit' });
+    if (Number.isNaN(x.getTime())) return '';
+    const domain = ctx.xScale?.domain?.();
+    const first = domain?.[0];
+    const last = domain?.[domain.length - 1];
+    const multiYear =
+      first instanceof Date &&
+      last instanceof Date &&
+      Math.abs(last.getTime() - first.getTime()) > 365 * 86_400_000;
+    return ctx.i18n.formatDate(
+      x,
+      multiYear
+        ? { year: 'numeric', month: 'short', day: '2-digit' }
+        : { month: 'short', day: '2-digit' }
+    );
   }
   if (typeof x === 'number') return ctx.i18n.formatNumber(x, { useGrouping: false });
   return x == null ? '' : String(x);

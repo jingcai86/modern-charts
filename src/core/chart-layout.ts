@@ -197,7 +197,7 @@ function getCartesianAxisClearance(
     measuredAxis.height === height
   ) {
     const maxV = Math.max(44, Math.floor(height * (xPos === 'both' ? 0.32 : 0.48)));
-    const maxH = Math.max(68, Math.floor(width * 0.25));
+    const maxH = Math.max(68, Math.floor(width * (yPos === 'both' ? 0.25 : 0.35)));
     if (bottom > 0 && measuredAxis.bottom > 26) {
       bottom = Math.min(maxV, Math.max(bottom, measuredAxis.bottom + (hasXTitle ? 18 : 0)));
     }
@@ -488,9 +488,10 @@ function expandMarginForLegend(
         )
       : 0;
     const axisClearance =
-      staticClearance > 0 && !vertical
+      staticClearance > 0
         ? Math.max(staticClearance, cartesianAxisClearance[side])
         : staticClearance;
+    innerClearance[side] = axisClearance;
     const crossPad = vertical ? pad.left + pad.right : pad.top + pad.bottom;
     const titleExtra = side === 'top' && chart.chartTitle ? getChartTitleBand(chart.resolveTheme()).height : 0;
     margin[side] = Math.max(margin[side], Math.min(Math.ceil(axisClearance + depth + crossPad + titleExtra), maxMargin));
