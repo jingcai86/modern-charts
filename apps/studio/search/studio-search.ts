@@ -96,6 +96,7 @@ export function initStudioSearch(options: StudioSearchOptions = {}): StudioSearc
   dialog.className = 'studio-search-dialog';
   dialog.setAttribute('closedby', 'any');
   dialog.setAttribute('aria-labelledby', 'studio-search-title');
+  trigger?.setAttribute('aria-controls', dialog.id);
 
   dialog.innerHTML = `
     <div class="studio-search-shell">
