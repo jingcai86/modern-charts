@@ -14,7 +14,6 @@ import {
   type GuideId
 } from './guides/types';
 import { disposeOverviewPage, renderOverviewPage, writeStoredHomeTab } from './pages/overview';
-import { initStudioSearch } from './search/studio-search';
 import {
   getStoredChartFeatures,
   syncAllStoredConfigsPalette,
@@ -406,6 +405,55 @@ globalLanguageSelect?.addEventListener('change', () => {
 });
 subscribeStudioLanguageChanges(syncStudioLanguage);
 
-initStudioSearch();
+const searchTrigger = document.getElementById('studio-search-trigger') as HTMLButtonElement | null;
+const searchTriggerKbd = searchTrigger?.querySelector<HTMLElement>('.studio-search-kbd');
+if (searchTriggerKbd) {
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
+    navigator.platform ??
+    navigator.userAgent ??
+    '';
+  searchTriggerKbd.textContent = /mac|iphone|ipad|ipod/i.test(platform) ? '⌘K' : 'Ctrl K';
+}
+
+let studioSearchReady: Promise<void> | undefined;
+const ensureStudioSearch = (): Promise<void> => {
+  if (!studioSearchReady) {
+    searchTrigger?.removeEventListener('click', handleInitialSearchClick);
+    window.removeEventListener('keydown', handleInitialSearchKeydown);
+    studioSearchReady = import('./search/studio-search')
+      .then(({ initStudioSearch }) => {
+        initStudioSearch({ trigger: searchTrigger }).open();
+      })
+      .catch(() => {
+        studioSearchReady = undefined;
+        searchTrigger?.addEventListener('click', handleInitialSearchClick);
+        window.addEventListener('keydown', handleInitialSearchKeydown);
+      });
+  }
+  return studioSearchReady;
+};
+
+function handleInitialSearchClick(): void {
+  void ensureStudioSearch();
+}
+
+function handleInitialSearchKeydown(event: KeyboardEvent): void {
+  const isShortcut =
+    ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') ||
+    (event.key === '/' &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !(event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          Boolean(event.target.closest('input, textarea, select, [contenteditable="true"]')))));
+  if (!isShortcut) return;
+  event.preventDefault();
+  void ensureStudioSearch();
+}
+
+searchTrigger?.addEventListener('click', handleInitialSearchClick);
+window.addEventListener('keydown', handleInitialSearchKeydown);
 
 handleRoute();
