@@ -1,7 +1,7 @@
 import { recordLayerItem } from '../../core/chart-layers';
 import { renderLegendLayer } from '../../core/scale-manager';
 import type { ChartRenderContext, LineSeries } from '../../core/types';
-import type { ComputedLinePointModel, LineChartModel } from '../../models/line.model';
+import type { ComputedLinePointModel, ComputedLineSeriesModel, LineChartModel } from '../../models/line.model';
 import {
   renderLineAreaItem,
   renderLinePathItem,
@@ -163,6 +163,68 @@ export function renderLinePointLabelsLayer(
       });
       recordLayerItem(ctx, pt, label, ctx.layerGroup);
     });
+  });
+}
+
+/**
+ * Dumb Presentation Layer for Line Extreme Value Labels (`pointLabels` layer, Issue #381).
+ *
+ * Renders each series' min/max value as text through the same `ctx.renderLabel`
+ * pipeline as point labels, inside the existing `pointLabels` layer — so the
+ * `layers` list, label overrides, threshold styling, i18n formatting, and the
+ * WebGL SVG-overlay fallback all keep working with no extra wiring.
+ *
+ * Skipped entirely while all-point labels are active (`enablePointLabels`,
+ * `labels: [{ target: 'data' }]`, or an explicit `<mc-chart-layer name="pointLabels">`)
+ * to avoid duplicating text on the extreme points.
+ */
+export function renderLineExtremeLabels(
+  model: LineChartModel,
+  ctx: ChartRenderContext<LineSeries[]>,
+  pointLabelsActive: boolean
+): void {
+  if ((!model.showMax && !model.showMin) || pointLabelsActive) return;
+  if (ctx.state.__webglPending) return;
+
+  const renderExtreme = (
+    s: ComputedLineSeriesModel,
+    pt: ComputedLinePointModel,
+    kind: 'max' | 'min'
+  ): void => {
+    const label = ctx.renderLabel(ctx.layerGroup, {
+      id: `extreme-label-${s.id}-${kind}`,
+      text:
+        pt.raw.label !== undefined
+          ? pt.label
+          : ctx.i18n.formatNumber(pt.yValue, { useGrouping: false }),
+      x: pt.px,
+      // Max sits above the point, min below — mirroring point-label clearance
+      y: kind === 'max' ? pt.py - 14 : pt.py + 14,
+      type: 'data',
+      anchor: 'middle',
+      baseline: 'middle',
+      fontSize: Math.max(10, ctx.theme.fontSize - 1),
+      fontWeight: 700,
+      color: pt.threshold.style.labelColor ?? pt.color,
+      icon: pt.threshold.style.icon,
+      datum: {
+        id: s.id,
+        x: pt.xValue,
+        y: pt.yValue,
+        value: pt.yValue,
+        isExtreme: kind,
+        isUnderThreshold: pt.threshold.isUnderThreshold
+      }
+    });
+    recordLayerItem(ctx, pt, label, ctx.layerGroup);
+  };
+
+  model.series.forEach((s) => {
+    if (model.showMax && s.maxPoint) renderExtreme(s, s.maxPoint, 'max');
+    // Skip when the same point is both min and max (flat or single-point series)
+    if (model.showMin && s.minPoint && s.minPoint !== s.maxPoint) {
+      renderExtreme(s, s.minPoint, 'min');
+    }
   });
 }
 

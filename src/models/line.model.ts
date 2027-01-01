@@ -52,6 +52,10 @@ export interface ComputedLineSeriesModel {
   symbol: ScatterSymbolType;
   hasThresholdMatches: boolean;
   points: ComputedLinePointModel[];
+  /** First defined point holding the series minimum (only computed when `showMin` is on). */
+  minPoint?: ComputedLinePointModel;
+  /** First defined point holding the series maximum (only computed when `showMax` is on). */
+  maxPoint?: ComputedLinePointModel;
 }
 
 export interface LineChartModel {
@@ -66,6 +70,8 @@ export interface LineChartModel {
   connectNulls: boolean;
   crosshairType: LineCrosshairType;
   enablePointLabels: boolean;
+  showMax: boolean;
+  showMin: boolean;
   enableSlices: boolean;
   xTitle?: string;
   yTitle?: string;
@@ -85,6 +91,8 @@ export interface LineModelInput {
   connectNulls?: boolean;
   crosshairType?: LineCrosshairType;
   enablePointLabels: boolean;
+  showMax?: boolean;
+  showMin?: boolean;
   enableSlices: boolean;
   xTitle?: string;
   yTitle?: string;
@@ -281,6 +289,17 @@ export function computeLineChartModel(
       return itemModel;
     });
 
+    // Issue #381: locate first-occurrence min/max points for extreme value labels
+    let minPoint: ComputedLinePointModel | undefined;
+    let maxPoint: ComputedLinePointModel | undefined;
+    if (input.showMin === true || input.showMax === true) {
+      for (const p of points) {
+        if (!p.defined) continue;
+        if (!minPoint || p.yValue < minPoint.yValue) minPoint = p;
+        if (!maxPoint || p.yValue > maxPoint.yValue) maxPoint = p;
+      }
+    }
+
     const pathPoints = connectNulls
       ? points.filter((p) => p.defined)
       : points;
@@ -310,7 +329,9 @@ export function computeLineChartModel(
       areaOpacity: input.areaOpacity,
       symbol: seriesSymbol,
       hasThresholdMatches: points.some((p) => p.defined && p.threshold.matched),
-      points
+      points,
+      minPoint,
+      maxPoint
     };
   });
 
@@ -326,6 +347,8 @@ export function computeLineChartModel(
     connectNulls,
     crosshairType,
     enablePointLabels: input.enablePointLabels,
+    showMax: input.showMax === true,
+    showMin: input.showMin === true,
     enableSlices: input.enableSlices,
     xTitle: input.xTitle,
     yTitle: input.yTitle

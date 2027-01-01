@@ -243,6 +243,10 @@ export interface ChartConfig<
   lineWidth?: number;
   pointSize?: number;
   enablePointLabels?: boolean;
+  /** Renders each line series' maximum value as a text label (Issue #381). Suppressed while all-point labels are active. */
+  showMax?: boolean;
+  /** Renders each line series' minimum value as a text label (Issue #381). Suppressed while all-point labels are active. */
+  showMin?: boolean;
   enableSlices?: boolean;
   stacked?: boolean;
   connectNulls?: boolean;

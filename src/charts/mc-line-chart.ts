@@ -23,6 +23,7 @@ import {
 } from '../models/line.model';
 import {
   renderLineAreasLayer,
+  renderLineExtremeLabels,
   renderLineLegendsLayer,
   renderLinePointLabelsLayer,
   renderLinePointsLayer,
@@ -54,6 +55,8 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
     'connect-nulls',
     'crosshair-type',
     'enable-point-labels',
+    'show-max',
+    'show-min',
     'enable-slices',
     'x-title',
     'y-title'
@@ -129,6 +132,24 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
     else this.removeAttribute('enable-point-labels');
   }
 
+  get showMax(): boolean {
+    return Boolean(this.getOption('showMax', 'show-max', false));
+  }
+  set showMax(val: boolean) {
+    this._config.showMax = val;
+    if (val) this.setAttribute('show-max', 'true');
+    else this.removeAttribute('show-max');
+  }
+
+  get showMin(): boolean {
+    return Boolean(this.getOption('showMin', 'show-min', false));
+  }
+  set showMin(val: boolean) {
+    this._config.showMin = val;
+    if (val) this.setAttribute('show-min', 'true');
+    else this.removeAttribute('show-min');
+  }
+
   protected override hasPlottableData(data: LineSeries[] | null): boolean {
     if (!Array.isArray(data) || data.length === 0) return false;
     return data.some(
@@ -194,6 +215,8 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
           'x'
         ) as LineCrosshairType) ?? 'x',
       enablePointLabels: this.enablePointLabels,
+      showMax: this.showMax,
+      showMin: this.showMin,
       enableSlices:
         this.getOption('enableSlices', 'enable-slices', true) !== false,
       xTitle: this.getOption('xTitle', 'x-title'),
@@ -506,6 +529,7 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
       points: (ctx) =>
         renderLinePointsLayer(ctx.state.model as LineChartModel, ctx),
       pointLabels: (ctx) => {
+        const model = ctx.state.model as LineChartModel;
         const explicitLayer = Array.from(this.children).some(
           (el) =>
             el.tagName.toLowerCase() === 'mc-chart-layer' &&
@@ -515,9 +539,15 @@ export class MCLineChart extends MCBaseChart<LineSeries[], LineChartLayerItems> 
           (o) => o.target === 'data' || o.target === 'all'
         );
         renderLinePointLabelsLayer(
-          ctx.state.model as LineChartModel,
+          model,
           ctx,
           explicitLayer || hasOverride
+        );
+        // Issue #381: extreme (min/max) value labels share the pointLabels layer
+        renderLineExtremeLabels(
+          model,
+          ctx,
+          model.enablePointLabels || explicitLayer || hasOverride
         );
       },
       slices: (ctx) =>

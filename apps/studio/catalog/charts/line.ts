@@ -242,6 +242,24 @@ export const LINE_CHART_ENTRY: ChartCatalogEntry = {
       defaultValue: true
     },
     {
+      configPath: 'showMax',
+      attrName: 'show-max',
+      category: 'Chart-Specific',
+      control: 'boolean',
+      description:
+        'Shows each series maximum value as a text label (Issue #381). Suppressed while all-point labels are on.',
+      defaultValue: false
+    },
+    {
+      configPath: 'showMin',
+      attrName: 'show-min',
+      category: 'Chart-Specific',
+      control: 'boolean',
+      description:
+        'Shows each series minimum value as a text label (Issue #381). Suppressed while all-point labels are on.',
+      defaultValue: false
+    },
+    {
       configPath: 'enableSlices',
       attrName: 'enable-slices',
       category: 'Chart-Specific',

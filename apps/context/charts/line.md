@@ -29,6 +29,8 @@ interface LineSeries {
 | `lineWidth` | `line-width` | `number` | `2.5` | Stroke width of lines in px |
 | `pointSize` | `point-size` | `number` | `8` | Diameter of data point circles in px (`0` hides dots) |
 | `enablePointLabels` | `enable-point-labels` | `boolean` | `false` | Show value labels above points |
+| `showMax` | `show-max` | `boolean` | `false` | Show each series' maximum value as a text label (see Common Pitfalls) |
+| `showMin` | `show-min` | `boolean` | `false` | Show each series' minimum value as a text label (see Common Pitfalls) |
 | `enableSlices` | `enable-slices` | `boolean` | `true` | Vertical hover crosshair comparing all series at X |
 | `xTitle` | `x-title` | `string` | `undefined` | X-axis title |
 | `yTitle` | `y-title` | `string` | `undefined` | Y-axis title |
@@ -78,3 +80,4 @@ interface LineSeries {
 - Data MUST be grouped by series (`LineSeries[]`), NOT flat rows like `<mc-bar-chart>`.
 - For stacked area charts, set both `enableArea: true` and `yScale: { stacked: true }`.
 - For `Date` X values, set `xScale: { type: 'time' }`.
+- `showMax`/`showMin` render inside the existing `pointLabels` layer and are automatically suppressed while all-point labels are active (`enablePointLabels: true`, `labels: [{ target: 'data' }]`, or an explicit `<mc-chart-layer name="pointLabels">`) so extreme points never get duplicated text.
