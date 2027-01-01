@@ -74,13 +74,16 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
       { label: 'Lightning Bolt SVG Icon (<foreignObject>)', value: 'bolt' }
     ]),
   label.select('labelOverflow.strategy', 'label-overflow / mc-truncate[strategy]', 'truncate',
-    'Choose how @chenglou/pretext lays out long labels. Wrap keeps all text, and the truncating modes apply the configured limits.', [
+    'Choose how @chenglou/pretext lays out long labels. Wrap keeps all text, and the truncating modes apply the configured limits. Skip-family strategies drop colliding axis tick labels (on by default).', [
       { label: 'truncate (default ellipsis)', value: 'truncate' },
       { label: 'rotate (tilt up to maxRotation)', value: 'rotate' },
       { label: 'both (rotate + truncate)', value: 'both' },
       { label: 'wrap (keep all text)', value: 'wrap' },
       { label: 'wrap + truncate', value: 'wrap-truncate' },
       { label: 'rotate + wrap + truncate', value: 'rotate-wrap-truncate' },
+      { label: 'skip (drop colliding axis labels)', value: 'skip' },
+      { label: 'skip + rotate', value: 'skip-rotate' },
+      { label: 'skip + wrap', value: 'skip-wrap' },
       { label: 'none (no overflow handling)', value: 'none' }
     ]),
   label.range('labelOverflow.maxWidth', 'mc-truncate[max-width]', 0,
@@ -88,7 +91,9 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
   label.range('labelOverflow.maxChars', 'mc-truncate[max-chars]', 0,
     'Grapheme limit for truncating modes, or a trigger for Rotate. Set 0 for unlimited.', { min: 0, max: 32, step: 1 }),
   label.range('labelOverflow.maxRotation', 'mc-truncate[max-rotation]', 45,
-    'Automatic rotation angle in degrees for rotate, both, and rotate-wrap-truncate. Defaults to 45 and accepts negative angles.', { min: -90, max: 90, step: 5 }),
+    'Automatic rotation angle in degrees for rotate, both, rotate-wrap-truncate, and skip-rotate. Defaults to 45 and accepts negative angles.', { min: -90, max: 90, step: 5 }),
+  label.range('labelOverflow.skipGap', 'config only', 6,
+    'Pixel gap between axis tick labels kept by the skip strategies (default 6). Added into the measured fit calculation.', { min: 0, max: 32, step: 2 }),
   label.toggle('labelOverflow.enableTooltip', 'mc-truncate[enable-tooltip]', false,
     'Shows the full text of truncated or automatically rotated labels on hover and keyboard focus. Disabled by default.'),
 

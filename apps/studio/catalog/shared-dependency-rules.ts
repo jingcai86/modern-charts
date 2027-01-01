@@ -119,10 +119,32 @@ function getOverflowDisabledReason(path: string, ctx: AttributeDependencyContext
       : 'Disabled when strategy is none';
   }
 
+  if (path === 'labelOverflow.skipGap') {
+    // Axis ticks skip by default, so the gap applies until another strategy is chosen.
+    const explicitlySet =
+      configuredStrategy !== undefined ||
+      commonStrategyOverridden ||
+      specificStrategies.size > 0;
+    if (!explicitlySet) return undefined;
+    const skipStrategies: LabelOverflowStrategy[] = [
+      'skip',
+      'skip-rotate',
+      'skip-wrap'
+    ];
+    return strategies.some((strategy) => skipStrategies.includes(strategy))
+      ? undefined
+      : 'Only applies to skip strategies';
+  }
+
   if (path === 'labelOverflow.maxRotation' && !strategies.some(rotatesOnOverflow)) {
     return 'Only applies to rotate strategies';
   }
-  if (path === 'labelOverflow.maxChars' && strategies.every(strategy => strategy === 'wrap' || strategy === 'none')) {
+  if (
+    path === 'labelOverflow.maxChars' &&
+    strategies.every(
+      (strategy) => strategy === 'wrap' || strategy === 'skip-wrap' || strategy === 'none'
+    )
+  ) {
     return 'Not used in wrap mode';
   }
   if (path === 'labelOverflow.enableTooltip') {
