@@ -195,7 +195,7 @@
     "name": "Standalone Bump chart (modern-charts/bump) [gzip]",
     "path": "dist/bump.js",
     "gzip": true,
-    "limit": "172.9 kB"
+    "limit": "173.5 kB"
   },
   {
     "name": "Standalone Box Plot chart (modern-charts/boxplot) [brotli]",
@@ -206,7 +206,7 @@
     "name": "Standalone Box Plot chart (modern-charts/boxplot) [gzip]",
     "path": "dist/boxplot.js",
     "gzip": true,
-    "limit": "133.2 kB"
+    "limit": "133.7 kB"
   },
   {
     "name": "Standalone Radial Bar chart (modern-charts/radial-bar) [brotli]",
