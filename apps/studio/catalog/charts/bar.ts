@@ -258,13 +258,10 @@ export const BAR_CHART_ENTRY: ChartCatalogEntry = {
       configPath: 'xScale.labelSkip',
       attrName: 'mc-scale-layer[x-label-skip]',
       category: 'Scale Layer (<mc-scale-layer>)',
-      control: 'range',
-      min: 1,
-      max: 6,
-      step: 1,
+      control: 'boolean',
       description:
-        'Keep 1 X tick label per N ticks to thin cluttered category axes (Issue #383).',
-      defaultValue: 1
+        'Auto-thin dense X axis labels by measuring them with pretext and a 6px gap (Issue #383). Off renders every label.',
+      defaultValue: true
     },
     {
       configPath: 'xTitle',

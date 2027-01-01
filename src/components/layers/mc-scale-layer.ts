@@ -14,6 +14,7 @@ export class MCScaleLayer extends MCConfigBaseElement {
     'title',
     'tick-count',
     'label-skip',
+    'label-skip-gap',
     'min',
     'max',
     'stacked',
@@ -31,6 +32,7 @@ export class MCScaleLayer extends MCConfigBaseElement {
     'x-title',
     'x-tick-count',
     'x-label-skip',
+    'x-label-skip-gap',
     'x-min',
     'x-max',
     'x-padding',
@@ -44,6 +46,7 @@ export class MCScaleLayer extends MCConfigBaseElement {
     'y-title',
     'y-tick-count',
     'y-label-skip',
+    'y-label-skip-gap',
     'y-min',
     'y-max',
     'y-stacked',
@@ -62,12 +65,20 @@ export class MCScaleLayer extends MCConfigBaseElement {
     return Number.isNaN(num) ? 'auto' : num;
   }
 
-  /** Issue #383: parses `label-skip` attributes — `true`, or a keep-every-N number. */
+  /** Issue #383: parses `label-skip` attributes — `false`, `true` (auto-fit), or a fixed stride number. */
   private parseLabelSkip(val: string | null): number | boolean | undefined {
-    if (val === null || val === '' || val === 'false') return undefined;
+    if (val === null || val === '') return undefined;
+    if (val === 'false') return false;
     if (val === 'true') return true;
     const num = Number(val);
     return Number.isFinite(num) ? num : undefined;
+  }
+
+  /** Issue #383: parses `label-skip-gap` attributes into a non-negative pixel gap. */
+  private parseLabelSkipGap(val: string | null): number | undefined {
+    if (val === null || val === '') return undefined;
+    const num = Number(val);
+    return Number.isFinite(num) ? Math.max(0, num) : undefined;
   }
 
   private mergeAxisPosition(
@@ -116,6 +127,8 @@ export class MCScaleLayer extends MCConfigBaseElement {
         this.setAttribute('x-tick-count', String(scaleCfg.x.tickCount));
       if (scaleCfg.x.labelSkip !== undefined)
         this.setAttribute('x-label-skip', String(scaleCfg.x.labelSkip));
+      if (scaleCfg.x.labelSkipGap !== undefined)
+        this.setAttribute('x-label-skip-gap', String(scaleCfg.x.labelSkipGap));
       if (scaleCfg.x.min !== undefined)
         this.setAttribute('x-min', String(scaleCfg.x.min));
       if (scaleCfg.x.max !== undefined)
@@ -143,6 +156,8 @@ export class MCScaleLayer extends MCConfigBaseElement {
         this.setAttribute('y-tick-count', String(scaleCfg.y.tickCount));
       if (scaleCfg.y.labelSkip !== undefined)
         this.setAttribute('y-label-skip', String(scaleCfg.y.labelSkip));
+      if (scaleCfg.y.labelSkipGap !== undefined)
+        this.setAttribute('y-label-skip-gap', String(scaleCfg.y.labelSkipGap));
       if (scaleCfg.y.min !== undefined)
         this.setAttribute('y-min', String(scaleCfg.y.min));
       if (scaleCfg.y.max !== undefined)
@@ -201,6 +216,10 @@ export class MCScaleLayer extends MCConfigBaseElement {
         axis.tickCount = Number(this.getAttribute('tick-count'));
       if (this.hasAttribute('label-skip'))
         axis.labelSkip = this.parseLabelSkip(this.getAttribute('label-skip'));
+      if (this.hasAttribute('label-skip-gap'))
+        axis.labelSkipGap = this.parseLabelSkipGap(
+          this.getAttribute('label-skip-gap')
+        );
       if (this.hasAttribute('min'))
         axis.min = this.parseBound(this.getAttribute('min'));
       if (this.hasAttribute('max'))
@@ -241,6 +260,10 @@ export class MCScaleLayer extends MCConfigBaseElement {
       next.x.tickCount = Number(this.getAttribute('x-tick-count'));
     if (this.hasAttribute('x-label-skip'))
       next.x.labelSkip = this.parseLabelSkip(this.getAttribute('x-label-skip'));
+    if (this.hasAttribute('x-label-skip-gap'))
+      next.x.labelSkipGap = this.parseLabelSkipGap(
+        this.getAttribute('x-label-skip-gap')
+      );
     if (this.hasAttribute('x-min'))
       next.x.min = this.parseBound(this.getAttribute('x-min'));
     if (this.hasAttribute('x-max'))
@@ -273,6 +296,10 @@ export class MCScaleLayer extends MCConfigBaseElement {
       next.y.tickCount = Number(this.getAttribute('y-tick-count'));
     if (this.hasAttribute('y-label-skip'))
       next.y.labelSkip = this.parseLabelSkip(this.getAttribute('y-label-skip'));
+    if (this.hasAttribute('y-label-skip-gap'))
+      next.y.labelSkipGap = this.parseLabelSkipGap(
+        this.getAttribute('y-label-skip-gap')
+      );
     if (this.hasAttribute('y-min'))
       next.y.min = this.parseBound(this.getAttribute('y-min'));
     if (this.hasAttribute('y-max'))
