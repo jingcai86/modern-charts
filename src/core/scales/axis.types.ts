@@ -22,18 +22,6 @@ export interface ScaleAxisConfig {
   position?: AxisPosition;
   title?: string;
   tickCount?: number;
-  /**
-   * Axis label skipping (Issue #383) for auto-generated ticks:
-   * - `true` (default): auto-fit — each tick label is measured with the
-   *   pretext-backed LabelEngine and labels are spaced evenly so every kept
-   *   label fits with `labelSkipGap` pixels between them.
-   * - `false`: render every tick label (no measurement, legacy behavior).
-   * - `number N`: deterministic fixed stride — keep 1 label per N ticks.
-   * Ignored when explicit tick values are supplied programmatically.
-   */
-  labelSkip?: boolean | number;
-  /** Breathing room in pixels between labels kept by auto-fit `labelSkip` (default `6`). */
-  labelSkipGap?: number;
   min?: number | 'auto';
   max?: number | 'auto';
   stacked?: boolean;

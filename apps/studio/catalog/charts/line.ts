@@ -251,15 +251,6 @@ export const LINE_CHART_ENTRY: ChartCatalogEntry = {
       defaultValue: true
     },
     {
-      configPath: 'xScale.labelSkip',
-      attrName: 'mc-scale-layer[x-label-skip]',
-      category: 'Scale Layer (<mc-scale-layer>)',
-      control: 'boolean',
-      description:
-        'Auto-thin dense X axis labels by measuring them with pretext and a 6px gap (Issue #383). Off renders every label.',
-      defaultValue: true
-    },
-    {
       configPath: 'yScale.stacked',
       attrName: 'mc-scale-layer[y-stacked]',
       category: 'Scale Layer (<mc-scale-layer>)',

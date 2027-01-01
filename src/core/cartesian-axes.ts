@@ -1,6 +1,7 @@
 import { recordLayerItem } from './chart-layers';
 import { formatAxisDate, formatAxisNumber, isMultiYearDateSpan } from './format';
 import { physicalTextAnchor } from './i18n';
+import { normalizeOverflowStrategy } from './label-overflow-config';
 import { physicalLabelAnchor } from './label-markup';
 import { getScalePosition, getScaleTicks } from './scales/axis';
 import type {
@@ -8,6 +9,8 @@ import type {
   ChartMargin,
   ChartRenderContext,
   LabelDescriptor,
+  LabelOverflowConfig,
+  LabelOverflowStrategy,
   MeasuredLabel
 } from './types';
 
@@ -66,32 +69,83 @@ function resolveResponsiveTickCount(
   return desktopDefault;
 }
 
-const DEFAULT_LABEL_SKIP_GAP = 6;
+const DEFAULT_SKIP_GAP = 6;
 
-type LabelSkipMode =
-  | { kind: 'off' }
-  | { kind: 'fixed'; stride: number }
-  | { kind: 'auto' };
+/** Label targets whose overflow strategy governs axis tick density (Issue #383). */
+const AXIS_LABEL_TARGETS = new Set(['all', 'axis-tick', 'axis-title']);
 
-/**
- * Resolves the `labelSkip` axis option (Issue #383):
- * - `false` → off: render every tick label, no measurement at all.
- * - a finite number → deterministic fixed stride (keep 1 label per N ticks).
- * - `true` or unset (the default) → measurement-based auto-fit using the
- *   pretext-backed LabelEngine plus `labelSkipGap` breathing room.
- */
-function resolveLabelSkipMode(skip?: number | boolean): LabelSkipMode {
-  if (skip === false) return { kind: 'off' };
-  if (typeof skip === 'number' && Number.isFinite(skip)) {
-    return { kind: 'fixed', stride: Math.max(1, Math.floor(skip)) };
-  }
-  return { kind: 'auto' };
+interface AxisLabelDensity {
+  /** Whether dense axis tick labels should be thinned by measured auto-fit. */
+  thin: boolean;
+  /** Breathing room in pixels between kept labels. */
+  gap: number;
 }
 
-function resolveLabelSkipGap(gap?: number): number {
-  return typeof gap === 'number' && Number.isFinite(gap)
-    ? Math.max(0, gap)
-    : DEFAULT_LABEL_SKIP_GAP;
+/**
+ * Resolves axis tick label density (Issue #383) from the labels overflow
+ * strategies configured via `labels: [{ overflow: { strategy } }]` (or the
+ * `labelOverflow` shorthand):
+ * - Explicit `'skip'` → measured auto-fit thinning with `skipGap`.
+ * - No explicit strategy (the default) → measured auto-fit thinning as well,
+ *   so dense date/category axes declutter out of the box.
+ * - Any other strategy (`'truncate'`, `'rotate'`, `'wrap'`, `'none'`, …) →
+ *   that strategy owns label density; ticks are never skipped.
+ * Later entries stack over earlier ones — the last explicit strategy wins.
+ */
+function resolveAxisLabelDensity(config?: {
+  labelOverflow?: LabelOverflowStrategy | LabelOverflowConfig;
+  labels?: Array<
+    | {
+        target?: string;
+        overflow?: LabelOverflowStrategy | LabelOverflowConfig;
+      }
+    | null
+    | undefined
+  >;
+}): AxisLabelDensity {
+  const strategies: (LabelOverflowStrategy | undefined)[] = [];
+  const gaps: (number | undefined)[] = [];
+  const consider = (
+    input?: LabelOverflowStrategy | LabelOverflowConfig
+  ): void => {
+    if (input === undefined) return;
+    if (typeof input === 'string') {
+      strategies.push(normalizeOverflowStrategy(input));
+      gaps.push(undefined);
+    } else {
+      strategies.push(normalizeOverflowStrategy(input.strategy));
+      gaps.push(input.skipGap);
+    }
+  };
+
+  consider(config?.labelOverflow);
+  const labelEntries = Array.isArray(config?.labels) ? config.labels : [];
+  for (const item of labelEntries) {
+    if (!item || typeof item !== 'object') continue;
+    const target = item.target ?? 'all';
+    if (!AXIS_LABEL_TARGETS.has(target)) continue;
+    consider(item.overflow);
+  }
+
+  let strategy: LabelOverflowStrategy | undefined;
+  let gap: number | undefined;
+  for (let i = 0; i < strategies.length; i++) {
+    if (strategies[i]) {
+      strategy = strategies[i];
+      gap = gaps[i];
+    }
+  }
+
+  if (strategy !== undefined && strategy !== 'skip') {
+    return { thin: false, gap: DEFAULT_SKIP_GAP };
+  }
+  return {
+    thin: true,
+    gap:
+      typeof gap === 'number' && Number.isFinite(gap)
+        ? Math.max(0, gap)
+        : DEFAULT_SKIP_GAP
+  };
 }
 
 /** Keeps only every `stride`-th tick (indices 0, N, 2N, …); the first always stays. */
@@ -101,29 +155,6 @@ function applyLabelSkipStride(
 ): unknown[] {
   if (stride <= 1) return Array.from(ticks);
   return ticks.filter((_, i) => i % stride === 0);
-}
-
-/**
- * Overflow strategies that already resolve label clutter by rotating or wrapping
- * (Issue #353). While one is active, auto-fit `labelSkip` stands down so every
- * tick still renders — the two decluttering strategies are either/or.
- */
-const DENSITY_OVERFLOW_STRATEGIES = new Set([
-  'rotate',
-  'both',
-  'wrap',
-  'wrap-truncate',
-  'rotate-wrap-truncate'
-]);
-
-function overflowHandlesLabelDensity(
-  overflow?: { strategy?: string } | string
-): boolean {
-  const strategy =
-    typeof overflow === 'string' ? overflow : overflow?.strategy;
-  return (
-    typeof strategy === 'string' && DENSITY_OVERFLOW_STRATEGIES.has(strategy)
-  );
 }
 
 /**
@@ -162,14 +193,6 @@ export interface CartesianAxisOptions {
   xTickCount?: number;
   xTickValues?: readonly unknown[];
   yTickCount?: number;
-  /** Programmatic override for `scaleConfig.x.labelSkip` (Issue #383). */
-  xLabelSkip?: number | boolean;
-  /** Programmatic override for `scaleConfig.y.labelSkip` (Issue #383). */
-  yLabelSkip?: number | boolean;
-  /** Gap override for auto-fit thinning on the X axis (default 6px). */
-  xLabelSkipGap?: number;
-  /** Gap override for auto-fit thinning on the Y axis (default 6px). */
-  yLabelSkipGap?: number;
   xFormat?: (v: any) => string;
   yFormat?: (v: any) => string;
   enableXAxis?: boolean;
@@ -263,20 +286,9 @@ export function renderCartesianAxes(
     options.yTickCount ??
     ctx.scaleConfig?.y?.tickCount ??
     resolveResponsiveTickCount(ctx.innerHeight, 5, 'y');
-  // Issue #383: thin dense axis labels via xScale/yScale `labelSkip`
-  // (default: measurement-based auto-fit with a 6px gap)
-  const xSkipMode = resolveLabelSkipMode(
-    options.xLabelSkip ?? ctx.scaleConfig?.x?.labelSkip
-  );
-  const ySkipMode = resolveLabelSkipMode(
-    options.yLabelSkip ?? ctx.scaleConfig?.y?.labelSkip
-  );
-  const xSkipGap = resolveLabelSkipGap(
-    options.xLabelSkipGap ?? ctx.scaleConfig?.x?.labelSkipGap
-  );
-  const ySkipGap = resolveLabelSkipGap(
-    options.yLabelSkipGap ?? ctx.scaleConfig?.y?.labelSkipGap
-  );
+  // Issue #383: dense axis tick labels are decluttered by the 'skip' overflow
+  // strategy (on by default) — measured auto-fit with a configurable gap
+  const axisDensity = resolveAxisLabelDensity(ctx.config);
 
   const formatVal = (v: any, fmt?: (val: any) => string, includeYear = false): string => {
     if (fmt) return fmt(v);
@@ -313,31 +325,26 @@ export function renderCartesianAxes(
       const stride = Math.ceil(xTicks.length / Math.max(2, Math.floor(ctx.innerWidth / 76)));
       xTicks = xTicks.filter((_, i) => i % stride === 0);
     }
-    // Issue #383: thin cluttered labels — explicit tick values are a
-    // programmatic override and are never thinned; auto-fit stands down while
-    // a rotate/wrap overflow strategy already handles the density
-    if (!options.xTickValues && xSkipMode.kind !== 'off') {
-      if (xSkipMode.kind === 'fixed') {
-        xTicks = applyLabelSkipStride(xTicks, xSkipMode.stride);
-      } else if (!overflowHandlesLabelDensity(ctx.config?.labelOverflow)) {
-        const positions: number[] = [];
-        const extents: number[] = [];
-        for (const tick of xTicks) {
-          const pos = getScalePosition(ctx.xScale, tick);
-          positions.push(
-            Number.isFinite(pos) ? pos : positions[positions.length - 1] ?? 0
-          );
-          const measured = ctx.measureText(
-            formatVal(tick, options.xFormat, xIncludeYear),
-            { type: 'axis-tick', fontSize: tickFontSize }
-          );
-          extents.push(measured?.boxWidth ?? 0);
-        }
-        xTicks = applyLabelSkipStride(
-          xTicks,
-          computeAutoFitStride(positions, extents, xSkipGap)
+    // Issue #383: 'skip' strategy thinning — explicit tick values are a
+    // programmatic override and are never thinned
+    if (!options.xTickValues && axisDensity.thin) {
+      const positions: number[] = [];
+      const extents: number[] = [];
+      for (const tick of xTicks) {
+        const pos = getScalePosition(ctx.xScale, tick);
+        positions.push(
+          Number.isFinite(pos) ? pos : positions[positions.length - 1] ?? 0
         );
+        const measured = ctx.measureText(
+          formatVal(tick, options.xFormat, xIncludeYear),
+          { type: 'axis-tick', fontSize: tickFontSize }
+        );
+        extents.push(measured?.boxWidth ?? 0);
       }
+      xTicks = applyLabelSkipStride(
+        xTicks,
+        computeAutoFitStride(positions, extents, axisDensity.gap)
+      );
     }
     const minTickFloor = ctx.innerWidth < 360 ? 28 : 40;
     const maxTickWidth =
@@ -540,14 +547,8 @@ export function renderCartesianAxes(
 
     let yTicks = getScaleTicks(ctx.yScale, yTickCount);
     const yIncludeYear = isMultiYearDateSpan(ctx.yScale.domain?.() ?? yTicks);
-    // Issue #383: thin cluttered labels (auto-fit measures label heights and
-    // stands down while a rotate/wrap overflow strategy handles the density)
-    if (ySkipMode.kind === 'fixed') {
-      yTicks = applyLabelSkipStride(yTicks, ySkipMode.stride);
-    } else if (
-      ySkipMode.kind === 'auto' &&
-      !overflowHandlesLabelDensity(ctx.config?.labelOverflow)
-    ) {
+    // Issue #383: 'skip' strategy thinning (auto-fit measures label heights)
+    if (axisDensity.thin) {
       const positions: number[] = [];
       const extents: number[] = [];
       for (const tick of yTicks) {
@@ -563,7 +564,7 @@ export function renderCartesianAxes(
       }
       yTicks = applyLabelSkipStride(
         yTicks,
-        computeAutoFitStride(positions, extents, ySkipGap)
+        computeAutoFitStride(positions, extents, axisDensity.gap)
       );
     }
     const yTitleReserve = yTitle ? 22 : 0;

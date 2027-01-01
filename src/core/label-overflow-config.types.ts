@@ -8,6 +8,7 @@ export type LabelOverflowStrategy =
   | 'wrap'
   | 'wrap-truncate'
   | 'rotate-wrap-truncate'
+  | 'skip'
   | 'none';
 
 export interface LabelOverflowConfig {
@@ -19,6 +20,11 @@ export interface LabelOverflowConfig {
    * - `'wrap'`: wraps all text to fit `maxWidth`.
    * - `'wrap-truncate'`: wraps with truncation when character, line, or height limits are exceeded.
    * - `'rotate-wrap-truncate'`: rotates overflowing labels and wraps with truncation limits.
+   * - `'skip'`: on axis ticks, drops (skips) labels that would collide instead of
+   *   truncating, rotating, or wrapping them — each kept label is measured with
+   *   pretext and spaced evenly so every label fits with `skipGap` pixels between.
+   *   Axis ticks skip by default; picking any other strategy takes back control.
+   *   On non-axis labels `'skip'` behaves like `'truncate'`.
    * - `'none'`: disables truncation and automatic overflow rotation.
    */
   strategy?: LabelOverflowStrategy;
@@ -35,6 +41,8 @@ export interface LabelOverflowConfig {
    * Default `45`. Supports negative values (e.g. `-45`).
    */
   maxRotation?: number;
+  /** Breathing room in pixels between axis tick labels kept by the `'skip'` strategy (default `6`). */
+  skipGap?: number;
   /**
    * Show full text on hover and keyboard focus when a label is truncated or
    * rotated because of overflow. Defaults to `false`.
@@ -54,6 +62,7 @@ export interface ResolvedLabelOverflowConfig {
   maxLines?: number;
   ellipsis: string;
   maxRotation: number;
+  skipGap?: number;
   enableTooltip: boolean;
   tooltip?: TooltipConfig<LabelDescriptor>;
 }
