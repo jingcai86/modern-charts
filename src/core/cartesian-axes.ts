@@ -66,6 +66,33 @@ function resolveResponsiveTickCount(
   return desktopDefault;
 }
 
+/**
+ * Resolves the `labelSkip` axis option (Issue #383) into a keep-every-N stride.
+ * `true` → 2 (every other label), a finite number `N` → `max(1, floor(N))`,
+ * anything else → 1 (no skipping).
+ */
+function resolveLabelStride(skip?: number | boolean): number {
+  if (skip === true) return 2;
+  if (typeof skip === 'number' && Number.isFinite(skip)) {
+    return Math.max(1, Math.floor(skip));
+  }
+  return 1;
+}
+
+/**
+ * Keeps only every `labelSkip`-th tick (indices 0, N, 2N, …) so dense axis
+ * labels — e.g. `05/11/2020` dates on a narrow axis — no longer collide.
+ * The first tick is always kept so the axis still anchors at its origin.
+ */
+function applyLabelSkip(
+  ticks: readonly unknown[],
+  skip?: number | boolean
+): unknown[] {
+  const stride = resolveLabelStride(skip);
+  if (stride <= 1) return Array.from(ticks);
+  return ticks.filter((_, i) => i % stride === 0);
+}
+
 export interface CartesianAxisOptions {
   xTitle?: string;
   yTitle?: string;
@@ -74,6 +101,10 @@ export interface CartesianAxisOptions {
   xTickCount?: number;
   xTickValues?: readonly unknown[];
   yTickCount?: number;
+  /** Programmatic override for `scaleConfig.x.labelSkip` (Issue #383). */
+  xLabelSkip?: number | boolean;
+  /** Programmatic override for `scaleConfig.y.labelSkip` (Issue #383). */
+  yLabelSkip?: number | boolean;
   xFormat?: (v: any) => string;
   yFormat?: (v: any) => string;
   enableXAxis?: boolean;
@@ -167,6 +198,9 @@ export function renderCartesianAxes(
     options.yTickCount ??
     ctx.scaleConfig?.y?.tickCount ??
     resolveResponsiveTickCount(ctx.innerHeight, 5, 'y');
+  // Issue #383: thin dense axis labels via xScale/yScale `labelSkip`
+  const xLabelSkip = options.xLabelSkip ?? ctx.scaleConfig?.x?.labelSkip;
+  const yLabelSkip = options.yLabelSkip ?? ctx.scaleConfig?.y?.labelSkip;
 
   const formatVal = (v: any, fmt?: (val: any) => string, includeYear = false): string => {
     if (fmt) return fmt(v);
@@ -193,6 +227,10 @@ export function renderCartesianAxes(
         : ['bottom'];
 
     let xTicks = options.xTickValues ?? getScaleTicks(ctx.xScale, xTickCount);
+    // Explicit tick values are a programmatic override — never thin them
+    if (!options.xTickValues) {
+      xTicks = applyLabelSkip(xTicks, xLabelSkip);
+    }
     const xIncludeYear = isMultiYearDateSpan(ctx.xScale.domain?.() ?? xTicks);
     if (
       xIncludeYear &&
@@ -402,7 +440,10 @@ export function renderCartesianAxes(
         ? ['right']
         : ['left'];
 
-    const yTicks = getScaleTicks(ctx.yScale, yTickCount);
+    const yTicks = applyLabelSkip(
+      getScaleTicks(ctx.yScale, yTickCount),
+      yLabelSkip
+    );
     const yIncludeYear = isMultiYearDateSpan(ctx.yScale.domain?.() ?? yTicks);
     const yTitleReserve = yTitle ? 22 : 0;
 

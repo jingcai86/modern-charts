@@ -255,6 +255,18 @@ export const BAR_CHART_ENTRY: ChartCatalogEntry = {
       defaultValue: 0.25
     },
     {
+      configPath: 'xScale.labelSkip',
+      attrName: 'mc-scale-layer[x-label-skip]',
+      category: 'Scale Layer (<mc-scale-layer>)',
+      control: 'range',
+      min: 1,
+      max: 6,
+      step: 1,
+      description:
+        'Keep 1 X tick label per N ticks to thin cluttered category axes (Issue #383).',
+      defaultValue: 1
+    },
+    {
       configPath: 'xTitle',
       attrName: 'x-title',
       category: 'Chart-Specific',

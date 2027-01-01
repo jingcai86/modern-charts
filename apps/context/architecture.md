@@ -110,6 +110,7 @@ interface SharedChartConfig<TData> {
     outerPadding?: number;
     base?: number;
     constant?: number;
+    labelSkip?: number | boolean; // keep 1 X tick label per N ticks (true = 2) to thin cluttered/date axes
   };
   yScale?: {
     type?: 'linear' | 'point' | 'band' | 'time' | 'log' | 'symlog' | 'sqrt';
@@ -121,6 +122,7 @@ interface SharedChartConfig<TData> {
     clamp?: boolean;
     base?: number;
     constant?: number;
+    labelSkip?: number | boolean; // keep 1 Y tick label per N ticks (true = 2) to thin cluttered axes
   };
 
   // Heatmap color ramp

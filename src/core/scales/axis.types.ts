@@ -22,6 +22,13 @@ export interface ScaleAxisConfig {
   position?: AxisPosition;
   title?: string;
   tickCount?: number;
+  /**
+   * Axis label skipping (Issue #383): keep only every Nth auto tick label to
+   * thin cluttered axes (e.g. dense date labels). `true` keeps 1 label per 2
+   * ticks; a number `N >= 1` keeps 1 label per N ticks. Ignored when explicit
+   * tick values are supplied programmatically.
+   */
+  labelSkip?: number | boolean;
   min?: number | 'auto';
   max?: number | 'auto';
   stacked?: boolean;

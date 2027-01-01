@@ -78,3 +78,4 @@ interface LineSeries {
 - Data MUST be grouped by series (`LineSeries[]`), NOT flat rows like `<mc-bar-chart>`.
 - For stacked area charts, set both `enableArea: true` and `yScale: { stacked: true }`.
 - For `Date` X values, set `xScale: { type: 'time' }`.
+- Dense/cluttered axis labels (e.g. `05/11/2020` dates on a narrow axis)? Thin them with `xScale: { labelSkip: 3 }` (keep 1 label per 3 ticks; `true` = every 2nd). `yScale.labelSkip` works the same way.

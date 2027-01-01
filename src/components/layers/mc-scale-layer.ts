@@ -13,6 +13,7 @@ export class MCScaleLayer extends MCConfigBaseElement {
     'position',
     'title',
     'tick-count',
+    'label-skip',
     'min',
     'max',
     'stacked',
@@ -29,6 +30,7 @@ export class MCScaleLayer extends MCConfigBaseElement {
     'x-position',
     'x-title',
     'x-tick-count',
+    'x-label-skip',
     'x-min',
     'x-max',
     'x-padding',
@@ -41,6 +43,7 @@ export class MCScaleLayer extends MCConfigBaseElement {
     'y-position',
     'y-title',
     'y-tick-count',
+    'y-label-skip',
     'y-min',
     'y-max',
     'y-stacked',
@@ -57,6 +60,14 @@ export class MCScaleLayer extends MCConfigBaseElement {
     if (val === 'auto') return 'auto';
     const num = Number(val);
     return Number.isNaN(num) ? 'auto' : num;
+  }
+
+  /** Issue #383: parses `label-skip` attributes — `true`, or a keep-every-N number. */
+  private parseLabelSkip(val: string | null): number | boolean | undefined {
+    if (val === null || val === '' || val === 'false') return undefined;
+    if (val === 'true') return true;
+    const num = Number(val);
+    return Number.isFinite(num) ? num : undefined;
   }
 
   private mergeAxisPosition(
@@ -103,6 +114,8 @@ export class MCScaleLayer extends MCConfigBaseElement {
         this.setAttribute('x-title', scaleCfg.x.title);
       if (scaleCfg.x.tickCount !== undefined)
         this.setAttribute('x-tick-count', String(scaleCfg.x.tickCount));
+      if (scaleCfg.x.labelSkip !== undefined)
+        this.setAttribute('x-label-skip', String(scaleCfg.x.labelSkip));
       if (scaleCfg.x.min !== undefined)
         this.setAttribute('x-min', String(scaleCfg.x.min));
       if (scaleCfg.x.max !== undefined)
@@ -128,6 +141,8 @@ export class MCScaleLayer extends MCConfigBaseElement {
         this.setAttribute('y-title', scaleCfg.y.title);
       if (scaleCfg.y.tickCount !== undefined)
         this.setAttribute('y-tick-count', String(scaleCfg.y.tickCount));
+      if (scaleCfg.y.labelSkip !== undefined)
+        this.setAttribute('y-label-skip', String(scaleCfg.y.labelSkip));
       if (scaleCfg.y.min !== undefined)
         this.setAttribute('y-min', String(scaleCfg.y.min));
       if (scaleCfg.y.max !== undefined)
@@ -184,6 +199,8 @@ export class MCScaleLayer extends MCConfigBaseElement {
         axis.title = this.getAttribute('title') || undefined;
       if (this.hasAttribute('tick-count'))
         axis.tickCount = Number(this.getAttribute('tick-count'));
+      if (this.hasAttribute('label-skip'))
+        axis.labelSkip = this.parseLabelSkip(this.getAttribute('label-skip'));
       if (this.hasAttribute('min'))
         axis.min = this.parseBound(this.getAttribute('min'));
       if (this.hasAttribute('max'))
@@ -222,6 +239,8 @@ export class MCScaleLayer extends MCConfigBaseElement {
       next.x.title = this.getAttribute('x-title') || undefined;
     if (this.hasAttribute('x-tick-count'))
       next.x.tickCount = Number(this.getAttribute('x-tick-count'));
+    if (this.hasAttribute('x-label-skip'))
+      next.x.labelSkip = this.parseLabelSkip(this.getAttribute('x-label-skip'));
     if (this.hasAttribute('x-min'))
       next.x.min = this.parseBound(this.getAttribute('x-min'));
     if (this.hasAttribute('x-max'))
@@ -252,6 +271,8 @@ export class MCScaleLayer extends MCConfigBaseElement {
       next.y.title = this.getAttribute('y-title') || undefined;
     if (this.hasAttribute('y-tick-count'))
       next.y.tickCount = Number(this.getAttribute('y-tick-count'));
+    if (this.hasAttribute('y-label-skip'))
+      next.y.labelSkip = this.parseLabelSkip(this.getAttribute('y-label-skip'));
     if (this.hasAttribute('y-min'))
       next.y.min = this.parseBound(this.getAttribute('y-min'));
     if (this.hasAttribute('y-max'))
