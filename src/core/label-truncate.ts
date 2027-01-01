@@ -224,10 +224,16 @@ export function truncateWithPretext(
   const hasMaxWidth =
     availWidth !== undefined && Number.isFinite(availWidth) && availWidth > 0;
   const strategy = overflow.strategy;
-  const maxChars = strategy === 'wrap' ? undefined : overflow.maxChars;
+  const maxChars =
+    strategy === 'wrap' || strategy === 'skip-wrap'
+      ? undefined
+      : overflow.maxChars;
   const hasMaxChars = maxChars !== undefined && maxChars > 0;
 
-  let maxLinesCap = strategy === 'wrap' ? undefined : overflow.maxLines;
+  let maxLinesCap =
+    strategy === 'wrap' || strategy === 'skip-wrap'
+      ? undefined
+      : overflow.maxLines;
   if (strategy !== 'wrap' && maxHeight !== undefined && Number.isFinite(maxHeight) && maxHeight > 0) {
     const fromHeight = Math.max(1, Math.floor(maxHeight / lineHeight));
     maxLinesCap =
@@ -250,7 +256,11 @@ export function truncateWithPretext(
       ? resolveOverflowRotation(explicitRotation, overflow.maxRotation)
       : baseRotation;
 
-  if (strategy === 'none' || strategy === 'rotate') {
+  if (
+    strategy === 'none' ||
+    strategy === 'rotate' ||
+    strategy === 'skip-rotate'
+  ) {
     return {
       text: originalText,
       originalText,
@@ -264,7 +274,12 @@ export function truncateWithPretext(
     };
   }
 
-  if (strategy === 'wrap' || strategy === 'wrap-truncate' || strategy === 'rotate-wrap-truncate') {
+  if (
+    strategy === 'wrap' ||
+    strategy === 'skip-wrap' ||
+    strategy === 'wrap-truncate' ||
+    strategy === 'rotate-wrap-truncate'
+  ) {
     let wrapSource = originalText;
     let truncated = false;
 
@@ -323,7 +338,10 @@ export function truncateWithPretext(
       appliedStrategy: strategy,
       appliedRotation: rotationFor(triggered),
       naturalWidth,
-      width: strategy === 'wrap' ? width : Math.min(wrapWidth, width)
+      width:
+        strategy === 'wrap' || strategy === 'skip-wrap'
+          ? width
+          : Math.min(wrapWidth, width)
     };
   }
 

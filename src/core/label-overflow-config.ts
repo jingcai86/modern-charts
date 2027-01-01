@@ -26,6 +26,8 @@ export function normalizeOverflowStrategy(
     lower === 'wrap-truncate' ||
     lower === 'rotate-wrap-truncate' ||
     lower === 'skip' ||
+    lower === 'skip-rotate' ||
+    lower === 'skip-wrap' ||
     lower === 'none'
   ) {
     return lower;

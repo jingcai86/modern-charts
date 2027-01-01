@@ -9,6 +9,8 @@ export type LabelOverflowStrategy =
   | 'wrap-truncate'
   | 'rotate-wrap-truncate'
   | 'skip'
+  | 'skip-rotate'
+  | 'skip-wrap'
   | 'none';
 
 export interface LabelOverflowConfig {
@@ -25,6 +27,12 @@ export interface LabelOverflowConfig {
    *   pretext and spaced evenly so every label fits with `skipGap` pixels between.
    *   Axis ticks skip by default; picking any other strategy takes back control.
    *   On non-axis labels `'skip'` behaves like `'truncate'`.
+   * - `'skip-rotate'`: like `'rotate'` (rotates overflowing labels up to
+   *   `maxRotation`), but axis ticks that still collide afterwards are skipped —
+   *   the fit calculation uses the rotated label footprint plus `skipGap`.
+   * - `'skip-wrap'`: like `'wrap'` (wraps labels into lines), but axis ticks
+   *   that still collide afterwards are skipped — the fit calculation uses the
+   *   wrapped label width plus `skipGap`.
    * - `'none'`: disables truncation and automatic overflow rotation.
    */
   strategy?: LabelOverflowStrategy;

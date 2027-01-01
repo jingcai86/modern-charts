@@ -70,6 +70,10 @@ function resolveResponsiveTickCount(
 }
 
 const DEFAULT_SKIP_GAP = 6;
+const DEFAULT_SKIP_ROTATION = 45;
+
+/** Skip-family strategies: keep measured auto-fit thinning active. */
+const SKIP_STRATEGIES = new Set(['skip', 'skip-rotate', 'skip-wrap']);
 
 /** Label targets whose overflow strategy governs axis tick density (Issue #383). */
 const AXIS_LABEL_TARGETS = new Set(['all', 'axis-tick', 'axis-title']);
@@ -79,14 +83,20 @@ interface AxisLabelDensity {
   thin: boolean;
   /** Breathing room in pixels between kept labels. */
   gap: number;
+  /** Rotation angle (degrees) whose footprint the fit calculation uses (`'skip-rotate'`). */
+  rotateDeg?: number;
+  /** Whether labels are wrapped and the fit calculation uses wrapped widths (`'skip-wrap'`). */
+  wrap?: boolean;
 }
 
 /**
  * Resolves axis tick label density (Issue #383) from the labels overflow
  * strategies configured via `labels: [{ overflow: { strategy } }]` (or the
  * `labelOverflow` shorthand):
- * - Explicit `'skip'` → measured auto-fit thinning with `skipGap`.
- * - No explicit strategy (the default) → measured auto-fit thinning as well,
+ * - `'skip'` → measured auto-fit thinning with `skipGap`.
+ * - `'skip-rotate'` → same, but the fit uses the rotated label footprint.
+ * - `'skip-wrap'` → same, but labels are wrapped and the fit uses wrapped widths.
+ * - No explicit strategy (the default) → plain measured auto-fit thinning,
  *   so dense date/category axes declutter out of the box.
  * - Any other strategy (`'truncate'`, `'rotate'`, `'wrap'`, `'none'`, …) →
  *   that strategy owns label density; ticks are never skipped.
@@ -105,6 +115,7 @@ function resolveAxisLabelDensity(config?: {
 }): AxisLabelDensity {
   const strategies: (LabelOverflowStrategy | undefined)[] = [];
   const gaps: (number | undefined)[] = [];
+  const rotations: (number | undefined)[] = [];
   const consider = (
     input?: LabelOverflowStrategy | LabelOverflowConfig
   ): void => {
@@ -112,9 +123,11 @@ function resolveAxisLabelDensity(config?: {
     if (typeof input === 'string') {
       strategies.push(normalizeOverflowStrategy(input));
       gaps.push(undefined);
+      rotations.push(undefined);
     } else {
       strategies.push(normalizeOverflowStrategy(input.strategy));
       gaps.push(input.skipGap);
+      rotations.push(input.maxRotation);
     }
   };
 
@@ -127,25 +140,55 @@ function resolveAxisLabelDensity(config?: {
     consider(item.overflow);
   }
 
-  let strategy: LabelOverflowStrategy | undefined;
-  let gap: number | undefined;
+  let winIndex = -1;
   for (let i = 0; i < strategies.length; i++) {
-    if (strategies[i]) {
-      strategy = strategies[i];
-      gap = gaps[i];
-    }
+    if (strategies[i]) winIndex = i;
   }
+  const strategy = winIndex >= 0 ? strategies[winIndex] : undefined;
+  const gapSource = winIndex >= 0 ? gaps[winIndex] : undefined;
+  const rotationSource = winIndex >= 0 ? rotations[winIndex] : undefined;
 
-  if (strategy !== undefined && strategy !== 'skip') {
+  if (strategy !== undefined && !SKIP_STRATEGIES.has(strategy)) {
     return { thin: false, gap: DEFAULT_SKIP_GAP };
   }
-  return {
+
+  const density: AxisLabelDensity = {
     thin: true,
     gap:
-      typeof gap === 'number' && Number.isFinite(gap)
-        ? Math.max(0, gap)
+      typeof gapSource === 'number' && Number.isFinite(gapSource)
+        ? Math.max(0, gapSource)
         : DEFAULT_SKIP_GAP
   };
+  if (strategy === 'skip-rotate') {
+    density.rotateDeg =
+      typeof rotationSource === 'number' && Number.isFinite(rotationSource)
+        ? rotationSource
+        : DEFAULT_SKIP_ROTATION;
+  } else if (strategy === 'skip-wrap') {
+    density.wrap = true;
+  }
+  return density;
+}
+
+/**
+ * Measures a tick label's extent along the axis being thinned: plain width on
+ * X / height on Y, the rotated footprint for `'skip-rotate'`, or the wrapped
+ * box width for `'skip-wrap'` X labels (measured against a provisional slot).
+ */
+function measureAxisExtent(
+  measured: MeasuredLabel | null | undefined,
+  axis: 'x' | 'y',
+  density: AxisLabelDensity
+): number {
+  const w = measured?.boxWidth ?? 0;
+  const h = measured?.boxHeight ?? 0;
+  if (density.rotateDeg !== undefined) {
+    const rad = (density.rotateDeg * Math.PI) / 180;
+    const c = Math.abs(Math.cos(rad));
+    const s = Math.abs(Math.sin(rad));
+    return axis === 'x' ? w * c + h * s : w * s + h * c;
+  }
+  return axis === 'x' ? w : h;
 }
 
 /** Keeps only every `stride`-th tick (indices 0, N, 2N, …); the first always stays. */
@@ -328,6 +371,10 @@ export function renderCartesianAxes(
     // Issue #383: 'skip' strategy thinning — explicit tick values are a
     // programmatic override and are never thinned
     if (!options.xTickValues && axisDensity.thin) {
+      // 'skip-wrap' measures wrapped widths against a provisional slot width
+      const wrapSlot = axisDensity.wrap
+        ? Math.max(40, Math.floor(ctx.innerWidth / Math.max(1, xTicks.length)) - 6)
+        : undefined;
       const positions: number[] = [];
       const extents: number[] = [];
       for (const tick of xTicks) {
@@ -337,9 +384,13 @@ export function renderCartesianAxes(
         );
         const measured = ctx.measureText(
           formatVal(tick, options.xFormat, xIncludeYear),
-          { type: 'axis-tick', fontSize: tickFontSize }
+          {
+            type: 'axis-tick',
+            fontSize: tickFontSize,
+            ...(wrapSlot !== undefined ? { maxWidth: wrapSlot } : {})
+          }
         );
-        extents.push(measured?.boxWidth ?? 0);
+        extents.push(measureAxisExtent(measured, 'x', axisDensity));
       }
       xTicks = applyLabelSkipStride(
         xTicks,
@@ -560,7 +611,7 @@ export function renderCartesianAxes(
           formatVal(tick, options.yFormat, yIncludeYear),
           { type: 'axis-tick', fontSize: tickFontSize }
         );
-        extents.push(measured?.boxHeight ?? 0);
+        extents.push(measureAxisExtent(measured, 'y', axisDensity));
       }
       yTicks = applyLabelSkipStride(
         yTicks,

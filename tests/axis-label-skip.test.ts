@@ -60,8 +60,10 @@ describe("Axis tick 'skip' overflow strategy (Issue #383)", () => {
     document.body.innerHTML = '';
   });
 
-  it('normalizes the skip strategy and resolves skipGap', () => {
+  it('normalizes the skip strategies and resolves skipGap', () => {
     expect(normalizeOverflowStrategy('skip')).toBe('skip');
+    expect(normalizeOverflowStrategy('skip-rotate')).toBe('skip-rotate');
+    expect(normalizeOverflowStrategy('skip-wrap')).toBe('skip-wrap');
     const resolved = resolveLabelOverflowConfig({
       overflow: { strategy: 'skip', skipGap: 12 }
     });
@@ -128,6 +130,59 @@ describe("Axis tick 'skip' overflow strategy (Issue #383)", () => {
     // A gap larger than the whole plot can only ever fit the first label
     expect(xTickLabels(line)).toEqual(['C0']);
     expect(yTickLabelCount(line)).toBe(1);
+  });
+
+  it('skip-rotate rotates overflowing ticks and skips by the rotated footprint', () => {
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    line.config = {
+      width: 720,
+      height: 320,
+      animate: false,
+      labels: [
+        { overflow: { strategy: 'skip-rotate', maxRotation: -45 } }
+      ],
+      data: [
+        {
+          id: 'S',
+          data: LONG_CATEGORIES.map((c, i) => ({ x: c, y: i + 1 }))
+        }
+      ]
+    };
+    document.body.appendChild(line);
+
+    const labels = xTickLabels(line);
+    // Dense labels are still skipped, just fewer of them would be needed
+    expect(labels.length).toBeLessThan(LONG_CATEGORIES.length);
+    expect(labels.length).toBeGreaterThanOrEqual(2);
+    // Overflowing kept labels render rotated
+    const transforms = Array.from(
+      line.shadowRoot!.querySelectorAll('[data-label-id^="x-tick-"]')
+    ).map((el) => el.getAttribute('transform') ?? '');
+    expect(transforms.some((t) => t.includes('rotate('))).toBe(true);
+  });
+
+  it('skip-wrap wraps ticks into lines so more labels fit before skipping', () => {
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    line.config = {
+      width: 900,
+      height: 320,
+      animate: false,
+      labels: [{ overflow: { strategy: 'skip-wrap' } }],
+      data: [
+        {
+          id: 'S',
+          data: LONG_CATEGORIES.map((c, i) => ({ x: c, y: i + 1 }))
+        }
+      ]
+    };
+    document.body.appendChild(line);
+
+    // Wrapped labels are narrow enough that every tick fits — nothing skipped
+    expect(xTickLabels(line)).toHaveLength(LONG_CATEGORIES.length);
+    const wrapped = Array.from(
+      line.shadowRoot!.querySelectorAll('[data-label-id^="x-tick-"]')
+    ).some((el) => el.querySelectorAll('tspan').length > 1);
+    expect(wrapped).toBe(true);
   });
 
   it('lets an explicit strategy (rotate/truncate) take back control', () => {
