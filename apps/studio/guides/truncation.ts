@@ -71,12 +71,13 @@ export function renderTruncationGuide(
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>strategy</code> / <code>label-overflow</code></td><td>${LABEL_OVERFLOW_MODES.map(({ strategy }) => `<code>'${strategy}'</code>`).join(' | ')}</td><td><code>'truncate'</code></td><td><code>'wrap'</code> keeps all text. <code>'wrap-truncate'</code> can shorten wrapped text. <code>'rotate-wrap-truncate'</code> also rotates it. <code>'both'</code> rotates and truncates.</td></tr>
+          <tr><td><code>strategy</code> / <code>label-overflow</code></td><td>${LABEL_OVERFLOW_MODES.map(({ strategy }) => `<code>'${strategy}'</code>`).join(' | ')}</td><td><code>'truncate'</code> (<code>'skip'</code> on axis ticks)</td><td><code>'wrap'</code> keeps all text. <code>'wrap-truncate'</code> and <code>'rotate-wrap-truncate'</code> apply limits. <code>'both'</code> rotates and truncates. <code>'skip'</code>, <code>'skip-rotate'</code>, and <code>'skip-wrap'</code> drop colliding axis tick labels using Pretext measurements.</td></tr>
           <tr><td><code>maxWidth</code> / <code>max-width</code></td><td><code>number</code> (px)</td><td>Per-slot budget</td><td>Exact Pretext-measured pixel width threshold before overflow triggers.</td></tr>
           <tr><td><code>maxChars</code> / <code>max-chars</code></td><td><code>number</code></td><td>Unlimited</td><td>Grapheme-safe character threshold for rotation and truncation.</td></tr>
           <tr><td><code>maxLines</code> / <code>max-lines</code></td><td><code>number</code></td><td>Unlimited</td><td>Limits the visible lines in the truncation strategies.</td></tr>
           <tr><td><code>ellipsis</code></td><td><code>string</code></td><td><code>'…'</code></td><td>Suffix appended when truncating text.</td></tr>
-          <tr><td><code>maxRotation</code> / <code>max-rotation</code></td><td><code>number</code> (deg)</td><td><code>45</code></td><td>Rotation angle for <code>'rotate'</code>, <code>'both'</code>, and <code>'rotate-wrap-truncate'</code>. Negative angles are supported.</td></tr>
+          <tr><td><code>maxRotation</code> / <code>max-rotation</code></td><td><code>number</code> (deg)</td><td><code>45</code></td><td>Rotation angle for <code>'rotate'</code>, <code>'both'</code>, <code>'rotate-wrap-truncate'</code>, and <code>'skip-rotate'</code>. Negative angles are supported.</td></tr>
+          <tr><td><code>skipGap</code> / <code>skip-gap</code></td><td><code>number</code> (px)</td><td><code>6</code></td><td>Breathing room between axis tick labels kept by <code>'skip'</code>, <code>'skip-rotate'</code>, and <code>'skip-wrap'</code>.</td></tr>
           <tr><td><code>enableTooltip</code> / <code>enable-tooltip</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows full text when hovering or focusing a label that overflow handling rotated or truncated.</td></tr>
           <tr><td><code>tooltip</code></td><td><code>boolean | TooltipConfig</code></td><td><code>undefined</code></td><td>Customize the full-text tooltip via <code>formatter</code>, <code>renderer</code>, or a nested <code>&lt;mc-tooltip&gt;</code>.</td></tr>
         </tbody>
@@ -117,6 +118,10 @@ export function renderTruncationGuide(
         <label data-trunc-control="maxRotation">
           <span title="maxRotation">Max rotation</span> <strong id="tr-rot-val"></strong>
           <input type="range" id="tr-rot-slider" min="-90" max="90" step="5" style="vertical-align:middle;margin-left:6px;" />
+        </label>
+        <label data-trunc-control="skipGap">
+          <span title="skipGap">Skip gap</span> <strong id="tr-gap-val"></strong>
+          <input type="range" id="tr-gap-slider" min="0" max="32" step="2" style="vertical-align:middle;margin-left:6px;" />
         </label>
         <div data-trunc-control="ellipsis" class="guide-control-with-help">
           <label>
@@ -177,6 +182,7 @@ export function renderTruncationGuide(
     maxChars: 0,
     maxLines: 2,
     maxRotation: -45,
+    skipGap: 6,
     ellipsis: '…',
     enableTooltip: false
   };
@@ -211,7 +217,8 @@ export function renderTruncationGuide(
     { key: 'maxWidth', id: 'mw', unit: 'px' },
     { key: 'maxChars', id: 'mc', offAtZero: true },
     { key: 'maxLines', id: 'ml', offAtZero: true },
-    { key: 'maxRotation', id: 'rot', unit: '°' }
+    { key: 'maxRotation', id: 'rot', unit: '°' },
+    { key: 'skipGap', id: 'gap', unit: 'px' }
   ] as const).map((control) => ({
     ...control,
     slider: ex1.querySelector<HTMLInputElement>(`#tr-${control.id}-slider`)!,
@@ -249,6 +256,7 @@ export function renderTruncationGuide(
     if (capabilities.maxChars && options.maxChars > 0) overflow.maxChars = options.maxChars;
     if (capabilities.maxLines && options.maxLines > 0) overflow.maxLines = options.maxLines;
     if (capabilities.maxRotation) overflow.maxRotation = options.maxRotation;
+    if (capabilities.skipGap) overflow.skipGap = options.skipGap;
     if (capabilities.ellipsis) overflow.ellipsis = options.ellipsis;
     if (capabilities.enableTooltip) {
       overflow.enableTooltip = options.enableTooltip;
@@ -266,7 +274,9 @@ export function renderTruncationGuide(
         overflow
       };
       // Keep the controls in overflow so an edited top-level setting cannot shadow them.
-      for (const key of Object.keys(defaultOptions) as (keyof typeof defaultOptions)[]) delete label[key];
+      for (const key of ['maxWidth', 'maxChars', 'maxLines', 'maxRotation', 'ellipsis', 'enableTooltip'] as const) {
+        delete label[key];
+      }
       delete label.tooltip;
       labels.push(label);
     }
@@ -344,7 +354,8 @@ export function renderTruncationGuide(
       strategy = normalizeOverflowStrategy(overflow.strategy) ?? 'truncate';
       const capabilities = getLabelOverflowCapabilities(strategy);
       for (const { key } of numericControls) {
-        const value = overflow[key] ?? label?.[key];
+        const value =
+          overflow[key] ?? (key !== 'skipGap' ? label?.[key] : undefined);
         if (typeof value === 'number') options[key] = value;
         else if (capabilities[key]) options[key] = key === 'maxLines' ? 0 : defaultOptions[key];
       }

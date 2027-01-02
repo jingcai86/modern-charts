@@ -92,7 +92,7 @@ export const COMMON_ATTRIBUTES: ChartAttributeSpec[] = [
     'Grapheme limit for truncating modes, or a trigger for Rotate. Set 0 for unlimited.', { min: 0, max: 32, step: 1 }),
   label.range('labelOverflow.maxRotation', 'mc-truncate[max-rotation]', 45,
     'Automatic rotation angle in degrees for rotate, both, rotate-wrap-truncate, and skip-rotate. Defaults to 45 and accepts negative angles.', { min: -90, max: 90, step: 5 }),
-  label.range('labelOverflow.skipGap', 'config only', 6,
+  label.range('labelOverflow.skipGap', 'mc-truncate[skip-gap]', 6,
     'Pixel gap between axis tick labels kept by the skip strategies (default 6). Added into the measured fit calculation.', { min: 0, max: 32, step: 2 }),
   label.toggle('labelOverflow.enableTooltip', 'mc-truncate[enable-tooltip]', false,
     'Shows the full text of truncated or automatically rotated labels on hover and keyboard focus. Disabled by default.'),

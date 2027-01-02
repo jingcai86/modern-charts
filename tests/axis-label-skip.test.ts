@@ -8,6 +8,7 @@ import {
   normalizeOverflowStrategy,
   resolveLabelOverflowConfig
 } from '../src/core/label-overflow-config';
+import { truncateTextWithPretext } from '../src/core/label-truncate';
 
 // Issue #383: the 'skip' overflow strategy on axis ticks — dense labels are
 // measured with pretext and skipped so kept labels fit evenly with `skipGap`
@@ -132,9 +133,9 @@ describe("Axis tick 'skip' overflow strategy (Issue #383)", () => {
     expect(yTickLabelCount(line)).toBe(1);
   });
 
-  it('skip-rotate rotates overflowing ticks and skips by the rotated footprint', () => {
-    const line = document.createElement('mc-line-chart') as MCLineChart;
-    line.config = {
+  it('skip-rotate rotates overflowing ticks and skips only when rotated parallel strips collide', () => {
+    const sparse = document.createElement('mc-line-chart') as MCLineChart;
+    sparse.config = {
       width: 720,
       height: 320,
       animate: false,
@@ -148,17 +149,49 @@ describe("Axis tick 'skip' overflow strategy (Issue #383)", () => {
         }
       ]
     };
-    document.body.appendChild(line);
-
-    const labels = xTickLabels(line);
-    // Dense labels are still skipped, just fewer of them would be needed
-    expect(labels.length).toBeLessThan(LONG_CATEGORIES.length);
-    expect(labels.length).toBeGreaterThanOrEqual(2);
-    // Overflowing kept labels render rotated
-    const transforms = Array.from(
-      line.shadowRoot!.querySelectorAll('[data-label-id^="x-tick-"]')
+    document.body.appendChild(sparse);
+    // 5 rotated labels on a 720px axis have generous diagonal clearance — none skipped
+    expect(xTickLabels(sparse)).toHaveLength(LONG_CATEGORIES.length);
+    const sparseTransforms = Array.from(
+      sparse.shadowRoot!.querySelectorAll('[data-label-id^="x-tick-"]')
     ).map((el) => el.getAttribute('transform') ?? '');
-    expect(transforms.some((t) => t.includes('rotate('))).toBe(true);
+    expect(sparseTransforms.some((t) => t.includes('rotate('))).toBe(true);
+
+    // On a truly dense axis (20 categories in 320px), rotated labels still collide and get skipped,
+    // while keeping more labels than unrotated horizontal 'skip'
+    const denseCats = Array.from({ length: 20 }, (_, i) => `Enterprise Category ${i + 1}`);
+    const denseData = [{ id: 'S', data: denseCats.map((c, i) => ({ x: c, y: i + 1 })) }];
+
+    const denseRotate = document.createElement('mc-line-chart') as MCLineChart;
+    denseRotate.config = {
+      width: 320,
+      height: 320,
+      animate: false,
+      labels: [{ overflow: { strategy: 'skip-rotate', maxRotation: -45 } }],
+      data: denseData
+    };
+    document.body.appendChild(denseRotate);
+
+    const densePlain = document.createElement('mc-line-chart') as MCLineChart;
+    densePlain.config = {
+      width: 320,
+      height: 320,
+      animate: false,
+      labels: [{ overflow: { strategy: 'skip' } }],
+      data: denseData
+    };
+    document.body.appendChild(densePlain);
+
+    const rotLabels = xTickLabels(denseRotate);
+    const plainLabels = xTickLabels(densePlain);
+    expect(rotLabels.length).toBeLessThan(denseCats.length);
+    expect(rotLabels.length).toBeGreaterThan(plainLabels.length);
+    const rotTransforms = Array.from(
+      denseRotate.shadowRoot!.querySelectorAll('[data-label-id^="x-tick-"]')
+    ).map((el) => el.getAttribute('transform') ?? '');
+    expect(rotTransforms.some((t) => t.includes('rotate('))).toBe(true);
+    // Horizontal numeric Y ticks do not rotate and must not be over-skipped
+    expect(yTickLabelCount(denseRotate)).toBe(yTickLabelCount(densePlain));
   });
 
   it('skip-wrap wraps ticks into lines so more labels fit before skipping', () => {
@@ -270,5 +303,103 @@ describe("Axis tick 'skip' overflow strategy (Issue #383)", () => {
     expect(thinned.length).toBeLessThan(all.length);
     expect(thinned.length).toBeGreaterThanOrEqual(2);
     expect(thinned[0]).toBe(all[0]);
+  });
+
+  it('honors skipGap even when strategy is omitted (relying on default skip)', () => {
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    line.config = {
+      width: 720,
+      height: 320,
+      animate: false,
+      labels: [{ overflow: { skipGap: 10000 } }],
+      data: [{ id: 'S', data: LINE_DATA }]
+    };
+    document.body.appendChild(line);
+
+    expect(xTickLabels(line)).toEqual(['C0']);
+    expect(yTickLabelCount(line)).toBe(1);
+  });
+
+  it('honors HTML label-overflow attribute and declarative <mc-truncate> with skip-gap', () => {
+    const data = [{ id: 'S', data: denseDates() }];
+
+    const attrNone = document.createElement('mc-line-chart') as MCLineChart;
+    attrNone.setAttribute('label-overflow', 'none');
+    attrNone.config = {
+      width: 320,
+      height: 320,
+      animate: false,
+      xScale: { type: 'time', tickCount: 20 },
+      data
+    };
+    document.body.appendChild(attrNone);
+
+    const declGap = document.createElement('mc-line-chart') as MCLineChart;
+    const truncEl = document.createElement('mc-truncate');
+    truncEl.setAttribute('for', 'axis-tick');
+    truncEl.setAttribute('strategy', 'skip');
+    truncEl.setAttribute('skip-gap', '10000');
+    declGap.appendChild(truncEl);
+    declGap.config = {
+      width: 720,
+      height: 320,
+      animate: false,
+      data: [{ id: 'S', data: LINE_DATA }]
+    };
+    document.body.appendChild(declGap);
+
+    expect(xTickLabels(attrNone).length).toBeGreaterThan(5);
+    expect(xTickLabels(declGap)).toEqual(['C0']);
+  });
+
+  it('does not let axis-title overrides disable axis-tick skipping', () => {
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    line.config = {
+      width: 320,
+      height: 320,
+      animate: false,
+      xScale: { type: 'time', tickCount: 20, title: 'Date' },
+      labels: [{ target: 'axis-title', overflow: { strategy: 'truncate' } }],
+      data: [{ id: 'S', data: denseDates() }]
+    };
+    document.body.appendChild(line);
+
+    const count = xTickLabels(line).length;
+    expect(count).toBeGreaterThanOrEqual(2);
+    expect(count).toBeLessThan(10);
+  });
+
+  it('renders kept plain skip labels without re-truncating them to ellipsis', () => {
+    const dates = denseDates();
+    const line = document.createElement('mc-line-chart') as MCLineChart;
+    line.config = {
+      width: 280,
+      height: 260,
+      animate: false,
+      data: [{ id: 'S', data: dates.map((d) => ({ x: d.label, y: d.y })) }]
+    };
+    document.body.appendChild(line);
+
+    const kept = xTickLabels(line);
+    expect(kept.length).toBeGreaterThanOrEqual(2);
+    expect(kept.length).toBeLessThan(dates.length);
+    for (const text of kept) {
+      expect(text).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+      expect(text.includes('…')).toBe(false);
+    }
+  });
+
+  it('does not apply maxHeight truncation cap to skip-wrap (matches wrap)', () => {
+    const wrapped = truncateTextWithPretext(
+      'Enterprise Cloud Infrastructure Platform Operations',
+      { strategy: 'wrap', maxWidth: 80, maxHeight: 16, fontSize: 11 }
+    );
+    const skipWrapped = truncateTextWithPretext(
+      'Enterprise Cloud Infrastructure Platform Operations',
+      { strategy: 'skip-wrap', maxWidth: 80, maxHeight: 16, fontSize: 11 }
+    );
+    expect(skipWrapped.truncated).toBe(false);
+    expect(skipWrapped.lines.length).toBe(wrapped.lines.length);
+    expect(skipWrapped.text).toBe(wrapped.text);
   });
 });

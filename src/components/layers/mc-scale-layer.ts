@@ -59,7 +59,6 @@ export class MCScaleLayer extends MCConfigBaseElement {
     return Number.isNaN(num) ? 'auto' : num;
   }
 
-
   private mergeAxisPosition(
     existing: AxisPosition | undefined,
     incoming: string | null,

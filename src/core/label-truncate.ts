@@ -234,7 +234,13 @@ export function truncateWithPretext(
     strategy === 'wrap' || strategy === 'skip-wrap'
       ? undefined
       : overflow.maxLines;
-  if (strategy !== 'wrap' && maxHeight !== undefined && Number.isFinite(maxHeight) && maxHeight > 0) {
+  if (
+    strategy !== 'wrap' &&
+    strategy !== 'skip-wrap' &&
+    maxHeight !== undefined &&
+    Number.isFinite(maxHeight) &&
+    maxHeight > 0
+  ) {
     const fromHeight = Math.max(1, Math.floor(maxHeight / lineHeight));
     maxLinesCap =
       maxLinesCap !== undefined
