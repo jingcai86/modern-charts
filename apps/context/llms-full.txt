@@ -827,6 +827,8 @@ interface LineSeries {
 | `lineWidth` | `line-width` | `number` | `2.5` | Stroke width of lines in px |
 | `pointSize` | `point-size` | `number` | `8` | Diameter of data point circles in px (`0` hides dots) |
 | `enablePointLabels` | `enable-point-labels` | `boolean` | `false` | Show value labels above points |
+| `showMax` | `show-max` | `boolean` | `false` | Show each series' maximum value as a text label (see Common Pitfalls) |
+| `showMin` | `show-min` | `boolean` | `false` | Show each series' minimum value as a text label (see Common Pitfalls) |
 | `enableSlices` | `enable-slices` | `boolean` | `true` | Vertical hover crosshair comparing all series at X |
 | `xTitle` | `x-title` | `string` | `undefined` | X-axis title |
 | `yTitle` | `y-title` | `string` | `undefined` | Y-axis title |

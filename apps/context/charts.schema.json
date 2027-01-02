@@ -231,6 +231,8 @@
         "line-width",
         "point-size",
         "enable-point-labels",
+        "show-max",
+        "show-min",
         "enable-slices",
         "x-title",
         "y-title"
@@ -245,6 +247,8 @@
         "lineWidth": { "type": "number", "default": 2.5 },
         "pointSize": { "type": "number", "default": 8 },
         "enablePointLabels": { "type": "boolean", "default": false },
+        "showMax": { "type": "boolean", "default": false },
+        "showMin": { "type": "boolean", "default": false },
         "enableSlices": { "type": "boolean", "default": true },
         "xTitle": { "type": "string" },
         "yTitle": { "type": "string" }
