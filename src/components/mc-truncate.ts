@@ -31,7 +31,7 @@ function parseOptionalNumber(raw: string | null): number | undefined {
  *
  * Powered by `@chenglou/pretext` (zero DOM layout reflow), supporting:
  * - Width (`max-width`) and/or character-count (`max-chars`) overflow triggers
- * - Overflow strategies: `'truncate'` (default), `'rotate'`, `'both'`, `'wrap'`, `'wrap-truncate'`, `'rotate-wrap-truncate'`, and `'none'`
+ * - Overflow strategies: `'truncate'` (default), `'rotate'`, `'both'`, `'wrap'`, `'wrap-truncate'`, `'rotate-wrap-truncate'`, `'skip'`, `'skip-rotate'`, `'skip-wrap'`, and `'none'`
  * - Optional full-text tooltips for truncation or automatic overflow rotation on hover and keyboard focus. Enable them with `enable-tooltip="true"`.
  *
  * Dual role:
@@ -48,6 +48,7 @@ export class MCTruncateElement extends HTMLElementBase {
     'ellipsis',
     'strategy',
     'max-rotation',
+    'skip-gap',
     'rotation',
     'enable-tooltip',
     'font-size',
@@ -158,6 +159,14 @@ export class MCTruncateElement extends HTMLElementBase {
     this.setAttribute('max-rotation', String(val));
   }
 
+  get skipGap(): number | undefined {
+    return parseOptionalNumber(this.getAttribute('skip-gap'));
+  }
+  set skipGap(val: number | undefined) {
+    if (val !== undefined) this.setAttribute('skip-gap', String(val));
+    else this.removeAttribute('skip-gap');
+  }
+
   get rotation(): number | undefined {
     return parseOptionalNumber(this.getAttribute('rotation'));
   }
@@ -238,6 +247,7 @@ export class MCTruncateElement extends HTMLElementBase {
       ...(this.hasAttribute('max-rotation')
         ? { maxRotation: this.maxRotation }
         : {}),
+      ...(this.skipGap !== undefined ? { skipGap: this.skipGap } : {}),
       ...(enableTooltip !== undefined ? { enableTooltip } : {}),
       ...(resolvedTooltip !== undefined ? { tooltip: resolvedTooltip } : {})
     };

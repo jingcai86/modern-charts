@@ -25,6 +25,9 @@ export function normalizeOverflowStrategy(
     lower === 'wrap' ||
     lower === 'wrap-truncate' ||
     lower === 'rotate-wrap-truncate' ||
+    lower === 'skip' ||
+    lower === 'skip-rotate' ||
+    lower === 'skip-wrap' ||
     lower === 'none'
   ) {
     return lower;
@@ -81,6 +84,12 @@ export function resolveLabelOverflowConfig(
       ? rawMaxRotation
       : DEFAULT_MAX_ROTATION;
 
+  const rawSkipGap = fromOverflow.skipGap;
+  const skipGap =
+    rawSkipGap !== undefined && Number.isFinite(rawSkipGap)
+      ? Math.max(0, rawSkipGap)
+      : undefined;
+
   const rawTooltip =
     source.tooltip !== undefined ? source.tooltip : fromOverflow.tooltip;
   const tooltipConfig: TooltipConfig<LabelDescriptor> | undefined =
@@ -110,6 +119,7 @@ export function resolveLabelOverflowConfig(
         : undefined,
     ellipsis,
     maxRotation,
+    skipGap,
     enableTooltip,
     tooltip: tooltipConfig
   };

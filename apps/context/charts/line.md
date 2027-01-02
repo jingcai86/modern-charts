@@ -78,3 +78,4 @@ interface LineSeries {
 - Data MUST be grouped by series (`LineSeries[]`), NOT flat rows like `<mc-bar-chart>`.
 - For stacked area charts, set both `enableArea: true` and `yScale: { stacked: true }`.
 - For `Date` X values, set `xScale: { type: 'time' }`.
+- Dense/cluttered axis labels (e.g. `05/11/2020` dates on a narrow axis) are skipped automatically by default: the `skip` overflow strategy measures every tick label with pretext and keeps evenly spaced labels that fit with a 6px gap. Tune it with `labels: [{ overflow: { strategy: 'skip', skipGap: 10 } }]`; pick another strategy like `'truncate'`, `'rotate'`, or `'none'` to render every label instead. Works on X and Y axes and across Cartesian charts.

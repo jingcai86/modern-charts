@@ -1,6 +1,7 @@
 import { recordLayerItem } from './chart-layers';
 import { formatAxisDate, formatAxisNumber, isMultiYearDateSpan } from './format';
 import { physicalTextAnchor } from './i18n';
+import { normalizeOverflowStrategy } from './label-overflow-config';
 import { physicalLabelAnchor } from './label-markup';
 import { getScalePosition, getScaleTicks } from './scales/axis';
 import type {
@@ -8,6 +9,9 @@ import type {
   ChartMargin,
   ChartRenderContext,
   LabelDescriptor,
+  LabelOverflowConfig,
+  LabelOverflowStrategy,
+  LabelStyleOverride,
   MeasuredLabel
 } from './types';
 
@@ -64,6 +68,185 @@ function resolveResponsiveTickCount(
   if (availableSpan < 140) return Math.min(desktopDefault, 3);
   if (availableSpan < 200) return Math.min(desktopDefault, 4);
   return desktopDefault;
+}
+
+const DEFAULT_SKIP_GAP = 6;
+
+/** Skip-family strategies: keep measured auto-fit thinning active. */
+const SKIP_STRATEGIES = new Set<LabelOverflowStrategy>([
+  'skip',
+  'skip-rotate',
+  'skip-wrap'
+]);
+
+/** Label targets whose overflow strategy governs axis tick density (Issue #383). */
+const AXIS_TICK_TARGETS = new Set(['all', 'axis-tick']);
+
+interface AxisLabelDensity {
+  /** Whether dense axis tick labels should be thinned by measured auto-fit. */
+  thin: boolean;
+  /** Breathing room in pixels between kept labels. */
+  gap: number;
+  /** Whether overflowing labels rotate before skipping (`'skip-rotate'`). */
+  rotate: boolean;
+  /** Whether labels wrap before skipping (`'skip-wrap'`). */
+  wrap: boolean;
+}
+
+/**
+ * Resolves axis tick label density (Issue #383) from the resolved label
+ * overrides (`label-overflow` attr, `config.labelOverflow`, `config.labels`,
+ * `<mc-label>`, `<mc-truncate>`) matching `'all'` or `'axis-tick'`:
+ * - `'skip'` → measured auto-fit thinning with `skipGap`.
+ * - `'skip-rotate'` → rotates overflowing ticks and skips colliding parallel ticks.
+ * - `'skip-wrap'` → wraps ticks into lines and skips colliding wrapped ticks.
+ * - No explicit strategy (the default) → plain measured auto-fit thinning.
+ * - Any other strategy (`'truncate'`, `'rotate'`, `'wrap'`, `'none'`, …) →
+ *   that strategy owns label density; ticks are never skipped.
+ * Strategy and `skipGap` stack independently in override order (last defined wins).
+ */
+function resolveAxisLabelDensity(ctx: ChartRenderContext<any>): AxisLabelDensity {
+  let strategy: LabelOverflowStrategy | undefined;
+  let gapSource: number | undefined;
+  const consider = (
+    input?: LabelOverflowStrategy | LabelOverflowConfig
+  ): void => {
+    if (input === undefined) return;
+    if (typeof input === 'string') {
+      const normalized = normalizeOverflowStrategy(input);
+      if (normalized) strategy = normalized;
+    } else {
+      const normalized = normalizeOverflowStrategy(input.strategy);
+      if (normalized) strategy = normalized;
+      if (typeof input.skipGap === 'number' && Number.isFinite(input.skipGap)) {
+        gapSource = input.skipGap;
+      }
+    }
+  };
+
+  const resolvedOverrides = ctx.state?.__labelOverrides as
+    | readonly LabelStyleOverride[]
+    | undefined;
+  if (Array.isArray(resolvedOverrides)) {
+    for (const item of resolvedOverrides) {
+      if (!item || !AXIS_TICK_TARGETS.has(item.target ?? 'all')) continue;
+      consider(item.overflow);
+    }
+  } else {
+    consider(ctx.config?.labelOverflow);
+    const labelEntries = Array.isArray(ctx.config?.labels) ? ctx.config.labels : [];
+    for (const item of labelEntries) {
+      if (!item || typeof item !== 'object') continue;
+      if (!AXIS_TICK_TARGETS.has(item.target ?? 'all')) continue;
+      consider(item.overflow);
+    }
+  }
+
+  if (strategy !== undefined && !SKIP_STRATEGIES.has(strategy)) {
+    return { thin: false, gap: DEFAULT_SKIP_GAP, rotate: false, wrap: false };
+  }
+
+  return {
+    thin: true,
+    gap: gapSource !== undefined ? Math.max(0, gapSource) : DEFAULT_SKIP_GAP,
+    rotate: strategy === 'skip-rotate',
+    wrap: strategy === 'skip-wrap'
+  };
+}
+
+/**
+ * Measures a tick label's collision extent along the axis being thinned.
+ * For rotated ticks, uses the exact Separating Axis Theorem parallel-strip
+ * separation (`min(projectedSpan, h / |sin θ|)` on X; `min(projectedSpan, h / |cos θ|)` on Y)
+ * so parallel diagonal labels are not over-skipped while never colliding.
+ */
+function measureAxisExtent(
+  measured: MeasuredLabel | null | undefined,
+  axis: 'x' | 'y'
+): number {
+  const w = measured?.boxWidth ?? 0;
+  const h = measured?.boxHeight ?? 0;
+  const rot = measured?.appliedRotation ?? 0;
+  if (rot !== 0) {
+    const rad = (rot * Math.PI) / 180;
+    const c = Math.abs(Math.cos(rad));
+    const s = Math.abs(Math.sin(rad));
+    if (axis === 'x') {
+      const span = w * c + h * s;
+      return s > 1e-6 ? Math.min(span, h / s) : span;
+    }
+    const span = w * s + h * c;
+    return c > 1e-6 ? Math.min(span, h / c) : span;
+  }
+  return axis === 'x' ? w : h;
+}
+
+/**
+ * Auto-fit stride (Issue #383): the smallest keep-every-N stride at which every
+ * retained label — sized by pretext measurement — fits between its neighboring
+ * tick positions once `gap` pixels of breathing room are reserved. `positions`
+ * are tick coordinates along the axis; `extents` are the measured label sizes
+ * along that axis (width for X labels, height for Y labels).
+ */
+function computeAutoFitStride(
+  positions: readonly number[],
+  extents: readonly number[],
+  gap: number
+): number {
+  const n = positions.length;
+  if (n <= 1) return 1;
+  for (let stride = 1; stride < n; stride++) {
+    let fits = true;
+    for (let i = 0; i + stride < n; i += stride) {
+      const p0 = positions[i];
+      const p1 = positions[i + stride];
+      if (!Number.isFinite(p0) || !Number.isFinite(p1)) continue;
+      const need = (extents[i] + extents[i + stride]) / 2 + gap;
+      if (Math.abs(p1 - p0) < need) {
+        fits = false;
+        break;
+      }
+    }
+    if (fits) return stride;
+  }
+  return n;
+}
+
+function thinAxisTicks(
+  ctx: ChartRenderContext<any>,
+  scale: any,
+  ticks: readonly unknown[],
+  axis: 'x' | 'y',
+  format: (tick: unknown) => string,
+  fontSize: number,
+  density: AxisLabelDensity,
+  slotWidth?: number
+): { ticks: unknown[]; minGap: number } {
+  const positions: number[] = [];
+  const extents: number[] = [];
+  for (const tick of ticks) {
+    positions.push(getScalePosition(scale, tick));
+    const measured = ctx.measureText(format(tick), {
+      type: 'axis-tick',
+      fontSize,
+      datum: { axis, value: tick },
+      ...(slotWidth !== undefined ? { maxWidth: slotWidth } : {})
+    });
+    extents.push(measureAxisExtent(measured, axis));
+  }
+  const stride = computeAutoFitStride(positions, extents, density.gap);
+  const kept: unknown[] = [];
+  let minGap = Infinity;
+  let prev: number | undefined;
+  for (let i = 0; i < ticks.length; i += stride) {
+    kept.push(ticks[i]);
+    const p = positions[i];
+    if (Number.isFinite(p)) {
+      if (prev !== undefined) minGap = Math.min(minGap, Math.abs(p - prev));
+      prev = p;
+    }
+  }
+  return { ticks: kept, minGap };
 }
 
 export interface CartesianAxisOptions {
@@ -167,6 +350,9 @@ export function renderCartesianAxes(
     options.yTickCount ??
     ctx.scaleConfig?.y?.tickCount ??
     resolveResponsiveTickCount(ctx.innerHeight, 5, 'y');
+  // Issue #383: dense axis tick labels are decluttered by the 'skip' overflow
+  // strategy (on by default) — measured auto-fit with a configurable gap
+  const axisDensity = resolveAxisLabelDensity(ctx);
 
   const formatVal = (v: any, fmt?: (val: any) => string, includeYear = false): string => {
     if (fmt) return fmt(v);
@@ -194,20 +380,41 @@ export function renderCartesianAxes(
 
     let xTicks = options.xTickValues ?? getScaleTicks(ctx.xScale, xTickCount);
     const xIncludeYear = isMultiYearDateSpan(ctx.xScale.domain?.() ?? xTicks);
-    if (
-      xIncludeYear &&
-      !options.xTickValues &&
-      xTicks.length > 2 &&
-      ctx.innerWidth / xTicks.length < 70
-    ) {
-      const stride = Math.ceil(xTicks.length / Math.max(2, Math.floor(ctx.innerWidth / 76)));
-      xTicks = xTicks.filter((_, i) => i % stride === 0);
+    let xMinGap = Infinity;
+    // Issue #383: 'skip' strategy thinning — explicit tick values are a
+    // programmatic override and are never thinned
+    if (!options.xTickValues && axisDensity.thin) {
+      const provisionalSlot =
+        axisDensity.wrap || axisDensity.rotate
+          ? Math.max(40, Math.floor(ctx.innerWidth / Math.max(1, xTicks.length)) - 6)
+          : undefined;
+      const thinned = thinAxisTicks(
+        ctx,
+        ctx.xScale,
+        xTicks,
+        'x',
+        (tick) => formatVal(tick, options.xFormat, xIncludeYear),
+        tickFontSize,
+        axisDensity,
+        provisionalSlot
+      );
+      xTicks = thinned.ticks;
+      xMinGap = thinned.minGap;
     }
     const minTickFloor = ctx.innerWidth < 360 ? 28 : 40;
-    const maxTickWidth =
+    let maxTickWidth =
       xTicks.length > 1
         ? Math.max(minTickFloor, Math.floor(ctx.innerWidth / xTicks.length) - 6)
         : 100;
+    if (axisDensity.thin && !axisDensity.wrap && !axisDensity.rotate) {
+      const slotFromSpacing = Number.isFinite(xMinGap)
+        ? Math.floor(xMinGap - axisDensity.gap)
+        : ctx.innerWidth;
+      maxTickWidth = Math.max(
+        maxTickWidth,
+        Math.min(ctx.innerWidth, slotFromSpacing)
+      );
+    }
 
     xSides.forEach((side) => {
       const isSecondary = xSides.length > 1 && side === 'top';
@@ -402,9 +609,29 @@ export function renderCartesianAxes(
         ? ['right']
         : ['left'];
 
-    const yTicks = getScaleTicks(ctx.yScale, yTickCount);
+    let yTicks = getScaleTicks(ctx.yScale, yTickCount);
     const yIncludeYear = isMultiYearDateSpan(ctx.yScale.domain?.() ?? yTicks);
     const yTitleReserve = yTitle ? 22 : 0;
+    // Issue #383: 'skip' strategy thinning (auto-fit measures label heights)
+    if (axisDensity.thin) {
+      const ySlot =
+        axisDensity.wrap || axisDensity.rotate
+          ? Math.max(
+              40,
+              Math.max(ctx.margin.left, ctx.margin.right) - 14 - yTitleReserve
+            )
+          : undefined;
+      yTicks = thinAxisTicks(
+        ctx,
+        ctx.yScale,
+        yTicks,
+        'y',
+        (tick) => formatVal(tick, options.yFormat, yIncludeYear),
+        tickFontSize,
+        axisDensity,
+        ySlot
+      ).ticks;
+    }
 
     ySides.forEach((side) => {
       const isSecondary = ySides.length > 1 && side === 'right';

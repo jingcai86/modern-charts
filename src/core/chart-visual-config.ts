@@ -14,6 +14,7 @@ import type {
   ChartTheme,
   FillRule,
   GradientDirection,
+  LabelOverflowConfig,
   LabelStyleOverride,
   MarkerConfig,
   SvgFillDef
@@ -229,9 +230,15 @@ export function resolveChartLabelOverrides(
     };
     if (tag === 'mc-truncate') {
       const strategy = normalizeOverflowStrategy(el.getAttribute('strategy'));
+      const rawSkipGap = el.hasAttribute('skip-gap') ? Number(el.getAttribute('skip-gap')) : undefined;
+      const skipGap = rawSkipGap !== undefined && Number.isFinite(rawSkipGap) ? rawSkipGap : undefined;
+      const overflow: LabelOverflowConfig | undefined =
+        strategy || skipGap !== undefined
+          ? { ...(strategy ? { strategy } : {}), ...(skipGap !== undefined ? { skipGap } : {}) }
+          : undefined;
       overrides.push({
         ...fallback,
-        overflow: strategy ? { strategy } : undefined,
+        overflow,
         maxRotation: el.hasAttribute('max-rotation') ? Number(el.getAttribute('max-rotation')) : undefined,
         enableTooltip: el.hasAttribute('enable-tooltip') ? el.getAttribute('enable-tooltip') !== 'false' : undefined
       });

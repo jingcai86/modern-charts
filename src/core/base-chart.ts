@@ -1730,7 +1730,9 @@ export abstract class MCBaseChart<
     syncTooltipPointerTracking(this, isInteractive);
 
     this.labelEngine.setDirection(i18n.direction);
-    this.labelEngine.setOverrides(this.resolveLabelOverrides());
+    const labelOverrides = this.resolveLabelOverrides();
+    this._chartState.__labelOverrides = labelOverrides;
+    this.labelEngine.setOverrides(labelOverrides);
     this.labelEngine.setCustomRenderer(this.labelRenderer);
     this.labelEngine.setTooltipHandlers(
       isInteractive

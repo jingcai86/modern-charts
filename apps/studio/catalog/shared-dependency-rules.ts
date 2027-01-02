@@ -119,10 +119,34 @@ function getOverflowDisabledReason(path: string, ctx: AttributeDependencyContext
       : 'Disabled when strategy is none';
   }
 
+  if (path === 'labelOverflow.skipGap') {
+    // Axis ticks skip by default, so the gap applies until another strategy
+    // overrides 'all' or 'axis-tick'.
+    const axisTickStrategy =
+      specificStrategies.get('axis-tick') ??
+      (configuredStrategy !== undefined || commonStrategyOverridden
+        ? commonStrategy
+        : undefined);
+    if (axisTickStrategy === undefined) return undefined;
+    const skipStrategies: LabelOverflowStrategy[] = [
+      'skip',
+      'skip-rotate',
+      'skip-wrap'
+    ];
+    return skipStrategies.includes(axisTickStrategy)
+      ? undefined
+      : 'Only applies to skip strategies';
+  }
+
   if (path === 'labelOverflow.maxRotation' && !strategies.some(rotatesOnOverflow)) {
     return 'Only applies to rotate strategies';
   }
-  if (path === 'labelOverflow.maxChars' && strategies.every(strategy => strategy === 'wrap' || strategy === 'none')) {
+  if (
+    path === 'labelOverflow.maxChars' &&
+    strategies.every(
+      (strategy) => strategy === 'wrap' || strategy === 'skip-wrap' || strategy === 'none'
+    )
+  ) {
     return 'Not used in wrap mode';
   }
   if (path === 'labelOverflow.enableTooltip') {
@@ -131,7 +155,11 @@ function getOverflowDisabledReason(path: string, ctx: AttributeDependencyContext
     if (isTooltipDisabled(overflow.tooltip) && !labels.some(label => label?.tooltip !== undefined)) {
       return overriddenBy('labelOverflow.tooltip');
     }
-    if (strategies.every(strategy => strategy === 'wrap' || strategy === 'none')) {
+    if (
+      strategies.every(
+        (strategy) => strategy === 'wrap' || strategy === 'skip-wrap' || strategy === 'none'
+      )
+    ) {
       return 'Wrap keeps full text';
     }
   }

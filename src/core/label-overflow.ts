@@ -1,7 +1,12 @@
 import type { LabelOverflowStrategy, LabelTruncateResult } from './types';
 
 export function rotatesOnOverflow(strategy: LabelOverflowStrategy): boolean {
-  return strategy === 'rotate' || strategy === 'both' || strategy === 'rotate-wrap-truncate';
+  return (
+    strategy === 'rotate' ||
+    strategy === 'both' ||
+    strategy === 'rotate-wrap-truncate' ||
+    strategy === 'skip-rotate'
+  );
 }
 
 export function needsFullTextTooltip(

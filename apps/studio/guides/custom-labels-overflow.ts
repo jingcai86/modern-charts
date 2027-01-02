@@ -23,7 +23,9 @@ export function appendLabelOverflowExample(
         <p class="guide-prose" style="margin:4px 0 0;">
           The same <code>overflow</code> settings apply to the axis labels and the text centered inside each bar.
           With <code>autoSize: true</code>, rotated and wrapped X-axis ticks automatically expand margins via Pretext
-          without hardcoded margins. Edit a row’s <code>dept</code> or <code>centerLabel</code> to change its text.
+          without hardcoded margins. The <code>skip</code> strategies instead drop colliding axis tick labels —
+          measured via Pretext and spaced evenly with a configurable <code>skipGap</code>.
+          Edit a row’s <code>dept</code> or <code>centerLabel</code> to change its text.
         </p>
       </div>
       <div class="guide-controls-row" role="group" aria-label="Label overflow strategy" style="flex-wrap:wrap;gap:8px;">
@@ -49,6 +51,10 @@ export function appendLabelOverflowExample(
         <span title="maxRotation">Max rotation</span>: <strong id="lbl-maxrot-val">-45°</strong>
         <input type="range" id="lbl-maxrot-slider" min="-90" max="90" step="5" value="-45" style="vertical-align:middle;margin-left:6px;" />
       </label>
+      <label for="lbl-skipgap-slider" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">
+        <span title="skipGap">Skip gap</span>: <strong id="lbl-skipgap-val">6px</strong>
+        <input type="range" id="lbl-skipgap-slider" min="0" max="32" step="2" value="6" style="vertical-align:middle;margin-left:6px;" />
+      </label>
       <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;cursor:pointer;">
         <input type="checkbox" id="lbl-tooltip-toggle" />
         <span title="enableTooltip">Full-text tooltip</span>
@@ -71,6 +77,7 @@ export function appendLabelOverflowExample(
   let labelMaxChars = 0;
   let labelMaxLines = 2;
   let labelMaxRotation = -45;
+  let labelSkipGap = 6;
   let labelEnableTooltip = false;
 
   const defaultLabels: LabelStyleOverride[] = [
@@ -104,6 +111,7 @@ export function appendLabelOverflowExample(
     if (capabilities.maxChars && labelMaxChars > 0) overflowCfg.maxChars = labelMaxChars;
     if (capabilities.maxLines && labelMaxLines > 0) overflowCfg.maxLines = labelMaxLines;
     if (capabilities.maxRotation) overflowCfg.maxRotation = labelMaxRotation;
+    if (capabilities.skipGap) overflowCfg.skipGap = labelSkipGap;
     if (capabilities.enableTooltip) overflowCfg.enableTooltip = labelEnableTooltip;
 
     const labels = getLabelOverrides(activePreview);
@@ -148,12 +156,15 @@ export function appendLabelOverflowExample(
   const linesVal = ex2.querySelector('#lbl-maxlines-val') as HTMLElement;
   const rotSlider = ex2.querySelector('#lbl-maxrot-slider') as HTMLInputElement;
   const rotVal = ex2.querySelector('#lbl-maxrot-val') as HTMLElement;
+  const gapSlider = ex2.querySelector('#lbl-skipgap-slider') as HTMLInputElement;
+  const gapVal = ex2.querySelector('#lbl-skipgap-val') as HTMLElement;
   const tipToggle = ex2.querySelector('#lbl-tooltip-toggle') as HTMLInputElement;
   const overflowControls = {
     maxWidth: mwSlider,
     maxChars: mcSlider,
     maxLines: linesSlider,
     maxRotation: rotSlider,
+    skipGap: gapSlider,
     enableTooltip: tipToggle
   };
 
@@ -175,6 +186,8 @@ export function appendLabelOverflowExample(
     linesVal.textContent = labelMaxLines > 0 ? String(labelMaxLines) : 'off';
     rotSlider.value = String(labelMaxRotation);
     rotVal.textContent = `${labelMaxRotation}°`;
+    gapSlider.value = String(labelSkipGap);
+    gapVal.textContent = `${labelSkipGap}px`;
     tipToggle.checked = labelEnableTooltip;
   };
 
@@ -197,6 +210,7 @@ export function appendLabelOverflowExample(
       labelMaxChars = overflow.maxChars ?? 0;
       labelMaxLines = overflow.maxLines ?? 0;
       labelMaxRotation = overflow.maxRotation;
+      labelSkipGap = overflow.skipGap ?? 6;
       labelEnableTooltip = overflow.enableTooltip;
       syncOverflowControls();
       applyOverflowConfig(nextCfg);
@@ -207,6 +221,7 @@ export function appendLabelOverflowExample(
       labelMaxChars = 0;
       labelMaxLines = 2;
       labelMaxRotation = -45;
+      labelSkipGap = 6;
       labelEnableTooltip = false;
       activePreview = defaultPreview;
       syncOverflowControls();
@@ -248,6 +263,11 @@ export function appendLabelOverflowExample(
 
   rotSlider.addEventListener('input', () => {
     labelMaxRotation = Number(rotSlider.value);
+    updateFromControls();
+  });
+
+  gapSlider.addEventListener('input', () => {
+    labelSkipGap = Number(gapSlider.value);
     updateFromControls();
   });
 
